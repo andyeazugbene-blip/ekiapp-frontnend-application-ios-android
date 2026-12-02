@@ -41,6 +41,7 @@ export const NAV_MODULES: NavModule[] = [
     label: "PEOPLE",
     items: [
       { name: "Users", href: "/users", perm: ["users.read"] },
+      { name: "Demo environments", href: "/demo-environments", perm: ["users.read"] },
       { name: "Vendors", href: "/vendors", perm: ["vendors.read"] },
       { name: "Verification", href: "/verification", perm: ["verification.read"], badge: "verification" },
     ],
