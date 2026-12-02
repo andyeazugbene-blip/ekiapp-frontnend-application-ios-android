@@ -25,6 +25,7 @@ Journeys create their own data, so a database that has already been used can giv
 | `e2e_settings.cjs` | Launch settings |
 | `e2e_i.cjs` | Admin decision settings and the remaining client gaps |
 | `e2e_demo.cjs` | Demo environments: create, populate, catalogue, restore, reset, isolation |
+| `e2e_remind.cjs` | Vendor reminders reach unverified vendors, one a day, with honest email and push results; demo login password |
 | `e2e_entry.cjs` | Partner codes, guest browsing, web page |
 | `e2e_ext.cjs` | Extension requests and supplier reconfirmation |
 | `e2e_cb4.cjs` | Community Buy flags, notify me, receipts, operations |

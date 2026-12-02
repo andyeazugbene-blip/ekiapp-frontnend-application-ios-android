@@ -69,6 +69,9 @@ export const demoEnvironmentsAPI = {
   async run(id: string, action: "populate" | "restore" | "reset", reason: string): Promise<DemoActionResult> {
     return apiClient.post(`/admin/demo-environments/${id}/${action}`, { reason });
   },
+  async setPassword(id: string, password: string, reason: string) {
+    return apiClient.post<{ ok: true }>(`/admin/demo-environments/${id}/password`, { password, reason });
+  },
   async saveCatalogue(id: string, catalogue: DemoCatalogue, reason: string): Promise<DemoActionResult> {
     return apiClient.put(`/admin/demo-environments/${id}/catalogue`, { catalogue, reason });
   },
