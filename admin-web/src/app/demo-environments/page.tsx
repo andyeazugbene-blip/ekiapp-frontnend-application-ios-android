@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Badge, Button, Card, EmptyState, ErrorPanel, LoadingPanel, PageHeader } from "@/components/AdminUI";
@@ -140,6 +140,28 @@ export default function DemoEnvironmentsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState({ email: "", password: "", storeName: "", ownerUserId: "" });
   const c = useConfirm();
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  const setPassword = (row: DemoEnvironmentRow) => c.ask(
+    {
+      tone: "primary",
+      title: "Set the demo login password?",
+      description: `Sets a new password for ${row.ownerEmail ?? "this demo login"}, unlocks it and signs out anyone using it. A demo address can't receive reset emails, so this is how to get back in.`,
+      confirmLabel: "Set password",
+      children: (
+        <label className="block text-sm font-bold">
+          New password (8+ characters)
+          <input ref={passwordRef} type="password" autoComplete="new-password" className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 font-normal" />
+        </label>
+      ),
+    },
+    async (reason) => {
+      const password = passwordRef.current?.value ?? "";
+      if (password.length < 8) throw new Error("The password needs at least 8 characters.");
+      await demoEnvironmentsAPI.setPassword(row.id, password, reason);
+      setNotice(`Password set for ${row.ownerEmail ?? row.name}. Share it privately with whoever signs in.`);
+    },
+  );
 
   const load = useCallback(async () => {
     setError("");
@@ -236,6 +258,7 @@ export default function DemoEnvironmentsPage() {
                       <Button onClick={() => act(row, "populate")}>Populate</Button>
                       <Button variant="secondary" onClick={() => act(row, "restore")}>Restore</Button>
                       <Button variant="ghost" onClick={() => setEditing(editing === row.id ? null : row.id)}>Catalogue</Button>
+                      <Button variant="ghost" onClick={() => setPassword(row)}>Set login password</Button>
                       <Button
                         variant="ghost"
                         onClick={async () => {
