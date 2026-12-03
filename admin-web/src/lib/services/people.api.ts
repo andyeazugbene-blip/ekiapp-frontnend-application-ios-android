@@ -114,6 +114,10 @@ export interface UserRow {
   suspendedAt: string | null;
   anonymisedAt: string | null;
   lastActiveAt: string | null;
+  pushDevices?: number;
+  pushStatus?: string | null;
+  pushStatusDetail?: string | null;
+  pushStatusAt?: string | null;
   isTest: boolean;
   createdAt: string;
   storeName: string | null;
@@ -181,7 +185,7 @@ export const peopleAPI = {
       items: (res.items ?? []).map((u: any): UserRow => ({
         id: u.id, email: u.email, name: u.name, avatar: u.avatar ?? null, role: u.role,
         isSuspended: Boolean(u.isSuspended), suspendedReason: u.suspendedReason ?? null, suspendedAt: u.suspendedAt ?? null,
-        anonymisedAt: u.anonymisedAt ?? null, lastActiveAt: u.lastActiveAt ?? null, isTest: Boolean(u.isTest),
+        anonymisedAt: u.anonymisedAt ?? null, pushDevices: u.pushDevices, pushStatus: u.pushStatus ?? null, pushStatusDetail: u.pushStatusDetail ?? null, pushStatusAt: u.pushStatusAt ?? null, lastActiveAt: u.lastActiveAt ?? null, isTest: Boolean(u.isTest),
         createdAt: u.createdAt, storeName: u.vendor?.storeName ?? null, vendorId: u.vendor?.id ?? null,
         orderCount: u._count?.orders ?? 0,
       })),

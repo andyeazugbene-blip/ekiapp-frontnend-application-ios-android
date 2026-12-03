@@ -37,6 +37,7 @@ import { Order } from "../../types/order";
 import { VendorDrawer } from "../../components/vendor/Drawer";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
 import { useCurrencyStore } from "../../stores/currencyStore";
+import { pushTokenService } from "../../services/notificationService";
 import { formatDisplayMoney } from "../../utils/currency";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -205,6 +206,15 @@ export default function VendorDashboardScreen() {
   // `loading` already starts true, so the real first mount is unaffected.
   // onRefresh (pull-to-refresh) below always forces a real fetch regardless.
   useFocusRefresh(useCallback(() => load(true), [load]));
+
+  // Reminders reach the phone only when notifications are on and the phone is registered.
+  const [notificationsOff, setNotificationsOff] = useState(false);
+  useFocusRefresh(useCallback(() => {
+    pushTokenService.getPermissionStatus().then(({ status }) => {
+      const failed = pushTokenService.getLastOutcome();
+      setNotificationsOff(status === "denied" || status === "undetermined" || (status === "granted" && failed !== null && !failed.ok));
+    }).catch(() => setNotificationsOff(false));
+  }, []));
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -446,6 +456,11 @@ export default function VendorDashboardScreen() {
             </View>
           ) : (
             <>
+            {notificationsOff ? (
+              <View style={styles.alertsList}>
+                <AlertRow icon="notifications-off-outline" label="Turn on notifications for orders and reminders" count={0} onPress={() => navigate("/(vendor)/notification-permission")} />
+              </View>
+            ) : null}
             {/* ── Alerts — hide any urgent action with zero activity ──── */}
             {(alertOrderAction > 0 || alertLowStock > 0 || alertUnreadMessages > 0) && (
               <View style={styles.alertsList}>

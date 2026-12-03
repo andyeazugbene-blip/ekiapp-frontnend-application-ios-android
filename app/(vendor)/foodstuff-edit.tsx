@@ -36,11 +36,12 @@ function parseMoneyInput(value: string): number {
   return Number(normalized) || 0;
 }
 
-export default function FoodstuffEditScreen() {
+function FoodstuffEditScreenInner({ id }: { id?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const { selectedProduct, setSelectedProduct } = useInventoryStore();
+  const { selectedProduct: storedProduct, setSelectedProduct } = useInventoryStore();
+  // Only trust the stored product if it's the one this screen was opened for.
+  const selectedProduct = storedProduct && (!id || storedProduct.id === id) ? storedProduct : null;
 
   const [product, setProduct] = useState<Product | null>(selectedProduct);
   const [loading, setLoading] = useState(!selectedProduct);
@@ -694,3 +695,13 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
 });
+
+/**
+ * Vendor screens sit in a tab navigator, which keeps them mounted between
+ * visits. Keying on the product id gives each listing a fresh screen, so
+ * opening a second listing can't show, or save over, the first one.
+ */
+export default function FoodstuffEditScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  return <FoodstuffEditScreenInner key={id ?? "none"} id={id} />;
+}

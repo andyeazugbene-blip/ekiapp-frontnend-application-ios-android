@@ -123,6 +123,7 @@ export default function UserDetailPage() {
               <KeyValue items={[
                 { label: "Joined", value: formatDateTime(user.createdAt) },
                 { label: "Last active", value: user.lastActiveAt ? `${timeAgo(user.lastActiveAt)} (${formatDateTime(user.lastActiveAt)})` : "Not tracked yet" },
+                { label: "Phone notifications", value: pushLabel(user) },
                 { label: "Orders as buyer", value: String(user.orderCount ?? 0) },
                 { label: "Support", value: user.supportConversationId ? <TextLink href={`/support-messages/${user.supportConversationId}`}>Open conversation →</TextLink> : "No conversation started" },
                 { label: "Audit trail", value: <TextLink href={`/activity-logs?entityType=User&entityId=${user.id}`}>View all entries →</TextLink> },
@@ -216,3 +217,14 @@ export default function UserDetailPage() {
   );
 }
 
+function pushLabel(user: { pushDevices?: number; pushStatus?: string | null; pushStatusDetail?: string | null; pushStatusAt?: string | null }): string {
+  const devices = user.pushDevices ?? 0;
+  const when = user.pushStatusAt ? ` (${formatDateTime(user.pushStatusAt)})` : "";
+  if (devices > 0) return `On, ${devices} phone${devices > 1 ? "s" : ""} registered`;
+  switch (user.pushStatus) {
+    case "denied": return `Off: notifications not allowed on the phone${when}`;
+    case "undetermined": return `Off: the person hasn't answered the notifications prompt${when}`;
+    case "error": return `Off: the phone couldn't be registered${user.pushStatusDetail ? ` (${user.pushStatusDetail})` : ""}${when}`;
+    default: return "Off: no phone registered. The app may be out of date, or they haven't signed in on a phone";
+  }
+}
