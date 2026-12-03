@@ -58,6 +58,7 @@ export default function DeliveryTrackingScreen() {
     <SafeAreaView style={premiumStyles.page} edges={["top"]}>
       <PremiumHeader title="Shipment tracking" subtitle={`${allShipments.length} total shipments`} onBack={() => goBackOrReplace(router, "/(vendor)/orders" as any)} />
       <FlatList
+        removeClippedSubviews={false}
         data={shipments}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

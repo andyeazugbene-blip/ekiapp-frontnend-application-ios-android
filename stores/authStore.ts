@@ -91,8 +91,12 @@ async function clearAuthCache() {
   } catch {}
 }
 
+let signingOut = false;
+
 export const useAuthStore = create<AuthStore>((set, get) => {
   const persistState = () => {
+    // A write racing a sign-out would put the old account back in the cache.
+    if (signingOut) return;
     const state = get();
     void writeAuthCache({
       user: state.user,
@@ -298,16 +302,15 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     },
 
     logout: async () => {
-      set({ isLoading: true });
+      const pushToken = get().pushToken;
+      // Forget the login on this phone before anything else can rewrite it.
+      signingOut = true;
       try {
-        const pushToken = get().pushToken;
-        if (pushToken) {
-          pushTokenService.unregisterPushToken(pushToken).catch(() => {});
-        }
-        await authService.logout();
-      } finally {
+        await authService.logout(pushToken);
         clearLocalSession();
         await clearAuthCache();
+      } finally {
+        signingOut = false;
         set({
           user: null,
           token: null,

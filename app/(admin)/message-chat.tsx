@@ -133,6 +133,7 @@ export default function AdminMessageChatScreen() {
           </View>
         ) : (
           <FlatList
+            removeClippedSubviews={false}
             ref={listRef}
             data={messages}
             keyExtractor={(item) => item.id}
