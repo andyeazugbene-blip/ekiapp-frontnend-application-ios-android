@@ -126,6 +126,7 @@ export function CountrySelectField({
               </View>
             ) : (
               <FlatList
+                removeClippedSubviews={false}
                 data={filtered}
                 keyExtractor={(item) => item.code}
                 keyboardShouldPersistTaps="handled"

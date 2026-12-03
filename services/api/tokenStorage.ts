@@ -18,7 +18,8 @@ export const tokenStorage = {
   async getToken(): Promise<string | null> {
     if (!isNative) return memoryToken;
     try {
-      return await SecureStore.getItemAsync(TOKEN_KEY);
+      // An empty value is what a failed delete leaves behind (see clearTokens).
+      return (await SecureStore.getItemAsync(TOKEN_KEY)) || null;
     } catch {
       return null;
     }
@@ -49,9 +50,13 @@ export const tokenStorage = {
 
   async clearTokens(): Promise<void> {
     if (!isNative) { memoryToken = null; memoryRefreshToken = null; return; }
-    try {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
-      await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
-    } catch {}
+    for (const key of [TOKEN_KEY, REFRESH_TOKEN_KEY]) {
+      try {
+        await SecureStore.deleteItemAsync(key);
+      } catch {
+        // If the delete fails, blank the value so the old login can't be read back.
+        try { await SecureStore.setItemAsync(key, ""); } catch {}
+      }
+    }
   },
 };

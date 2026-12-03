@@ -143,19 +143,23 @@ export const authService = {
     );
   },
 
-  async logout() {
-    // Real server-side revocation (increments the user's tokenVersion, so
-    // this exact token — and any other outstanding one for this account —
-    // stops working immediately instead of just being discarded locally
-    // and remaining valid until it naturally expires). Best-effort: if the
-    // network call fails, the user must still be able to log out locally.
-    try {
-      await apiClient.post("/api/auth/logout");
-    } catch {
-      // Ignore — clearing local tokens below is what actually logs this
-      // device out; the server-side revocation is defense in depth.
-    }
+  /**
+   * Signs this phone out at once, then revokes the token on the server.
+   *
+   * Bug fix 2026-12-03: the phone used to wait for the server call (up to 15
+   * seconds on a slow connection) before forgetting the login. Closing the
+   * app during that wait kept the old login, so the app reopened signed in.
+   * The token is now forgotten first. The server call still revokes it, using
+   * the token captured here, and also removes this phone's push registration.
+   */
+  async logout(pushToken?: string | null) {
+    const token = await tokenStorage.getToken();
     await tokenStorage.clearTokens();
+    if (token) {
+      const auth = { skipAuth: true, timeout: 10000, headers: { Authorization: `Bearer ${token}` } };
+      if (pushToken) void apiClient.delete(`/api/push-tokens/${encodeURIComponent(pushToken)}`, auth).catch(() => {});
+      void apiClient.post("/api/auth/logout", undefined, auth).catch(() => {});
+    }
     return true;
   },
 

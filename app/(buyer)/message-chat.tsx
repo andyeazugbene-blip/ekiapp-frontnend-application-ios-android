@@ -183,6 +183,7 @@ export default function BuyerMessageChatScreen() {
           </View>
         ) : (
           <FlatList
+            removeClippedSubviews={false}
             ref={listRef}
             data={messages}
             keyExtractor={(item) => item.id}

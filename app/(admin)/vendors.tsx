@@ -381,6 +381,7 @@ export default function VendorsScreen() {
         <View style={styles.kpiSection}>
           <Text style={styles.kpiSectionTitle}>Overview</Text>
           <FlatList
+            removeClippedSubviews={false}
             data={kpiCards}
             renderItem={renderKpiCard}
             keyExtractor={(_, i) => `kpi-${i}`}
@@ -496,6 +497,7 @@ export default function VendorsScreen() {
         <View style={styles.loadingWrap}><ActivityIndicator color="#076B51" size="large" /></View>
       ) : (
         <FlatList
+          removeClippedSubviews={false}
           data={sortedVendors}
           renderItem={renderVendorCard}
           keyExtractor={(v) => v.id}

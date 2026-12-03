@@ -152,6 +152,7 @@ export default function AdminUsersScreen() {
 
       <View style={styles.tabsWrap}>
         <FlatList
+          removeClippedSubviews={false}
           data={ROLE_TABS}
           horizontal
           keyExtractor={(item) => item.id}
@@ -164,6 +165,7 @@ export default function AdminUsersScreen() {
           )}
         />
         <FlatList
+          removeClippedSubviews={false}
           data={STATUS_TABS}
           horizontal
           keyExtractor={(item) => item.id}
@@ -183,6 +185,7 @@ export default function AdminUsersScreen() {
         </View>
       ) : (
         <FlatList
+          removeClippedSubviews={false}
           data={filtered}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
