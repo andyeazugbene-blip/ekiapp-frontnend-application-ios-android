@@ -9,9 +9,13 @@ import { pushTokenService } from "../services/notificationService";
 import { AdminProfile, AuthCapabilities, BuyerProfile, LastDestination, LoginCredentials, RegisterPayload, UserRole, VendorProfile } from "../types/auth";
 import { useCartStore } from "./cartStore";
 import { useFavoritesStore } from "./favoritesStore";
+import { useInventoryStore } from "./inventoryStore";
+import { useMessageStore } from "./messageStore";
+import { useOnboardingStore } from "./onboardingStore";
 import { useOrderStore } from "./orderStore";
 import { useVendorOrderStore } from "./vendorOrderStore";
 import { useVendorStore } from "./vendorStore";
+import { usePublicStoreCartStore } from "./publicStoreCartStore";
 
 type AnyProfile = BuyerProfile | VendorProfile | AdminProfile;
 type AuthCache = {
@@ -60,7 +64,17 @@ const clearLocalSession = () => {
   useVendorOrderStore.setState({ selectedOrder: null, localOrders: [] });
   useVendorStore.setState({ vendors: [], selectedVendor: null, dashboardData: null, adminDashboard: null, isLoading: false, error: null });
   useFavoritesStore.getState().reset();
+  // Chats keep polling and hold the old account's conversations unless stopped here.
+  useMessageStore.getState().stopPolling();
+  useMessageStore.setState({ conversations: [], selectedConversation: null, messages: [], localMessages: {}, isLoading: false, isSending: false });
+  useInventoryStore.setState({ selectedProduct: null });
+  usePublicStoreCartStore.setState({ cartsBySlug: {} });
   setMonitoringUser(null);
+};
+
+/** Only on a deliberate sign-out: also forget the account's unfinished store setup on this phone. */
+const clearAccountDrafts = () => {
+  useOnboardingStore.getState().reset();
 };
 
 async function readAuthCache(): Promise<AuthCache | null> {
@@ -308,6 +322,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       try {
         await authService.logout(pushToken);
         clearLocalSession();
+        clearAccountDrafts();
         await clearAuthCache();
       } finally {
         signingOut = false;
@@ -315,6 +330,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
           user: null,
           token: null,
           pushToken: null,
+          lastDestination: null,
           isAuthenticated: false,
           isLoading: false,
           error: null,
