@@ -11,6 +11,7 @@ export default function NotificationPermissionScreen() {
   const [canAskAgain, setCanAskAgain] = useState(true);
   const [checking, setChecking] = useState(true);
   const [requesting, setRequesting] = useState(false);
+  const [registered, setRegistered] = useState<boolean | null>(null);
 
   const check = useCallback(async () => {
     setChecking(true);
@@ -18,6 +19,8 @@ export default function NotificationPermissionScreen() {
       const result = await pushTokenService.getPermissionStatus();
       setStatus(result.status);
       setCanAskAgain(result.canAskAgain);
+      // Permission alone isn't enough: the phone must also be registered with Eki.
+      if (result.status === "granted") setRegistered(Boolean(await pushTokenService.registerPushToken()));
     } finally {
       setChecking(false);
     }
@@ -31,6 +34,7 @@ export default function NotificationPermissionScreen() {
       const token = await pushTokenService.registerPushToken();
       await check();
       if (token) router.back();
+      else setRegistered(false);
     } finally {
       setRequesting(false);
     }
@@ -46,6 +50,13 @@ export default function NotificationPermissionScreen() {
 
           {checking ? (
             <ActivityIndicator color="#076B51" style={{ marginTop: 16 }} />
+          ) : status === "granted" && registered === false ? (
+            <>
+              <Text style={styles.title}>Notifications couldn't be connected</Text>
+              <Text style={styles.body}>Your phone allows Eki notifications, but this phone couldn't be registered to receive them. Check your internet connection and try again. If it keeps happening, contact support.</Text>
+              <PrimaryButton label="Try again" onPress={() => void handleAllow()} loading={requesting} style={{ marginTop: 20, width: "100%" }} />
+              <OutlineButton label="Not now" onPress={() => router.back()} disabled={requesting} style={{ marginTop: 10, width: "100%" }} />
+            </>
           ) : status === "granted" ? (
             <>
               <Text style={styles.title}>Notifications are on</Text>

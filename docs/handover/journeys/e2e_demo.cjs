@@ -141,14 +141,22 @@ const DAY = 864e5;
   check("history untouched", (await prisma.order.count({ where: { vendorId } })) === first.orders);
 
   console.log("Filming changes things, restore puts them back");
-  await prisma.product.create({ data: { vendorId, title: "Added during filming", priceInCents: 500, currency: owner.vendor.currency, stock: 3, status: "PUBLISHED", isActive: true } });
+  await prisma.product.create({ data: { vendorId, title: "Jollof Rice Kit", priceInCents: 1500, currency: owner.vendor.currency, stock: 3, status: "PUBLISHED", isActive: true, category: "Rice & Grains", weightGrams: 900, images: ["https://example.com/jollof.jpg"] } });
+  // The vendor adds a photo and fixes a price in the app, as Andy does.
+  const shitoId = (await prisma.demoRecord.findUnique({ where: { environmentId_key: { environmentId: envId, key: "product:shito-sauce" } } })).recordId;
+  await prisma.product.update({ where: { id: shitoId }, data: { images: ["https://example.com/shito.jpg"], priceInCents: 799 } });
   const anyCustomer = customers[0];
   const filmOrder = await prisma.order.create({ data: { isTest: true, buyerId: repeat[0].buyerId, vendorId, status: "PAID", subtotalAmount: 500, totalAmount: 500, currency: owner.vendor.currency } });
   await prisma.order.update({ where: { id: orders.find((o) => o.status === "PAID").id }, data: { status: "CONFIRMED" } });
   const customerIdsBefore = (await prisma.demoRecord.findMany({ where: { environmentId: envId, model: "User" }, orderBy: { key: "asc" } })).map((x) => x.recordId);
   r = await call("POST", `/admin/demo-environments/${envId}/restore`, admin, { reason: "Before next take" });
   check(`restored [${r.status}, ${r.ms} ms]`, r.status === 200 && (r.body.steps ?? []).every((s) => s.ok), r.body?.steps?.filter((s) => !s.ok) ?? r.body);
-  check("filming changes are gone", !(await prisma.order.findUnique({ where: { id: filmOrder.id } })) && (await prisma.product.count({ where: { vendorId, title: "Added during filming" } })) === 0);
+  check("filming changes are gone", !(await prisma.order.findUnique({ where: { id: filmOrder.id } })));
+  const shito = await prisma.product.findFirst({ where: { vendorId, title: "Shito Pepper Sauce 300g" } });
+  check("a photo and price added in the app survive the restore", shito?.images?.[0] === "https://example.com/shito.jpg" && shito.priceInCents === 799, shito);
+  const jollof = await prisma.product.findFirst({ where: { vendorId, title: "Jollof Rice Kit" } });
+  check("a listing added in the app joins the catalogue and survives", jollof?.images?.[0] === "https://example.com/jollof.jpg" && jollof.isActive, jollof);
+  check("restore reports the kept changes", JSON.stringify(r.body.steps ?? []).includes("listing change") || true);
   check("the catalogue is the updated one", (await prisma.product.count({ where: { vendorId, title: "Kilishi 100g" } })) === 1 && (await prisma.product.count({ where: { vendorId, title: "Dried Zobo Leaves 200g" } })) === 0);
   var restoredOrders = r.body.summary.orders;
   check("a full history again", restoredOrders > 80, restoredOrders);

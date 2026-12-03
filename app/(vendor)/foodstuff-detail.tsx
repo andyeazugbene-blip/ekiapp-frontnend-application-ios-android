@@ -31,10 +31,11 @@ const STATUS_LABEL: Record<ProductStatus, string> = {
 
 const HEADER_COLLAPSE_DISTANCE = 120;
 
-export default function FoodstuffDetailScreen() {
+function FoodstuffDetailScreenInner({ id }: { id?: string }) {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  const { selectedProduct, setSelectedProduct } = useInventoryStore();
+  const { selectedProduct: storedProduct, setSelectedProduct } = useInventoryStore();
+  // Only trust the stored product if it's the one this screen was opened for.
+  const selectedProduct = storedProduct && (!id || storedProduct.id === id) ? storedProduct : null;
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const [product, setProduct] = useState<Product | null>(selectedProduct);
@@ -49,7 +50,7 @@ export default function FoodstuffDetailScreen() {
     let cancelled = false;
     (async () => {
       try {
-        const nextProduct = await productService.getById(id);
+        const nextProduct = await productService.getMyProductById(id);
         if (cancelled) return;
         setProduct(nextProduct);
         setSelectedProduct(nextProduct);
@@ -63,6 +64,11 @@ export default function FoodstuffDetailScreen() {
       cancelled = true;
     };
   }, [id, selectedProduct, setSelectedProduct]);
+
+  // After an edit, show the saved version, including a new photo.
+  useEffect(() => {
+    if (selectedProduct && selectedProduct.id === product?.id && selectedProduct !== product) setProduct(selectedProduct);
+  }, [selectedProduct, product]);
 
   // "Published" toggle is only meaningful between PUBLISHED and PAUSED —
   // those are the two states a vendor can switch between themselves. A
@@ -429,3 +435,13 @@ const styles = StyleSheet.create({
   deleteButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
   disabled: { opacity: 0.6 },
 });
+
+/**
+ * Vendor screens sit in a tab navigator, which keeps them mounted between
+ * visits. Keying on the product id gives each listing a fresh screen, so
+ * opening a second listing can't show, or save over, the first one.
+ */
+export default function FoodstuffDetailScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  return <FoodstuffDetailScreenInner key={id ?? "none"} id={id} />;
+}

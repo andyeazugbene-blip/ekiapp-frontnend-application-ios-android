@@ -76,7 +76,33 @@ export const notificationService = {
 
 export type PushPermissionStatus = "granted" | "denied" | "undetermined" | "unsupported";
 
+/** Why the last registration attempt on this phone didn't produce a token, if it didn't. */
+export type PushRegistrationOutcome = { ok: true } | { ok: false; reason: "denied" | "error"; detail?: string };
+let lastOutcome: PushRegistrationOutcome | null = null;
+
+/**
+ * Tells the backend why this phone isn't registered, so support can see it
+ * on the user's admin page. Never throws: registration must not break the app.
+ */
+async function reportPushStatus(status: "denied" | "undetermined" | "error", detail: string | undefined, authToken?: string) {
+  try {
+    const savedToken = authToken ?? await tokenStorage.getToken();
+    if (!savedToken) return;
+    await fetch(`${API_BASE_URL}/api/push-tokens/status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${savedToken}` },
+      body: JSON.stringify({ status, detail: detail ? `${Platform.OS}: ${detail}` : Platform.OS }),
+    });
+  } catch {
+    // Reporting is best effort.
+  }
+}
+
 export const pushTokenService = {
+  getLastOutcome(): PushRegistrationOutcome | null {
+    return lastOutcome;
+  },
+
   /** Read-only status check — never triggers the native OS prompt. Used by the branded lead-in screen (spec §16) to decide what to show before asking. */
   async getPermissionStatus(): Promise<{ status: PushPermissionStatus; canAskAgain: boolean }> {
     if (!Device.isDevice || isExpoGo) return { status: "unsupported", canAskAgain: false };
@@ -98,7 +124,11 @@ export const pushTokenService = {
       finalStatus = requestedPermissions.status;
     }
 
-    if (finalStatus !== "granted") return null;
+    if (finalStatus !== "granted") {
+      lastOutcome = { ok: false, reason: "denied" };
+      void reportPushStatus(finalStatus === "undetermined" ? "undetermined" : "denied", undefined, authToken);
+      return null;
+    }
 
     // Must match app.json's extra.eas.projectId — a wrong/mismatched id
     // silently mints a token for the wrong Expo project, so pushes are
@@ -106,6 +136,8 @@ export const pushTokenService = {
     const projectId = Constants.expoConfig?.extra?.eas?.projectId;
     if (!projectId) {
       console.warn("[PushToken] no EAS projectId in app config — skipping push token registration");
+      lastOutcome = { ok: false, reason: "error", detail: "no_project_id" };
+      void reportPushStatus("error", "no_project_id", authToken);
       return null;
     }
 
@@ -128,7 +160,10 @@ export const pushTokenService = {
         );
       }
     } catch (err) {
-      console.warn("[PushToken] getExpoPushTokenAsync failed", err instanceof Error ? err.message : err);
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn("[PushToken] getExpoPushTokenAsync failed", message);
+      lastOutcome = { ok: false, reason: "error", detail: message };
+      void reportPushStatus("error", `token: ${message}`, authToken);
       return null;
     }
 
@@ -142,11 +177,20 @@ export const pushTokenService = {
         },
         body: JSON.stringify({ token: pushToken, platform: Platform.OS }),
       });
-      if (!res.ok) console.warn("[PushToken] register failed", res.status);
+      if (!res.ok) {
+        console.warn("[PushToken] register failed", res.status);
+        lastOutcome = { ok: false, reason: "error", detail: `save_failed_${res.status}` };
+        void reportPushStatus("error", `save_failed_${res.status}`, savedToken ?? undefined);
+        return null;
+      }
     } catch (err) {
-      console.warn("[PushToken] register request failed", err instanceof Error ? err.message : err);
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn("[PushToken] register request failed", message);
+      lastOutcome = { ok: false, reason: "error", detail: message };
+      return null;
     }
 
+    lastOutcome = { ok: true };
     return pushToken;
   },
 
