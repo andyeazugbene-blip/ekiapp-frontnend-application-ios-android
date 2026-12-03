@@ -108,6 +108,7 @@ export default function BuyerHomeScreen() {
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
   const ensureCurrency = useCurrencyStore((s) => s.ensureCurrency);
   const user = useAuthStore((s) => s.user);
+  const isSignedIn = useAuthStore((s) => s.isAuthenticated) && !!user;
   const deliveryCountry = user && "country" in user ? user.country : undefined;
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -272,7 +273,7 @@ export default function BuyerHomeScreen() {
     setActiveDealIndex(Math.max(0, Math.min(nextIndex, hotDeals.length - 1)));
   };
 
-  const avatarInitial = (user?.name ?? "E").trim().charAt(0).toUpperCase();
+  const avatarInitial = (user?.name?.trim() || user?.email || "?").charAt(0).toUpperCase();
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -293,17 +294,30 @@ export default function BuyerHomeScreen() {
               </View>
 
               <View style={styles.headerActions}>
-                <TouchableOpacity
-                  onPress={() => router.push("/(buyer)/profile" as any)}
-                  activeOpacity={0.86}
-                  style={styles.avatarButton}
-                >
-                  {user?.avatar ? (
-                    <RemoteImage uri={user.avatar} style={styles.avatarImage} borderRadius={20} fallbackIcon="person" />
-                  ) : (
-                    <Text style={styles.avatarInitial}>{avatarInitial}</Text>
-                  )}
-                </TouchableOpacity>
+                {isSignedIn ? (
+                  <TouchableOpacity
+                    onPress={() => router.push("/(buyer)/profile" as any)}
+                    activeOpacity={0.86}
+                    style={styles.avatarButton}
+                    accessibilityLabel="Your profile"
+                  >
+                    {user?.avatar ? (
+                      <RemoteImage uri={user.avatar} style={styles.avatarImage} borderRadius={20} fallbackIcon="person" />
+                    ) : (
+                      <Text style={styles.avatarInitial}>{avatarInitial}</Text>
+                    )}
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: "/(buyer)" } } as any)}
+                    activeOpacity={0.86}
+                    style={styles.signInButton}
+                    accessibilityLabel="Sign in"
+                  >
+                    <Ionicons name="person-circle-outline" size={18} color="#076B51" />
+                    <Text style={styles.signInText}>Sign in</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
 
@@ -655,6 +669,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+  },
+  signInButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+  },
+  signInText: {
+    fontSize: 13,
+    fontFamily: "Manrope-Bold",
+    color: "#076B51",
   },
   avatarInitial: {
     fontSize: 14,

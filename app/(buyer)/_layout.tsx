@@ -29,6 +29,7 @@ export default function BuyerLayout() {
   const isInitializing = useAuthStore((s) => s.isInitializing);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const role = useAuthStore((s) => s.user?.role);
+  const accountId = useAuthStore((s) => s.user?.id) ?? "guest";
   const segments = useSegments() as string[];
   const screen = segments[1] ?? "index";
 
@@ -50,6 +51,8 @@ export default function BuyerLayout() {
   return (
     <EdgeSwipeBack tabScreens={BUYER_TAB_SCREENS}>
     <Tabs
+      // A different account (or signing out) starts every tab fresh, so no screen keeps the last person's data.
+      key={accountId}
       backBehavior="history"
       screenOptions={{
         headerShown: false,
