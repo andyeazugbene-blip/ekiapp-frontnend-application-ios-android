@@ -12,6 +12,7 @@ import {
   type DemoActionResult,
   type DemoCatalogue,
   type DemoEnvironmentRow,
+  type DemoReminderResult,
 } from "@/lib/services/demo-environments.api";
 
 const ACTION_LABEL: Record<string, string> = {
@@ -43,6 +44,69 @@ function Figures({ row }: { row: DemoEnvironmentRow }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+const REMINDER_LABEL: Record<string, string> = { CART_RECOVERY: "Abandoned cart", REORDER_REMINDER: "Reorder" };
+
+const CHANNEL_LABEL: Record<string, string> = { in_app: "In-app", push: "Push", email: "Email", sms: "SMS", whatsapp: "WhatsApp" };
+
+// Each run stores one entry per channel: { channel, status, statusDetail }.
+function channelSummary(channels: unknown): string {
+  if (!Array.isArray(channels) || channels.length === 0) return "—";
+  return channels
+    .map((entry) => {
+      const { channel, status, statusDetail } = (entry ?? {}) as { channel?: string; status?: string; statusDetail?: string | null };
+      const name = CHANNEL_LABEL[channel ?? ""] ?? channel ?? "channel";
+      const state = String(status ?? "done").toLowerCase();
+      return statusDetail ? `${name} ${state} (${statusDetail.replace(/_/g, " ")})` : `${name} ${state}`;
+    })
+    .join(", ");
+}
+
+function ReminderResults({ result, onClose }: { result: DemoReminderResult; onClose: () => void }) {
+  const tally = new Map<string, number>();
+  for (const run of result.runs) {
+    const key = `${REMINDER_LABEL[run.type] ?? run.type}: ${run.status.toLowerCase()}${run.reason ? ` (${run.reason.replace(/_/g, " ")})` : ""}`;
+    tally.set(key, (tally.get(key) ?? 0) + 1);
+  }
+  const shown = result.runs.slice(0, 60);
+  return (
+    <Card className="space-y-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-black">Reminders just run</h3>
+        <Button variant="ghost" onClick={onClose}>Close</Button>
+      </div>
+      {result.runs.length === 0 ? (
+        <p className="text-sm text-slate-600">Nothing was due: no demo customer has an open cart or a delivered order to reorder, or they were already reminded.</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {[...tally.entries()].map(([label, count]) => <Badge key={label} tone={label.includes("sent") && !label.includes("(") ? "green" : "gray"}>{count} · {label}</Badge>)}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-slate-500">
+                <tr><th className="py-2 pr-4">Reminder</th><th className="py-2 pr-4">Customer</th><th className="py-2 pr-4">Result</th><th className="py-2 pr-4">Why not sent</th><th className="py-2">Channels</th></tr>
+              </thead>
+              <tbody>
+                {shown.map((run) => (
+                  <tr key={run.id} className="border-t border-slate-100">
+                    <td className="py-2 pr-4">{REMINDER_LABEL[run.type] ?? run.type}</td>
+                    <td className="py-2 pr-4">{run.recipientName ?? "—"}</td>
+                    <td className="py-2 pr-4 font-bold">{run.status.toLowerCase()}</td>
+                    <td className="py-2 pr-4">{run.reason ? run.reason.replace(/_/g, " ") : "—"}</td>
+                    <td className="py-2 text-xs text-slate-600">{channelSummary(run.channels)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {result.runs.length > shown.length ? <p className="text-xs text-slate-500">And {result.runs.length - shown.length} more.</p> : null}
+        </>
+      )}
+      <p className="text-xs text-slate-500">Only the wait before a reminder is skipped. Marketing consent, one-reminder-per-cart and delivery work as they do for real customers, and only this demo&apos;s customers can be reached.</p>
+    </Card>
   );
 }
 
@@ -138,6 +202,7 @@ export default function DemoEnvironmentsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const [reminders, setReminders] = useState<{ id: string; result: DemoReminderResult } | null>(null);
   const [form, setForm] = useState({ email: "", password: "", storeName: "", ownerUserId: "" });
   const c = useConfirm();
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -177,6 +242,21 @@ export default function DemoEnvironmentsPage() {
       : `${verb}: ${result.summary.orders} orders from ${result.summary.buyers} customers.`);
     void load();
   };
+
+  const sendReminders = (row: DemoEnvironmentRow) => c.ask(
+    {
+      tone: "primary",
+      title: "Send reminders now?",
+      description: "Runs the abandoned-cart and reorder reminders for this demo's customers straight away, instead of waiting hours. Customers who haven't agreed to marketing are skipped, and nobody gets the same reminder twice. Only demo customers can be reached.",
+      confirmLabel: "Send reminders",
+    },
+    async (reason) => {
+      const result = await demoEnvironmentsAPI.sendReminders(row.id, reason);
+      setReminders({ id: row.id, result });
+      const sent = result.runs.filter((run) => run.status === "SENT").length;
+      setNotice(`Reminders run for ${row.name}: ${sent} sent, ${result.runs.length - sent} not sent.`);
+    },
+  );
 
   const act = (row: DemoEnvironmentRow, action: "populate" | "restore" | "reset") => {
     const copy = {
@@ -257,6 +337,7 @@ export default function DemoEnvironmentsPage() {
                     <>
                       <Button onClick={() => act(row, "populate")}>Populate</Button>
                       <Button variant="secondary" onClick={() => act(row, "restore")}>Restore</Button>
+                      <Button variant="secondary" onClick={() => sendReminders(row)}>Send reminders now</Button>
                       <Button variant="ghost" onClick={() => setEditing(editing === row.id ? null : row.id)}>Catalogue</Button>
                       <Button variant="ghost" onClick={() => setPassword(row)}>Set login password</Button>
                       <Button
@@ -274,6 +355,7 @@ export default function DemoEnvironmentsPage() {
                 </div>
               </div>
               <Figures row={row} />
+              {reminders?.id === row.id ? <ReminderResults result={reminders.result} onClose={() => setReminders(null)} /> : null}
               {editing === row.id ? (
                 <CatalogueEditor row={row} onClose={() => setEditing(null)} onSaved={(result) => { setEditing(null); report("Catalogue applied", result); }} />
               ) : null}

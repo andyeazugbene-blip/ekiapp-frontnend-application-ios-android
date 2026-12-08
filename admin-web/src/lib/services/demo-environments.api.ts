@@ -53,6 +53,24 @@ export interface DemoEnvironmentRow {
 
 export interface DemoActionResult { steps: DemoStep[]; summary: DemoSummary }
 
+export type DemoReminderType = "CART_RECOVERY" | "REORDER_REMINDER";
+
+/** One reminder the real automation engine handled for a demo customer. */
+export interface DemoReminderRun {
+  id: string;
+  type: DemoReminderType;
+  status: string;
+  recipientName: string | null;
+  /** Why it wasn't sent, e.g. no_marketing_consent. */
+  reason: string | null;
+  channels: unknown;
+}
+
+export interface DemoReminderResult {
+  scheduled: Partial<Record<DemoReminderType, number>>;
+  runs: DemoReminderRun[];
+}
+
 export const demoEnvironmentsAPI = {
   async list(): Promise<DemoEnvironmentRow[]> {
     return (await apiClient.get<{ items: DemoEnvironmentRow[] }>("/admin/demo-environments")).items;
@@ -68,6 +86,12 @@ export const demoEnvironmentsAPI = {
   },
   async run(id: string, action: "populate" | "restore" | "reset", reason: string): Promise<DemoActionResult> {
     return apiClient.post(`/admin/demo-environments/${id}/${action}`, { reason });
+  },
+  /** Runs the abandoned-cart and reorder reminders for this demo's customers
+   * now, without the usual wait. Consent, duplicates and delivery work as
+   * they do for real customers; only demo customers can be reached. */
+  async sendReminders(id: string, reason: string, types?: DemoReminderType[]): Promise<DemoReminderResult> {
+    return apiClient.post(`/admin/demo-environments/${id}/reminders`, { reason, ...(types ? { types } : {}) });
   },
   async setPassword(id: string, password: string, reason: string) {
     return apiClient.post<{ ok: true }>(`/admin/demo-environments/${id}/password`, { password, reason });

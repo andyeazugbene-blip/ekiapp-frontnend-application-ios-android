@@ -1,0 +1,357 @@
+{
+  "ranAt": "2026-12-08T11:36:16.421Z",
+  "pass": 70,
+  "fail": 0,
+  "results": [
+    {
+      "area": "Setup",
+      "name": "demo environment created [201]",
+      "ok": true
+    },
+    {
+      "area": "Setup",
+      "name": "demo environment populated [200]",
+      "ok": true
+    },
+    {
+      "area": "Setup",
+      "name": "demo buyer created through Admin [201]",
+      "ok": true
+    },
+    {
+      "area": "Setup",
+      "name": "demo buyer opts in to marketing [200]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments",
+      "name": "demo buyer pays with demo credit, no card or Stripe call [201]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments",
+      "name": "WELCOME10 typed in lower case, shared with other stores, still applies to this store",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments",
+      "name": "demo order is paid, marked demo, with no Stripe id",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments",
+      "name": "a code works once per buyer [400]",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "vendor creates the bundle [201]",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "its code only covers the three bundle products",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "buyers see it in Deals, with name, items and prices",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "signed-out visitors see it too",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "demo accounts don't see a real store's bundle",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "only part of the bundle in the cart is refused [400]",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "the full bundle takes £6 off [200]",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "checkout with the bundle code creates a test PaymentIntent [201]",
+      "ok": true
+    },
+    {
+      "area": "2. Egusi Soup Bundle",
+      "name": "the bundle discount is in the charge",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "Stripe test mode accepts the test card [succeeded]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "Stripe sends payment_intent.succeeded",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "a forged signature is refused [400]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "nothing is marked paid before Stripe's event arrives",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "webhook accepted [200]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "order is paid after the real event",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "the bundle redemption is recorded once",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "the same event delivered twice changes nothing [200]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "Egusi bundle still listed after a sale",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "vendor switches the bundle off [200]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "a switched-off bundle leaves Deals",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "and its code stops working [400]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "Stripe declines the decline test card [card_declined]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "Stripe sends payment_intent.payment_failed",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "failure webhook accepted [200]",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "a declined order is never marked paid",
+      "ok": true
+    },
+    {
+      "area": "1. Test payments (card)",
+      "name": "payment is recorded as failed",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "live sale created with a +01:00 time [201]",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "start time stored as the same instant",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "only the running sale is shown (not scheduled, not ended)",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "it carries its end time for the countdown",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "it names the product",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "two bags get £3 each off [200]",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "code refused for other products [400]",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "sold-out product leaves Deals",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "switched-off sale leaves Deals",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "a scheduled sale appears once its start passes",
+      "ok": true
+    },
+    {
+      "area": "5. Yellow Garri flash sale",
+      "name": "demo accounts don't see a real store's flash sale",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "Cow Meat Share demo campaign exists",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "buyer sees it live with real counts [200]",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "listed for demo buyers",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "not listed for real buyers",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "joining without a pledge doesn't add a participant",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "more than 4 shares per buyer is refused [409]",
+      "ok": true
+    },
+    {
+      "area": "4. Community Buy",
+      "name": "no campaign is above its maximum",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "only admins can trigger it [403]",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "a reason is required [400]",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "send reminders now [200]",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "our demo buyer's abandoned cart gets a reminder",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "reorder reminders go out too",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "buyers without marketing consent are skipped, with the reason",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "each customer gets at most one reorder reminder per store",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "the reminder is in the buyer's notifications",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "running it again doesn't send the same reminder twice",
+      "ok": true
+    },
+    {
+      "area": "3. Abandoned cart and reorder reminders",
+      "name": "no real buyer was sent anything",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "audience counts every inactive buyer, same as Insights [200]",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "eligible + excluded adds up to the segment",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "buyers without consent are excluded and counted",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "offer sent [200]",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "sent + already sent + failed = eligible",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "the send is audited with the full breakdown",
+      "ok": true
+    },
+    {
+      "area": "6. Inactive customers and offer audience",
+      "name": "an unknown audience is refused [400]",
+      "ok": true
+    },
+    {
+      "area": "Real data",
+      "name": "no real orders or users changed",
+      "ok": true
+    }
+  ]
+}

@@ -20,7 +20,8 @@ import { productService } from "../../services/productService";
 import { rewardService, type Reward } from "../../services/rewardService";
 import { giftCardService, type GiftCard } from "../../services/giftCardService";
 import { campaignService, campaignColors, type Campaign } from "../../services/campaignService";
-import { marketingService } from "../../services/marketingService";
+import { marketingService, type PublicDeals } from "../../services/marketingService";
+import { formatMoney } from "../../utils/currency";
 import { communityBuyService } from "../../services/communityBuyService";
 import { FloatingCard } from "../../components/shared/PremiumBlocks";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
@@ -121,7 +122,7 @@ export default function BuyerHomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeDealIndex, setActiveDealIndex] = useState(0);
-  const [vendorDealsCount, setVendorDealsCount] = useState(0);
+  const [vendorDeals, setVendorDeals] = useState<PublicDeals>({ bundles: [], flashSales: [] });
   const [communityBuyEnabled, setCommunityBuyEnabled] = useState(false);
 
   const loadCommunityBuy = useCallback(async () => {
@@ -165,13 +166,13 @@ export default function BuyerHomeScreen() {
         vendorService.getAllVendors({ search: "", status: "active" }).catch(() => [] as VendorSummary[]),
         rewardService.getActiveRewards().catch(() => [] as Reward[]),
         giftCardService.getActive().catch(() => [] as GiftCard[]),
-        marketingService.getPublicDeals().catch(() => ({ bundles: [], flashSales: [] })),
+        marketingService.getPublicDeals().catch((): PublicDeals => ({ bundles: [], flashSales: [] })),
       ]);
       setProducts((prods ?? []).filter(Boolean));
       setVendors(rankVendors(vendorList ?? [], prods ?? []).slice(0, 6));
       setRewards(activeRewards ?? []);
       setGiftCards(activeGiftCards ?? []);
-      setVendorDealsCount((publicDeals?.bundles?.length ?? 0) + (publicDeals?.flashSales?.length ?? 0));
+      setVendorDeals(publicDeals);
     } finally {
       setLoading(false);
     }
@@ -233,9 +234,45 @@ export default function BuyerHomeScreen() {
     [campaigns],
   );
 
+  // Vendors' own flash sales and bundles, running now. Before 2026-12-08
+  // Home fetched these and only kept a count it never showed, and the Deals
+  // screen had no way in, so a published bundle was invisible to buyers.
+  const vendorDealCards = useMemo<HomeDeal[]>(() => {
+    const openDeals = () => router.push("/(buyer)/deals" as any);
+    const minor = (amount: number, currency?: string) => formatMoney(amount / 100, currency);
+    const flash = vendorDeals.flashSales.slice(0, 4).map<HomeDeal>((sale) => ({
+      id: `flash-${sale.id}`,
+      colors: ["#E14B4B", "#B3211F"] as const,
+      badge: "Flash sale",
+      title: sale.productTitle ?? `${sale.type === "PERCENTAGE" ? `${sale.value}%` : minor(sale.value, sale.currency)} off`,
+      highlight: sale.salePriceMinor !== undefined && sale.regularPriceMinor !== undefined
+        ? `${minor(sale.salePriceMinor, sale.currency)} (was ${minor(sale.regularPriceMinor, sale.currency)})`
+        : sale.storeName,
+      body: sale.storeName,
+      cta: "View deal",
+      icon: "flash",
+      onPress: openDeals,
+    }));
+    const bundles = vendorDeals.bundles.slice(0, 4).map<HomeDeal>((bundle) => ({
+      id: `bundle-${bundle.id}`,
+      colors: ["#076B51", "#0B8A5F"] as const,
+      badge: "Bundle",
+      title: bundle.name ?? `${bundle.type === "PERCENTAGE" ? `${bundle.value}%` : minor(bundle.value, bundle.currency)} off`,
+      highlight: bundle.bundlePriceMinor !== undefined && bundle.regularPriceMinor !== undefined
+        ? `${minor(bundle.bundlePriceMinor, bundle.currency)} (was ${minor(bundle.regularPriceMinor, bundle.currency)})`
+        : bundle.storeName,
+      body: bundle.items?.length ? bundle.items.map((item) => item.title).join(" · ") : bundle.storeName,
+      cta: "View bundle",
+      icon: "cube-outline",
+      onPress: openDeals,
+    }));
+    return [...flash, ...bundles];
+  }, [vendorDeals, router]);
+  const vendorDealsCount = vendorDeals.bundles.length + vendorDeals.flashSales.length;
+
   const hotDeals = useMemo<HomeDeal[]>(
-    () =>
-      hotDealCampaigns.map((campaign) => ({
+    () => [...vendorDealCards, ...
+      hotDealCampaigns.map<HomeDeal>((campaign) => ({
         id: `hot-deal-${campaign.id}`,
         colors: campaignColors(campaign) as unknown as readonly [string, string],
         badge: "Limited Time",
@@ -247,8 +284,8 @@ export default function BuyerHomeScreen() {
         onPress: () => {
           router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any);
         },
-      })),
-    [hotDealCampaigns, router],
+      }))],
+    [vendorDealCards, hotDealCampaigns, router],
   );
 
   const openSearch = (value = "") => {
@@ -334,6 +371,11 @@ export default function BuyerHomeScreen() {
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitleInline}>Hot Deals</Text>
+            {vendorDealsCount > 0 ? (
+              <TouchableOpacity onPress={() => router.push("/(buyer)/deals" as any)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`See all ${vendorDealsCount} deals`}>
+                <Text style={styles.viewAllText}>See all deals</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
 
           {/* Hot Deals */}
