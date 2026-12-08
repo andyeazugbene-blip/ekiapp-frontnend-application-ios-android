@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { buyerService, type VendorBuyerSummary } from "../../services/buyerService";
-import { marketingService, type OfferAudience } from "../../services/marketingService";
+import { marketingService, OFFER_EXCLUSION_LABELS, type OfferAudience, type OfferAudienceBreakdown, type OfferExclusionReason } from "../../services/marketingService";
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -19,13 +19,20 @@ const AUDIENCES: { id: OfferAudience; label: string; helper: string }[] = [
   { id: "specific_buyer", label: "Specific buyer", helper: "Send to one selected buyer only." },
 ];
 
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+function exclusionText(excluded: OfferAudienceBreakdown["excluded"]): string {
+  return (Object.entries(excluded) as [OfferExclusionReason, number][])
+    .filter(([, count]) => count > 0)
+    .map(([reason, count]) => `${count} ${OFFER_EXCLUSION_LABELS[reason] ?? reason}`)
+    .join(", ");
+}
 
 export default function SendOfferScreen() {
   const router = useRouter();
-  const { buyerId: paramBuyerId } = useLocalSearchParams<{ buyerId?: string }>();
+  const { buyerId: paramBuyerId, audience: paramAudience } = useLocalSearchParams<{ buyerId?: string; audience?: string }>();
+  // Screens that point at a group (e.g. "Inactive 30d" on Insights) open the offer aimed at that group.
+  const initialAudience = AUDIENCES.find((option) => option.id === paramAudience)?.id;
 
-  const [audience, setAudience] = useState<OfferAudience>(paramBuyerId ? "specific_buyer" : "all_buyers");
+  const [audience, setAudience] = useState<OfferAudience>(paramBuyerId ? "specific_buyer" : initialAudience ?? "all_buyers");
   const [buyers, setBuyers] = useState<VendorBuyerSummary[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingBuyers, setLoadingBuyers] = useState(true);
@@ -36,6 +43,10 @@ export default function SendOfferScreen() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Shown on the screen rather than in an Alert, which does nothing in the web build.
+  const [sentSummary, setSentSummary] = useState<string[] | null>(null);
+  const [preview, setPreview] = useState<OfferAudienceBreakdown | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const loadBuyers = useCallback(() => {
     setLoadingBuyers(true);
@@ -75,25 +86,25 @@ export default function SendOfferScreen() {
     [audience],
   );
 
-  const estimatedRecipients = useMemo(() => {
-    if (audience === "all_buyers") return buyers.length;
-    if (audience === "last_30_days") {
-      const cutoff = Date.now() - THIRTY_DAYS_MS;
-      return buyers.filter((buyer) => buyer.lastOrderAt && Date.parse(buyer.lastOrderAt) >= cutoff).length;
-    }
-    if (audience === "repeat_buyers") return buyers.filter((buyer) => buyer.totalOrders >= 2).length;
-    if (audience === "inactive_buyers") {
-      const cutoff = Date.now() - THIRTY_DAYS_MS;
-      return buyers.filter((buyer) => !buyer.lastOrderAt || Date.parse(buyer.lastOrderAt) < cutoff).length;
-    }
-    if (audience === "first_time_buyers") return buyers.filter((buyer) => buyer.totalOrders === 1).length;
-    if (audience === "top_customers") {
-      const activeBuyerCount = buyers.filter((buyer) => buyer.totalSpent > 0 || buyer.totalOrders > 0).length;
-      return Math.max(0, Math.min(25, Math.ceil(activeBuyerCount * 0.2)));
-    }
-    if (audience === "specific_buyer") return selectedBuyerId ? 1 : 0;
-    return null;
-  }, [audience, buyers, selectedBuyerId]);
+  // Who the offer will reach, from the server: every buyer in the store,
+  // the same 30-day rule as Buyer Insights, minus anyone who can't be sent
+  // marketing (with the reason).
+  useEffect(() => {
+    if (audience === "specific_buyer" && !selectedBuyerId) { setPreview(null); return; }
+    if (audience === "bought_specific_product" && !selectedProductId) { setPreview(null); return; }
+    let cancelled = false;
+    setPreviewLoading(true);
+    marketingService
+      .previewOfferAudience({
+        audience,
+        buyerId: audience === "specific_buyer" ? selectedBuyerId : undefined,
+        productId: audience === "bought_specific_product" ? selectedProductId : undefined,
+      })
+      .then((result) => { if (!cancelled) setPreview(result); })
+      .catch(() => { if (!cancelled) setPreview(null); })
+      .finally(() => { if (!cancelled) setPreviewLoading(false); });
+    return () => { cancelled = true; };
+  }, [audience, selectedBuyerId, selectedProductId]);
 
   const handleSend = async () => {
     setError("");
@@ -118,7 +129,16 @@ export default function SendOfferScreen() {
         productId: audience === "bought_specific_product" ? selectedProductId : undefined,
         message: message.trim(),
       });
-      const { sent = 0, alreadySent = 0, failed = 0 } = offer.delivery ?? {};
+      const { sent = 0, alreadySent = 0, failed = 0, segmentTotal = 0, eligible = 0, excluded = {} } = offer.delivery ?? {};
+      const leftOut = exclusionText(excluded);
+      if (eligible === 0) {
+        setError(
+          segmentTotal === 0
+            ? "No buyers match this audience yet."
+            : `None of the ${segmentTotal} matching buyers can receive offers${leftOut ? ` (${leftOut})` : ""}.`,
+        );
+        return;
+      }
       if (sent === 0 && alreadySent === 0) {
         setError("This offer couldn't be delivered. Please try again.");
         return;
@@ -128,11 +148,12 @@ export default function SendOfferScreen() {
         setError(`Sent to ${sent + alreadySent} of ${sent + alreadySent + failed} buyers. Tap send again to retry the rest.`);
         return;
       }
-      Alert.alert(
-        "Offer sent",
-        sent > 0 ? `Sent to ${sent} buyer${sent === 1 ? "" : "s"}.` : "These buyers already received this offer today.",
-        [{ text: "OK", onPress: () => goBackOrReplace(router, "/(vendor)/buyers" as any) }],
-      );
+      setSentSummary([
+        `${segmentTotal} buyer${segmentTotal === 1 ? "" : "s"} matched, ${eligible} could receive it.`,
+        sent > 0 ? `Sent to ${sent}.` : "",
+        alreadySent > 0 ? `${alreadySent} already had it today.` : "",
+        leftOut ? `Not sent: ${leftOut}.` : "",
+      ].filter(Boolean));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send offer.");
     } finally {
@@ -172,10 +193,27 @@ export default function SendOfferScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
-              <Text style={styles.helperText}>
-                {selectedAudience.helper}
-                {estimatedRecipients === null ? "" : ` Estimated recipients: ${estimatedRecipients}.`}
-              </Text>
+              <Text style={styles.helperText}>{selectedAudience.helper}</Text>
+              {previewLoading ? (
+                <ActivityIndicator color="#076B51" style={{ alignSelf: "flex-start" }} />
+              ) : preview ? (
+                <View style={styles.breakdown} accessibilityLabel={`${preview.segmentTotal} match, ${preview.eligible} can receive this offer`}>
+                  <View style={styles.breakdownRow}>
+                    <Text style={styles.breakdownLabel}>Match this audience</Text>
+                    <Text style={styles.breakdownValue}>{preview.segmentTotal}</Text>
+                  </View>
+                  <View style={styles.breakdownRow}>
+                    <Text style={styles.breakdownLabel}>Will receive it</Text>
+                    <Text style={[styles.breakdownValue, styles.breakdownStrong]}>{preview.eligible}</Text>
+                  </View>
+                  {(Object.entries(preview.excluded) as [OfferExclusionReason, number][]).filter(([, count]) => count > 0).map(([reason, count]) => (
+                    <View key={reason} style={styles.breakdownRow}>
+                      <Text style={styles.breakdownMuted}>Left out: {OFFER_EXCLUSION_LABELS[reason] ?? reason}</Text>
+                      <Text style={styles.breakdownMuted}>{count}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
             </FloatingCard>
 
             {audience === "bought_specific_product" && (
@@ -252,7 +290,19 @@ export default function SendOfferScreen() {
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
             </FloatingCard>
 
-            <PrimaryButton label="Send offer" onPress={() => void handleSend()} loading={submitting} />
+            {sentSummary ? (
+              <FloatingCard>
+                <Text style={styles.sentTitle}>Offer sent</Text>
+                {sentSummary.map((line) => (
+                  <Text key={line} style={styles.sentLine}>{line}</Text>
+                ))}
+              </FloatingCard>
+            ) : null}
+            {sentSummary ? (
+              <PrimaryButton label="Done" onPress={() => goBackOrReplace(router, "/(vendor)/buyers" as any)} />
+            ) : (
+              <PrimaryButton label="Send offer" onPress={() => void handleSend()} loading={submitting} />
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -277,5 +327,13 @@ const styles = StyleSheet.create({
   buyerEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 4 },
   buyerEmailActive: { color: "rgba(255,255,255,0.75)" },
   textArea: { backgroundColor: "#F4F6F5", borderRadius: 14, minHeight: 120, paddingHorizontal: 15, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  breakdown: { backgroundColor: "#F4F6F5", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 6, marginTop: 4 },
+  breakdownRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  breakdownLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  breakdownValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  breakdownStrong: { color: "#076B51" },
+  breakdownMuted: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", flexShrink: 1 },
+  sentTitle: { fontSize: 16, fontFamily: "Outfit-Medium", color: "#076B51", marginBottom: 6 },
+  sentLine: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#2B3A33", lineHeight: 19 },
   errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", textAlign: "center" },
 });

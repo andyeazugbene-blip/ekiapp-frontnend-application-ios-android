@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { formatDisplayMoney } from "../../utils/currency";
 import { useCurrencyStore } from "../../stores/currencyStore";
-import { presentSetupIntent } from "../../services/stripePayment";
+import { isPaymentSheetAvailable, presentSetupIntent } from "../../services/stripePayment";
 import { ErrorState, FloatingCard, LoadingBlock, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { communityBuyService, type Campaign } from "../../services/communityBuyService";
 import { HOLD_PAYMENT_LINE, usesHold } from "../../utils/communityBuyHold";
@@ -26,6 +26,8 @@ export default function CommunityBuyPaymentScreen() {
   const [paymentMethods, setPaymentMethods] = useState<BuyerPaymentMethod[]>([]);
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
   const [addingCard, setAddingCard] = useState(false);
+  // Shown under "Add a card". On screen, not in an Alert, because Alert does nothing in the web build.
+  const [cardNotice, setCardNotice] = useState("");
   const [contributing, setContributing] = useState(false);
   const [contributeError, setContributeError] = useState("");
   // Phase 3 (address + privacy foundation) — collected only when the
@@ -61,6 +63,12 @@ export default function CommunityBuyPaymentScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const handleAddCard = async () => {
+    setCardNotice("");
+    // No card sheet here (the web build): say so before creating a SetupIntent that can't be completed.
+    if (!isPaymentSheetAvailable()) {
+      setCardNotice("Cards are saved in the Eki app on your phone. Open this campaign there to pledge.");
+      return;
+    }
     setAddingCard(true);
     try {
       const { clientSecret } = await regularDeliveriesService.createSetupIntent();
@@ -74,10 +82,10 @@ export default function CommunityBuyPaymentScreen() {
         setPaymentMethods(methods);
         setPaymentMethodId(methods.find((m) => m.isDefault)?.id ?? methods[0]?.id ?? null);
       } else if (result.status !== "cancelled") {
-        Alert.alert("Could not save card", result.message ?? "Please try again.");
+        setCardNotice(`Could not save card. ${result.message ?? "Please try again."}`);
       }
     } catch (err) {
-      Alert.alert("Could not save card", err instanceof Error ? err.message : "Please try again.");
+      setCardNotice(`Could not save card. ${err instanceof Error ? err.message : "Please try again."}`);
     } finally {
       setAddingCard(false);
     }
@@ -291,6 +299,7 @@ export default function CommunityBuyPaymentScreen() {
                 {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
                 <Text style={styles.addRowText}>{addingCard ? "Saving card..." : "Add a card"}</Text>
               </TouchableOpacity>
+              {cardNotice ? <Text style={styles.cardNotice} accessibilityRole="alert">{cardNotice}</Text> : null}
             </View>
             <Text style={styles.disclosureText}>
               Your card will not be charged now. It will only be charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum or goal. If the campaign doesn't succeed, you are never charged.
@@ -330,6 +339,7 @@ const styles = StyleSheet.create({
   optionTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
   input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
   addRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
+  cardNotice: { fontSize: 13, fontFamily: "Manrope-Medium", color: "#B4471F", marginTop: 8, lineHeight: 18 },
   addRowText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
   disclosureText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 16 },
   errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" },

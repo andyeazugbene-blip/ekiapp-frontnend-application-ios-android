@@ -68,7 +68,7 @@ const DAY = 864e5;
   const first = r.body.summary;
   console.log("    summary", JSON.stringify(first));
   check("history: over 80 orders from over 30 buyers", first.orders > 80 && first.buyers >= 30, first);
-  check("16 products, carts, subscriptions and Community Buys", first.products === 16 && first.abandonedCarts === 5 && first.activeSubscriptions === 6 && first.communityBuys === 3, first);
+  check("16 products, carts, subscriptions and Community Buys", first.products === 16 && first.abandonedCarts === 5 && first.activeSubscriptions === 6 && first.communityBuys === 4, first);
 
   const vendorId = owner.vendor.id;
   const orders = await prisma.order.findMany({ where: { vendorId }, include: { items: true, payment: true } });
@@ -82,8 +82,12 @@ const DAY = 864e5;
   check("repeat buyers exist", repeat.filter((g) => g._count.id >= 4).length >= 5, repeat.map((g) => g._count.id));
   const customers = await prisma.user.findMany({ where: { id: { in: repeat.map((g) => g.buyerId) } }, select: { isTest: true, email: true } });
   check("customers are demo accounts on the .invalid domain", customers.every((c) => c.isTest && c.email.endsWith(".invalid")), customers.slice(0, 2));
-  check("promotions exist", (await prisma.promoCode.count({ where: { vendorId } })) === 1 && (await prisma.bundle.count({ where: { vendorId } })) === 1 && (await prisma.flashSale.count({ where: { vendorId } })) === 2);
-  check("discount use is counted from orders", (await prisma.promoCode.findFirst({ where: { vendorId } })).usedCount === (await prisma.promoRedemption.count({ where: { promoCode: { vendorId } } })));
+  // WELCOME10, plus the code each bundle and flash sale is bought through.
+  const codes = (await prisma.promoCode.findMany({ where: { vendorId }, select: { code: true } })).map((c) => c.code).sort();
+  const dealsHaveCodes = (await prisma.bundle.count({ where: { vendorId, promoCodeId: null } })) === 0 && (await prisma.flashSale.count({ where: { vendorId, promoCodeId: null } })) === 0;
+  check("promotions exist", codes.join() === "BUNDLESOUPNIGHT,FLASHNOW,FLASHSOON,WELCOME10" && (await prisma.bundle.count({ where: { vendorId } })) === 1 && (await prisma.flashSale.count({ where: { vendorId } })) === 2 && dealsHaveCodes, codes.join());
+  const welcome = await prisma.promoCode.findFirst({ where: { vendorId, code: "WELCOME10" } });
+  check("discount use is counted from orders", welcome.usedCount === (await prisma.promoRedemption.count({ where: { promoCodeId: welcome.id } })));
   const runs = await prisma.automationRun.findMany({ where: { vendorId } });
   check("automations in several states, all demo", runs.length > 10 && runs.every((x) => x.isTest) && new Set(runs.map((x) => x.status)).size >= 2 && new Set(runs.map((x) => x.type)).size >= 4, [...new Set(runs.map((x) => x.type))]);
   check("vendor has notifications, none queued for sending", (await prisma.notification.count({ where: { userId: owner.id } })) > 0 && (await prisma.notificationDelivery.count({ where: { notification: { userId: owner.id } } })) === 0);

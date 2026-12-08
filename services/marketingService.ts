@@ -2,7 +2,6 @@
  * Marketing service for vendor promotional actions.
  */
 import { apiClient } from "./api";
-import { buyerService } from "./buyerService";
 import { messageService } from "./messageService";
 
 export type DiscountAudience = "all" | "repeat" | "new" | "country";
@@ -85,10 +84,76 @@ export interface OfferInput {
   expiresAt?: string;
 }
 
+/** A live deal as the server lists it. Older codes made before bundles and
+ * flash sales were their own records carry only the code, value and store. */
+interface PublicDealBase {
+  id: string;
+  vendorId: string;
+  storeName: string;
+  storeSlug?: string;
+  code: string;
+  type: string;
+  value: number;
+  currency?: string;
+  shareUrl?: string;
+}
+
+export interface PublicBundleDeal extends PublicDealBase {
+  kind?: "bundle";
+  name?: string;
+  productIds: string[];
+  bundlePriceMinor?: number;
+  regularPriceMinor?: number;
+  quantityAvailable?: number | null;
+  items?: { productId: string; title: string; priceMinor: number; currency: string; image: string | null }[];
+}
+
+export interface PublicFlashDeal extends PublicDealBase {
+  kind?: "flash";
+  productId: string;
+  productTitle?: string;
+  image?: string | null;
+  salePriceMinor?: number;
+  regularPriceMinor?: number;
+  startsAt?: string;
+  endsAt: string | null;
+}
+
+export interface PublicDeals {
+  bundles: PublicBundleDeal[];
+  flashSales: PublicFlashDeal[];
+}
+
+/** Why a buyer in the audience isn't sent the offer. Matches the server's reasons. */
+export type OfferExclusionReason = "no_marketing_consent" | "account_suspended" | "account_closed" | "test_account_boundary";
+
+export const OFFER_EXCLUSION_LABELS: Record<OfferExclusionReason, string> = {
+  no_marketing_consent: "haven't agreed to marketing messages",
+  account_suspended: "account suspended",
+  account_closed: "account closed",
+  test_account_boundary: "demo/real account mismatch",
+};
+
+/** Who an offer will reach, worked out by the server from every buyer in the store. */
+export interface OfferAudienceBreakdown {
+  audience: OfferAudience;
+  /** Buyers who match the audience. */
+  segmentTotal: number;
+  /** Buyers the offer can go to. */
+  eligible: number;
+  excluded: Partial<Record<OfferExclusionReason, number>>;
+}
+
+export interface OfferDelivery extends OfferAudienceBreakdown {
+  sent: number;
+  alreadySent: number;
+  failed: number;
+}
+
 export interface Offer {
   id: string;
   audience: OfferAudience;
-  delivery?: { sent: number; alreadySent: number; failed: number };
+  delivery?: OfferDelivery;
   buyerId?: string;
   message: string;
   shareUrl?: string;
@@ -194,83 +259,6 @@ function normalizeDiscount(raw: any): Discount {
   };
 }
 
-async function resolveOfferRecipients(input: OfferInput): Promise<Array<{ buyerId: string; orderId?: string }>> {
-  if (input.audience === "specific_buyer") {
-    if (!input.buyerId) {
-      throw new Error("Choose a buyer before sending this offer.");
-    }
-    const buyers = await buyerService.listMyBuyers();
-    const buyer = buyers.find((item) => item.id === input.buyerId);
-    return [{ buyerId: input.buyerId, orderId: buyer?.lastOrderId }];
-  }
-
-  const buyers = await buyerService.listMyBuyers();
-  if (input.audience === "all_buyers") {
-    return buyers.map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  const last30DaysCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  if (input.audience === "last_30_days") {
-    return buyers
-      .filter((buyer) => buyer.lastOrderAt && Date.parse(buyer.lastOrderAt) >= last30DaysCutoff)
-      .map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  if (input.audience === "repeat_buyers") {
-    return buyers
-      .filter((buyer) => buyer.totalOrders >= 2)
-      .map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  if (input.audience === "inactive_buyers") {
-    return buyers
-      .filter((buyer) => !buyer.lastOrderAt || Date.parse(buyer.lastOrderAt) < last30DaysCutoff)
-      .map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  if (input.audience === "first_time_buyers") {
-    return buyers
-      .filter((buyer) => buyer.totalOrders === 1)
-      .map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  if (input.audience === "top_customers") {
-    const topCustomerLimit = Math.max(1, Math.min(25, Math.ceil(buyers.length * 0.2)));
-    return [...buyers]
-      .filter((buyer) => buyer.totalSpent > 0 || buyer.totalOrders > 0)
-      .sort((left, right) => right.totalSpent - left.totalSpent || right.totalOrders - left.totalOrders)
-      .slice(0, topCustomerLimit)
-      .map((buyer) => ({ buyerId: buyer.id, orderId: buyer.lastOrderId }));
-  }
-
-  if (input.audience === "bought_specific_product") {
-    if (!input.productId) {
-      throw new Error("Choose a product before sending this offer.");
-    }
-
-    const buyerProfiles = await Promise.all(
-      buyers.map(async (buyer) => {
-        try {
-          return await buyerService.getBuyer(buyer.id);
-        } catch {
-          return null;
-        }
-      }),
-    );
-
-    return buyerProfiles
-      .flatMap((profile) => {
-        if (!profile) return [];
-        const matchingOrder = profile.recentOrders.find((order) =>
-          order.items.some((item) => item.product.id === input.productId),
-        );
-        return matchingOrder ? [{ buyerId: profile.id, orderId: matchingOrder.id }] : [];
-      });
-  }
-
-  return [];
-}
-
 export const marketingService = {
   async createDiscount(input: DiscountInput): Promise<Discount> {
     const code = (input.code ?? generatePromoCode()).trim().toUpperCase();
@@ -340,13 +328,20 @@ export const marketingService = {
       throw new Error("Write a message before sending an offer.");
     }
 
-    const recipientIds = await resolveOfferRecipients(input);
-    if (recipientIds.length === 0) {
-      throw new Error("No matching buyers were found for this audience yet.");
+    if (input.audience === "specific_buyer" && !input.buyerId) {
+      throw new Error("Choose a buyer before sending this offer.");
+    }
+    if (input.audience === "bought_specific_product" && !input.productId) {
+      throw new Error("Choose a product before sending this offer.");
     }
 
-    const delivery = await apiClient.post<{ sent: number; alreadySent: number; failed: number }>("/api/vendors/me/offers", {
-      buyerIds: recipientIds.map((recipient) => recipient.buyerId),
+    // The server picks the recipients from the store's whole buyer list,
+    // with the same rules Buyer Insights uses, and leaves out anyone who
+    // hasn't agreed to marketing messages.
+    const delivery = await apiClient.post<OfferDelivery>("/api/vendors/me/offers", {
+      audience: input.audience,
+      buyerId: input.buyerId,
+      productId: input.productId,
       message,
     });
 
@@ -360,6 +355,13 @@ export const marketingService = {
     };
   },
 
+  async previewOfferAudience(input: Pick<OfferInput, "audience" | "buyerId" | "productId">): Promise<OfferAudienceBreakdown> {
+    const params = new URLSearchParams({ audience: input.audience });
+    if (input.buyerId) params.set("buyerId", input.buyerId);
+    if (input.productId) params.set("productId", input.productId);
+    return apiClient.get<OfferAudienceBreakdown>(`/api/vendors/me/offers/audience?${params.toString()}`);
+  },
+
   async listOffers(): Promise<Offer[]> {
     return [];
   },
@@ -368,10 +370,8 @@ export const marketingService = {
     await apiClient.delete(`/api/promo-codes/me/${id}`);
   },
 
-  async getPublicDeals(): Promise<{
-    bundles: Array<{ id: string; vendorId: string; code: string; value: number; type: string; storeName: string; productIds: string[] }>;
-    flashSales: Array<{ id: string; vendorId: string; code: string; value: number; type: string; storeName: string; productId: string; endsAt: string | null }>;
-  }> {
-    return apiClient.get("/api/promo-codes/deals");
+  async getPublicDeals(): Promise<PublicDeals> {
+    const deals = await apiClient.get<Partial<PublicDeals>>("/api/promo-codes/deals");
+    return { bundles: deals.bundles ?? [], flashSales: deals.flashSales ?? [] };
   },
 };

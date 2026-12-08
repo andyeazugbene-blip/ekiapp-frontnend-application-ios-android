@@ -521,7 +521,9 @@ export default function VendorAnalyticsScreen() {
 
   const handleInsightAction = (item: VendorAnalyticsInsight) => {
     if (item.action === "send_offer" || item.action === "send_reminder") {
-      router.push("/(vendor)/send-offer" as any);
+      // "Bring buyers back" counts inactive buyers, so the offer opens aimed at them.
+      const audience = item.id === "inactive-buyers" ? "inactive_buyers" : undefined;
+      router.push({ pathname: "/(vendor)/send-offer", params: audience ? { audience } : {} } as any);
       return;
     }
     if (item.action === "restock_product" && item.productId) {
@@ -656,6 +658,15 @@ export default function VendorAnalyticsScreen() {
               <View style={styles.customerTile}>
                 <Text style={styles.customerValue}>{analytics.customerInsights.inactiveBuyers30d}</Text>
                 <Text style={styles.customerLabel}>Inactive 30d</Text>
+                {analytics.customerInsights.inactiveBuyers30d > 0 ? (
+                  <TouchableOpacity
+                    onPress={() => router.push({ pathname: "/(vendor)/send-offer", params: { audience: "inactive_buyers" } } as any)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Send an offer to inactive buyers"
+                  >
+                    <Text style={styles.customerLink}>Win them back</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             </View>
             <TouchableOpacity
@@ -846,6 +857,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   customerValue: { color: "#282828", fontSize: 22, fontFamily: "Manrope-Bold" },
+  customerLink: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51", marginTop: 4 },
   customerLabel: { color: "#858585", fontSize: 11, lineHeight: 15, fontFamily: "Outfit-Regular", textAlign: "center", marginTop: 4 },
   secondaryAction: {
     marginTop: 14,

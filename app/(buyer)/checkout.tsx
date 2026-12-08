@@ -9,10 +9,12 @@ import { useCartStore, deliveryEligibilityMessage } from "../../stores/cartStore
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { walletService, type Wallet } from "../../services/walletService";
 import { campaignService, type Campaign } from "../../services/campaignService";
+import { promoService } from "../../services/promoService";
+import { ApiRequestError } from "../../services/api/client";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
 import { orderService } from "../../services/orderService";
 import { addressService, type SavedAddress } from "../../services/addressService";
-import { formatDisplayMoney } from "../../utils/currency";
+import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
@@ -22,6 +24,14 @@ function formatAddress(a: SavedAddress): string {
 }
 
 type PaymentMethod = "stripe" | "wallet";
+
+// What the server says about the code in the box, checked the same way it is
+// checked at payment (each store in the basket, that store's own items).
+type PromoQuote =
+  | { status: "idle" }
+  | { status: "checking" }
+  | { status: "valid"; code: string; discount: number }
+  | { status: "invalid"; message: string };
 
 function inferCountryFromCurrency(currency?: string): string {
   switch ((currency ?? "").toUpperCase()) {
@@ -77,6 +87,7 @@ export default function CheckoutScreen() {
   const [createdOrderIds, setCreatedOrderIds] = useState<string[]>([]);
   const [appliedCampaign, setAppliedCampaign] = useState<{ title: string; discount: number } | null>(null);
   const [eligibleDeal, setEligibleDeal] = useState<Campaign | null>(null);
+  const [promoQuote, setPromoQuote] = useState<PromoQuote>({ status: "idle" });
   // Pre-filled from a shared store link's ?promo= param (see store/[slug].tsx)
   // instead of that banner being purely cosmetic — still just fills the
   // field, never auto-submits; the real validatePromo check still runs
@@ -111,12 +122,61 @@ export default function CheckoutScreen() {
   const deliveryUnresolved = items.length > 0 && (deliveryEstimates.length === 0 || ineligibleVendors.length > 0);
   const canSubmitOrder = !submitting && items.length > 0 && !deliveryUnresolved && Boolean(selectedAddressId);
 
-  const estimatedDiscount = eligibleDeal && eligibleDeal.discountValue != null
+  // A code and a Hot Deal never stack: once a code is typed the server applies
+  // the code (to that store's items) and skips the campaign, so the summary
+  // must do the same or the buyer sees one total and is charged another.
+  const codeEntered = promoCode.trim().length > 0;
+  const campaignDiscount = !codeEntered && eligibleDeal && eligibleDeal.discountValue != null
     ? eligibleDeal.discountType === "PERCENTAGE"
       ? grandTotal * eligibleDeal.discountValue / 100
       : Math.min(eligibleDeal.discountValue / 100, grandTotal)
     : 0;
+  const codeDiscount = promoQuote.status === "valid" ? Math.min(promoQuote.discount, grandTotal) : 0;
+  const estimatedDiscount = codeEntered ? codeDiscount : campaignDiscount;
   const estimatedTotal = Math.max(0, grandTotal - estimatedDiscount);
+
+  useEffect(() => {
+    const code = promoCode.trim().toUpperCase();
+    if (!code || items.length === 0) {
+      setPromoQuote({ status: "idle" });
+      return;
+    }
+    setPromoQuote({ status: "checking" });
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const byVendor = new Map<string, typeof items>();
+      for (const item of items) {
+        const list = byVendor.get(item.product.vendorId) ?? [];
+        list.push(item);
+        byVendor.set(item.product.vendorId, list);
+      }
+      let message = "This code isn't valid for the stores in your basket.";
+      for (const [vendorId, vendorItems] of byVendor) {
+        const lines = vendorItems.map((item) => ({
+          productId: item.product.id,
+          amount: Math.round(item.product.price * 100) * item.quantity,
+          quantity: item.quantity,
+        }));
+        const orderAmount = lines.reduce((sum, line) => sum + line.amount, 0);
+        try {
+          const result = await promoService.validatePromo(code, orderAmount, vendorId, undefined, lines);
+          const nativeCurrency = vendorItems[0]?.product.currency ?? checkoutCurrency;
+          const discount = convertMoney(result.discountAmount / 100, nativeCurrency, checkoutCurrency);
+          if (!cancelled) setPromoQuote({ status: "valid", code, discount });
+          return;
+        } catch (err) {
+          // "Not this store's code" is expected while trying each store; any
+          // other reason (minimum spend, expired, used) is the one to show.
+          if (err instanceof ApiRequestError && !/^Invalid promo code/.test(err.message)) message = err.message;
+        }
+      }
+      if (!cancelled) setPromoQuote({ status: "invalid", message });
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [promoCode, items, checkoutCurrency]);
 
   useEffect(() => {
     // Checkout can be reached without passing back through the cart screen
@@ -441,6 +501,15 @@ export default function CheckoutScreen() {
             }}
           />
         </View>
+        {promoQuote.status === "checking" ? (
+          <Text style={styles.promoHint}>Checking code…</Text>
+        ) : promoQuote.status === "invalid" ? (
+          <Text style={[styles.promoHint, styles.promoHintError]}>{promoQuote.message}</Text>
+        ) : promoQuote.status === "valid" ? (
+          <Text style={[styles.promoHint, styles.promoHintOk]}>
+            {promoQuote.code} applied{eligibleDeal ? ` (replaces ${eligibleDeal.title})` : ""}
+          </Text>
+        ) : null}
 
         <Text style={styles.fieldLabel}>Pay with</Text>
         <View style={styles.paymentOptions}>
@@ -510,9 +579,11 @@ export default function CheckoutScreen() {
             <Text style={styles.summaryLabel}>Shipping</Text>
             <Text style={styles.summaryValue}>{formatDisplayMoney(deliveryTotal, checkoutCurrency, checkoutCurrency)}</Text>
           </View>
-          {eligibleDeal && estimatedDiscount > 0 ? (
+          {estimatedDiscount > 0 && (promoQuote.status === "valid" || eligibleDeal) ? (
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>{eligibleDeal.title}</Text>
+              <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>
+                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : eligibleDeal?.title}
+              </Text>
               <Text style={[styles.summaryValue, { color: "#D6552F" }]}>
                 −{formatDisplayMoney(estimatedDiscount, checkoutCurrency, checkoutCurrency)}
               </Text>
@@ -652,6 +723,9 @@ const styles = StyleSheet.create({
   modalIcon: { marginBottom: 16 },
   modalTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center" },
   modalBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 8, lineHeight: 21 },
+  promoHint: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: -8, marginBottom: 12, marginHorizontal: 4 },
+  promoHintError: { color: "#D64545" },
+  promoHintOk: { color: "#076B51" },
   modalDiscount: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51", textAlign: "center", marginTop: 8 },
   trackBtn: { width: "100%", height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 20 },
   trackBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
