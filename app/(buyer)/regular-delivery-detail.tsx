@@ -17,6 +17,7 @@ import { DatePickerField } from "../../components/shared/DatePickerField";
 import * as WebBrowser from "expo-web-browser";
 import {
   regularDeliveriesService,
+  paymentMethodLabel,
   FREQUENCY_LABELS,
   RENEWAL_STATUS_LABELS,
   BUYER_SUBSCRIPTION_STATUS_LABELS,
@@ -186,7 +187,7 @@ export default function RegularDeliveryDetailScreen() {
   const openCardSheet = async () => {
     setShowCardSheet(true);
     try {
-      setCards(await regularDeliveriesService.listPaymentMethods());
+      setCards(await regularDeliveriesService.listPaymentMethods({ includeDemo: true }));
     } catch {
       setCards([]);
     }
@@ -386,7 +387,7 @@ export default function RegularDeliveryDetailScreen() {
                 <View style={{ marginTop: 10, gap: 2 }}>
                   <Text style={styles.alertTitle}>Review upcoming delivery</Text>
                   {sub.offer?.renewalCutoffHours ? <Text style={styles.alertBody}>Make changes before {formatDate(new Date(new Date(sub.nextRenewalAt).getTime() - sub.offer.renewalCutoffHours * 3600000).toISOString())}.</Text> : null}
-                  {sub.paymentMethod?.last4 ? <Text style={styles.alertBody}>Payment method: {sub.paymentMethod.brand ? `${sub.paymentMethod.brand.toUpperCase()} ` : ""}ending {sub.paymentMethod.last4}</Text> : null}
+                  {sub.paymentMethod?.last4 || sub.paymentMethod?.brand === "demo" ? <Text style={styles.alertBody}>Payment method: {paymentMethodLabel(sub.paymentMethod)}</Text> : null}
                 </View>
               ) : null}
               {isActive ? (
@@ -595,8 +596,8 @@ export default function RegularDeliveryDetailScreen() {
                 {cards.length === 0 ? (
                   <Text style={styles.alertBody}>No saved cards found. Add a card from your payment methods, then come back here.</Text>
                 ) : cards.map((c) => (
-                  <TouchableOpacity key={c.id} activeOpacity={0.85} disabled={actionBusy === "card"} onPress={() => void useCard(c.id)} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#F7F9F8" }} accessibilityRole="button" accessibilityLabel={`Use card ending ${c.last4 ?? ""}`}>
-                    <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" }}>{(c.brand ?? "Card").toUpperCase()} ending {c.last4 ?? "••••"}{c.isDefault ? "  (default)" : ""}</Text>
+                  <TouchableOpacity key={c.id} activeOpacity={0.85} disabled={actionBusy === "card"} onPress={() => void useCard(c.id)} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#F7F9F8" }} accessibilityRole="button" accessibilityLabel={`Use ${paymentMethodLabel(c)}`}>
+                    <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" }}>{paymentMethodLabel(c)}{c.isDefault ? "  (default)" : ""}</Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity onPress={() => setShowCardSheet(false)} activeOpacity={0.85} style={styles.editCancelBtn}>
