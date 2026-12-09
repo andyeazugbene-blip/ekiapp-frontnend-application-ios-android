@@ -202,6 +202,22 @@ interface Items<T> {
   items?: T[];
 }
 
+/**
+ * Demo accounts can't save a real card, so the server gives them a demo
+ * payment method (brand "demo") that is never charged. It works for Foodstuff
+ * Subscriptions only; Community Buy needs a real card.
+ */
+export const DEMO_PAYMENT_BRAND = "demo";
+
+export function isDemoPaymentMethod(method: { brand?: string | null }): boolean {
+  return method.brand === DEMO_PAYMENT_BRAND;
+}
+
+export function paymentMethodLabel(method: { brand?: string | null; last4?: string | null }): string {
+  if (isDemoPaymentMethod(method)) return "Demo payment (no real charge)";
+  return `${(method.brand ?? "Card").toUpperCase()} ending ${method.last4 ?? "••••"}`;
+}
+
 export interface PublicOfferSummary {
   id: string;
   title: string;
@@ -245,9 +261,21 @@ export const regularDeliveriesService = {
     return apiClient.post("/api/buyer/payment-methods", { setupIntentId });
   },
 
-  async listPaymentMethods(): Promise<BuyerPaymentMethod[]> {
+  /** Saved cards. Leaves out the demo payment method unless includeDemo is set. */
+  async listPaymentMethods(options: { includeDemo?: boolean } = {}): Promise<BuyerPaymentMethod[]> {
     const res = await apiClient.get<Items<BuyerPaymentMethod>>("/api/buyer/payment-methods");
-    return res.items ?? [];
+    const items = res.items ?? [];
+    return options.includeDemo ? items : items.filter((m) => !isDemoPaymentMethod(m));
+  },
+
+  /** Saved methods (demo included) and whether this is a demo account. */
+  async getPaymentSetup(): Promise<{ items: BuyerPaymentMethod[]; demoAccount: boolean }> {
+    const res = await apiClient.get<Items<BuyerPaymentMethod> & { demoAccount?: boolean }>("/api/buyer/payment-methods");
+    return { items: res.items ?? [], demoAccount: res.demoAccount === true };
+  },
+
+  async addDemoPaymentMethod(): Promise<{ id: string }> {
+    return apiClient.post("/api/buyer/payment-methods/demo", {});
   },
 
   async removePaymentMethod(id: string): Promise<void> {

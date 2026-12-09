@@ -21,7 +21,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€" };
 
 function formatMinor(minor: number, currency: string): string {
-  const symbol = CURRENCY_SYMBOL[currency] ?? "";
+  const symbol = CURRENCY_SYMBOL[currency.toUpperCase()] ?? "";
   return `${symbol}${(minor / 100).toFixed(2)}`;
 }
 
@@ -163,6 +163,19 @@ export default function BundleHistoryScreen() {
                   </View>
                 </View>
 
+                {bundle.storefront ? (
+                  <View style={[styles.storefrontPill, bundle.storefront.live ? styles.storefrontLive : styles.storefrontHidden]}>
+                    <Ionicons name={bundle.storefront.live ? "eye-outline" : "eye-off-outline"} size={15} color={bundle.storefront.live ? "#076B51" : "#B4471F"} />
+                    <Text style={[styles.storefrontText, { color: bundle.storefront.live ? "#076B51" : "#B4471F" }]}>
+                      {bundle.storefront.live
+                        ? bundle.storefront.audience === "demo"
+                          ? "On the storefront for demo buyers"
+                          : "On the storefront"
+                        : `Not on the storefront: ${bundle.storefront.reason}`}
+                    </Text>
+                  </View>
+                ) : null}
+
                 <View style={styles.detailRow}>
                   <Ionicons name="pricetag-outline" size={16} color="#076B51" />
                   <Text style={styles.detailText}>
@@ -302,6 +315,10 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124" },
+  storefrontPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  storefrontLive: { backgroundColor: "#E7F3EE" },
+  storefrontHidden: { backgroundColor: "#FBEDE7" },
+  storefrontText: { fontSize: 12, fontFamily: "Outfit-Medium" },
   cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
   detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 12 },
   detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#48505A" },

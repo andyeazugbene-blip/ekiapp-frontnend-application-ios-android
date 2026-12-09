@@ -43,6 +43,8 @@ export interface Bundle extends BundleInput {
   createdAt: string;
   quantityAvailable: number | null;
   quantitySold: number;
+  /** Whether buyers can see it on the storefront now, and if not, why. Older servers don't send it. */
+  storefront?: { live: boolean; reason: string | null; audience: "demo" | "real" };
 }
 
 export type FlashSaleStatus = "UPCOMING" | "ACTIVE" | "EXPIRED" | "INACTIVE";
@@ -212,6 +214,10 @@ function normalizeBundle(raw: any): Bundle {
     createdAt: raw?.createdAt ?? new Date().toISOString(),
     quantityAvailable: typeof raw?.quantityAvailable === "number" ? raw.quantityAvailable : null,
     quantitySold: typeof raw?.quantitySold === "number" ? raw.quantitySold : 0,
+    storefront:
+      raw?.storefront && typeof raw.storefront.live === "boolean"
+        ? { live: raw.storefront.live, reason: typeof raw.storefront.reason === "string" ? raw.storefront.reason : null, audience: raw.storefront.audience === "demo" ? "demo" : "real" }
+        : undefined,
   };
 }
 

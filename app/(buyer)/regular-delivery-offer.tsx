@@ -6,7 +6,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { formatDisplayMoney } from "../../utils/currency";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { addressService, type SavedAddress } from "../../services/addressService";
-import { presentSetupIntent } from "../../services/stripePayment";
+import { isPaymentSheetAvailable, presentSetupIntent } from "../../services/stripePayment";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
 import { useLaunchSettings } from "../../services/launchSettingsService";
@@ -20,6 +20,7 @@ import {
 } from "../../components/shared/PremiumBlocks";
 import {
   regularDeliveriesService,
+  paymentMethodLabel,
   FREQUENCY_LABELS,
   FULFILMENT_METHOD_LABELS,
   SUBSTITUTION_MODE_LABELS,
@@ -88,6 +89,10 @@ export default function RegularDeliveryOfferScreen() {
   const [paymentMethods, setPaymentMethods] = useState<BuyerPaymentMethod[]>([]);
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
   const [addingCard, setAddingCard] = useState(false);
+  // A demo account can't save a real card; it gets demo payment instead (never charged).
+  const [demoAccount, setDemoAccount] = useState(false);
+  // Shown under the payment options, not in an Alert, which does nothing in the web build.
+  const [cardNotice, setCardNotice] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -99,11 +104,13 @@ export default function RegularDeliveryOfferScreen() {
     setLoading(true);
     setError("");
     try {
-      const [offerData, addressList, methods] = await Promise.all([
+      const [offerData, addressList, paymentSetup] = await Promise.all([
         regularDeliveriesService.getOffer(id),
         addressService.getAddresses().catch(() => [] as SavedAddress[]),
-        regularDeliveriesService.listPaymentMethods().catch(() => [] as BuyerPaymentMethod[]),
+        regularDeliveriesService.getPaymentSetup().catch(() => ({ items: [] as BuyerPaymentMethod[], demoAccount: false })),
       ]);
+      const methods = paymentSetup.items;
+      setDemoAccount(paymentSetup.demoAccount);
       setOffer(offerData);
       setFrequency((current) => current ?? offerData.frequencies[0] ?? null);
       setFirstDate((current) => current ?? availableFirstDates(offerData.renewalCutoffHours)[0]);
@@ -195,7 +202,26 @@ export default function RegularDeliveryOfferScreen() {
     }
   };
 
+  const handleUseDemoPayment = async () => {
+    setCardNotice("");
+    setAddingCard(true);
+    try {
+      const { id: demoId } = await regularDeliveriesService.addDemoPaymentMethod();
+      setPaymentMethods(await regularDeliveriesService.listPaymentMethods({ includeDemo: true }));
+      setPaymentMethodId(demoId);
+    } catch (err) {
+      setCardNotice(err instanceof Error ? err.message : "Could not set up demo payment. Please try again.");
+    } finally {
+      setAddingCard(false);
+    }
+  };
+
   const handleAddCard = async () => {
+    setCardNotice("");
+    if (!isPaymentSheetAvailable()) {
+      setCardNotice("Cards are added in the Eki app on your phone.");
+      return;
+    }
     setAddingCard(true);
     try {
       const { clientSecret } = await regularDeliveriesService.createSetupIntent();
@@ -205,21 +231,27 @@ export default function RegularDeliveryOfferScreen() {
         // re-verifies it server-side before actually saving the card.
         const setupIntentId = clientSecret.split("_secret_")[0];
         await regularDeliveriesService.confirmSetupIntent(setupIntentId);
-        const methods = await regularDeliveriesService.listPaymentMethods();
+        const methods = await regularDeliveriesService.listPaymentMethods({ includeDemo: true });
         setPaymentMethods(methods);
         setPaymentMethodId(methods.find((m) => m.isDefault)?.id ?? methods[0]?.id ?? null);
       } else if (result.status !== "cancelled") {
-        Alert.alert("Could not save card", result.message ?? "Please try again.");
+        setCardNotice(`Could not save card. ${result.message ?? "Please try again."}`);
       }
     } catch (err) {
-      Alert.alert("Could not save card", err instanceof Error ? err.message : "Please try again.");
+      setCardNotice(`Could not save card. ${err instanceof Error ? err.message : "Please try again."}`);
     } finally {
       setAddingCard(false);
     }
   };
 
   const handleConfirm = async () => {
-    if (!offer || !frequency || !firstDate || !addressId || !paymentMethodId || submitting) return;
+    if (!offer || submitting) return;
+    // Say what's missing rather than doing nothing when Confirm is pressed.
+    const missing = !frequency ? "how often you want deliveries" : !firstDate ? "a first delivery date" : !addressId ? "a delivery address" : !paymentMethodId ? "a payment method" : null;
+    if (missing || !frequency || !firstDate || !addressId || !paymentMethodId) {
+      setSubmitError(`Choose ${missing ?? "your options"} before confirming.`);
+      return;
+    }
     if (!consented) {
       setSubmitError("Please tick the box to confirm you understand this is a recurring subscription.");
       return;
@@ -400,12 +432,23 @@ export default function RegularDeliveryOfferScreen() {
             </View>
             <View style={{ gap: 8 }}>
               {paymentMethods.map((m) => (
-                <OptionRow key={m.id} selected={paymentMethodId === m.id} title={`Card ending ${m.last4}`} onPress={() => setPaymentMethodId(m.id)} />
+                <OptionRow key={m.id} selected={paymentMethodId === m.id} title={paymentMethodLabel(m)} onPress={() => setPaymentMethodId(m.id)} />
               ))}
-              <TouchableOpacity onPress={() => void handleAddCard()} disabled={addingCard} activeOpacity={0.85} style={styles.addRow} accessibilityRole="button">
-                {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
-                <Text style={styles.addRowText}>{addingCard ? "Saving card..." : "Add payment method"}</Text>
-              </TouchableOpacity>
+              {demoAccount ? (
+                paymentMethods.some((m) => m.brand === "demo") ? null : (
+                  <TouchableOpacity onPress={() => void handleUseDemoPayment()} disabled={addingCard} activeOpacity={0.85} style={styles.addRow} accessibilityRole="button">
+                    {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
+                    <Text style={styles.addRowText}>{addingCard ? "Setting up..." : "Use demo payment"}</Text>
+                  </TouchableOpacity>
+                )
+              ) : (
+                <TouchableOpacity onPress={() => void handleAddCard()} disabled={addingCard} activeOpacity={0.85} style={styles.addRow} accessibilityRole="button">
+                  {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
+                  <Text style={styles.addRowText}>{addingCard ? "Saving card..." : "Add payment method"}</Text>
+                </TouchableOpacity>
+              )}
+              {demoAccount ? <Text style={styles.stepNote}>This is a demo account, so it uses demo payment. Nothing is ever charged.</Text> : null}
+              {cardNotice ? <Text style={styles.submitError} accessibilityRole="alert">{cardNotice}</Text> : null}
             </View>
             <PrimaryButton
               label="Continue"
@@ -424,7 +467,7 @@ export default function RegularDeliveryOfferScreen() {
               <ReviewRow label="First delivery" value={firstDate ? formatDate(firstDate) : ""} />
               <ReviewRow label="Delivery method" value={FULFILMENT_METHOD_LABELS[offer.fulfilmentMethod]} />
               <ReviewRow label="Delivery address" value={selectedAddress ? `${selectedAddress.line1}, ${selectedAddress.city}` : ""} />
-              <ReviewRow label="Payment method" value={selectedMethod ? `Card ending ${selectedMethod.last4}` : ""} />
+              <ReviewRow label="Payment method" value={selectedMethod ? paymentMethodLabel(selectedMethod) : ""} />
               <ReviewRow label="Estimated first payment" value={formatDisplayMoney(estimateMajor, currencyCode, selectedCurrency)} />
             </FloatingCard>
             <Text style={styles.stepNote}>Prices and availability can change. You will be notified before material changes or when your approval is required.</Text>
