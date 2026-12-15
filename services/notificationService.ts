@@ -25,12 +25,13 @@ function normalizeNotificationType(type: unknown): AppNotification["type"] {
   const value = (type ?? "").toString().toUpperCase();
   if (value.startsWith("ORDER")) return "order";
   if (value.startsWith("PAYOUT")) return "payout";
+  // Before MESSAGE: the server sends every automated reminder as AUTOMATION_MESSAGE.
+  if (value.includes("AUTOMATION")) return "automation";
   if (value.includes("MESSAGE")) return "message";
   if (value.includes("STOCK")) return "stock";
   if (value.includes("VERIFICATION")) return "verification";
   if (value.includes("SUBSCRIPTION")) return "subscription";
   if (value.includes("COMMUNITY_CAMPAIGN")) return "campaign";
-  if (value.includes("AUTOMATION")) return "automation";
   return "system";
 }
 

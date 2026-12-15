@@ -11,6 +11,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { StripeProvider } from "../components/providers/StripeProvider";
 import { useAuthStore } from "../stores/authStore";
 import { resolveBroadcastLink } from "../utils/broadcastLink";
+import { resolveAutomationLink } from "../utils/automationLink";
 import { pushTokenService } from "../services/notificationService";
 import { initMonitoring, wrapRootComponent } from "../services/monitoring";
 import "../global.css";
@@ -358,65 +359,7 @@ function RootLayout() {
             router.push(`/(buyer)/community-buy-campaign?id=${campaignId}`);
           }
         } else if (typeof type === "string" && type.startsWith("automation_")) {
-          const role = useAuthStore.getState().user?.role;
-          const campaignId = data.campaignId as string | undefined;
-          if (type === "automation_registration_reminder" && role === "vendor") {
-            // R01 is sent before a Vendor profile exists, so use the
-            // authenticated vendor's own store-setup flow.
-            router.push(`/(vendor-onboarding)/setup-store`);
-          } else if (type === "automation_first_product_reminder" && role === "vendor") {
-            // R03 has no product id by definition; open the vendor's
-            // create-product screen rather than passing a guessed id.
-            router.push(`/(vendor)/foodstuff-add`);
-          } else if (type === "automation_delivery_setup_reminder" && role === "vendor") {
-            router.push(`/(vendor)/delivery`);
-          } else if (type === "automation_verification_reminder" && role === "vendor") {
-            router.push(`/(vendor-verification)/index`);
-          } else if (type === "automation_low_stock_alert" && role === "vendor") {
-            // The backend payload is a product count, not product ids.
-            // Filter the authenticated vendor's inventory instead of
-            // constructing a detail URL for an unknown product.
-            router.push(`/(vendor)/foodstuff?filter=low_stock`);
-          } else if (type === "automation_first_sale" && role === "vendor") {
-            // There is no dedicated first-sale campaign screen in mobile;
-            // Grow Sales is the existing vendor campaign and promotion hub.
-            router.push(`/(vendor)/grow-sales`);
-          } else if (type === "automation_store_share_reminder" && role === "vendor") {
-            // R10: land on the actual vendor share flow. The screen is
-            // inside the vendor route group and uses the signed-in vendor's
-            // own profile; other roles must not be sent into that group.
-            router.push(`/(vendor)/share-store-link`);
-          } else if (type === "automation_cart_recovery") {
-            router.push(`/(buyer)/cart`);
-          } else if (type === "automation_review_request") {
-            router.push(`/(buyer)/orders`);
-          } else if (type === "automation_buyer_referral") {
-            router.push(`/(buyer)/invite-friend`);
-          } else if (type === "automation_renewal_reminder" || type === "automation_price_approval_reminder") {
-            router.push(`/(buyer)/regular-deliveries`);
-          } else if (type === "automation_payment_recovery") {
-            router.push(`/(buyer)/orders`);
-          } else if (type === "automation_campaign_deadline") {
-            // NAV-10 fix: previously a dead tap for buyers, with no id even
-            // if a branch existed — community-campaigns.service.ts now
-            // includes campaignId in this automation's data payload.
-            router.push(campaignId ? `/(buyer)/community-buy-campaign?id=${campaignId}` : `/(buyer)/community-buy`);
-          } else if (type === "automation_buyer_win_back") {
-            // NAV-10 fix: no entity id applies here (a general "come back"
-            // nudge, not tied to one order/product) — Home is the correct,
-            // static destination, same pattern as vendor_verification_approved.
-            router.push(`/(buyer)`);
-          } else if (role === "vendor") {
-            router.push(`/(vendor)/automation-center`);
-          } else {
-            // NAV-10 fix: previously a silent no-op for any buyer-recipient
-            // automation type with no matching branch above — including
-            // automation_campaign_milestone/automation_campaign_refund_update,
-            // which can no longer even fire (NOTIF-DUP-01, P1-1, removed
-            // their only trigger) but are kept here as a safety net rather
-            // than assumed permanently unreachable.
-            router.push(`/(buyer)`);
-          }
+          router.push(resolveAutomationLink(type, data as Record<string, unknown>, useAuthStore.getState().user?.role) as any);
         } else if (type === "regular_delivery_frequency_changed") {
           // QA gate fix: buyerSubscriptionsService.changeFrequency()/
           // adminChangeFrequency() (Final Client Decision 3) send this with

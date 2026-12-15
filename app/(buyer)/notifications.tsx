@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { notificationService, type AppNotification } from "../../services/notificationService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { resolveBroadcastLink } from "../../utils/broadcastLink";
+import { resolveAutomationLink } from "../../utils/automationLink";
 
 const ICON_FOR_TYPE: Record<AppNotification["type"], React.ComponentProps<typeof Ionicons>["name"]> = {
   order: "cart-outline",
@@ -191,6 +192,8 @@ export default function BuyerNotificationsScreen() {
                     router.push({ pathname: "/(buyer)/community-buy-campaign", params: { id: notif.data.campaignId } } as any);
                   } else if (notif.type === "campaign") {
                     router.push("/(buyer)/community-buy" as any);
+                  } else if (notif.type === "automation" && notif.data?.eventKey) {
+                    router.push(resolveAutomationLink(notif.data.eventKey, notif.data, "buyer") as any);
                   } else if (notif.type === "automation") {
                     router.push("/(buyer)/orders" as any);
                   }
