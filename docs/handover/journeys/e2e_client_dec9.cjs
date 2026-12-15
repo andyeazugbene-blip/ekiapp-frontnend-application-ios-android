@@ -1,7 +1,8 @@
 // The three issues the client's production team reported on 9 December 2026,
 // end to end as a demo vendor and demo buyer: the Egusi Soup Bundle on the
 // storefront, the COMEBACK10 code at checkout, and a Foodstuff Subscription
-// with demo payment. Local verification database and a Stripe test key only.
+// with demo payment. Extended on 15 December with a Community Buy pledge and
+// triggered reminders, the rest of the client's recording list. Local verification database and a Stripe test key only.
 const path = require("path");
 const BACKEND = process.env.EKI_BACKEND_DIR || path.resolve(__dirname, "../../../../ekiapp-backend-main");
 const req = (m) => require(path.join(BACKEND, "node_modules", m));
@@ -191,11 +192,43 @@ const ADDRESS = "12 Example Street, London";
   r = await call("GET", "/vendor/subscribers", vendor);
   check(`vendor sees the new subscriber [${r.status}]`, r.status === 200 && JSON.stringify(r.body).includes(subId), JSON.stringify(r.body).slice(0, 300));
   const campaign = await prisma.communityCampaign.findFirst({ where: { organiser: { user: { isTest: true } }, status: "LIVE", title: { contains: "Cow Meat" } }, orderBy: { createdAt: "desc" } });
-  if (campaign) {
-    await call("POST", `/community-buy/campaigns/${campaign.id}/join`, buyer, {});
-    r = await call("POST", `/community-buy/campaigns/${campaign.id}/contributions`, buyer, { quantity: 1, paymentMethodId: demoPm });
-    check(`demo payment is refused for Community Buy, which charges real cards [${r.status}]`, r.status === 400 && r.body?.code === "DEMO_PAYMENT_NOT_SUPPORTED", r.body);
-  }
+  // ─────────────────── 4. Community Buy pledge ───────────────────
+  section("4. Community Buy pledge with demo payment");
+  check("the demo has a live campaign", !!campaign);
+  // Demo campaigns last 4 to 12 days, so an older demo store has ended ones; Populate reopens them.
+  await prisma.communityCampaign.update({ where: { id: campaign.id }, data: { deadline: new Date(Date.now() - 864e5) } });
+  r = await call("POST", `/community-buy/campaigns/${campaign.id}/contributions`, buyer, { quantity: 1, paymentMethodId: demoPm });
+  check(`an ended campaign takes no pledge [${r.status}]`, r.status === 409, r.body);
+  r = await call("POST", `/admin/demo-environments/${envId}/populate`, admin, { reason: "Reopen demo campaigns" });
+  const reopened = await prisma.communityCampaign.findUnique({ where: { id: campaign.id } });
+  check(`running Populate again reopens it, shares unchanged [${r.status}]`, r.status === 200 && reopened.deadline > new Date(Date.now() + 2 * 864e5) && reopened.confirmedShares === campaign.confirmedShares, reopened.deadline);
+  const sharesBefore = reopened.confirmedShares;
+  r = await call("POST", `/community-buy/campaigns/${campaign.id}/contributions`, buyer, { quantity: 1, paymentMethodId: demoPm });
+  check(`demo buyer pledges one share [${r.status}]`, r.status < 300 && r.body?.status === "PLEDGED", r.body);
+  const contributionId = r.body?.contributionId;
+  const pledged = await prisma.communityCampaign.findUnique({ where: { id: campaign.id } });
+  check("the campaign counts the share", pledged.confirmedShares === sharesBefore + 1, [sharesBefore, pledged.confirmedShares]);
+  const contribution = await prisma.campaignContribution.findUnique({ where: { id: contributionId } });
+  check("nothing was charged", contribution.status === "PLEDGED" && !contribution.stripePaymentIntentId && (await prisma.campaignChargeAttempt.count({ where: { contributionId } })) === 0, contribution);
+  check("buyer gets a pledge notification", (await prisma.notification.count({ where: { userId: buyerUser.id, title: "Pledge recorded" } })) === 1);
+  r = await call("POST", `/community-buy/campaigns/${campaign.id}/contributions`, real, { quantity: 1, paymentMethodId: demoPm });
+  check(`a real buyer can't reach a demo campaign [${r.status}]`, r.status === 404, r.body);
+
+  // ─────────────────── 5. Cart and reorder reminders ───────────────────
+  section("5. Reminders, triggered from Admin");
+  await prisma.cartItem.deleteMany({ where: { cart: { buyerId: buyerUser.id } } });
+  await call("POST", "/cart/items", buyer, { productId: products[0].id, quantity: 1 });
+  // Reminders only go to buyers who agreed to marketing messages, demo buyers included.
+  r = await call("PATCH", "/notifications/preferences", buyer, { marketingConsent: true });
+  check(`buyer turns on offers and reminders in the app [${r.status}]`, r.status === 200 && r.body?.marketingConsent === true, r.body);
+  r = await call("POST", `/admin/demo-environments/${envId}/reminders`, admin, { reason: "Client recording" });
+  const cartRun = (r.body?.runs ?? []).find((run) => run.type === "CART_RECOVERY" && run.recipientName === "Dec9 Demo Buyer");
+  check(`Send reminders now runs [${r.status}]`, r.status === 200, r.body);
+  check("this buyer's cart reminder is sent", cartRun?.status === "SENT", cartRun ?? r.body?.runs);
+  const reminder = await prisma.notification.findFirst({ where: { userId: buyerUser.id, title: "You left something in your cart" } });
+  check("it is in the buyer's notifications", !!reminder);
+  r = await call("GET", "/notifications", buyer);
+  check(`the app shows it [${r.status}]`, JSON.stringify(r.body).includes("You left something in your cart"), r.body);
 
   console.log(`\nRESULT pass=${pass} fail=${fail}`);
   await prisma.$disconnect();

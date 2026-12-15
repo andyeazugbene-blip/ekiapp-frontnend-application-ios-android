@@ -205,7 +205,7 @@ interface Items<T> {
 /**
  * Demo accounts can't save a real card, so the server gives them a demo
  * payment method (brand "demo") that is never charged. It works for Foodstuff
- * Subscriptions only; Community Buy needs a real card.
+ * Subscriptions and Community Buy pledges.
  */
 export const DEMO_PAYMENT_BRAND = "demo";
 
