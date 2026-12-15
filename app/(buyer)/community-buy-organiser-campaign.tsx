@@ -11,7 +11,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { presentSetupIntent } from "../../services/stripePayment";
 import { countryCodeForName, countryDisplayName } from "../../utils/countries";
 import { getPublicCommunityBuyUrl } from "../../utils/shareLinks";
-import { regularDeliveriesService, type BuyerPaymentMethod } from "../../services/regularDeliveriesService";
+import { isDemoPaymentMethod, paymentMethodLabel, regularDeliveriesService, type BuyerPaymentMethod } from "../../services/regularDeliveriesService";
 import { ApiRequestError } from "../../services/api/client";
 import {
   ErrorState,
@@ -204,6 +204,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
   const [topUpQuantity, setTopUpQuantity] = useState("1");
   const [paymentMethods, setPaymentMethods] = useState<BuyerPaymentMethod[]>([]);
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
+  const [demoAccount, setDemoAccount] = useState(false);
   const [addingCard, setAddingCard] = useState(false);
   const [reassigning, setReassigning] = useState(false);
   const [showExtensionForm, setShowExtensionForm] = useState(false);
@@ -304,7 +305,8 @@ function CommunityBuyOrganiserCampaignScreenInner() {
         }
         setParticipants(await communityBuyService.listCampaignParticipants(id).catch(() => []));
         if (existing.status === "RESCUE_WINDOW") {
-          const methods = await regularDeliveriesService.listPaymentMethods().catch(() => [] as BuyerPaymentMethod[]);
+          const { items: methods, demoAccount: isDemo } = await regularDeliveriesService.getPaymentSetup().catch(() => ({ items: [] as BuyerPaymentMethod[], demoAccount: false }));
+          setDemoAccount(isDemo);
           setPaymentMethods(methods);
           setPaymentMethodId((prev) => prev ?? methods.find((m) => m.isDefault)?.id ?? methods[0]?.id ?? null);
         }
@@ -860,6 +862,13 @@ function CommunityBuyOrganiserCampaignScreenInner() {
   const handleAddCard = async () => {
     setAddingCard(true);
     try {
+      if (demoAccount) {
+        // Demo accounts can't save a real card, so they pledge with demo payment.
+        const { id: demoId } = await regularDeliveriesService.addDemoPaymentMethod();
+        setPaymentMethods(await regularDeliveriesService.listPaymentMethods({ includeDemo: true }));
+        setPaymentMethodId(demoId);
+        return;
+      }
       const { clientSecret } = await regularDeliveriesService.createSetupIntent();
       const result = await presentSetupIntent({ clientSecret });
       if (result.status === "succeeded") {
@@ -1167,27 +1176,29 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                       onPress={() => setPaymentMethodId(m.id)}
                       activeOpacity={0.85}
                       accessibilityRole="radio"
-                      accessibilityLabel={`${(m.brand ?? "Card").toUpperCase()} ending ${m.last4}`}
+                      accessibilityLabel={paymentMethodLabel(m)}
                       accessibilityState={{ selected: paymentMethodId === m.id }}
                     >
                       <FloatingCard style={[styles.optionRow, paymentMethodId === m.id && styles.optionRowActive]}>
                         <Ionicons name={paymentMethodId === m.id ? "radio-button-on" : "radio-button-off"} size={18} color={paymentMethodId === m.id ? "#076B51" : "#C7D2CB"} />
-                        <Text style={styles.optionText}>{(m.brand ?? "Card").toUpperCase()} •••• {m.last4}</Text>
+                        <Text style={styles.optionText}>{paymentMethodLabel(m)}</Text>
                       </FloatingCard>
                     </TouchableOpacity>
                   ))}
-                  <TouchableOpacity
-                    onPress={() => void handleAddCard()}
-                    disabled={addingCard}
-                    activeOpacity={0.85}
-                    style={styles.addRow}
-                    accessibilityRole="button"
-                    accessibilityLabel="Add a card"
-                    accessibilityState={{ busy: addingCard, disabled: addingCard }}
-                  >
-                    {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
-                    <Text style={styles.addRowText}>{addingCard ? "Saving card..." : "Add a card"}</Text>
-                  </TouchableOpacity>
+                  {demoAccount && paymentMethods.some(isDemoPaymentMethod) ? null : (
+                    <TouchableOpacity
+                      onPress={() => void handleAddCard()}
+                      disabled={addingCard}
+                      activeOpacity={0.85}
+                      style={styles.addRow}
+                      accessibilityRole="button"
+                      accessibilityLabel={demoAccount ? "Use demo payment" : "Add a card"}
+                      accessibilityState={{ busy: addingCard, disabled: addingCard }}
+                    >
+                      {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
+                      <Text style={styles.addRowText}>{demoAccount ? (addingCard ? "Setting up..." : "Use demo payment") : addingCard ? "Saving card..." : "Add a card"}</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
                 <View style={styles.quantityRow}>
                   <TextInput

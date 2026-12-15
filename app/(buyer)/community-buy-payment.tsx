@@ -12,7 +12,7 @@ import { HOLD_PAYMENT_LINE, usesHold } from "../../utils/communityBuyHold";
 import { BUYER_SERVICE_FEE_MAX_MINOR, BUYER_SERVICE_FEE_MIN_MINOR, calculateBuyerServiceFee } from "../../utils/communityBuyFees";
 // The saved-card flow is generic (buyer/payment-methods), built for Regular
 // Deliveries — reused as-is for Community Buy pledges rather than duplicated.
-import { regularDeliveriesService, type BuyerPaymentMethod } from "../../services/regularDeliveriesService";
+import { isDemoPaymentMethod, paymentMethodLabel, regularDeliveriesService, type BuyerPaymentMethod } from "../../services/regularDeliveriesService";
 
 export default function CommunityBuyPaymentScreen() {
   const router = useRouter();
@@ -25,6 +25,8 @@ export default function CommunityBuyPaymentScreen() {
   const [error, setError] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<BuyerPaymentMethod[]>([]);
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
+  // Demo accounts can't save a real card, so they pledge with demo payment instead.
+  const [demoAccount, setDemoAccount] = useState(false);
   const [addingCard, setAddingCard] = useState(false);
   // Shown under "Add a card". On screen, not in an Alert, because Alert does nothing in the web build.
   const [cardNotice, setCardNotice] = useState("");
@@ -46,11 +48,13 @@ export default function CommunityBuyPaymentScreen() {
     setLoading(true);
     setError("");
     try {
-      const [c, methods] = await Promise.all([
+      const [c, paymentSetup] = await Promise.all([
         communityBuyService.getCampaign(id),
-        regularDeliveriesService.listPaymentMethods().catch(() => [] as BuyerPaymentMethod[]),
+        regularDeliveriesService.getPaymentSetup().catch(() => ({ items: [] as BuyerPaymentMethod[], demoAccount: false })),
       ]);
+      const methods = paymentSetup.items;
       setCampaign(c);
+      setDemoAccount(paymentSetup.demoAccount);
       setPaymentMethods(methods);
       setPaymentMethodId((prev) => prev ?? methods.find((m) => m.isDefault)?.id ?? methods[0]?.id ?? null);
     } catch (err) {
@@ -61,6 +65,20 @@ export default function CommunityBuyPaymentScreen() {
   }, [id]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const handleUseDemoPayment = async () => {
+    setCardNotice("");
+    setAddingCard(true);
+    try {
+      const { id: demoId } = await regularDeliveriesService.addDemoPaymentMethod();
+      setPaymentMethods(await regularDeliveriesService.listPaymentMethods({ includeDemo: true }));
+      setPaymentMethodId(demoId);
+    } catch (err) {
+      setCardNotice(err instanceof Error ? err.message : "Could not set up demo payment. Please try again.");
+    } finally {
+      setAddingCard(false);
+    }
+  };
 
   const handleAddCard = async () => {
     setCardNotice("");
@@ -278,32 +296,38 @@ export default function CommunityBuyPaymentScreen() {
                   onPress={() => setPaymentMethodId(m.id)}
                   activeOpacity={0.85}
                   accessibilityRole="radio"
-                  accessibilityLabel={`${(m.brand ?? "Card").toUpperCase()} ending ${m.last4}`}
+                  accessibilityLabel={paymentMethodLabel(m)}
                   accessibilityState={{ selected: paymentMethodId === m.id }}
                 >
                   <FloatingCard style={[styles.optionRow, paymentMethodId === m.id && styles.optionRowActive]}>
                     <Ionicons name={paymentMethodId === m.id ? "radio-button-on" : "radio-button-off"} size={18} color={paymentMethodId === m.id ? "#076B51" : "#C7D2CB"} />
-                    <Text style={styles.optionTitle}>{(m.brand ?? "Card").toUpperCase()} •••• {m.last4}</Text>
+                    <Text style={styles.optionTitle}>{paymentMethodLabel(m)}</Text>
                   </FloatingCard>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity
-                onPress={() => void handleAddCard()}
-                disabled={addingCard}
-                activeOpacity={0.85}
-                style={styles.addRow}
-                accessibilityRole="button"
-                accessibilityLabel="Add a card"
-                accessibilityState={{ busy: addingCard, disabled: addingCard }}
-              >
-                {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
-                <Text style={styles.addRowText}>{addingCard ? "Saving card..." : "Add a card"}</Text>
-              </TouchableOpacity>
+              {demoAccount && paymentMethods.some(isDemoPaymentMethod) ? null : (
+                <TouchableOpacity
+                  onPress={() => void (demoAccount ? handleUseDemoPayment() : handleAddCard())}
+                  disabled={addingCard}
+                  activeOpacity={0.85}
+                  style={styles.addRow}
+                  accessibilityRole="button"
+                  accessibilityLabel={demoAccount ? "Use demo payment" : "Add a card"}
+                  accessibilityState={{ busy: addingCard, disabled: addingCard }}
+                >
+                  {addingCard ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="card-outline" size={18} color="#076B51" />}
+                  <Text style={styles.addRowText}>{addingCard ? (demoAccount ? "Setting up..." : "Saving card...") : demoAccount ? "Use demo payment" : "Add a card"}</Text>
+                </TouchableOpacity>
+              )}
               {cardNotice ? <Text style={styles.cardNotice} accessibilityRole="alert">{cardNotice}</Text> : null}
             </View>
-            <Text style={styles.disclosureText}>
-              Your card will not be charged now. It will only be charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum or goal. If the campaign doesn't succeed, you are never charged.
-            </Text>
+            {demoAccount ? (
+              <Text style={styles.disclosureText}>This is a demo account, so it uses demo payment. Nothing is ever charged.</Text>
+            ) : (
+              <Text style={styles.disclosureText}>
+                Your card will not be charged now. It will only be charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum or goal. If the campaign doesn't succeed, you are never charged.
+              </Text>
+            )}
           </FloatingCard>
           )}
 
