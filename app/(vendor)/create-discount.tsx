@@ -18,7 +18,8 @@ export default function CreateDiscountScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productId, setProductId] = useState<string>("__all__");
-  const [name, setName] = useState("");
+  // The code buyers type at checkout. Empty means the app makes one.
+  const [code, setCode] = useState("");
   const [value, setValue] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -41,8 +42,13 @@ export default function CreateDiscountScreen() {
 
   const handleSubmit = async () => {
     setError("");
-    if (!name.trim()) {
-      setError("Please enter a discount name.");
+    if (code && code.length < 3) {
+      setError("Use at least 3 letters or numbers for your coupon code, or leave it empty.");
+      return;
+    }
+    // Codes starting with these words belong to bundles and flash sales.
+    if (/^(BUNDLE|FLASH)/.test(code)) {
+      setError("A coupon code can't start with BUNDLE or FLASH. Choose another code.");
       return;
     }
     const rawValue = value.trim();
@@ -65,6 +71,7 @@ export default function CreateDiscountScreen() {
       const created = await marketingService.createDiscount({
         productIds: productId === "__all__" ? [] : [productId],
         audience: "all",
+        code: code || undefined,
         kind: reviewHasCurrencyMarker ? "fixed_amount" : "percentage",
         value: reviewValue,
         startsAt: startDate || undefined,
@@ -137,6 +144,10 @@ export default function CreateDiscountScreen() {
 
               <View style={styles.reviewCard}>
                 <View style={styles.reviewRow}>
+                  <Text style={styles.reviewLabel}>Coupon code</Text>
+                  <Text style={styles.reviewValue}>{code || "Made for you"}</Text>
+                </View>
+                <View style={styles.reviewRow}>
                   <Text style={styles.reviewLabel}>Discount</Text>
                   <Text style={styles.reviewValue}>{reviewDiscountLabel}</Text>
                 </View>
@@ -179,18 +190,22 @@ export default function CreateDiscountScreen() {
               </TouchableOpacity>
             </View>
 
-            {/* Discount name */}
+            {/* Coupon code */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Discount name</Text>
+              <Text style={styles.fieldLabel}>Coupon code</Text>
               <View style={styles.inputWrap}>
                 <TextInput
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="e.g summer special"
+                  value={code}
+                  onChangeText={(text) => setCode(text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20))}
+                  placeholder="e.g COMEBACK10"
                   placeholderTextColor="#858585"
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  accessibilityLabel="Coupon code"
                   style={styles.input}
                 />
               </View>
+              <Text style={styles.fieldHint}>Buyers type this at checkout. Leave it empty and we'll make one.</Text>
             </View>
 
             {/* Percentage or amount */}
@@ -439,6 +454,13 @@ const styles = StyleSheet.create({
   fieldGroup: {
     marginBottom: 16,
     width: "100%"
+  },
+  fieldHint: {
+    fontFamily: "Outfit-Regular",
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#6B6B6B",
+    marginTop: 4,
   },
   fieldLabel: {
     fontSize: 12,
