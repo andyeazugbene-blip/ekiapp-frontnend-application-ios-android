@@ -150,7 +150,9 @@ export default function NotificationsScreen() {
                     router.push(broadcastLink as any);
                     return;
                   }
-                  if (notif.type === "order") {
+                  if (notif.type === "verification" || notif.data?.type === "stripe_onboarding_reminder") {
+                    router.push("/(vendor)/payout-account" as any);
+                  } else if (notif.type === "order") {
                     router.push("/(vendor)/orders" as any);
                   } else if (notif.type === "message" && notif.data?.conversationId) {
                     router.push({ pathname: "/(vendor)/messages", params: { conversationId: notif.data.conversationId } } as any);
@@ -158,8 +160,6 @@ export default function NotificationsScreen() {
                     router.push("/(vendor)/messages" as any);
                   } else if (notif.type === "payout") {
                     router.push("/(vendor)/earnings" as any);
-                  } else if (notif.type === "verification") {
-                    router.push("/(vendor)/settings" as any);
                   } else if (notif.type === "stock") {
                     router.push("/(vendor)/foodstuff" as any);
                   } else if (notif.type === "subscription") {

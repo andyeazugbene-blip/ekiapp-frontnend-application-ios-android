@@ -181,6 +181,18 @@ export default function EarningsScreen() {
               ) : null}
             </View>
 
+            <TouchableOpacity
+              onPress={() => router.push("/(vendor)/payout-account" as any)}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Verification and payout account"
+              style={styles.protectionCard}
+            >
+              <Ionicons name="card-outline" size={16} color="#076B51" />
+              <Text style={styles.protectionText}>Verification and payout account: confirm your identity and connect your bank with Stripe.</Text>
+              <Ionicons name="chevron-forward" size={16} color="#076B51" />
+            </TouchableOpacity>
+
             <View style={styles.protectionCard}>
               <Ionicons name="shield-checkmark" size={16} color="#076B51" />
               <Text style={styles.protectionText}>Pending balance becomes available after fulfillment review. Available balance can be paid out.</Text>

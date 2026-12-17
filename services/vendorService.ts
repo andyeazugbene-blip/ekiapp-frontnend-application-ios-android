@@ -134,6 +134,23 @@ function normalizeVendorAnalytics(raw: any, range: VendorAnalyticsRange): Vendor
   };
 }
 
+export interface VendorIdentityStatus {
+  verificationStatus: string;
+  stripeVerificationSessionId: string | null;
+  verifiedAt: string | null;
+  verificationFailureReason: string | null;
+  step: "not_started" | "in_progress" | "processing" | "needs_input" | "verified";
+}
+
+export interface VendorPayoutAccountStatus {
+  stripeAccountId: string | null;
+  status: string | null;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  /** Groups Stripe still needs, such as "Bank account". */
+  requirements: string[];
+}
+
 function normalizeVendor(raw: any): VendorSummary {
   const rawVerificationStatus = (raw?.verificationStatus ?? "pending_docs").toString().toLowerCase();
   const verificationStatus = rawVerificationStatus === "pending" ? "pending_docs" : rawVerificationStatus;
@@ -492,18 +509,26 @@ export const vendorService = {
     );
   },
 
-  async getStripeVerificationStatus(): Promise<{
-    verificationStatus: string;
-    stripeVerificationSessionId: string | null;
-    verifiedAt: string | null;
-    verificationFailureReason: string | null;
-  }> {
-    return apiClient.get<{
-      verificationStatus: string;
-      stripeVerificationSessionId: string | null;
-      verifiedAt: string | null;
-      verificationFailureReason: string | null;
-    }>("/api/vendors/me/verification/stripe-status");
+  /** Asks Stripe for the latest result, so it is right even before Eki is notified. */
+  async getStripeVerificationStatus(): Promise<VendorIdentityStatus> {
+    const raw = await apiClient.get<Omit<VendorIdentityStatus, "step"> & { step?: VendorIdentityStatus["step"] }>(
+      "/api/vendors/me/verification/stripe-status",
+    );
+    const status = raw.verificationStatus?.toUpperCase();
+    return {
+      ...raw,
+      step: raw.step ?? (status === "VERIFIED" ? "verified" : status === "REJECTED" ? "needs_input" : raw.stripeVerificationSessionId ? "in_progress" : "not_started"),
+    };
+  },
+
+  async getPayoutAccountStatus(): Promise<VendorPayoutAccountStatus> {
+    const raw = await apiClient.get<VendorPayoutAccountStatus>("/api/vendors/me/stripe-connect/status");
+    return { ...raw, requirements: raw.requirements ?? [] };
+  },
+
+  /** Creates the Stripe account the first time, and continues the same one after that. */
+  async startPayoutAccountSetup(): Promise<{ onboardingUrl: string }> {
+    return apiClient.post<{ onboardingUrl: string }>("/api/vendors/me/stripe-connect/onboard", {});
   },
 
   // ─── Markets you serve — the multi-market layer. Vendor.country/currency
