@@ -22,10 +22,9 @@ export default function VerificationIntroScreen() {
   useEffect(() => {
     vendorService.getStripeVerificationStatus()
       .then((status) => {
-        const vs = status.verificationStatus?.toLowerCase();
-        if (vs === "rejected") {
-          router.replace("/(vendor-verification)/rejected" as any);
-        }
+        if (status.step === "needs_input") router.replace("/(vendor-verification)/rejected" as any);
+        else if (status.step === "verified") router.replace("/(vendor-verification)/approved" as any);
+        else if (status.step === "processing") router.replace("/(vendor-verification)/pending" as any);
       })
       .catch(() => {})
       .finally(() => setInitialLoading(false));
@@ -84,7 +83,7 @@ export default function VerificationIntroScreen() {
 
             <View style={styles.noticeBanner}>
               <Text style={styles.noticeText}>
-                Your dashboard will still work, but buyers cannot place orders until your account is verified.
+                Your dashboard will still work, but you can't withdraw your earnings until your account is verified.
               </Text>
             </View>
           </View>

@@ -21,7 +21,7 @@ import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { useOnboardingStore } from "../../stores/onboardingStore";
 import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
-import { vendorService } from "../../services/vendorService";
+import { vendorService, type VendorIdentityStatus } from "../../services/vendorService";
 import { getPublicStoreUrl, toCompactStoreSlug } from "../../utils/shareLinks";
 
 interface ChecklistItem {
@@ -54,7 +54,7 @@ export default function ActivationScreen() {
   const [hasFoodstuff, setHasFoodstuff] = useState(false);
   const [hasDelivery, setHasDelivery] = useState(false);
   const [isVerifiedDirect, setIsVerifiedDirect] = useState(false);
-  const [verificationSubmitted, setVerificationSubmitted] = useState(false);
+  const [identityStep, setIdentityStep] = useState<VendorIdentityStatus["step"] | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
@@ -70,9 +70,8 @@ export default function ActivationScreen() {
   const storeSlug = toCompactStoreSlug(vendor?.storeSlug || vendor?.storeName);
 
   const isVerified = vendor?.verificationStatus === "verified" || isVerifiedDirect;
-  const verificationStatus = vendor?.verificationStatus ?? "pending_docs";
-  const isVerificationSubmitted = verificationStatus === "under_review" || verificationSubmitted;
-  const isVerificationStepDone = isVerified || isVerificationSubmitted;
+  // Opening the check isn't submitting it: done means Stripe has the documents.
+  const isVerificationStepDone = isVerified || identityStep === "processing";
 
   const checklist: ChecklistItem[] = [
     { id: "foodstuff", label: "Add your first foodstuff", done: hasFoodstuff },
@@ -87,7 +86,7 @@ export default function ActivationScreen() {
 
   const refresh = useCallback(async () => {
     const current = useAuthStore.getState().user;
-    if (!current || current.role !== "vendor") return;
+    if (!current || (current.role !== "vendor" && !current.hasVendor)) return;
     setRefreshing(true);
     try {
       await useAuthStore.getState().checkAuth().catch(() => null);
@@ -95,14 +94,12 @@ export default function ActivationScreen() {
         productService.getMyVendorProducts().catch(() => []),
         deliveryService.listZones().catch(() => []),
         vendorService.getMyProfile().catch(() => null),
-        vendorService.getVerificationStatus().catch(() => null),
+        vendorService.getStripeVerificationStatus().catch(() => null),
       ]);
       setHasFoodstuff((products ?? []).length > 0);
       setHasDelivery((zones ?? []).length > 0);
-      if (profile?.verificationStatus === "verified") setIsVerifiedDirect(true);
-      setVerificationSubmitted(
-        (verification?.documents ?? []).some((doc: any) => doc.status !== "REJECTED"),
-      );
+      if (profile?.verificationStatus === "verified" || verification?.step === "verified") setIsVerifiedDirect(true);
+      setIdentityStep(verification?.step ?? null);
     } finally {
       setRefreshing(false);
     }
@@ -120,9 +117,9 @@ export default function ActivationScreen() {
     else if (id === "verify") {
       // Already-decided statuses go straight to the matching outcome screen;
       // only an unstarted verification opens the local intro/why/identity steps.
-      if (verificationStatus === "verified") router.push("/(vendor-verification)/approved" as any);
-      else if (verificationStatus === "under_review" || verificationSubmitted) router.push("/(vendor-verification)/pending" as any);
-      else if (verificationStatus === "rejected") router.push("/(vendor-verification)/rejected" as any);
+      if (isVerified) router.push("/(vendor-verification)/approved" as any);
+      else if (identityStep === "processing" || identityStep === "in_progress") router.push("/(vendor-verification)/pending" as any);
+      else if (identityStep === "needs_input") router.push("/(vendor-verification)/rejected" as any);
       else setVerifyModal("intro");
     }
     else if (id === "foodstuff") router.push("/(vendor)/foodstuff-add" as any);

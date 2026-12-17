@@ -123,9 +123,9 @@ export default function VendorSettingsScreen() {
       case "under_review":
         return "Under Review";
       case "rejected":
-        return "Rejected";
+        return "Try again";
       default:
-        return "Upload Documents";
+        return "Not verified";
     }
   };
 
@@ -201,16 +201,10 @@ export default function VendorSettingsScreen() {
           />
           <SettingRow
             icon="shield-checkmark-outline"
-            label="Verification Documents"
-            description="Upload or review your ID and business verification steps"
+            label="Verification and payouts"
+            description="Confirm your identity and set up your payout account with Stripe"
             value={getVerificationText(vendor?.verificationStatus)}
-            onPress={() => {
-              if (vendor?.verificationStatus === "verified") {
-                Alert.alert("Already Verified", "Your store is already verified. No further action is needed.");
-                return;
-              }
-              router.push("/(vendor-verification)" as any);
-            }}
+            onPress={() => router.push("/(vendor)/payout-account" as any)}
           />
           <SettingRow
             icon="airplane-outline"

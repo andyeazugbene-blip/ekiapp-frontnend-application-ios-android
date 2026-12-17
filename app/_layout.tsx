@@ -386,6 +386,8 @@ function RootLayout() {
           router.push(`/(vendor-verification)/approved`);
         } else if (type === "vendor_verification_rejected") {
           router.push(`/(vendor-verification)/rejected`);
+        } else if (type === "stripe_onboarding_reminder") {
+          router.push(`/(vendor)/payout-account`);
         } else if (type === "admin_broadcast" || type === "admin_broadcast_test") {
           // Admin Communication Center broadcast: open the allow-listed route it carries (data.link), if any.
           const link = resolveBroadcastLink(data, useAuthStore.getState().user?.role);

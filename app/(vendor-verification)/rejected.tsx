@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Linking, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -12,6 +12,14 @@ export default function VerificationRejectedScreen() {
   const router = useRouter();
   const { setVerificationStatus } = useOnboardingStore();
   const [retrying, setRetrying] = useState(false);
+
+  const [reason, setReason] = useState("");
+
+  useEffect(() => {
+    vendorService.getStripeVerificationStatus()
+      .then((status) => setReason(status.step === "needs_input" ? status.verificationFailureReason ?? "" : ""))
+      .catch(() => {});
+  }, []);
 
   const onRetry = async () => {
     if (retrying) return;
@@ -48,7 +56,7 @@ export default function VerificationRejectedScreen() {
 
           <Text style={styles.title}>We Couldn't Complete{"\n"}Your Verification</Text>
           <Text style={styles.body}>
-            Please recheck your ID photo or try again
+            {reason || "Please recheck your ID photo or try again"}
           </Text>
 
           <TouchableOpacity

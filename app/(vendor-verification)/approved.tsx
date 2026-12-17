@@ -23,15 +23,15 @@ export default function VerificationApprovedScreen() {
 
           <Text style={styles.title}>You're Verified</Text>
           <Text style={styles.body}>
-            Your store can now receive orders and payouts.
+            Next, set up your payout account so Stripe can pay your earnings to your bank.
           </Text>
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => router.replace("/(vendor)" as any)}
+            onPress={() => router.replace("/(vendor)/payout-account" as any)}
             activeOpacity={0.8}
           >
-            <Text style={styles.primaryButtonText}>Start Selling</Text>
+            <Text style={styles.primaryButtonText}>Set Up Payouts</Text>
           </TouchableOpacity>
         </View>
 

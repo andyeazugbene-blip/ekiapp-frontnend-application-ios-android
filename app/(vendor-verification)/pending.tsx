@@ -1,13 +1,41 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Linking } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { vendorService } from "../../services/vendorService";
+import { useReturnToApp } from "../../hooks/useReturnToApp";
+import { vendorService, type VendorIdentityStatus } from "../../services/vendorService";
+import { useAuthStore } from "../../stores/authStore";
+
+const POLL_MS = 8000;
 
 export default function VerificationPendingScreen() {
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
+  const [step, setStep] = useState<VendorIdentityStatus["step"] | null>(null);
+
+  // Stripe finishes in the browser, so check on return and while waiting.
+  const check = useCallback(async () => {
+    const status = await vendorService.getStripeVerificationStatus().catch(() => null);
+    if (!status) return;
+    setStep(status.step);
+    if (status.step === "verified") {
+      void useAuthStore.getState().checkAuth().catch(() => null);
+      router.replace("/(vendor-verification)/approved" as any);
+    } else if (status.step === "needs_input") {
+      router.replace("/(vendor-verification)/rejected" as any);
+    }
+  }, [router]);
+
+  useFocusEffect(useCallback(() => { void check(); }, [check]));
+  useReturnToApp(() => void check());
+  useEffect(() => {
+    if (step !== "processing") return;
+    const timer = setInterval(() => void check(), POLL_MS);
+    return () => clearInterval(timer);
+  }, [step, check]);
+
+  const processing = step === "processing";
 
   const onVerifyAgain = async () => {
     if (retrying) return;
@@ -36,12 +64,14 @@ export default function VerificationPendingScreen() {
             <Ionicons name="time-outline" size={30} color="#076B51" />
           </View>
 
-          <Text style={styles.title}>Verification Submitted</Text>
+          <Text style={styles.title}>{processing ? "Stripe Is Checking Your ID" : "Finish Your Identity Check"}</Text>
           <Text style={styles.body}>
-            We're reviewing your details and will notify you as soon as your account is approved. If verification didn't complete, you can try again below.
+            {processing
+              ? "This usually takes a few minutes. You can leave this screen; we'll tell you when it's done."
+              : "Complete the check in the Stripe page that opened, then come back here. If you closed it, you can carry on below."}
           </Text>
 
-          <TouchableOpacity
+          {processing ? null : <TouchableOpacity
             style={[styles.primaryButton, retrying && { opacity: 0.55 }]}
             onPress={onVerifyAgain}
             activeOpacity={0.8}
@@ -50,9 +80,9 @@ export default function VerificationPendingScreen() {
             {retrying ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.primaryButtonText}>Verify Again</Text>
+              <Text style={styles.primaryButtonText}>Continue Identity Check</Text>
             )}
-          </TouchableOpacity>
+          </TouchableOpacity>}
 
           <TouchableOpacity
             style={styles.secondaryButton}

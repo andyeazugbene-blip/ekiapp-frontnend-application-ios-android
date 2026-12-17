@@ -160,7 +160,7 @@ export default function VendorDashboardScreen() {
         messageService.getConversations().catch(() => []),
         buyerService.listMyBuyers().catch(() => [] as VendorBuyerSummary[]),
         deliveryService.listZones().catch(() => [] as DeliveryZone[]),
-        vendorService.getVerificationStatus().catch(() => null),
+        vendorService.getStripeVerificationStatus().catch(() => null),
         regularDeliveriesService.listMyRenewals().catch(() => [] as Renewal[]),
         communityBuyService.getMySupplierProfile().catch(() => null),
       ]);
@@ -180,7 +180,7 @@ export default function VendorDashboardScreen() {
         buyers: asArray<VendorBuyerSummary>(buyers),
         zones: asArray<DeliveryZone>(zones),
         unreadMessages,
-        verificationSubmitted: asArray<any>(verification?.documents).some((doc) => doc.status !== "REJECTED"),
+        verificationSubmitted: verification?.step === "processing" || verification?.step === "verified",
         pendingRenewals: asArray<Renewal>(pendingRenewals).filter((r) => r.status === "AWAITING_STOCK"),
         supplierAccount: supplierProfileResult?.account ?? null,
         // Backend-authoritative — /me/dashboard's marketing_tools already
@@ -298,7 +298,7 @@ export default function VendorDashboardScreen() {
     : !stepDelivery
       ? "Set delivery so buyers can place orders"
       : !stepVerify
-        ? "Submit verification so buyers can place orders"
+        ? "Verify your account so you can withdraw your earnings"
         : !stepShare
           ? "Share your store link with buyers"
           : "All set — keep growing your store";
