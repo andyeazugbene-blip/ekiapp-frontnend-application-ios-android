@@ -18,7 +18,7 @@ interface CompletedUploadResponse {
   privateReadUrl?: string;
 }
 
-export type PrivateUploadCategory = "dispute_evidence" | "delivery_proof";
+export type PrivateUploadCategory = "dispute_evidence" | "delivery_proof" | "verification";
 
 export class UploadError extends Error {
   constructor(message: string) {

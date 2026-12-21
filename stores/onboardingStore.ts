@@ -5,6 +5,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export type DeliveryCountry = "UK" | "US" | "Canada" | "Europe";
 export type VerificationStatus = "not_started" | "pending" | "approved" | "rejected";
 
+export type SellingChoice = "FOODSTUFFS" | "HOME_COOK" | "BOTH";
+
 export interface DeliverySettings {
   standardRate: string;
   freeThreshold: string;
@@ -40,6 +42,8 @@ const DEFAULT_DELIVERY: DeliverySettings = {
 };
 
 interface OnboardingStore {
+  /** What a new seller said they want to sell. Asked again after a restart. */
+  sellingChoice: SellingChoice | null;
   otpVerified: boolean;
   storeDetails: StoreDetails;
   businessInfo: BusinessInfo;
@@ -51,6 +55,7 @@ interface OnboardingStore {
   firstProductPublished: boolean;
   hasSharedLink: boolean;
 
+  setSellingChoice: (choice: SellingChoice | null) => void;
   setOtpVerified: (verified: boolean) => void;
   setVerificationStatus: (status: VerificationStatus) => void;
   setFirstProductPublished: (published: boolean) => void;
@@ -67,6 +72,7 @@ interface OnboardingStore {
 }
 
 const initialState = {
+  sellingChoice: null as SellingChoice | null,
   otpVerified: false,
   storeDetails: { storeName: "", description: "", category: "" },
   businessInfo: { type: "" as const, category: "" },
@@ -89,6 +95,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
     (set, get) => ({
       ...initialState,
 
+  setSellingChoice: (choice) => set({ sellingChoice: choice }),
   setOtpVerified: (verified) => set({ otpVerified: verified }),
   setVerificationStatus: (status) => set({ verificationStatus: status }),
   setFirstProductPublished: (published) => set({ firstProductPublished: published }),
@@ -147,6 +154,7 @@ export const useOnboardingStore = create<OnboardingStore>()(
       // nothing here is ephemeral/UI-only) and rehydrates automatically.
       name: "eki_vendor_onboarding_draft",
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: ({ sellingChoice: _asked, ...draft }) => draft as OnboardingStore,
     },
   ),
 );

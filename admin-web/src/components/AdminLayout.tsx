@@ -72,6 +72,13 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
   {
+    label: "HOME COOK",
+    items: [
+      { name: "Kitchens", href: "/kitchens", perm: ["verification.read"] },
+      { name: "Food rules", href: "/food-rules", perm: ["settings.read"] },
+    ],
+  },
+  {
     label: "COMMUNITY BUY",
     items: [
       {

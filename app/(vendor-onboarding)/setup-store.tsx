@@ -14,6 +14,7 @@ import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { useOnboardingStore } from "../../stores/onboardingStore";
 import { useAuthStore } from "../../stores/authStore";
+import { homeCookService } from "../../services/homeCookService";
 import { vendorService } from "../../services/vendorService";
 import { COUNTRIES, countryCodeForName, countryDisplayName, getCitiesForCountry } from "../../utils/countries";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
@@ -27,7 +28,7 @@ import {
 
 export default function SetupStoreScreen() {
   const router = useRouter();
-  const { storeDetails, updateStoreDetails } = useOnboardingStore();
+  const { storeDetails, updateStoreDetails, sellingChoice } = useOnboardingStore();
   const { user, checkAuth } = useAuthStore();
   const isVendor = user?.role === "vendor";
   const vendorUser = isVendor ? (user as any) : null;
@@ -65,6 +66,24 @@ export default function SetupStoreScreen() {
     if (vendorUser?.storeName && !storeName) setStoreName(vendorUser.storeName);
     if (vendorUser?.storeDescription && !description) setDescription(vendorUser.storeDescription);
   }, [vendorUser?.storeName, vendorUser?.storeDescription, storeName, description]);
+
+  // Every "start selling" link lands here, so this is where a new seller is
+  // first asked what they want to sell. If the question can't be loaded, or
+  // Home Cook isn't open, this screen works exactly as before.
+  const newSeller = user?.hasVendor !== true;
+  useEffect(() => {
+    if (!newSeller || sellingChoice) return;
+    let active = true;
+    homeCookService.state().then(
+      (state) => {
+        if (active && state.enabled) router.replace("/(vendor-onboarding)/what-to-sell" as any);
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [newSeller, sellingChoice, router]);
 
   // When the primary market changes, ensure city stays consistent.
   useEffect(() => {

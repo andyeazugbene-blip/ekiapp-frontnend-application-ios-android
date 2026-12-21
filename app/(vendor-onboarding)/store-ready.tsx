@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useOnboardingStore } from "../../stores/onboardingStore";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { toCompactStoreSlug } from "../../utils/shareLinks";
 
@@ -11,6 +12,8 @@ export default function StoreReadyScreen() {
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
   // account (e.g. an admin demo account) stays role="buyer".
   const { vendor } = useVendorProfile();
+
+  const sellsBoth = useOnboardingStore((s) => s.sellingChoice === "BOTH");
 
   const handleDashboard = () => {
     router.replace("/(vendor)" as any);
@@ -39,10 +42,10 @@ export default function StoreReadyScreen() {
 
           <TouchableOpacity
             activeOpacity={0.86}
-            onPress={handleDashboard}
+            onPress={sellsBoth ? () => router.replace("/(vendor-onboarding)/kitchen" as any) : handleDashboard}
             style={styles.primaryBtn}
           >
-            <Text style={styles.primaryBtnText}>Go to Dashboard</Text>
+            <Text style={styles.primaryBtnText}>{sellsBoth ? "Next: set up your kitchen" : "Go to Dashboard"}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity

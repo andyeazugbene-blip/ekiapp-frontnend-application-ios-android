@@ -1,0 +1,29 @@
+import React, { useState } from "react";
+import { useRouter } from "expo-router";
+
+import { ChoiceCard, Hint, SetupScreen } from "../../components/home-cook/SetupUI";
+import { useOnboardingStore, type SellingChoice } from "../../stores/onboardingStore";
+import { goBackOrReplace } from "../../utils/navigation";
+
+/** First question for a new seller. Only shown while Home Cook is open. */
+export default function WhatToSellScreen() {
+  const router = useRouter();
+  const { sellingChoice, setSellingChoice } = useOnboardingStore();
+  const [choice, setChoice] = useState<SellingChoice | null>(sellingChoice);
+
+  const next = () => {
+    if (!choice) return;
+    setSellingChoice(choice);
+    // "Both" opens the store first; the kitchen is added right after it.
+    router.push((choice === "HOME_COOK" ? "/(vendor-onboarding)/kitchen" : "/(vendor-onboarding)/setup-store") as never);
+  };
+
+  return (
+    <SetupScreen title="What will you sell?" onBack={() => goBackOrReplace(router, "/launcher")} action="Continue" onAction={next} actionDisabled={!choice}>
+      <ChoiceCard icon="basket-outline" title="Foodstuffs" body="Groceries, ingredients and packaged food." selected={choice === "FOODSTUFFS"} onPress={() => setChoice("FOODSTUFFS")} />
+      <ChoiceCard icon="restaurant-outline" title="Home Cook" body="Food you cook: meals, party trays, private chef or dining." selected={choice === "HOME_COOK"} onPress={() => setChoice("HOME_COOK")} />
+      <ChoiceCard icon="storefront-outline" title="Both" body="One store, one account, one place for your earnings." selected={choice === "BOTH"} onPress={() => setChoice("BOTH")} />
+      <Hint>You can add another selling category later.</Hint>
+    </SetupScreen>
+  );
+}

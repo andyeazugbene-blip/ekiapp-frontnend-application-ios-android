@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
+import { KitchenEntry, useKitchen } from "../../components/home-cook/KitchenEntry";
 import { useAuthStore } from "../../stores/authStore";
 import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -68,6 +69,7 @@ export default function VendorSettingsScreen() {
   const router = useRouter();
   const { user, logout } = useAuthStore();
   const vendor = user as VendorProfile | null;
+  const kitchen = useKitchen();
 
   const [signingOut, setSigningOut] = useState(false);
 
@@ -178,6 +180,8 @@ export default function VendorSettingsScreen() {
             </View>
           </View>
         </View>
+
+        <KitchenEntry state={kitchen} invite />
 
         <Text style={styles.sectionTitle}>Store Management</Text>
         <View style={styles.card}>

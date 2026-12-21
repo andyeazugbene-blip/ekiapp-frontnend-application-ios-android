@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { KitchenEntry, useKitchen } from "../../components/home-cook/KitchenEntry";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -111,6 +112,8 @@ export default function VendorDashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
+  const kitchen = useKitchen();
+  const cookOnly = kitchen?.categories?.foodstuffs === false;
 
   const [agg, setAgg] = useState<AggregatedDashboard>({
     profile: null,
@@ -343,7 +346,7 @@ export default function VendorDashboardScreen() {
   const renderFirstOrder = () => (
     <>
             {/* ── Get Your First Order (live progress) ────────────────── */}
-            {stepsDone < stepsTotal ? (
+            {stepsDone < stepsTotal && !cookOnly ? (
               <View style={styles.firstOrderCard}>
                 <View style={styles.firstOrderHeader}>
                   <Text style={styles.firstOrderTitle}>Get Your First Order</Text>
@@ -461,6 +464,7 @@ export default function VendorDashboardScreen() {
                 <AlertRow icon="notifications-off-outline" label="Turn on notifications for orders and reminders" count={0} onPress={() => navigate("/(vendor)/notification-permission")} />
               </View>
             ) : null}
+            <KitchenEntry state={kitchen} />
             {/* ── Alerts — hide any urgent action with zero activity ──── */}
             {(alertOrderAction > 0 || alertLowStock > 0 || alertUnreadMessages > 0) && (
               <View style={styles.alertsList}>

@@ -17,6 +17,11 @@ function toIsoDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** A plain "YYYY-MM-DD" is a calendar day, so it must not shift with the phone's time zone. */
+function parseDay(value: string): Date {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+}
+
 function startOfDay(d: Date): Date {
   const next = new Date(d);
   next.setHours(0, 0, 0, 0);
@@ -38,6 +43,7 @@ export function DatePickerField({
   value,
   onChange,
   minimumDate,
+  maximumDate,
   disabled,
   placeholder = "Select a date",
   hint,
@@ -46,12 +52,13 @@ export function DatePickerField({
   value?: string | null;
   onChange: (isoDate: string) => void;
   minimumDate?: Date;
+  maximumDate?: Date;
   disabled?: boolean;
   placeholder?: string;
   hint?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const selectedDate = value ? new Date(value) : null;
+  const selectedDate = value ? parseDay(value) : null;
   const validSelected = selectedDate && !Number.isNaN(selectedDate.getTime()) ? selectedDate : null;
   const [cursor, setCursor] = useState(() => validSelected ?? minimumDate ?? new Date());
 
@@ -62,6 +69,7 @@ export function DatePickerField({
   };
 
   const min = minimumDate ? startOfDay(minimumDate) : null;
+  const max = maximumDate ? startOfDay(maximumDate) : null;
   const cells = buildMonthGrid(cursor.getFullYear(), cursor.getMonth());
 
   const displayText = validSelected
@@ -117,7 +125,7 @@ export function DatePickerField({
             <View style={styles.grid}>
               {cells.map((cellDate, index) => {
                 if (!cellDate) return <View key={`blank-${index}`} style={styles.cell} />;
-                const isPast = min ? startOfDay(cellDate) < min : false;
+                const isPast = (min ? startOfDay(cellDate) < min : false) || (max ? startOfDay(cellDate) > max : false);
                 const isSelected = Boolean(validSelected && toIsoDate(cellDate) === toIsoDate(validSelected));
                 return (
                   <TouchableOpacity

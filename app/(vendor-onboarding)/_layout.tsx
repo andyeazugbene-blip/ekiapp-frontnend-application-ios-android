@@ -9,6 +9,11 @@ export default function VendorOnboardingLayout() {
       }}
     >
       <Stack.Screen name="otp" />
+      <Stack.Screen name="what-to-sell" />
+      <Stack.Screen name="kitchen" />
+      <Stack.Screen name="kitchen-methods" />
+      <Stack.Screen name="kitchen-setup" />
+      <Stack.Screen name="kitchen-checks" />
       <Stack.Screen name="setup-store" />
       <Stack.Screen name="business-info" />
       <Stack.Screen name="add-product" />
