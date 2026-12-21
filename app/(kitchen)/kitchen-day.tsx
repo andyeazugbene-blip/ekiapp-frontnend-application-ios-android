@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
@@ -10,6 +11,7 @@ import { FailureState, LoadingState } from "../../components/shared/ScreenStates
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { addDays, kitchenService, shortDay, toCount, type CookingDay, type Meal, type Schedule } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 
 const LOOK = { DRAFT: "Draft", OPEN: "Taking orders", CLOSED: "Not taking orders", CANCELLED: "Cancelled" } as const;
 const DEADLINES = [
@@ -240,6 +242,12 @@ export default function KitchenDayScreen() {
 
       {status === "DRAFT" ? <LinkButton title="Save draft" onPress={() => save(false)} /> : null}
       {status === "OPEN" ? <LinkButton title="Stop new orders" onPress={() => change("CLOSED")} /> : null}
+      {saved && status !== "DRAFT" && kitchen.store ? (
+        <LinkButton
+          title="Share your cooking day"
+          onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/store/${encodeURIComponent(kitchen.store!.slug)}/card/day/${encodeURIComponent(saved.id)}`)}
+        />
+      ) : null}
       {saved ? <LinkButton title="Duplicate cooking day" onPress={() => setCopying(true)} /> : null}
       {saved && status === "DRAFT" ? <LinkButton title="Delete this draft" onPress={remove} /> : null}
     </SetupScreen>

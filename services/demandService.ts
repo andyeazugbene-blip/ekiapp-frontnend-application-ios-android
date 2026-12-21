@@ -31,3 +31,21 @@ export const demandService = {
   mealAlert: (mealId: string) => apiClient.get<{ waiting: boolean }>(`${BASE}/meals/${at(mealId)}/alert`),
   joinMealAlert: (mealId: string) => apiClient.post<{ waiting: boolean }>(`${BASE}/meals/${at(mealId)}/alert`, {}),
 };
+
+/** GL13 Kitchen Wrapped: numbers only, never buyer names or earnings. */
+export const WRAPPED_STATS = ["portions", "days", "dish", "returning", "places"] as const;
+export type WrappedStat = (typeof WRAPPED_STATS)[number];
+export interface Wrapped {
+  period: "month" | "year";
+  at: string;
+  label: string;
+  portions: number;
+  days: number;
+  dish: { title: string; portions: number } | null;
+  returning: number;
+  places: number;
+}
+export const wrappedService = {
+  stats: (period: "month" | "year", at: string) => apiClient.get<Wrapped>(`${BASE}/me/wrapped?period=${period}&at=${encodeURIComponent(at)}`),
+  card: (period: "month" | "year", at: string, show: WrappedStat[]) => apiClient.post<{ url: string }>(`${BASE}/me/wrapped/card`, { period, at, show }),
+};
