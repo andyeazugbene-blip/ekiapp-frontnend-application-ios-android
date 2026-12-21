@@ -544,7 +544,7 @@ export default function BuyerHomeScreen() {
                   </View>
                   <Text style={styles.vendorName}>{vendor.storeName}</Text>
                   <Text style={styles.vendorMeta} numberOfLines={1}>
-                    {vendor.description || `${vendor.city || vendor.country} foodstuff`}
+                    {vendor.description || [vendor.city, vendor.country].filter(Boolean).join(", ")}
                   </Text>
                   <View style={styles.vendorCta}>
                     <Text style={styles.vendorCtaText}>View Details</Text>

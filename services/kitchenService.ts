@@ -110,7 +110,15 @@ export interface CalendarMonth { month: string; today: string; paused: boolean; 
 const BASE = "/api/home-cook/me";
 const at = (id: string) => encodeURIComponent(id);
 
+/** What any buyer can see of a kitchen's menu. */
+export interface StoreMenuData {
+  paused: boolean;
+  currency: string;
+  meals: { id: string; title: string; images: string[]; fromPriceInCents: number; sizes: MealSize[]; soldOut: boolean }[];
+}
+
 export const kitchenService = {
+  storeMenu: (storeSlug: string) => apiClient.get<{ menu: StoreMenuData | null }>(`/api/public/stores/${at(storeSlug)}/menu`),
   meals: () => apiClient.get<{ items: Meal[] }>(`${BASE}/meals`),
   meal: (id: string) => apiClient.get<Meal>(`${BASE}/meals/${at(id)}`),
   saveMeal: (id: string | null, input: MealInput) => (id ? apiClient.put<Meal>(`${BASE}/meals/${at(id)}`, input) : apiClient.post<Meal>(`${BASE}/meals`, input)),

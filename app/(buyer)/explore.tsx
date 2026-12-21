@@ -471,7 +471,7 @@ function HorizVendorCard({ vendor, onPress }: { vendor: VendorSummary; onPress: 
         ) : null}
       </View>
       <Text style={styles.horizVendorName} numberOfLines={1}>{vendor.storeName}</Text>
-      <Text style={styles.horizVendorDesc} numberOfLines={1}>{vendor.description || `${vendor.city || vendor.country} foodstuff`}</Text>
+      <Text style={styles.horizVendorDesc} numberOfLines={1}>{vendor.description || [vendor.city, vendor.country].filter(Boolean).join(", ")}</Text>
     </TouchableOpacity>
   );
 }

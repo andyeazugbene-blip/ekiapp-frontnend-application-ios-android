@@ -39,6 +39,7 @@ import type { VendorSummary } from "../../types/vendor";
 import { getPublicStoreUrl } from "../../utils/shareLinks";
 import { countryDisplayName } from "../../utils/countries";
 import { FollowButton } from "../../components/buyer/FollowButton";
+import { StoreMenu } from "../../components/home-cook/StoreMenu";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { WebStripeCheckoutForm } from "../../components/publicStore/WebStripeCheckoutForm";
 
@@ -272,6 +273,8 @@ export default function PublicStoreScreen() {
 
   const [vendor, setVendor] = useState<VendorSummary | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [mealCount, setMealCount] = useState(0);
+  const mealsOnly = mealCount > 0 && products.length === 0;
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1118,7 +1121,7 @@ export default function PublicStoreScreen() {
             </TouchableOpacity>
           ) : null}
           <Text style={styles.topRibbonBrand}>eki.</Text>
-          <Text style={styles.topRibbonCaption}>Auto-synced from Eki app</Text>
+          <Text style={styles.topRibbonCaption}>Pay securely on Eki</Text>
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={() => {
@@ -1148,18 +1151,20 @@ export default function PublicStoreScreen() {
                 <View style={styles.storeHeaderCopy}>
                   <View style={styles.storeOverviewTitleRow}>
                     <Text style={styles.storeOverviewTitle}>{vendor.storeName}</Text>
-                    <View style={styles.verifiedBadge}>
-                      <Ionicons name="checkmark-circle" size={14} color="#0A6C52" />
-                      <Text style={styles.verifiedBadgeText}>Verified Vendor</Text>
-                    </View>
+                    {vendor.verificationStatus === "verified" ? (
+                      <View style={styles.verifiedBadge}>
+                        <Ionicons name="checkmark-circle" size={14} color="#0A6C52" />
+                        <Text style={styles.verifiedBadgeText}>Verified Vendor</Text>
+                      </View>
+                    ) : null}
                     <Text style={styles.ratingInline}>{reviewSummary === "No reviews yet" ? "New" : `${averageRating.toFixed(1)} ★`}</Text>
                   </View>
 
                   <Text style={styles.storeOverviewLocation}>
-                    {vendor.city || "Birmingham"}, {vendor.country ? countryDisplayName(vendor.country) : "United Kingdom"}
+                    {[vendor.city, vendor.country ? countryDisplayName(vendor.country) : ""].filter(Boolean).join(", ")}
                   </Text>
                   <Text style={styles.storeOverviewDescription}>
-                    {vendor.description || "Authentic African foodstuff delivered to your door. Order securely without sending DMs."}
+                    {vendor.description || `Order from ${vendor.storeName} and pay securely.`}
                   </Text>
                   {isPreview ? null : (
                     <View style={styles.followRow}>
@@ -1186,102 +1191,108 @@ export default function PublicStoreScreen() {
               </View>
             </View>
 
+            {isPreview ? null : <StoreMenu storeSlug={vendor.storeSlug ?? slug ?? ""} onLoad={setMealCount} />}
+
             <View style={styles.storeCard} onLayout={handleProductsSectionLayout}>
-              <View style={styles.storeCardHeader}>
-                <View>
-                  <Text style={styles.sectionTitle}>All Products</Text>
-                </View>
-                <View style={styles.metricPill}>
-                  <Text style={styles.metricPillText}>{products.length} items</Text>
-                </View>
-              </View>
-
-              <View style={styles.searchRow}>
-                <Ionicons name="search-outline" size={18} color="#8A8F94" />
-                <TextInput
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholder="Search products..."
-                  placeholderTextColor="#8A8F94"
-                  style={styles.searchInput}
-                />
-              </View>
-
-              {promo ? (
-                <View style={styles.promoBanner}>
-                  <Ionicons name="gift-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.promoBannerText}>Promo code {promo} is active for this shared store link.</Text>
-                </View>
-              ) : null}
-              {sharedProductId ? (
-                <View style={styles.focusBanner}>
-                  <Ionicons name="pricetag-outline" size={18} color="#0A6C52" />
-                  <Text style={styles.focusBannerText}>This link opens a specific shared product first.</Text>
-                </View>
-              ) : null}
-
-
-              <View style={[styles.productGrid, isDesktop && styles.productGridDesktop]}>
-                {filteredProducts.length === 0 ? (
-                  <View style={styles.emptyPanelCard}>
-                    <Ionicons name="storefront-outline" size={24} color="#687076" />
-                    <Text style={styles.emptyPanelTitle}>No products available right now</Text>
-                    <Text style={styles.emptyPanelCopy}>
-                      This vendor has not published live products for this shared storefront yet.
-                    </Text>
-                  </View>
-                ) : null}
-                {filteredProducts.map((product) => {
-                  const quantity = cart[product.id] ?? 0;
-                  const isSharedProduct = sharedProductId === product.id;
-                  const productCode = buildProductCode(product.name);
-
-                  return (
-                    <View key={product.id} style={[styles.productCard, isDesktop && styles.productCardDesktop]}>
-                      <TouchableOpacity activeOpacity={0.92} onPress={() => openProductDetails(product)}>
-                        <RemoteImage uri={product.images?.[0]} style={styles.productCardImage} borderRadius={0} />
-                        <View style={styles.productCodeBadge}>
-                          <Text style={styles.productCodeBadgeText}>{productCode}</Text>
-                        </View>
-                        <View style={[styles.stockChip, isSharedProduct && styles.focusStockChip]}>
-                          <Text style={[styles.stockChipText, isSharedProduct && styles.focusStockChipText]}>
-                            {isSharedProduct ? "Shared" : getStockLabel(product.stock)}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                      <View style={styles.productCardBody}>
-                        <TouchableOpacity style={{ flex: 1 }} activeOpacity={0.88} onPress={() => openProductDetails(product)}>
-                          <Text style={styles.productCardTitle} numberOfLines={2}>
-                            {product.name}
-                          </Text>
-                          <Text style={styles.productCardMeta}>
-                            {productUnitLabel(product)} · 2-4 days
-                          </Text>
-                        </TouchableOpacity>
-
-                        <View style={styles.productFooter}>
-                          <Text style={styles.productPrice}>{formatMoney(product.price, product.currency)}</Text>
-                          {quantity > 0 ? (
-                            <View style={styles.quantityControl}>
-                              <TouchableOpacity onPress={() => decrementCart(product.id)} activeOpacity={0.88} style={styles.quantityButton}>
-                                <Ionicons name="remove" size={16} color="#0A6C52" />
-                              </TouchableOpacity>
-                              <Text style={styles.quantityValue}>{quantity}</Text>
-                              <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.quantityButtonFilled}>
-                                <Ionicons name="add" size={16} color="#FFFFFF" />
-                              </TouchableOpacity>
-                            </View>
-                          ) : (
-                            <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.addButton}>
-                              <Ionicons name="add" size={16} color="#FFFFFF" />
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      </View>
+              {mealsOnly ? null : (
+                <>
+                  <View style={styles.storeCardHeader}>
+                    <View>
+                      <Text style={styles.sectionTitle}>All Products</Text>
                     </View>
-                  );
-                })}
-              </View>
+                    <View style={styles.metricPill}>
+                      <Text style={styles.metricPillText}>{products.length} items</Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.searchRow}>
+                    <Ionicons name="search-outline" size={18} color="#8A8F94" />
+                    <TextInput
+                      value={search}
+                      onChangeText={setSearch}
+                      placeholder="Search products..."
+                      placeholderTextColor="#8A8F94"
+                      style={styles.searchInput}
+                    />
+                  </View>
+
+                  {promo ? (
+                    <View style={styles.promoBanner}>
+                      <Ionicons name="gift-outline" size={18} color="#FFFFFF" />
+                      <Text style={styles.promoBannerText}>Promo code {promo} is active for this shared store link.</Text>
+                    </View>
+                  ) : null}
+                  {sharedProductId ? (
+                    <View style={styles.focusBanner}>
+                      <Ionicons name="pricetag-outline" size={18} color="#0A6C52" />
+                      <Text style={styles.focusBannerText}>This link opens a specific shared product first.</Text>
+                    </View>
+                  ) : null}
+
+
+                  <View style={[styles.productGrid, isDesktop && styles.productGridDesktop]}>
+                    {filteredProducts.length === 0 ? (
+                      <View style={styles.emptyPanelCard}>
+                        <Ionicons name="storefront-outline" size={24} color="#687076" />
+                        <Text style={styles.emptyPanelTitle}>No products available right now</Text>
+                        <Text style={styles.emptyPanelCopy}>
+                          This vendor has not published live products for this shared storefront yet.
+                        </Text>
+                      </View>
+                    ) : null}
+                    {filteredProducts.map((product) => {
+                      const quantity = cart[product.id] ?? 0;
+                      const isSharedProduct = sharedProductId === product.id;
+                      const productCode = buildProductCode(product.name);
+
+                      return (
+                        <View key={product.id} style={[styles.productCard, isDesktop && styles.productCardDesktop]}>
+                          <TouchableOpacity activeOpacity={0.92} onPress={() => openProductDetails(product)}>
+                            <RemoteImage uri={product.images?.[0]} style={styles.productCardImage} borderRadius={0} />
+                            <View style={styles.productCodeBadge}>
+                              <Text style={styles.productCodeBadgeText}>{productCode}</Text>
+                            </View>
+                            <View style={[styles.stockChip, isSharedProduct && styles.focusStockChip]}>
+                              <Text style={[styles.stockChipText, isSharedProduct && styles.focusStockChipText]}>
+                                {isSharedProduct ? "Shared" : getStockLabel(product.stock)}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                          <View style={styles.productCardBody}>
+                            <TouchableOpacity style={{ flex: 1 }} activeOpacity={0.88} onPress={() => openProductDetails(product)}>
+                              <Text style={styles.productCardTitle} numberOfLines={2}>
+                                {product.name}
+                              </Text>
+                              <Text style={styles.productCardMeta}>
+                                {productUnitLabel(product)} · 2-4 days
+                              </Text>
+                            </TouchableOpacity>
+
+                            <View style={styles.productFooter}>
+                              <Text style={styles.productPrice}>{formatMoney(product.price, product.currency)}</Text>
+                              {quantity > 0 ? (
+                                <View style={styles.quantityControl}>
+                                  <TouchableOpacity onPress={() => decrementCart(product.id)} activeOpacity={0.88} style={styles.quantityButton}>
+                                    <Ionicons name="remove" size={16} color="#0A6C52" />
+                                  </TouchableOpacity>
+                                  <Text style={styles.quantityValue}>{quantity}</Text>
+                                  <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.quantityButtonFilled}>
+                                    <Ionicons name="add" size={16} color="#FFFFFF" />
+                                  </TouchableOpacity>
+                                </View>
+                              ) : (
+                                <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.addButton}>
+                                  <Ionicons name="add" size={16} color="#FFFFFF" />
+                                </TouchableOpacity>
+                              )}
+                            </View>
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
 
               <View style={styles.subSection}>
                 <Text style={styles.subSectionTitle}>Why buyers choose Eki</Text>

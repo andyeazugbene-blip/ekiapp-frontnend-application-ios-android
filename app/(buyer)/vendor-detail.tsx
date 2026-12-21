@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacit
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { FollowButton } from "../../components/buyer/FollowButton";
+import { StoreMenu } from "../../components/home-cook/StoreMenu";
 import { RegularDeliveryEntry } from "../../components/buyer/RegularDeliveryEntry";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
@@ -28,6 +29,8 @@ export default function VendorDetailScreen() {
 
   const [vendor, setVendor] = useState<VendorSummary | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [mealCount, setMealCount] = useState(0);
+  const mealsOnly = mealCount > 0 && products.length === 0;
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewStats, setReviewStats] = useState<{ averageRating: number; totalReviews: number }>({ averageRating: 0, totalReviews: 0 });
   const [zones, setZones] = useState<DeliveryZone[]>([]);
@@ -153,7 +156,7 @@ export default function VendorDetailScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Store info</Text>
           <Text style={styles.storeDesc}>
-            {vendor.description?.trim() || `Authentic African foodstuff from ${vendor.city}, ${countryDisplayName(vendor.country)}.`}
+            {vendor.description?.trim() || [vendor.city, countryDisplayName(vendor.country)].filter(Boolean).join(", ")}
           </Text>
 
           <View style={styles.followRow}>
@@ -172,45 +175,51 @@ export default function VendorDetailScreen() {
 
           <RegularDeliveryEntry vendorId={vendor.id} mode="store" />
 
-          <Text style={styles.sectionTitle}>Available foodstuff</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productsScroll}>
-            {products.map((product) => {
-              return (
-                <TouchableOpacity
-                  key={product.id}
-                  onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
-                  activeOpacity={0.86}
-                  style={styles.productCard}
-                >
-                  <View style={{ position: "relative" }}>
-                    <RemoteImage uri={product.images?.[0]} style={styles.productImage} borderRadius={18} fallbackIcon="cube-outline" />
-                    <View style={styles.heartBadge}>
-                      <Ionicons name="heart-outline" size={16} color="#076B51" />
-                    </View>
-                  </View>
-                  <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
-                  <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
-                  <TouchableOpacity onPress={() => handleAddToCart(product)} activeOpacity={0.86} style={styles.addButton}>
-                    <Text style={styles.addButtonText}>Add to cart</Text>
-                    <Ionicons name="cart-outline" size={14} color="#FFFFFF" />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+          {vendor.storeSlug ? <StoreMenu storeSlug={vendor.storeSlug} onLoad={setMealCount} /> : null}
 
-          <Text style={styles.sectionTitle}>Delivery countries</Text>
-          <View style={styles.countryRow}>
-            {deliveryCountries.length > 0 ? (
-              deliveryCountries.map((country) => (
-                <View key={country} style={styles.countryChip}>
-                  <Text style={styles.countryText}>{country}</Text>
-                </View>
-              ))
-            ) : (
-              <Text style={styles.emptyText}>Delivery zones are not published yet.</Text>
-            )}
-          </View>
+          {mealsOnly ? null : (
+            <>
+              <Text style={styles.sectionTitle}>Available foodstuff</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productsScroll}>
+                {products.map((product) => {
+                  return (
+                    <TouchableOpacity
+                      key={product.id}
+                      onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
+                      activeOpacity={0.86}
+                      style={styles.productCard}
+                    >
+                      <View style={{ position: "relative" }}>
+                        <RemoteImage uri={product.images?.[0]} style={styles.productImage} borderRadius={18} fallbackIcon="cube-outline" />
+                        <View style={styles.heartBadge}>
+                          <Ionicons name="heart-outline" size={16} color="#076B51" />
+                        </View>
+                      </View>
+                      <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
+                      <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
+                      <TouchableOpacity onPress={() => handleAddToCart(product)} activeOpacity={0.86} style={styles.addButton}>
+                        <Text style={styles.addButtonText}>Add to cart</Text>
+                        <Ionicons name="cart-outline" size={14} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              <Text style={styles.sectionTitle}>Delivery countries</Text>
+              <View style={styles.countryRow}>
+                {deliveryCountries.length > 0 ? (
+                  deliveryCountries.map((country) => (
+                    <View key={country} style={styles.countryChip}>
+                      <Text style={styles.countryText}>{country}</Text>
+                    </View>
+                  ))
+                ) : (
+                  <Text style={styles.emptyText}>Delivery zones are not published yet.</Text>
+                )}
+              </View>
+            </>
+          )}
 
           <Text style={styles.sectionTitle}>Reviews</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.reviewsScroll}>
