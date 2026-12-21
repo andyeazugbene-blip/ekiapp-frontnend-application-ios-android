@@ -454,6 +454,7 @@ function RootLayout() {
             <Stack.Screen name="acceptable-use" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="vendor-agreement" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="vendor/subscription" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="(kitchen)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="(vendor-onboarding)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="(vendor-verification)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="store/[slug]" options={{ animation: "slide_from_right" }} />

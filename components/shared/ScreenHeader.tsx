@@ -33,6 +33,8 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         <View className="flex-row items-center flex-1">
           {onBack && (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
               onPress={onBack}
               className="w-9 h-9 rounded-full bg-white items-center justify-center mr-3"
               activeOpacity={0.8}

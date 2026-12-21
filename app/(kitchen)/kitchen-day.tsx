@@ -1,0 +1,229 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+
+import { Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
+import { Chips, ChoiceCard, FieldTitle, Heading, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
+import { homeCookService, type HomeCookState } from "../../services/homeCookService";
+import { addDays, kitchenService, shortDay, toCount, type CookingDay, type Meal, type Schedule } from "../../services/kitchenService";
+import { classifyFailure } from "../../utils/disputeHelpers";
+
+const LOOK = { DRAFT: "Draft", OPEN: "Taking orders", CLOSED: "Not taking orders", CANCELLED: "Cancelled" } as const;
+const DEADLINES = [
+  { value: "0", label: "Same day" },
+  { value: "1", label: "Day before" },
+  { value: "2", label: "2 days before" },
+  { value: "3", label: "3 days before" },
+];
+
+/** S04: one day of cooking, with its own menu, limit and deadline. */
+export default function KitchenDayScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string; date?: string }>();
+  const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [menu, setMenu] = useState<Meal[]>([]);
+  const [saved, setSaved] = useState<CookingDay | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copying, setCopying] = useState(false);
+
+  const [date, setDate] = useState<string | null>(null);
+  const [month, setMonth] = useState("");
+  const [name, setName] = useState("");
+  const [daysBefore, setDaysBefore] = useState("1");
+  const [deadlineTime, setDeadlineTime] = useState("20:00");
+  const [limit, setLimit] = useState("");
+  const [windows, setWindows] = useState<WindowDraft[]>([]);
+  const [collection, setCollection] = useState(false);
+  const [delivery, setDelivery] = useState(false);
+  /** Meal id to its own limit, as typed. */
+  const [picked, setPicked] = useState<Record<string, string>>({});
+
+  const load = useCallback(async () => {
+    setFailure(null);
+    try {
+      const [state, hours, meals, day] = await Promise.all([homeCookService.state(), kitchenService.schedule(), kitchenService.meals(), params.id ? kitchenService.cookingDay(params.id) : null]);
+      setMenu(meals.items);
+      if (day) {
+        setSaved(day);
+        setDate(day.date);
+        setMonth(day.date.slice(0, 7));
+        setName(day.name ?? "");
+        setDaysBefore(String(Math.round((Date.parse(day.date) - Date.parse(day.orderByDate)) / 86_400_000)));
+        setDeadlineTime(day.orderByTime);
+        setLimit(day.maxPortions ? String(day.maxPortions) : "");
+        setWindows(draftWindows(day.windows));
+        setCollection(day.collection);
+        setDelivery(day.delivery);
+        setPicked(Object.fromEntries(day.meals.map((meal) => [meal.mealId, meal.maxPortions ? String(meal.maxPortions) : ""])));
+      } else {
+        const start = params.date && params.date >= hours.today ? params.date : null;
+        setDate(start);
+        setMonth((start ?? hours.today).slice(0, 7));
+        setWindows(draftWindows(hours.windows.length ? hours.windows : [{ from: "16:00", to: "18:00", maxOrders: null }]));
+        setCollection(hours.collectionOn);
+        setDelivery(hours.deliveryOn);
+      }
+      setKitchen(state);
+      setSchedule(hours);
+    } catch (err) {
+      setFailure(err);
+    }
+  }, [params.id, params.date]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useEffect(() => setError(null), [date, daysBefore, deadlineTime, limit, windows, collection, delivery, picked]);
+
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-calendar" as never));
+  const heading = params.id ? "Your cooking day" : "Create a cooking day";
+  if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
+  if (!kitchen?.place || !schedule) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
+
+  const { dateLocale, words } = kitchen.place;
+  const choices = menu.filter((meal) => meal.soldBy.includes("COOKING_DAY") || picked[meal.id] !== undefined);
+  const ordered = saved?.portions ?? 0;
+  const status = saved?.status ?? "DRAFT";
+
+  const problem = (): string | null => {
+    if (!date) return "Choose a date.";
+    if (Object.keys(picked).length === 0) return "Choose at least one meal.";
+    if (windows.length === 0) return "Add a time.";
+    if (windows.some((window) => window.to <= window.from)) return "Each end time must be after its start time.";
+    if (!collection && !delivery) return `Choose ${words.collection.toLowerCase()}, delivery or both.`;
+    if (limit.trim() && !toCount(limit)) return "Check the most portions for the day.";
+    if (Object.values(picked).some((value) => value.trim() && !toCount(value))) return "Check the limit for each meal.";
+    return null;
+  };
+  const run = async (work: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We couldn't save this cooking day. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const save = (publish: boolean) => {
+    const stop = problem();
+    if (stop || !date) return setError(stop);
+    void run(async () => {
+      const next = await kitchenService.saveCookingDay(saved?.id ?? null, {
+        date,
+        name: name.trim(),
+        orderByDate: addDays(date, -Number(daysBefore)),
+        orderByTime: deadlineTime,
+        maxPortions: toCount(limit),
+        windows: windows.map((window) => ({ from: window.from, to: window.to, maxOrders: toCount(window.maxOrders) })),
+        collection,
+        delivery,
+        meals: Object.entries(picked).map(([mealId, value]) => ({ mealId, maxPortions: toCount(value) })),
+      });
+      // Kept even if publishing is refused, so trying again edits this day instead of adding another.
+      setSaved(next);
+      if (publish && next.status !== "OPEN") await kitchenService.setCookingDayStatus(next.id, "OPEN");
+      back();
+    });
+  };
+  const change = (next: "OPEN" | "CLOSED") => {
+    if (saved) void run(async () => setSaved(await kitchenService.setCookingDayStatus(saved.id, next)));
+  };
+  const copyTo = (target: string) => {
+    if (!saved) return;
+    setCopying(false);
+    void run(async () => {
+      const copy = await kitchenService.duplicateCookingDay(saved.id, target);
+      router.replace(`/(kitchen)/kitchen-day?id=${encodeURIComponent(copy.id)}` as never);
+    });
+  };
+  const remove = () => {
+    if (!saved) return;
+    void run(async () => {
+      await kitchenService.deleteCookingDay(saved.id);
+      back();
+    });
+  };
+  const toggleMeal = (id: string) =>
+    setPicked((all) => {
+      const { [id]: had, ...rest } = all;
+      return had === undefined ? { ...all, [id]: "" } : rest;
+    });
+
+  if (copying) {
+    return (
+      <SetupScreen key="copy" title="Duplicate cooking day" subtitle="Choose the new date" onBack={() => setCopying(false)}>
+        <Notice tone="info">We copy the menu, limits and times. Orders are not copied.</Notice>
+        <MonthGrid month={month} onMonth={setMonth} selected={null} today={schedule.today} locale={dateLocale} onSelect={copyTo} />
+      </SetupScreen>
+    );
+  }
+
+  return (
+    <SetupScreen
+      key={saved?.id ?? "new"}
+      title={heading}
+      subtitle={saved ? `${LOOK[status]}${ordered ? ` · ${ordered} portions ordered` : ""}` : undefined}
+      onBack={back}
+      action={status === "CANCELLED" ? undefined : status === "DRAFT" ? "Publish cooking day" : "Save changes"}
+      onAction={() => save(status === "DRAFT")}
+      busy={busy}
+      error={error}
+    >
+      {status === "CLOSED" ? <Notice tone="wait" title="Not taking orders" action="Take orders again" onAction={() => change("OPEN")}>The deadline has passed, or you stopped new orders.</Notice> : null}
+
+      <Heading>{date ? `Cooking on ${shortDay(date, dateLocale)}` : "Which day?"}</Heading>
+      {ordered > 0 ? (
+        <Notice tone="info">People have ordered for this day, so its date stays the same.</Notice>
+      ) : (
+        <MonthGrid month={month} onMonth={setMonth} selected={date} onSelect={setDate} today={schedule.today} locale={dateLocale} />
+      )}
+      <TextField label="Name (optional)" value={name} onChange={setName} placeholder="Jollof Saturday" maxLength={80} />
+
+      <Heading>What are you cooking?</Heading>
+      {choices.length === 0 ? (
+        <Notice tone="wait" title="No meals for cooking days yet" action="Open your menu" onAction={() => router.push("/(kitchen)/kitchen-menu" as never)}>Open a meal and turn on cooking days.</Notice>
+      ) : null}
+      {choices.map((meal) => {
+        const limitText = picked[meal.id];
+        return (
+          <View key={meal.id} style={styles.stack}>
+            <ChoiceCard multiple title={meal.title} body={meal.status === "LIVE" ? undefined : "Not on your menu yet, so buyers won't see it."} selected={limitText !== undefined} onPress={() => toggleMeal(meal.id)} />
+            {limitText !== undefined ? <TextField label={`Most portions of ${meal.title}`} value={limitText} onChange={(value) => setPicked((all) => ({ ...all, [meal.id]: value }))} keyboardType="number-pad" placeholder="No limit" maxLength={6} /> : null}
+          </View>
+        );
+      })}
+      <TextField label="Most portions for the whole day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="No limit" maxLength={6} />
+
+      <Heading>When do orders close?</Heading>
+      <Card>
+        <Chips label="Orders close" options={DEADLINES.some((option) => option.value === daysBefore) ? DEADLINES : [...DEADLINES, { value: daysBefore, label: `${daysBefore} days before` }]} selected={[daysBefore]} onToggle={setDaysBefore} />
+        <TimeStepper label="At" value={deadlineTime} onChange={setDeadlineTime} />
+        {date ? <Text style={styles.sum}>{`Orders close ${shortDay(addDays(date, -Number(daysBefore)), dateLocale)} at ${deadlineTime}`}</Text> : null}
+      </Card>
+
+      <Heading>How will buyers get their food?</Heading>
+      {schedule.saved ? null : (
+        <Notice tone="wait" title={`Set up ${words.collection.toLowerCase()} or delivery first`} action="Set it up" onAction={() => router.push("/(kitchen)/kitchen-hours" as never)}>Buyers need a way to get their food.</Notice>
+      )}
+      {schedule.collectionOn ? <ChoiceCard multiple icon="storefront-outline" title={words.collection} body={schedule.collectionArea ?? undefined} selected={collection} onPress={() => setCollection(!collection)} /> : null}
+      {schedule.deliveryOn ? <ChoiceCard multiple icon="bicycle-outline" title="Local delivery" body={schedule.areas.map((entry) => entry.name).join(", ")} selected={delivery} onPress={() => setDelivery(!delivery)} /> : null}
+      <FieldTitle>Times</FieldTitle>
+      <WindowsEditor windows={windows} onChange={setWindows} />
+
+      {status === "DRAFT" ? <LinkButton title="Save draft" onPress={() => save(false)} /> : null}
+      {status === "OPEN" ? <LinkButton title="Stop new orders" onPress={() => change("CLOSED")} /> : null}
+      {saved ? <LinkButton title="Duplicate cooking day" onPress={() => setCopying(true)} /> : null}
+      {saved && status === "DRAFT" ? <LinkButton title="Delete this draft" onPress={remove} /> : null}
+    </SetupScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: 10 },
+  sum: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+});

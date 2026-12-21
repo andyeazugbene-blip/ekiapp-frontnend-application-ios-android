@@ -8,6 +8,13 @@ import { FailureState, LoadingState } from "../../components/shared/ScreenStates
 import { METHOD_COPY, dayText, homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
+/** Everyday tools, shown once the kitchen sells meals. */
+const TOOLS = [
+  { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
+  { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
+  { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
+] as const;
+
 const ROUTES: Record<string, string> = {
   KITCHEN: "/(vendor-onboarding)/kitchen",
   METHODS: "/(vendor-onboarding)/kitchen-methods",
@@ -57,6 +64,7 @@ export default function KitchenSetupScreen() {
   const status = state.categories?.homeCook?.status ?? "SETTING_UP";
   const note = state.categories?.homeCook?.sellerNote;
   const missing = state.missingForReview ?? [];
+  const sellsMeals = kitchen.methods.some((method) => method === "COOKING_DAY" || method === "MADE_TO_ORDER" || method === "READY_MADE");
   const canSubmit = status === "SETTING_UP" || status === "CHANGES_NEEDED";
   const tasks = state.checklist.filter((task) => task.key !== "SUBMIT");
   const doneCount = tasks.filter((task) => task.done).length;
@@ -102,6 +110,24 @@ export default function KitchenSetupScreen() {
         <Notice tone="wait" title={`Paid orders aren't open in ${placeName} yet`} action={waiting ? undefined : "Tell me when it opens"} onAction={() => void wait()}>
           {waiting ? "We'll tell you as soon as it opens. Keep building your store until then." : "You can build your store and menu now."}
         </Notice>
+      ) : null}
+
+      {sellsMeals ? (
+        <>
+          <Heading>Your food</Heading>
+          <View style={styles.card}>
+            {TOOLS.map((tool, index) => (
+              <TouchableOpacity key={tool.route} accessibilityRole="button" accessibilityLabel={`${tool.title}. ${tool.body}`} activeOpacity={0.8} onPress={() => router.push(tool.route as never)} style={[styles.row, index > 0 && styles.rowLine]}>
+                <Ionicons name={tool.icon} size={24} color="#076B51" />
+                <View style={styles.flex}>
+                  <Text style={styles.rowTitle}>{tool.title}</Text>
+                  <Text style={styles.rowBody}>{tool.body}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#858585" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
       ) : null}
 
       <Heading>Your setup</Heading>
