@@ -169,8 +169,13 @@ export const WEEKDAYS = [
   { value: "1", label: "Mon" }, { value: "2", label: "Tue" }, { value: "3", label: "Wed" }, { value: "4", label: "Thu" },
   { value: "5", label: "Fri" }, { value: "6", label: "Sat" }, { value: "0", label: "Sun" },
 ];
+/** How the kitchen's country writes dates. The phone's own style until the kitchen has loaded. */
+let kitchenLocale: string | undefined;
+export const setKitchenLocale = (locale: string | undefined): void => {
+  kitchenLocale = locale;
+};
 /** "Thu 24 Dec" in the kitchen's own style. */
-export function shortDay(day: string, locale?: string): string {
+export function shortDay(day: string, locale: string | undefined = kitchenLocale): string {
   const options: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" };
   const date = new Date(`${day}T00:00:00Z`);
   try {

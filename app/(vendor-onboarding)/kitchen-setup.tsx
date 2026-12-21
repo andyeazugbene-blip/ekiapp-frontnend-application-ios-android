@@ -10,6 +10,7 @@ import { classifyFailure } from "../../utils/disputeHelpers";
 
 /** Everyday tools, shown once the kitchen sells meals. */
 const TOOLS = [
+  { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
   { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },

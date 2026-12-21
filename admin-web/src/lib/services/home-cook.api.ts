@@ -20,6 +20,7 @@ export interface KitchenList {
   counts: Record<KitchenStatus, number>;
   items: KitchenRow[];
   nextCursor: string | null;
+  stuckRefunds: { orderId: string; orderNumber: string; storeName: string; problem: string | null }[];
   newDocuments: { vendorId: string; storeName: string; key: string; submittedAt: string | null }[];
 }
 
@@ -64,6 +65,29 @@ export interface KitchenDetail {
   };
   place: { reviewed: boolean; ordersOpen: boolean; authority: string };
   checks: KitchenCheck[];
+  meals: { id: string; title: string; status: "DRAFT" | "LIVE" | "PAUSED"; fromPriceInCents: number; currency: string; soldBy: string[]; allergens: string[]; mayContain: string[] }[];
+}
+
+export type FoodReportStatus = "OPEN" | "CONTACTED" | "RESOLVED";
+export interface FoodReportRow {
+  id: string;
+  kind: string;
+  status: FoodReportStatus;
+  reportedBy: "COOK" | "BUYER";
+  storeName: string;
+  vendorId: string;
+  meal: string | null;
+  date: string | null;
+  createdAt: string;
+}
+export interface FoodReportDetail extends Omit<FoodReportRow, "meal"> {
+  description: string;
+  buyersToldAt: string | null;
+  adminNote: string | null;
+  meal: { title: string; status: string; allergens: string[] } | null;
+  batch: { code: string; madeOn: string; useBy: string | null } | null;
+  orders: { id: string; orderNumber: string; status: string; buyer: string; email: string; phone: string | null }[];
+  outsideBuyers: { reference: string; buyer: string; contact: string | null }[];
 }
 
 export type MethodPermission = "ALLOWED" | "NEEDS_PERMIT" | "NOT_ALLOWED";
@@ -128,6 +152,13 @@ export const homeCookAPI = {
     apiClient.post<KitchenDetail>(`${BASE}/kitchens/${encodeURIComponent(vendorId)}/checks/${encodeURIComponent(check.key)}`, { decision, note, submittedAt: check.submittedAt }),
   decide: (vendorId: string, decision: KitchenDecision, note: string) =>
     apiClient.post<KitchenDetail>(`${BASE}/kitchens/${encodeURIComponent(vendorId)}/decision`, { decision, note }),
+
+  async foodReports(status: FoodReportStatus) {
+    return (await apiClient.get<{ items: FoodReportRow[] }>(`${BASE}/food-reports?status=${status}`)).items;
+  },
+  foodReport: (id: string) => apiClient.get<FoodReportDetail>(`${BASE}/food-reports/${encodeURIComponent(id)}`),
+  actOnFoodReport: (id: string, action: "TELL_BUYERS" | "RESOLVE" | "NOTE", text: string) =>
+    apiClient.post<FoodReportDetail>(`${BASE}/food-reports/${encodeURIComponent(id)}/actions`, { action, ...(action === "TELL_BUYERS" ? { message: text } : { note: text }) }),
 
   async foodRules() {
     return (await apiClient.get<{ countries: FoodRuleCountry[] }>(`${BASE}/food-rules`)).countries;

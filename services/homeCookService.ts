@@ -4,6 +4,7 @@
  * shows it and never works out food rules on its own.
  */
 import { apiClient } from "./api";
+import { setKitchenLocale } from "./kitchenService";
 
 export type HomeCookMethod = "COOKING_DAY" | "MADE_TO_ORDER" | "PARTY_ORDER" | "READY_MADE" | "PRIVATE_CHEF" | "DINING_EXPERIENCE";
 export type KitchenStatus = "SETTING_UP" | "IN_REVIEW" | "CHANGES_NEEDED" | "APPROVED" | "DECLINED" | "PAUSED";
@@ -124,7 +125,11 @@ export const homeCookService = {
   options: () => apiClient.get<HomeCookOptions>(`${BASE}/options`),
   place: (country: string, region = "") =>
     apiClient.get<PlaceRules>(`${BASE}/places?country=${encodeURIComponent(country)}&region=${encodeURIComponent(region)}`),
-  state: () => apiClient.get<HomeCookState>(`${BASE}/me`),
+  state: async () => {
+    const state = await apiClient.get<HomeCookState>(`${BASE}/me`);
+    setKitchenLocale(state.place?.dateLocale);
+    return state;
+  },
   saveKitchen: (input: KitchenInput) => apiClient.put<HomeCookState>(`${BASE}/me/kitchen`, input),
   saveMethods: (methods: HomeCookMethod[], buyerChannels?: string[]) =>
     apiClient.put<HomeCookState>(`${BASE}/me/methods`, { methods, ...(buyerChannels?.length ? { buyerChannels } : {}) }),

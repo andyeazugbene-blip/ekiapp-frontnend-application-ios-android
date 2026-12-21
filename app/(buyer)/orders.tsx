@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { deriveEscrowStatus, foodStatusText, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
 import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
@@ -98,7 +98,7 @@ export default function OrdersScreen() {
               const escrowStatus = deriveEscrowStatus(order);
               const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
               const color = isEscrowOrder ? getEscrowStatusColor(escrowStatus) : STATUS_COLOR[order.status] ?? "#858585";
-              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : statusLabel(order.status);
+              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? statusLabel(order.status);
 
               return (
                 <TouchableOpacity

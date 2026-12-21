@@ -132,6 +132,20 @@ function KitchenView({ vendorId, onBack }: { vendorId: string; onBack: () => voi
         </Card>
       ))}
 
+      <h3 className="text-xl font-black text-[#101820]">Meals</h3>
+      <DataTable
+        rows={detail.meals}
+        rowKey={(meal) => meal.id}
+        emptyTitle="No meals yet"
+        columns={[
+          { key: "title", header: "Meal", render: (meal) => meal.title },
+          { key: "status", header: "Status", render: (meal) => <Badge tone={meal.status === "LIVE" ? "green" : "gray"}>{meal.status === "LIVE" ? "On sale" : meal.status === "PAUSED" ? "Hidden" : "Draft"}</Badge> },
+          { key: "price", header: "From", render: (meal) => new Intl.NumberFormat("en-GB", { style: "currency", currency: meal.currency.toUpperCase() }).format(meal.fromPriceInCents / 100) },
+          { key: "soldBy", header: "Sold by", render: (meal) => meal.soldBy.map((method) => METHOD_LABEL[method] ?? method).join(", ") },
+          { key: "allergens", header: "Allergens", render: (meal) => [meal.allergens.join(", ") || "None", meal.mayContain.length ? `may contain ${meal.mayContain.join(", ")}` : ""].filter(Boolean).join("; ") },
+        ]}
+      />
+
       {canDecide && detail.status !== "SETTING_UP" ? (
         <Card className="space-y-4">
           <p className="font-black text-[#101820]">Decision for the whole kitchen</p>
@@ -190,6 +204,14 @@ function KitchenQueue({ onOpen }: { onOpen: (vendorId: string) => void }) {
 
   return (
     <div className="space-y-5">
+      {data && data.stuckRefunds.length > 0 ? (
+        <Banner tone="danger" title="Refunds that didn't go through">
+          <p>A cook cancelled these orders. Open each one and refund the buyer.</p>
+          <ul className="mt-2 space-y-1">
+            {data.stuckRefunds.map((entry) => <li key={entry.orderId}><TextLink href={`/orders/${entry.orderId}`}>{entry.orderNumber}</TextLink> from {entry.storeName}{entry.problem ? `: ${entry.problem}` : ""}</li>)}
+          </ul>
+        </Banner>
+      ) : null}
       {data && data.newDocuments.length > 0 ? (
         <Banner tone="warning" title="New documents from approved kitchens">
           <ul className="space-y-1">

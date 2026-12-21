@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { RestockCard } from "../../components/buyer/RestockCard";
+import { BuyerHandover } from "../../components/home-cook/BuyerHandover";
 import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 import { Ionicons } from "@expo/vector-icons";
 import { ApiRequestError } from "../../services/api";
@@ -20,6 +21,7 @@ import {
   canBuyerConfirmDelivery,
   canBuyerOpenDispute,
   deriveEscrowStatus,
+  foodStatusText,
   getEscrowStatusColor,
   getEscrowStatusLabel,
   getEscrowTimeline,
@@ -88,14 +90,15 @@ export default function TrackOrderScreen() {
   const [proofItems, setProofItems] = useState<DeliveryProofItem[]>([]);
   const [proofError, setProofError] = useState("");
 
-  const load = useCallback(async () => {
+  /** `quiet` keeps the screen up while it refreshes, so a message just shown stays readable. */
+  const load = useCallback(async (quiet = false) => {
     if (!resolvedOrderId) {
       setError("Missing order id.");
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError("");
 
     try {
@@ -267,7 +270,7 @@ export default function TrackOrderScreen() {
             </View>
             <View style={[styles.statusBadge, { backgroundColor: `${getEscrowStatusColor(escrowStatus)}18` }]}>
               <Text style={[styles.statusBadgeText, { color: getEscrowStatusColor(escrowStatus) }]}>
-                {getEscrowStatusLabel(escrowStatus)}
+                {foodStatusText(order) ?? getEscrowStatusLabel(escrowStatus)}
               </Text>
             </View>
           </View>
@@ -275,8 +278,8 @@ export default function TrackOrderScreen() {
           <View style={styles.summaryGrid}>
             <InfoTile label="Payment provider" value={paymentProviderLabel(order)} />
             <InfoTile label="Total" value={formatMoney(order, order.total)} />
-            <InfoTile label="Payment status" value={order.paymentStatus.replace(/\b\w/g, (char) => char.toUpperCase())} />
-            <InfoTile label="Delivery country" value={order.deliveryDetails.country || "Unavailable"} />
+            <InfoTile label="Payment status" value={(order.food && order.status === "cancelled" && order.paymentStatus === "paid" ? "refunded" : order.paymentStatus).replace(/\b\w/g, (char) => char.toUpperCase())} />
+            <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country || "Unavailable"} />
           </View>
 
           {isEscrowOrder ? (
@@ -294,8 +297,10 @@ export default function TrackOrderScreen() {
           ) : null}
         </View>
 
+        {order.handover && order.status !== "cancelled" && order.status !== "refunded" ? <BuyerHandover order={order} onChanged={() => load(true)} /> : null}
+
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Payment timeline</Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Your order" : "Payment timeline"}</Text>
           {timeline.map((step, index) => (
             <View key={step.key} style={styles.timelineRow}>
               <View style={styles.timelineRail}>
@@ -353,7 +358,7 @@ export default function TrackOrderScreen() {
           </View>
         ) : null}
 
-        {!isEscrowOrder && order && (order.status === "dispatched" || order.status === "in_transit") ? (
+        {!isEscrowOrder && order && !order.handover && (order.status === "dispatched" || order.status === "in_transit") ? (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Confirm delivery</Text>
             <Text style={styles.deliveryText}>
@@ -448,7 +453,7 @@ export default function TrackOrderScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {!isEscrowOrder && (order?.status === "dispatched" || order?.status === "in_transit") ? (
+        {!isEscrowOrder && !order.handover && (order?.status === "dispatched" || order?.status === "in_transit") ? (
           <TouchableOpacity
             activeOpacity={0.86}
             onPress={() => {
@@ -476,14 +481,14 @@ export default function TrackOrderScreen() {
         ) : null}
 
         <TouchableOpacity activeOpacity={0.86} onPress={handleMessageVendor} style={styles.secondaryButton}>
-          <Text style={styles.secondaryButtonText}>Message Vendor</Text>
+          <Text style={styles.secondaryButtonText}>{order.handover ? "Message the cook" : "Message Vendor"}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity activeOpacity={0.86} onPress={handleDisputePress}>
+        {order.handover && !hasDispute ? null : <TouchableOpacity activeOpacity={0.86} onPress={handleDisputePress}>
           <Text style={[styles.disputeText, !disputeEnabled && styles.disputeTextMuted]}>
             {hasDispute ? "View dispute" : disputeEnabled ? "Open Dispute / Report Issue" : "Report Issue"}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
       </View>
 
       <Modal visible={confirmModalVisible} transparent animationType="fade" onRequestClose={() => setConfirmModalVisible(false)}>

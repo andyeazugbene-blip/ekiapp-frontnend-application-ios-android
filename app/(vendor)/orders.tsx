@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { deriveEscrowStatus, foodStatusText, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { shortDay } from "../../services/kitchenService";
 import { orderService } from "../../services/orderService";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { Order } from "../../types/order";
@@ -96,7 +97,8 @@ export default function OrdersScreen() {
   }, [load]);
 
   const filtered = useMemo(
-    () => (orders ?? []).filter((order) => TAB_TO_STATUSES[activeTab].includes(order.status)),
+    // A food order is finished once it's handed over; there's no parcel to wait for.
+    () => (orders ?? []).filter((order) => TAB_TO_STATUSES[activeTab].includes(order.food && order.status === "delivered" ? "completed" : order.status)),
     [activeTab, orders],
   );
 
@@ -124,7 +126,7 @@ export default function OrdersScreen() {
                 activeOpacity={0.85}
                 style={[styles.tab, activeTab === tab && styles.tabActive]}
               >
-                <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>{tab}</Text>
+                <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>{tab === "Shipped" && orders.some((order) => order.food) ? "Ready or sent" : tab}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -146,7 +148,7 @@ export default function OrdersScreen() {
             const escrowColor = getEscrowStatusColor(escrowStatus);
             const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
             const statusColor = isEscrowOrder ? escrowColor : STANDARD_STATUS_COLOR[order.status] ?? "#8A8F94";
-            const statusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : formatStandardStatus(order.status);
+            const statusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? formatStandardStatus(order.status);
             const canAccept = order.status === "pending" || order.status === "paid";
 
             return (
@@ -167,8 +169,8 @@ export default function OrdersScreen() {
                   <Text style={styles.orderValue} numberOfLines={1}>{order.buyerName || "Buyer"}</Text>
                 </View>
                 <View style={styles.orderRow}>
-                  <Text style={styles.orderLabel}>Country</Text>
-                  <Text style={styles.orderValue} numberOfLines={1}>{order.deliveryDetails?.country ?? "-"}</Text>
+                  <Text style={styles.orderLabel}>{order.food ? (order.food.kind === "COLLECTION" ? "Collection" : "Delivery") : "Country"}</Text>
+                  <Text style={styles.orderValue} numberOfLines={1}>{order.food?.day ? `${shortDay(order.food.day)}, ${order.food.from}` : order.deliveryDetails?.country ?? "-"}</Text>
                 </View>
                 <View style={styles.orderRow}>
                   <Text style={styles.orderLabel}>Total</Text>

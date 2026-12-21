@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  foodStatusText,
   canVendorConfirmEscrowOrder,
   canVendorMarkShipped,
   deriveEscrowStatus,
@@ -18,6 +19,7 @@ import { openConversationThread } from "../../utils/messaging";
 import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { CookHandover } from "../../components/home-cook/CookHandover";
 import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { useCurrencyStore } from "../../stores/currencyStore";
@@ -67,14 +69,15 @@ export default function OrderDetailScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  /** `quiet` keeps the screen up while it refreshes, so a message just shown stays readable. */
+  const load = useCallback(async (quiet = false) => {
     if (!id) {
       setError("Missing order id.");
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError("");
     try {
       const [nextOrder, nextShipment, nextEarnings] = await Promise.all([
@@ -104,7 +107,7 @@ export default function OrderDetailScreen() {
   const canConfirmEscrow = canVendorConfirmEscrowOrder(order);
   const canShip = canVendorMarkShipped(order);
   const standardOrderStatus = (order?.status ?? "").replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
-  const displayStatusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : standardOrderStatus;
+  const displayStatusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? standardOrderStatus;
   const actionEnabled = isEscrowOrder ? canConfirmEscrow : order?.status === "pending" || order?.status === "paid";
   const actionDeadlineText = actionEnabled
     ? "You have 24 hours to accept this order before it expires. Please review the items and shipping details."
@@ -201,6 +204,12 @@ export default function OrderDetailScreen() {
           </View>
         ) : null}
 
+        {order.handover ? (
+          <View style={styles.cookPanel}>
+            <CookHandover order={order} onAccept={async () => void (await orderService.acceptEscrowOrStandardOrder(order))} onChanged={() => load(true)} />
+          </View>
+        ) : null}
+
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Buyer Information</Text>
           <View style={styles.buyerRow}>
@@ -217,7 +226,7 @@ export default function OrderDetailScreen() {
           </View>
 
           {order.handover ? (
-            <HandoverCard handover={order.handover} />
+            <View style={styles.cookWhen}><HandoverCard handover={order.handover} /></View>
           ) : (
             <View style={styles.infoRow}>
               <Ionicons name="location-outline" size={18} color="#0A6C52" />
@@ -294,7 +303,7 @@ export default function OrderDetailScreen() {
           </View>
           <View style={styles.paymentNotice}>
             <Text style={styles.paymentNoticeText}>
-              Note: Payment will be released after delivery confirmation.
+              {order.handover ? "You're paid when you hand over the food and enter the buyer's code." : "Note: Payment will be released after delivery confirmation."}
             </Text>
           </View>
         </LinearGradient>
@@ -344,7 +353,7 @@ export default function OrderDetailScreen() {
           ))}
         </View>
 
-        <LinearGradient colors={["#173D33", "#0D5B46"]} style={styles.actionCard}>
+        {order.handover && order.status !== "disputed" && !order.dispute ? null : <LinearGradient colors={["#173D33", "#0D5B46"]} style={styles.actionCard}>
           <View style={styles.actionHeader}>
             <Text style={styles.actionTitle}>Action Required</Text>
             <View style={styles.actionTimer}>
@@ -353,13 +362,13 @@ export default function OrderDetailScreen() {
           </View>
           <Text style={styles.actionBody}>{actionDeadlineText}</Text>
 
-          {actionEnabled ? (
+          {actionEnabled && !order.handover ? (
             <TouchableOpacity onPress={handleAccept} activeOpacity={0.86} disabled={submitting} style={[styles.acceptButton, submitting && styles.buttonDisabled]}>
               <Text style={styles.acceptButtonText}>{submitting ? "Updating..." : "Accept Order"}</Text>
             </TouchableOpacity>
           ) : null}
 
-          {canShip ? (
+          {canShip && !order.handover ? (
             <TouchableOpacity
               onPress={() => router.push({ pathname: "/(vendor)/mark-shipped", params: { id: order.id } } as any)}
               activeOpacity={0.86}
@@ -369,7 +378,7 @@ export default function OrderDetailScreen() {
             </TouchableOpacity>
           ) : null}
 
-          {canAddDeliveryProof(order.status) ? (
+          {canAddDeliveryProof(order.status) && !order.handover ? (
             <TouchableOpacity
               onPress={() => router.push({ pathname: "/(vendor)/delivery-proof", params: { id: order.id } } as any)}
               activeOpacity={0.86}
@@ -391,7 +400,7 @@ export default function OrderDetailScreen() {
             </TouchableOpacity>
           ) : null}
 
-          {order.status === "pending" || order.status === "paid" ? (
+          {(order.status === "pending" || order.status === "paid") && !order.handover ? (
             <TouchableOpacity
               onPress={() => {
                 Alert.alert("Cancel order?", "Are you sure you want to cancel this order?", [
@@ -417,7 +426,7 @@ export default function OrderDetailScreen() {
               <Text style={[styles.secondaryActionText, { color: "#e55353" }]}>{submitting ? "Cancelling..." : "Cancel Order"}</Text>
             </TouchableOpacity>
           ) : null}
-        </LinearGradient>
+        </LinearGradient>}
 
         {error ? <Text style={styles.footerError}>{error}</Text> : null}
       </ScrollView>
@@ -492,6 +501,8 @@ const styles = StyleSheet.create({
   lineItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#DADADA" },
   lineItemThumb: { width: 50, height: 50, borderRadius: 16, backgroundColor: "#EEF7F3", alignItems: "center", justifyContent: "center" },
   lineItemName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  cookPanel: { marginBottom: 16 },
+  cookWhen: { marginTop: 14 },
   lineItemMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
   lineItemTotal: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
   summaryRows: { marginTop: 8 },

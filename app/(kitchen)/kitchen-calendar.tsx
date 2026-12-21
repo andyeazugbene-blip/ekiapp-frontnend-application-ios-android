@@ -132,10 +132,11 @@ export default function KitchenCalendarScreen() {
               <Ionicons name="chevron-forward" size={18} color="#858585" />
             </TouchableOpacity>
           ))}
+          {day.orders > 0 ? <LinkButton title="See orders and what to cook" onPress={() => router.push(`/(kitchen)/kitchen-prep?date=${day.date}` as never)} /> : null}
           {day.date >= data.today ? (
             <Card>
               <Tick label="Day off: take no new orders" on={day.closed} onChange={(closed) => setDate(day.date, closed, closed ? null : day.ownLimit)} />
-              {day.closed && day.orders > 0 ? <Notice tone="bad">You still have orders for this day. Message those buyers.</Notice> : null}
+              {day.closed && day.orders > 0 ? <Notice tone="bad" title="You still have orders for this day" action="Refund or offer a new date" onAction={() => router.push(`/(kitchen)/kitchen-change?date=${day.date}` as never)}>A day off only stops new orders.</Notice> : null}
               {day.closed ? null : (
                 <>
                   <TextField label="Most portions, only for this day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="Your usual limit" maxLength={6} />

@@ -57,7 +57,19 @@ export interface OrderHandover {
   when: string;
   address: string | null;
   note: string | null;
+  ready: boolean;
+  done: boolean;
+  arrivedAt: string | null;
+  missedAt: string | null;
+  paidAfter: string | null;
+  /** Only the buyer gets these. */
+  code?: string | null;
+  canArrive?: boolean;
+  canReceive?: boolean;
 }
+
+/** A new date the cook offered and the buyer still has to answer. */
+export interface OrderDateChange { newWhen: string; answerBy: string; message: string | null }
 
 /** What was agreed for one meal on the day it was ordered. */
 export interface MealLineDetail {
@@ -80,7 +92,10 @@ export interface Order {
   vendorId: string;
   vendorName: string;
   items: OrderLine[];
+  /** Set on food orders: how and when the buyer gets it. Lists have this without the full `handover`. */
+  food?: { kind: "COLLECTION" | "LOCAL_DELIVERY"; day: string | null; from: string | null; to: string | null } | null;
   handover?: OrderHandover | null;
+  dateChange?: OrderDateChange | null;
   subtotal: number;
   deliveryCost: number;
   total: number;
