@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { FollowButton } from "../../components/buyer/FollowButton";
 import { RegularDeliveryEntry } from "../../components/buyer/RegularDeliveryEntry";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
@@ -155,6 +156,10 @@ export default function VendorDetailScreen() {
             {vendor.description?.trim() || `Authentic African foodstuff from ${vendor.city}, ${countryDisplayName(vendor.country)}.`}
           </Text>
 
+          <View style={styles.followRow}>
+            <FollowButton vendorId={vendor.id} vendorUserId={vendor.userId} returnTo={`/(buyer)/vendor-detail?id=${encodeURIComponent(vendor.id)}`} />
+          </View>
+
           {vendor.verificationStatus === "verified" ? (
             <View style={styles.infoStrip}>
               <View style={styles.infoBadge}>
@@ -296,6 +301,7 @@ const styles = StyleSheet.create({
   card: { marginTop: -18, marginHorizontal: 16, borderRadius: 32, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingTop: 22, paddingBottom: 24 },
   sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 18, marginBottom: 12 },
   storeDesc: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#687076" },
+  followRow: { marginTop: 14 },
   infoStrip: { borderRadius: 20, backgroundColor: "#F4F8F6", padding: 14, marginTop: 16 },
   infoBadge: { flexDirection: "row", alignItems: "center", gap: 6 },
   infoBadgeText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },

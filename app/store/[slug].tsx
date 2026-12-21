@@ -38,6 +38,7 @@ import type { Product, Review } from "../../types/product";
 import type { VendorSummary } from "../../types/vendor";
 import { getPublicStoreUrl } from "../../utils/shareLinks";
 import { countryDisplayName } from "../../utils/countries";
+import { FollowButton } from "../../components/buyer/FollowButton";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { WebStripeCheckoutForm } from "../../components/publicStore/WebStripeCheckoutForm";
 
@@ -1160,6 +1161,11 @@ export default function PublicStoreScreen() {
                   <Text style={styles.storeOverviewDescription}>
                     {vendor.description || "Authentic African foodstuff delivered to your door. Order securely without sending DMs."}
                   </Text>
+                  {isPreview ? null : (
+                    <View style={styles.followRow}>
+                      <FollowButton vendorId={vendor.id} vendorUserId={vendor.userId} returnTo={`/store/${encodeURIComponent(slug ?? "")}`} />
+                    </View>
+                  )}
                 </View>
               </View>
 
@@ -2069,6 +2075,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
   },
+  followRow: { marginTop: 10 },
   infoRail: {
     minHeight: 40,
     borderRadius: 6,

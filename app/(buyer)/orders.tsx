@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -47,17 +48,16 @@ export default function OrdersScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useFocusEffect(
-    useCallback(() => {
-      setLoading(true);
-      setError("");
-      orderService
-        .getBuyerOrders()
-        .then((data) => setOrders(data ?? []))
-        .catch((err) => setError(err instanceof Error ? err.message : "Could not load orders."))
-        .finally(() => setLoading(false));
-    }, []),
-  );
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    orderService
+      .getBuyerOrders()
+      .then((data) => setOrders(data ?? []))
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load orders."))
+      .finally(() => setLoading(false));
+  }, []);
+  useFocusEffect(load);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -71,7 +71,8 @@ export default function OrdersScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <WebOrdersCard onLinked={load} />
         {loading ? (
           <View style={styles.stateBlock}>
             <ActivityIndicator color="#076B51" />

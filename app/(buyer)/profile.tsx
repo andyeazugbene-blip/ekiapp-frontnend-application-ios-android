@@ -114,6 +114,7 @@ export default function ProfileScreen() {
     { icon: "notifications-outline", label: "Notifications", action: "navigate", target: "/(buyer)/notifications" },
     { icon: "wallet-outline", label: "Wallet & Rewards", action: "navigate", target: "/(buyer)/wallet" },
     { icon: "heart-outline", label: "Favorites", action: "navigate", target: "/(buyer)/favorites" },
+    { icon: "storefront-outline", label: "Following", action: "navigate", target: "/(buyer)/following" },
     { icon: "chatbubble-ellipses-outline", label: "Messages", action: "navigate", target: "/(buyer)/messages" },
     { icon: "people-outline", label: "Refer a Friend", action: "navigate", target: "/(buyer)/referral-program" },
     { icon: "apps-outline", label: "Sell, supply or organise", action: "navigate", target: "/launcher" },
