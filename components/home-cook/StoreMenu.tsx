@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { demandService } from "../../services/demandService";
 import { kitchenService, money, type StoreMenuData } from "../../services/kitchenService";
 import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 
@@ -15,6 +16,7 @@ const SHOWN = 4;
 export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (meals: number) => void }) {
   const [menu, setMenu] = useState<StoreMenuData | null>(null);
   const [error, setError] = useState("");
+  const [waiting, setWaiting] = useState<Record<string, "busy" | "on">>({});
 
   useEffect(() => {
     setMenu(null);
@@ -39,6 +41,21 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
     }
   };
 
+  // Signed-in buyers get one email when the meal is back. Anyone else confirms an email on the meal's web page.
+  const tellMe = async (mealId: string) => {
+    setError("");
+    setWaiting((now) => ({ ...now, [mealId]: "busy" }));
+    try {
+      await demandService.joinMealAlert(mealId);
+      setWaiting((now) => ({ ...now, [mealId]: "on" }));
+    } catch (err) {
+      setWaiting((now) => { const next = { ...now }; delete next[mealId]; return next; });
+      const code = (err as { code?: string; status?: number })?.code;
+      if (code === "AVAILABLE_NOW") { setError("Good news: it's back. Open the meal to order."); return; }
+      await open(`/meal/${encodeURIComponent(mealId)}`);
+    }
+  };
+
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Meals</Text>
@@ -51,6 +68,13 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
             {meal.soldOut && !menu.paused
               ? <Text style={styles.off}>Sold out</Text>
               : <Text style={styles.price}>{meal.sizes.length > 1 ? "From " : ""}{money(meal.fromPriceInCents, menu.currency)}</Text>}
+            {meal.soldOut && !menu.paused ? (
+              waiting[meal.id] === "on"
+                ? <Text style={styles.waiting}>We'll email you once when it's back</Text>
+                : <TouchableOpacity accessibilityRole="button" disabled={waiting[meal.id] === "busy"} onPress={() => void tellMe(meal.id)} style={styles.tell}>
+                    <Text style={styles.tellText}>{waiting[meal.id] === "busy" ? "One moment..." : "Tell me when it's back"}</Text>
+                  </TouchableOpacity>
+            ) : null}
           </View>
           <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
         </TouchableOpacity>
@@ -76,4 +100,7 @@ const styles = StyleSheet.create({
   button: { marginTop: 14, minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
   buttonText: { fontSize: 15, fontWeight: "700", color: "#FFFFFF" },
   error: { marginTop: 10, fontSize: 14, color: "#B42318" },
+  tell: { alignSelf: "flex-start", marginTop: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: "#076B51", justifyContent: "center" },
+  tellText: { fontSize: 13, fontWeight: "700", color: "#076B51" },
+  waiting: { marginTop: 6, fontSize: 13, fontWeight: "600", color: "#076B51" },
 });
