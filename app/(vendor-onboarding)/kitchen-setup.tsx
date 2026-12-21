@@ -14,6 +14,7 @@ const TOOLS = [
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
   { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
+  { title: "Membership", body: "Free trial, your allowance and paused listings", icon: "ribbon-outline", route: "/(vendor)/membership" },
 ] as const;
 /** Bookings and events, each shown only to sellers who chose that way of selling. */
 const BOOKING_TOOLS = [

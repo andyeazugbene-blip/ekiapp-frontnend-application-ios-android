@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { AddButton, Card, PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
 import { ChoiceGroupCard } from "../../components/home-cook/ChoiceGroupCard";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
@@ -34,6 +35,7 @@ const isBlank = (option: OptionDraft) => !option.label.trim() && !option.price.t
 /** S01 to S03: one meal in three short steps. A new meal is kept as a draft after the first. */
 export default function KitchenMealScreen() {
   const router = useRouter();
+  const allowance = useAllowancePrompt();
   const params = useLocalSearchParams<{ id?: string }>();
   const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
@@ -179,6 +181,7 @@ export default function KitchenMealScreen() {
     try {
       await work();
     } catch (err) {
+      if (allowance.caught(err)) return;
       setError(err instanceof Error ? err.message : "We couldn't save this meal. Try again.");
     } finally {
       setBusy(false);
@@ -234,6 +237,8 @@ export default function KitchenMealScreen() {
       busy={busy}
       error={error}
     >
+      {allowance.prompt}
+      {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {step === 0 ? (
         <>
           {!params.id ? (

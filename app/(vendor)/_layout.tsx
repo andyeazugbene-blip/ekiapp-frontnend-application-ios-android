@@ -164,6 +164,7 @@ export default function VendorLayout() {
       <Tabs.Screen name="payment-details" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="plan-active" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="paywall-limit" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="membership" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="foodstuff-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="foodstuff-add" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="foodstuff-edit" options={{ href: null, tabBarStyle: { display: "none" } }} />

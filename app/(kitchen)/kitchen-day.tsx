@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { ProfitCalculator } from "../../components/home-cook/ProfitCalculator";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { addDays, kitchenService, shortDay, toCount, type CookingDay, type Meal, type Schedule } from "../../services/kitchenService";
@@ -20,6 +22,7 @@ const DEADLINES = [
 /** S04: one day of cooking, with its own menu, limit and deadline. */
 export default function KitchenDayScreen() {
   const router = useRouter();
+  const allowance = useAllowancePrompt();
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
   const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
@@ -108,6 +111,7 @@ export default function KitchenDayScreen() {
     try {
       await work();
     } catch (err) {
+      if (allowance.caught(err)) return;
       setError(err instanceof Error ? err.message : "We couldn't save this cooking day. Try again.");
     } finally {
       setBusy(false);
@@ -179,6 +183,8 @@ export default function KitchenDayScreen() {
       busy={busy}
       error={error}
     >
+      {allowance.prompt}
+      {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {status === "CLOSED" ? <Notice tone="wait" title="Not taking orders" action="Take orders again" onAction={() => change("OPEN")}>The deadline has passed, or you stopped new orders.</Notice> : null}
 
       <Heading>{date ? `Cooking on ${shortDay(date, dateLocale)}` : "Which day?"}</Heading>
@@ -206,6 +212,14 @@ export default function KitchenDayScreen() {
       {saved?.goAhead === false && saved.status === "CANCELLED" ? <Notice tone="bad" title="Not enough orders">This day didn't reach your minimum, so every buyer was refunded in full.</Notice> : saved?.goAhead ? <Notice tone="good" title="Going ahead">Enough orders came in. Cook as planned.</Notice> : (
         <TextField label="Fewest portions worth cooking (optional)" value={minimum} onChange={setMinimum} keyboardType="number-pad" placeholder="No minimum" maxLength={6} />
       )}
+      {saved?.goAhead == null ? (
+        <ProfitCalculator
+          currency={kitchen.store?.currency ?? "GBP"}
+          portions={toCount(limit) ?? null}
+          price={choices.filter((meal) => picked[meal.id] !== undefined).flatMap((meal) => meal.sizes.map((size) => size.priceInCents)).sort((a, b) => a - b)[0] ?? null}
+          onUseMinimum={(count) => setMinimum(String(count))}
+        />
+      ) : null}
       {minimum.trim() && saved?.goAhead == null ? <Hint>{`If fewer than ${minimum.trim()} portions are paid for when orders close, the day is cancelled and every buyer is refunded in full. Buyers see how many have been ordered so far.`}</Hint> : null}
 
       <Heading>When do orders close?</Heading>

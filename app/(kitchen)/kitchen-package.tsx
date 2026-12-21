@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { Card, PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
 import { AskFirst, KitchenButton, Stepper } from "../../components/home-cook/KitchenRows";
 import { Chips, FieldTitle, Heading, Hint, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
@@ -26,6 +27,7 @@ const LENGTHS = [120, 180, 240, 300, 360].map((value) => ({ value: String(value)
 /** C02: a set menu at a set price, for a range of guests. */
 export default function KitchenPackageScreen() {
   const router = useRouter();
+  const allowance = useAllowancePrompt();
   const params = useLocalSearchParams<{ id?: string }>();
   const [saved, setSaved] = useState<ChefPackage | null>(null);
   const [allergenItems, setAllergenItems] = useState<{ value: string; label: string }[] | null>(null);
@@ -116,6 +118,7 @@ export default function KitchenPackageScreen() {
       setSaved(next);
       back();
     } catch (err) {
+      if (allowance.caught(err)) return;
       setError(reasonOf(err, "The package wasn't saved. Try again."));
     } finally {
       setBusy(false);
@@ -147,6 +150,8 @@ export default function KitchenPackageScreen() {
 
   return (
     <SetupScreen title={heading} subtitle="Private chef package" onBack={back} action={saved?.status === "LIVE" ? "Save" : "Save and go live"} onAction={() => void save(true)} busy={busy} error={error}>
+      {allowance.prompt}
+      {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {saved?.status === "PAUSED" ? <Notice tone="wait" title="Paused">Buyers can't book this package until you turn it back on.</Notice> : null}
       <PhotoField uri={photo} onChange={setPhoto} onBusy={setUploading} />
       <TextField label="Name" value={title} onChange={setTitle} placeholder="Supper for 6" maxLength={120} />

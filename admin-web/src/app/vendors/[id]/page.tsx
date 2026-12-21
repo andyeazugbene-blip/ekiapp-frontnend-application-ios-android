@@ -14,7 +14,8 @@ import { COUNTRIES, countryDisplayName } from "@/lib/countries";
 import { useTwoFactorAction } from "@/lib/hooks/useTwoFactorAction";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { peopleAPI, type CloseBlocker } from "@/lib/services/people.api";
-import { vendorsAPI, type VendorMarket } from "@/lib/services/vendors.api";
+import { vendorsAPI, type VendorMarket, type VendorMembership } from "@/lib/services/vendors.api";
+
 import RevealContact from "@/components/RevealContact";
 
 const NA = "Not provided";
@@ -170,6 +171,8 @@ export default function VendorDetailPage() {
           <ProviderReadinessPanel vendorId={data.id} />
 
           <SubscriptionCard vendorId={data.id} sub={sub} canAssign={canAssignPlan} onSaved={() => void load()} />
+
+          <MembershipTrialCard vendorId={data.id} canExtend={canAssignPlan} />
 
           <VendorMarketsCard vendorId={data.id} canMutate={canMutate} />
 
@@ -367,6 +370,58 @@ function VendorMarketsCard({ vendorId, canMutate }: { vendorId: string; canMutat
             {addable.map((c) => <option key={c.code} value={c.name}>{c.name}</option>)}
           </select>
           <Button disabled={!addValue || busyCode === "adding"} onClick={add}>Add market</Button>
+        </div>
+      ) : null}
+      {confirm.dialog}
+      <TwoFactorModal
+        open={twoFactor.show2FAModal} code={twoFactor.code} onCodeChange={twoFactor.setCode}
+        onSubmit={() => void twoFactor.submit2FA()} onCancel={twoFactor.cancel2FA} loading={twoFactor.loading} error={twoFactor.error}
+      />
+    </Card>
+  );
+}
+
+/** The card-free trial from the app: no billing, one per business. Admin can start or extend it. */
+function MembershipTrialCard({ vendorId, canExtend }: { vendorId: string; canExtend: boolean }) {
+  const [data, setData] = useState<VendorMembership | null>(null);
+  const [error, setError] = useState("");
+  const [days, setDays] = useState("14");
+  const twoFactor = useTwoFactorAction();
+  const confirm = useConfirm();
+  const load = useCallback(async () => {
+    try { setError(""); setData(await vendorsAPI.membership(vendorId)); }
+    catch (e) { setError(e instanceof APIError ? e.message : "Failed to load the trial"); }
+  }, [vendorId]);
+  useEffect(() => { void load(); }, [load]);
+
+  const trial = data?.trial ?? null;
+  const running = !!trial && !trial.endedAt && new Date(trial.endsAt).getTime() > Date.now();
+  const count = Number(days);
+  const valid = Number.isInteger(count) && count >= 1 && count <= 365;
+  return (
+    <Card>
+      <h3 className="mb-1 text-lg font-black text-[#101820]">Free trial without a card</h3>
+      <p className="mb-4 text-sm text-slate-500">Started from the app, never charged. No limit on listings or cooking days while it runs.</p>
+      {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
+      {twoFactor.error ? <Banner tone="danger">{twoFactor.error}</Banner> : null}
+      {!data ? <p className="text-sm text-slate-500">Loading…</p> : (
+        <KeyValue items={[
+          { label: "Trial", value: !trial ? "Not started" : running ? `Running until ${formatDate(trial.endsAt)}` : `Ended ${formatDate(trial.endedAt ?? trial.endsAt)}` },
+          { label: "Started", value: trial ? `${formatDate(trial.startedAt)} (${trial.source === "ADMIN" ? "by Eki" : "by the seller"})` : "–" },
+          { label: "Days added by Eki", value: trial ? String(trial.extendedDays) : "0" },
+          { label: "Listings paused at trial end", value: String(data.pausedListings) },
+          { label: "Seller chose what stays live", value: trial?.keepChosenAt ? formatDate(trial.keepChosenAt) : "No" },
+        ]} />
+      )}
+      {canExtend && data ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label className="text-sm font-semibold text-slate-600" htmlFor="trial-days">Days to add</label>
+          <input id="trial-days" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="h-11 w-24 rounded-xl border border-slate-200 px-3 text-sm font-semibold" />
+          <Button disabled={!valid} onClick={() => confirm.ask(
+            { title: running ? `Add ${count} days to the trial?` : `Give a ${count}-day trial?`, tone: "primary", confirmLabel: running ? "Extend trial" : "Give trial", description: "Full access with no charge. The seller is told. Listings paused at an earlier trial end stay paused until the seller restores them." },
+            async (reason) => { await twoFactor.run(async (code) => { setData(await vendorsAPI.extendTrial(vendorId, count, reason, code)); }); },
+          )}>{running ? "Extend trial" : trial ? "Give another trial" : "Give a trial"}</Button>
+          {!valid ? <span className="text-sm font-semibold text-red-600">Enter 1 to 365 days.</span> : null}
         </div>
       ) : null}
       {confirm.dialog}
