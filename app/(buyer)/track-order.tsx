@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { RestockCard } from "../../components/buyer/RestockCard";
+import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 import { Ionicons } from "@expo/vector-icons";
 import { ApiRequestError } from "../../services/api";
 import {
@@ -393,7 +394,7 @@ export default function TrackOrderScreen() {
           </View>
         ) : null}
 
-        {order && (order.status === "delivered" || order.status === "completed") && order.items.length > 0 ? <RestockCard order={order} /> : null}
+        {order && (order.status === "delivered" || order.status === "completed") && order.items.length > 0 && !order.handover ? <RestockCard order={order} /> : null}
 
         {proofItems.length > 0 ? (
           <View style={styles.sectionCard}>
@@ -411,10 +412,22 @@ export default function TrackOrderScreen() {
         ) : null}
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Delivery details</Text>
-          <Text style={styles.deliveryText}>
-            {order.deliveryAddress || order.deliveryDetails.address || "Delivery address unavailable."}
-          </Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Your meals" : "Delivery details"}</Text>
+          {order.handover ? (
+            <>
+              <HandoverCard handover={order.handover} />
+              {order.items.map((item, index) => (
+                <View key={`${item.product.id}-${index}`} style={{ marginTop: 14 }}>
+                  <Text style={styles.deliveryText}>{`${item.quantity} x ${item.product.name}`}</Text>
+                  {item.meal ? <MealLineNotes meal={item.meal} /> : null}
+                </View>
+              ))}
+            </>
+          ) : (
+            <Text style={styles.deliveryText}>
+              {order.deliveryAddress || order.deliveryDetails.address || "Delivery address unavailable."}
+            </Text>
+          )}
           {order.escrowExpiresAt ? (
             <Text style={styles.helperText}>
               Protection window ends {new Date(order.escrowExpiresAt).toLocaleString()}

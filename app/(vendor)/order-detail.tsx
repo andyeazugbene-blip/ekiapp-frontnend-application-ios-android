@@ -18,6 +18,7 @@ import { openConversationThread } from "../../utils/messaging";
 import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
@@ -212,17 +213,20 @@ export default function OrderDetailScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.buyerName}>{order.buyerName || "Buyer"}</Text>
-              <Text style={styles.buyerMeta}>Top rated buyer</Text>
             </View>
           </View>
 
-          <View style={styles.infoRow}>
-            <Ionicons name="location-outline" size={18} color="#0A6C52" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.infoTitle}>Delivery Address</Text>
-              <Text style={styles.infoValue}>{order.deliveryAddress || order.deliveryDetails.address || "Address unavailable"}</Text>
+          {order.handover ? (
+            <HandoverCard handover={order.handover} />
+          ) : (
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={18} color="#0A6C52" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.infoTitle}>Delivery Address</Text>
+                <Text style={styles.infoValue}>{order.deliveryAddress || order.deliveryDetails.address || "Address unavailable"}</Text>
+              </View>
             </View>
-          </View>
+          )}
 
           <TouchableOpacity onPress={handleMessageBuyer} activeOpacity={0.86} style={styles.primaryAction}>
             <Text style={styles.primaryActionText}>Message Buyer</Text>
@@ -235,7 +239,7 @@ export default function OrderDetailScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Foodstuff Ordered</Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Meals ordered" : "Foodstuff Ordered"}</Text>
           {(order.items ?? []).map((item, index) => (
             <View key={`${item.product.id}-${index}`} style={[styles.lineItem, index > 0 && styles.lineItemBorder]}>
               <View style={styles.lineItemThumb}>
@@ -248,6 +252,7 @@ export default function OrderDetailScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineItemName}>{item.product.name}</Text>
                 <Text style={styles.lineItemMeta}>{item.quantity} x {formatMoney(order, item.product.price)}</Text>
+                {item.meal ? <MealLineNotes meal={item.meal} /> : null}
               </View>
               <Text style={styles.lineItemTotal}>{formatMoney(order, item.product.price * item.quantity)}</Text>
             </View>
@@ -256,7 +261,7 @@ export default function OrderDetailScreen() {
           <View style={styles.summaryRows}>
             <SummaryRow label="Total items" value={String(order.items?.length ?? 0).padStart(2, "0")} />
             <SummaryRow label="Subtotal" value={formatMoney(order, order.subtotal)} />
-            <SummaryRow label="Logistics fee" value={formatMoney(order, order.deliveryCost)} />
+            <SummaryRow label={order.handover ? "Delivery fee" : "Logistics fee"} value={formatMoney(order, order.deliveryCost)} />
           </View>
 
           <View style={styles.totalBar}>
@@ -265,7 +270,7 @@ export default function OrderDetailScreen() {
           </View>
         </View>
 
-        <View style={styles.card}>
+        {order.handover ? null : <View style={styles.card}>
           <Text style={styles.sectionTitle}>Delivery Details</Text>
           <View style={styles.tileGrid}>
             <InfoTile label="Total Weight" value={`${order.deliveryDetails.totalWeight || 0}kg`} icon="barbell-outline" />
@@ -273,7 +278,7 @@ export default function OrderDetailScreen() {
             <InfoTile label="Delivery Cost" value={formatMoney(order, order.deliveryDetails.deliveryCost || order.deliveryCost)} icon="wallet-outline" />
             <InfoTile label="Estimated Delivery" value={deriveDeliveryLabel(order, shipment)} icon="car-outline" dark />
           </View>
-        </View>
+        </View>}
 
         <LinearGradient colors={["#151515", "#2A2A2A"]} style={styles.paymentCard}>
           <View style={styles.paymentTop}>

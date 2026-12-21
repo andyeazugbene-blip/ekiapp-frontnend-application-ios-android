@@ -234,7 +234,15 @@ export function normalizeOrder(raw: Record<string, any>): Order {
           createdAt: "",
           updatedAt: "",
         };
-    return { product, quantity: item.quantity ?? 1 };
+    const quantity = item.quantity ?? 1;
+    const snapshot = item.mealSnapshot;
+    if (!snapshot) return { product, quantity };
+    // A meal is shown as it was ordered: its choices, its price and its allergens on that day.
+    return {
+      product: { ...product, name: item.productTitle ?? product.name, price: centsToUnit(item.unitAmount) },
+      quantity,
+      meal: { note: item.buyerNote ?? null, allergens: snapshot.allergens ?? [], mayContain: snapshot.mayContain ?? [] },
+    };
   });
 
   const providerFromPayment = typeof raw.payment?.provider === "string" ? raw.payment.provider : undefined;
@@ -268,6 +276,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     vendorId: raw.items?.[0]?.vendorId ?? raw.vendorId ?? "",
     vendorName: raw.vendorName ?? raw.vendor?.storeName ?? raw.items?.[0]?.vendor?.storeName ?? "",
     items,
+    handover: raw.handover ?? null,
     subtotal: centsToUnit(raw.subtotalAmount ?? raw.subtotal),
     deliveryCost: centsToUnit(raw.deliveryFeeAmount ?? raw.deliveryCost),
     total: centsToUnit(raw.totalAmount ?? raw.total),

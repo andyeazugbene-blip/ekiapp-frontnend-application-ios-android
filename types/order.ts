@@ -49,6 +49,27 @@ export interface OrderDisputeSummary {
   resolvedAt?: string;
 }
 
+/** When and where a meal order changes hands. Foodstuff orders have none. */
+export interface OrderHandover {
+  kind: "COLLECTION" | "LOCAL_DELIVERY";
+  label: string;
+  date: string;
+  when: string;
+  address: string | null;
+  note: string | null;
+}
+
+/** What was agreed for one meal on the day it was ordered. */
+export interface MealLineDetail {
+  note: string | null;
+  allergens: string[];
+  mayContain: string[];
+}
+
+export interface OrderLine extends CartItem {
+  meal?: MealLineDetail;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -58,7 +79,8 @@ export interface Order {
   renewal?: { id: string; cycleDate: string; status: string; stockConfirmedAt?: string | null } | null;
   vendorId: string;
   vendorName: string;
-  items: CartItem[];
+  items: OrderLine[];
+  handover?: OrderHandover | null;
   subtotal: number;
   deliveryCost: number;
   total: number;
