@@ -76,6 +76,10 @@ export interface CookingDay {
   orderByTime: string;
   status: CookingDayStatus;
   maxPortions: number | null;
+  /** Fewest paid portions for the day to go ahead; checked when orders close. */
+  minPortions: number | null;
+  /** Null until orders close; then true (cooking) or false (cancelled and refunded). */
+  goAhead: boolean | null;
   portions: number;
   portionsLeft: number | null;
   orders: number;
@@ -90,6 +94,7 @@ export interface CookingDayInput {
   orderByDate: string;
   orderByTime: string;
   maxPortions: number | null;
+  minPortions: number | null;
   windows: TimeWindow[];
   collection: boolean;
   delivery: boolean;

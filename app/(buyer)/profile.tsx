@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import * as ImagePicker from "expo-image-picker";
@@ -10,6 +10,7 @@ import * as Updates from "expo-updates";
 import { useAuthStore } from "../../stores/authStore";
 import { uploadService } from "../../services/uploadService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { myBookingsService } from "../../services/bookingsService";
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
@@ -48,6 +49,11 @@ export default function ProfileScreen() {
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(user?.name ?? "");
   const [savingName, setSavingName] = useState(false);
+  // Shown only to buyers who have asked a cook for a party or a private chef.
+  const [hasBookings, setHasBookings] = useState(false);
+  useFocusEffect(useCallback(() => {
+    myBookingsService.list().then((result) => setHasBookings(result.items.length > 0)).catch(() => setHasBookings(false));
+  }, []));
 
   const handleLogout = async () => {
     await logout();
@@ -109,6 +115,7 @@ export default function ProfileScreen() {
 
   const items: MenuItem[] = [
     { icon: "receipt-outline", label: "My Orders", action: "navigate", target: "/(buyer)/orders" },
+    ...(hasBookings ? [{ icon: "calendar-outline", label: "My Bookings", action: "navigate", target: "/(buyer)/my-bookings" } as MenuItem] : []),
     { icon: "repeat-outline", label: "Foodstuff Subscription", action: "navigate", target: "/(buyer)/regular-deliveries" },
     { icon: "people-circle-outline", label: "Community Buy", action: "navigate", target: "/(buyer)/community-buy" },
     { icon: "notifications-outline", label: "Notifications", action: "navigate", target: "/(buyer)/notifications" },

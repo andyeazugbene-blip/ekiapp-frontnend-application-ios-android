@@ -15,6 +15,12 @@ const TOOLS = [
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
   { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
 ] as const;
+/** Bookings and events, each shown only to sellers who chose that way of selling. */
+const BOOKING_TOOLS = [
+  { title: "Bookings", body: "Requests, quotes and booked parties", icon: "chatbubbles-outline", route: "/(kitchen)/kitchen-bookings", methods: ["PARTY_ORDER", "PRIVATE_CHEF"] },
+  { title: "Private chef", body: "Your profile, days and packages", icon: "person-outline", route: "/(kitchen)/kitchen-chef", methods: ["PRIVATE_CHEF"] },
+  { title: "Dining events", body: "Places, events, seats and guests", icon: "wine-outline", route: "/(kitchen)/kitchen-events", methods: ["DINING_EXPERIENCE"] },
+] as const;
 
 const ROUTES: Record<string, string> = {
   KITCHEN: "/(vendor-onboarding)/kitchen",
@@ -66,6 +72,7 @@ export default function KitchenSetupScreen() {
   const note = state.categories?.homeCook?.sellerNote;
   const missing = state.missingForReview ?? [];
   const sellsMeals = kitchen.methods.some((method) => method === "COOKING_DAY" || method === "MADE_TO_ORDER" || method === "READY_MADE");
+  const bookingTools = BOOKING_TOOLS.filter((tool) => tool.methods.some((method) => (kitchen.methods as string[]).includes(method)));
   const canSubmit = status === "SETTING_UP" || status === "CHANGES_NEEDED";
   const tasks = state.checklist.filter((task) => task.key !== "SUBMIT");
   const doneCount = tasks.filter((task) => task.done).length;
@@ -118,6 +125,24 @@ export default function KitchenSetupScreen() {
           <Heading>Your food</Heading>
           <View style={styles.card}>
             {TOOLS.map((tool, index) => (
+              <TouchableOpacity key={tool.route} accessibilityRole="button" accessibilityLabel={`${tool.title}. ${tool.body}`} activeOpacity={0.8} onPress={() => router.push(tool.route as never)} style={[styles.row, index > 0 && styles.rowLine]}>
+                <Ionicons name={tool.icon} size={24} color="#076B51" />
+                <View style={styles.flex}>
+                  <Text style={styles.rowTitle}>{tool.title}</Text>
+                  <Text style={styles.rowBody}>{tool.body}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#858585" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {bookingTools.length > 0 ? (
+        <>
+          <Heading>Bookings and events</Heading>
+          <View style={styles.card}>
+            {bookingTools.map((tool, index) => (
               <TouchableOpacity key={tool.route} accessibilityRole="button" accessibilityLabel={`${tool.title}. ${tool.body}`} activeOpacity={0.8} onPress={() => router.push(tool.route as never)} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Ionicons name={tool.icon} size={24} color="#076B51" />
                 <View style={styles.flex}>

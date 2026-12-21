@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
-import { Chips, ChoiceCard, FieldTitle, Heading, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { addDays, kitchenService, shortDay, toCount, type CookingDay, type Meal, type Schedule } from "../../services/kitchenService";
@@ -36,6 +36,7 @@ export default function KitchenDayScreen() {
   const [daysBefore, setDaysBefore] = useState("1");
   const [deadlineTime, setDeadlineTime] = useState("20:00");
   const [limit, setLimit] = useState("");
+  const [minimum, setMinimum] = useState("");
   const [windows, setWindows] = useState<WindowDraft[]>([]);
   const [collection, setCollection] = useState(false);
   const [delivery, setDelivery] = useState(false);
@@ -55,6 +56,7 @@ export default function KitchenDayScreen() {
         setDaysBefore(String(Math.round((Date.parse(day.date) - Date.parse(day.orderByDate)) / 86_400_000)));
         setDeadlineTime(day.orderByTime);
         setLimit(day.maxPortions ? String(day.maxPortions) : "");
+        setMinimum(day.minPortions ? String(day.minPortions) : "");
         setWindows(draftWindows(day.windows));
         setCollection(day.collection);
         setDelivery(day.delivery);
@@ -76,7 +78,7 @@ export default function KitchenDayScreen() {
   useEffect(() => {
     void load();
   }, [load]);
-  useEffect(() => setError(null), [date, daysBefore, deadlineTime, limit, windows, collection, delivery, picked]);
+  useEffect(() => setError(null), [date, daysBefore, deadlineTime, limit, minimum, windows, collection, delivery, picked]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-calendar" as never));
   const heading = params.id ? "Your cooking day" : "Create a cooking day";
@@ -95,6 +97,8 @@ export default function KitchenDayScreen() {
     if (windows.some((window) => window.to <= window.from)) return "Each end time must be after its start time.";
     if (!collection && !delivery) return `Choose ${words.collection.toLowerCase()}, delivery or both.`;
     if (limit.trim() && !toCount(limit)) return "Check the most portions for the day.";
+    if (minimum.trim() && !toCount(minimum)) return "Check the fewest portions worth cooking.";
+    if (toCount(minimum) && toCount(limit) && toCount(minimum)! > toCount(limit)!) return "The fewest portions can't be more than the most portions.";
     if (Object.values(picked).some((value) => value.trim() && !toCount(value))) return "Check the limit for each meal.";
     return null;
   };
@@ -119,6 +123,7 @@ export default function KitchenDayScreen() {
         orderByDate: addDays(date, -Number(daysBefore)),
         orderByTime: deadlineTime,
         maxPortions: toCount(limit),
+        minPortions: toCount(minimum),
         windows: windows.map((window) => ({ from: window.from, to: window.to, maxOrders: toCount(window.maxOrders) })),
         collection,
         delivery,
@@ -198,6 +203,10 @@ export default function KitchenDayScreen() {
         );
       })}
       <TextField label="Most portions for the whole day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="No limit" maxLength={6} />
+      {saved?.goAhead === false && saved.status === "CANCELLED" ? <Notice tone="bad" title="Not enough orders">This day didn't reach your minimum, so every buyer was refunded in full.</Notice> : saved?.goAhead ? <Notice tone="good" title="Going ahead">Enough orders came in. Cook as planned.</Notice> : (
+        <TextField label="Fewest portions worth cooking (optional)" value={minimum} onChange={setMinimum} keyboardType="number-pad" placeholder="No minimum" maxLength={6} />
+      )}
+      {minimum.trim() && saved?.goAhead == null ? <Hint>{`If fewer than ${minimum.trim()} portions are paid for when orders close, the day is cancelled and every buyer is refunded in full. Buyers see how many have been ordered so far.`}</Hint> : null}
 
       <Heading>When do orders close?</Heading>
       <Card>

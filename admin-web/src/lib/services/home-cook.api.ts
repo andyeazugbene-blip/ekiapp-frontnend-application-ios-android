@@ -138,6 +138,83 @@ export interface FoodRuleCountry {
   versions: FoodRuleVersion[];
 }
 
+export type BookingStatus = "REQUESTED" | "QUOTED" | "BOOKED" | "COMPLETED" | "DECLINED" | "EXPIRED" | "CANCELLED" | "CLOSED";
+export interface AdminBookingRow {
+  id: string;
+  reference: string;
+  kind: "PARTY_ORDER" | "PRIVATE_CHEF";
+  status: BookingStatus;
+  storeName: string;
+  vendorId: string;
+  occasion: string;
+  date: string;
+  guests: number;
+  totalInCents: number | null;
+  paidInCents: number;
+  currency: string;
+  createdAt: string;
+}
+export interface AdminBooking {
+  id: string;
+  reference: string;
+  kind: "PARTY_ORDER" | "PRIVATE_CHEF";
+  status: BookingStatus;
+  vendorId: string;
+  storeName: string;
+  occasion: string;
+  date: string;
+  dateWords: string;
+  fromTime: string;
+  guests: number;
+  area: string;
+  dietary: string | null;
+  details: string | null;
+  currency: string;
+  totalInCents: number;
+  paidInCents: number;
+  balanceInCents: number;
+  balanceLate: boolean;
+  cancelReason: string | null;
+  refundPercent: number | null;
+  buyer: { name: string; email: string; phone: string | null; address: string | null };
+  quote: { lines: { name: string; amountInCents: number }[]; totalInCents: number; depositInCents: number; termsInWords: string; dateWords: string; fromTime: string; toTime: string } | null;
+  payments: { orderId: string; orderNumber: string; part: string; amountInCents: number; status: string }[];
+  messages: { id: string; from: "BUYER" | "SELLER" | "EKI"; body: string; at: string }[];
+}
+export interface AdminVenue {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  address: string;
+  capacity: number;
+  accessNotes: string | null;
+  status: "NOT_STARTED" | "SUBMITTED" | "APPROVED" | "CHANGES_NEEDED" | "DECLINED";
+  sellerNote: string | null;
+  submittedAt: string | null;
+  storeName: string;
+  vendorId: string;
+  documentUrl: string | null;
+}
+export interface AdminEventDate {
+  id: string;
+  title: string;
+  storeName: string;
+  vendorId: string;
+  venueName: string;
+  date: string;
+  fromTime: string;
+  toTime: string;
+  capacity: number;
+  minGuests: number;
+  seatsPaid: number;
+  priceInCents: number;
+  currency: string;
+  status: "DRAFT" | "OPEN" | "CANCELLED";
+  goAhead: boolean;
+  cancelReason: string | null;
+}
+
 const BASE = "/admin/home-cook";
 
 export const homeCookAPI = {
@@ -167,6 +244,25 @@ export const homeCookAPI = {
   saveDraft: (id: string, rules: FoodRules) => apiClient.put<{ rule: FoodRuleVersion }>(`${BASE}/food-rules/${id}`, { rules }),
   discardDraft: (id: string) => apiClient.delete(`${BASE}/food-rules/${id}`),
   approve: (id: string, input: { reason: string; legalReviewer: string; legalReviewRef: string }) => apiClient.post(`${BASE}/food-rules/${id}/approve`, input),
+
+  bookings(status: BookingStatus | "", q: string) {
+    const query = new URLSearchParams();
+    if (status) query.set("status", status);
+    if (q.trim()) query.set("q", q.trim());
+    return apiClient.get<{ items: AdminBookingRow[]; refundsToFinish: { id: string; reference: string }[] }>(`${BASE}/bookings?${query}`);
+  },
+  booking: (id: string) => apiClient.get<AdminBooking>(`${BASE}/bookings/${encodeURIComponent(id)}`),
+  actOnBooking: (id: string, action: "CANCEL" | "RETRY_REFUNDS" | "MESSAGE", reason: string) =>
+    apiClient.post<AdminBooking>(`${BASE}/bookings/${encodeURIComponent(id)}/actions`, { action, reason, percent: 100 }),
+  async venues(status: AdminVenue["status"]) {
+    return (await apiClient.get<{ items: AdminVenue[] }>(`${BASE}/venues?status=${status}`)).items;
+  },
+  reviewVenue: (id: string, decision: "APPROVED" | "CHANGES_NEEDED" | "DECLINED", note: string) =>
+    apiClient.post<{ items: AdminVenue[] }>(`${BASE}/venues/${encodeURIComponent(id)}/review`, { decision, note }),
+  async eventDates() {
+    return (await apiClient.get<{ items: AdminEventDate[] }>(`${BASE}/sessions`)).items;
+  },
+  cancelEventDate: (id: string, reason: string) => apiClient.post<{ items: AdminEventDate[] }>(`${BASE}/sessions/${encodeURIComponent(id)}/cancel`, { reason }),
   setOrders: (id: string, open: boolean, reason: string) => apiClient.post(`${BASE}/food-rules/${id}/orders`, { open, reason }),
 };
 
