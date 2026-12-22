@@ -13,6 +13,8 @@ export function HandoverCard({ handover }: { handover: OrderHandover }) {
       <View style={styles.flex}>
         <Text style={styles.label}>{handover.label}</Text>
         <Text style={styles.when}>{handover.when}</Text>
+        {handover.group ? <Text style={styles.text}>{`Part of ${handover.group}`}</Text> : null}
+        {handover.place ? <Text style={styles.place}>{handover.place}</Text> : null}
         {handover.address ? <Text style={styles.text}>{handover.address}</Text> : null}
         {handover.note ? <Text style={styles.text}>{handover.note}</Text> : null}
       </View>
@@ -45,6 +47,7 @@ const styles = StyleSheet.create({
   box: { flexDirection: "row", gap: 12, padding: 16, borderRadius: 16, backgroundColor: "#EAF6F2" },
   label: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 14 },
   when: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15, lineHeight: 22, marginTop: 2 },
+  place: { color: "#282828", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20, marginTop: 2 },
   text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 19, marginTop: 2 },
   notes: { marginTop: 4 },
   note: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 13, lineHeight: 19 },

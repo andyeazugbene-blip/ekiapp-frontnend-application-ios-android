@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
-import { Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
+import { AddButton, Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
+import { Row } from "../../components/home-cook/KitchenRows";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { ProfitCalculator } from "../../components/home-cook/ProfitCalculator";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
@@ -88,6 +89,13 @@ export default function KitchenDayScreen() {
   }, [load]);
   useEffect(() => setError(null), [date, daysBefore, deadlineTime, limit, minimum, windows, collection, delivery, picked]);
 
+  // Places are added on their own screen, so only they are read again on the way back. What was typed here stays.
+  const left = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (left.current && saved) void kitchenService.cookingDay(saved.id).then((day) => setSaved((current) => (current ? { ...current, points: day.points } : current)), () => undefined);
+    left.current = true;
+  }, [saved?.id]));
+
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-calendar" as never));
   const heading = params.id ? "Your cooking day" : "Create a cooking day";
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
@@ -98,12 +106,14 @@ export default function KitchenDayScreen() {
   const ordered = saved?.portions ?? 0;
   const status = saved?.status ?? "DRAFT";
 
-  const problem = (): string | null => {
+  const points = saved?.points ?? [];
+  const elsewhere = points.some((point) => point.status === "OPEN");
+  const problem = (draft = false): string | null => {
     if (!date) return "Choose a date.";
     if (Object.keys(picked).length === 0) return "Choose at least one meal.";
-    if (windows.length === 0) return "Add a time.";
+    if (windows.length === 0 && !elsewhere && !draft) return "Add a time.";
     if (windows.some((window) => window.to <= window.from)) return "Each end time must be after its start time.";
-    if (!collection && !delivery) return `Choose ${words.collection.toLowerCase()}, delivery or both.`;
+    if (!collection && !delivery && !elsewhere && !draft) return `Choose ${words.collection.toLowerCase()}, delivery or both.`;
     if (limit.trim() && !toCount(limit)) return "Check the most portions for the day.";
     if (minimum.trim() && !toCount(minimum)) return "Check the fewest portions worth cooking.";
     if (toCount(minimum) && toCount(limit) && toCount(minimum)! > toCount(limit)!) return "The fewest portions can't be more than the most portions.";
@@ -122,11 +132,17 @@ export default function KitchenDayScreen() {
       setBusy(false);
     }
   };
-  const save = (publish: boolean) => {
-    const stop = problem();
+  /** Saves first, because a place belongs to a cooking day that exists. */
+  const openPoint = (id?: string) => {
+    const open = (dayId: string) => router.push(`/(kitchen)/kitchen-point?day=${encodeURIComponent(dayId)}${id ? `&id=${encodeURIComponent(id)}` : ""}` as never);
+    if (saved && (id || status !== "DRAFT")) return open(saved.id);
+    save(false, open);
+  };
+  const save = (publish: boolean, next?: (dayId: string) => void) => {
+    const stop = problem(Boolean(next));
     if (stop || !date) return setError(stop);
     void run(async () => {
-      const next = await kitchenService.saveCookingDay(saved?.id ?? null, {
+      const day = await kitchenService.saveCookingDay(saved?.id ?? null, {
         date,
         name: name.trim(),
         orderByDate: addDays(date, -Number(daysBefore)),
@@ -139,8 +155,9 @@ export default function KitchenDayScreen() {
         meals: Object.entries(picked).map(([mealId, value]) => ({ mealId, maxPortions: toCount(value) })),
       });
       // Kept even if publishing is refused, so trying again edits this day instead of adding another.
-      setSaved(next);
-      if (publish && next.status !== "OPEN") await kitchenService.setCookingDayStatus(next.id, "OPEN");
+      setSaved(day);
+      if (next) return next(day.id);
+      if (publish && day.status !== "OPEN") await kitchenService.setCookingDayStatus(day.id, "OPEN");
       back();
     });
   };
@@ -242,6 +259,15 @@ export default function KitchenDayScreen() {
       {schedule.deliveryOn ? <ChoiceCard multiple icon="bicycle-outline" title="Local delivery" body={schedule.areas.map((entry) => entry.name).join(", ")} selected={delivery} onPress={() => setDelivery(!delivery)} /> : null}
       <FieldTitle>Times</FieldTitle>
       <WindowsEditor windows={windows} onChange={setWindows} />
+
+      {status === "CANCELLED" && points.length === 0 ? null : (
+        <>
+          <Heading>Collection somewhere else</Heading>
+          <Hint>Bring many orders to one place, like a church, campus or office. Each person still orders and pays alone.</Hint>
+          {points.map((point) => <Row key={point.id} icon="location-outline" title={point.name} lines={[`${point.from} to ${point.to}`]} pill={point.status === "OPEN" ? undefined : { text: point.status === "CLOSED" ? "No new orders" : "Cancelled", tone: "plain" }} onPress={() => openPoint(point.id)} />)}
+          {status === "CANCELLED" ? null : <AddButton title="Add a collection point" onPress={() => openPoint()} />}
+        </>
+      )}
 
       {status === "DRAFT" ? <LinkButton title="Save draft" onPress={() => save(false)} /> : null}
       {status === "OPEN" ? <LinkButton title="Stop new orders" onPress={() => change("CLOSED")} /> : null}

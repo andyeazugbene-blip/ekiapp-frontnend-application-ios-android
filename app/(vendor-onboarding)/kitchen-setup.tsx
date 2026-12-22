@@ -14,6 +14,7 @@ const TODAY_TOOL = { title: "Today", body: "Everything to pack and cook, in time
 const SIDES_TOOL = { title: "How each side is doing", body: "Foodstuffs, Home Cook and both together", icon: "stats-chart-outline", route: "/(kitchen)/kitchen-sides" } as const;
 const TOOLS = [
   { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
+  { title: "Group deliveries", body: "Many orders handed over at one place", icon: "location-outline", route: "/(kitchen)/kitchen-groups" },
   { title: "Shopping list", body: "What to buy, your recipes and what a day cost", icon: "cart-outline", route: "/(kitchen)/kitchen-shopping" },
   { title: "My suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },

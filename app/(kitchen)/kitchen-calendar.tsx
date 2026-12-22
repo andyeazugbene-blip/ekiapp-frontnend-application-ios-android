@@ -128,6 +128,7 @@ export default function KitchenCalendarScreen() {
               <View style={styles.flex}>
                 <Text style={styles.cookingTitle}>{cooking.name ?? "Cooking day"}</Text>
                 <Text style={styles.small}>{day.closed && cooking.status === "OPEN" ? STATUS.CLOSED : STATUS[cooking.status]}</Text>
+                {cooking.points?.map((point) => <Text key={point.name + point.from} style={styles.small}>{`Collection at ${point.name}, ${point.from} to ${point.to}`}</Text>)}
               </View>
               <Ionicons name="chevron-forward" size={18} color="#858585" />
             </TouchableOpacity>
@@ -169,6 +170,6 @@ const styles = StyleSheet.create({
   legendRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   small: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 12 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  cooking: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF" },
+  cooking: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF" },
   cookingTitle: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15 },
 });

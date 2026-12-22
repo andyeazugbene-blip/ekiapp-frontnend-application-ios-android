@@ -277,7 +277,7 @@ export default function OrderDetailScreen() {
               <SummaryRow label={`${order.sellerDiscount.label}, paid by you`} value={`−${formatMoney(order, order.sellerDiscount.amount)}`} />
             ) : null}
             <SummaryRow label="Subtotal" value={formatMoney(order, order.subtotal)} />
-            <SummaryRow label={order.handover ? "Delivery fee" : "Logistics fee"} value={formatMoney(order, order.deliveryCost)} />
+            <SummaryRow label={order.handover?.place ? "Collection point fee" : order.handover ? "Delivery fee" : "Logistics fee"} value={formatMoney(order, order.deliveryCost)} />
           </View>
 
           <View style={styles.totalBar}>

@@ -81,7 +81,7 @@ export default function KitchenPrepScreen() {
         <Row
           key={order.id}
           title={`${order.from} to ${order.to} · ${order.buyer}`}
-          lines={[...order.lines.map(lineText), ...order.lines.filter((line) => line.note).map((line) => `Note: ${line.note}`), order.notes, order.fulfilment === "LOCAL_DELIVERY" ? `Deliver to ${order.address ?? "the buyer"}` : null, order.number]}
+          lines={[...order.lines.map(lineText), ...order.lines.filter((line) => line.note).map((line) => `Note: ${line.note}`), order.notes, order.place ? (order.fulfilment === "COLLECTION" ? `Goes to ${order.place}` : `Goes with ${order.place}`) : null, order.fulfilment === "LOCAL_DELIVERY" ? `Deliver to ${order.address ?? "the buyer"}` : null, order.number]}
           pill={STATUS[order.status]}
           onPress={() => openOrder(order)}
         />
@@ -96,6 +96,7 @@ export default function KitchenPrepScreen() {
       ) : null}
 
       <Heading>More</Heading>
+      <Row icon="people-outline" title="Group deliveries" lines={["Orders you hand over together"]} onPress={() => go("kitchen-groups")} />
       <Row icon="cart-outline" title="What do I need to buy?" lines={["Your shopping list for this day"]} onPress={() => go(prep.date >= prep.today ? `kitchen-shopping?date=${prep.date}` : "kitchen-shopping")} />
       {open.length > 0 || prep.unpaid.length > 0 ? <Row icon="calendar-clear-outline" title="I can't cook on this day" lines={["Refund these buyers or offer a new date"]} onPress={() => go(`kitchen-change?date=${prep.date}`)} /> : null}
       <Row icon="receipt-outline" title="Orders you took yourself" lines={["Cash, bank transfer and payment links"]} onPress={() => go("kitchen-outside-orders")} />

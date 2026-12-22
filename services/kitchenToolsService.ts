@@ -15,6 +15,8 @@ export interface PrepOrder {
   to: string;
   fulfilment: Fulfilment;
   address: string | null;
+  /** A collection point or a group order this bag goes with. */
+  place?: string | null;
   status: "TO_DO" | "READY" | "DONE";
   notes: string | null;
   lines: PrepLine[];
@@ -98,7 +100,7 @@ export interface KitchenChange {
   id: string;
   kind: "CANCEL" | "MOVE";
   /** A seller's reason, or NOT_ENOUGH_ORDERS when Eki cancelled a day that missed its minimum. */
-  reason: ChangeReason | "NOT_ENOUGH_ORDERS";
+  reason: ChangeReason | "NOT_ENOUGH_ORDERS" | "NOT_ENOUGH_AT_POINT";
   createdAt: string;
   dayName: string;
   newWhen: string | null;
@@ -136,7 +138,7 @@ export const kitchenToolsService = {
   outsideOrder: (id: string) => apiClient.get<OutsideOrder>(`${BASE}/outside-orders/${at(id)}`),
   addOutsideOrder: (input: OutsideOrderInput) => apiClient.post<OutsideOrder>(`${BASE}/outside-orders`, input),
   updateOutsideOrder: (id: string, input: { action: "PAID" | "NEW_LINK" | "DONE" | "CANCEL"; paidHow?: string }) => apiClient.post<OutsideOrder>(`${BASE}/outside-orders/${at(id)}/actions`, input),
-  previewChange: (target: { date: string } | { orderId: string }) => apiClient.get<ChangePreview>(`${BASE}/changes/preview?${"date" in target ? `date=${at(target.date)}` : `orderId=${at(target.orderId)}`}`),
+  previewChange: (target: { date: string } | { orderId: string } | { orderIds: string }) => apiClient.get<ChangePreview>(`${BASE}/changes/preview?${"date" in target ? `date=${at(target.date)}` : "orderIds" in target ? `orderIds=${at(target.orderIds)}` : `orderId=${at(target.orderId)}`}`),
   applyChange: (input: ChangeInput) => apiClient.post<KitchenChange>(`${BASE}/changes`, input),
   changes: () => apiClient.get<{ items: KitchenChange[] }>(`${BASE}/changes`),
   reportFood: (input: { mealId: string | null; date: string; kind: FoodProblem; description: string }) => apiClient.post<{ buyers: number; outsideBuyers: number }>(`${BASE}/food-reports`, input),

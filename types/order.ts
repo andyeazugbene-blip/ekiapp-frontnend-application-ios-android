@@ -56,6 +56,10 @@ export interface OrderHandover {
   date: string;
   when: string;
   address: string | null;
+  /** The name of a collection point away from the kitchen. */
+  place?: string | null;
+  /** "Ada's group order", when people ordered together. */
+  group?: string | null;
   note: string | null;
   ready: boolean;
   done: boolean;

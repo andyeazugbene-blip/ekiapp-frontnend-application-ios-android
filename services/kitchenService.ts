@@ -86,6 +86,8 @@ export interface CookingDay {
   windows: TimeWindow[];
   collection: boolean;
   delivery: boolean;
+  /** Places away from the kitchen. Absent on older servers. */
+  points?: { id: string; name: string; from: string; to: string; status: "OPEN" | "CLOSED" | "CANCELLED" }[];
   meals: { mealId: string; title: string; image: string | null; live: boolean; maxPortions: number | null; portions: number }[];
 }
 export interface CookingDayInput {
@@ -108,7 +110,7 @@ export interface CalendarDate {
   limit: number | null;
   portions: number;
   orders: number;
-  cookingDays: { id: string; name: string | null; status: CookingDayStatus }[];
+  cookingDays: { id: string; name: string | null; status: CookingDayStatus; points?: { name: string; from: string; to: string }[] }[];
 }
 export interface CalendarMonth { month: string; today: string; paused: boolean; dates: CalendarDate[] }
 

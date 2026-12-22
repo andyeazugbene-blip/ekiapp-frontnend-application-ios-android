@@ -24,7 +24,7 @@ const count = (total: number, one: string) => `${total} ${total === 1 ? one : `$
 /** K05 and K06: the cook sees exactly who is affected before anything happens. */
 export default function KitchenChangeScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ date?: string; orderId?: string }>();
+  const params = useLocalSearchParams<{ date?: string; orderId?: string; orderIds?: string }>();
   const [preview, setPreview] = useState<ChangePreview | null>(null);
   const [today, setToday] = useState("");
   const [failure, setFailure] = useState<unknown>(null);
@@ -43,19 +43,20 @@ export default function KitchenChangeScreen() {
   const load = useCallback(async () => {
     setFailure(null);
     try {
-      const [next, hours] = await Promise.all([kitchenToolsService.previewChange(params.orderId ? { orderId: params.orderId } : { date: params.date ?? "" }), kitchenService.schedule()]);
+      const [next, hours] = await Promise.all([kitchenToolsService.previewChange(params.orderIds ? { orderIds: params.orderIds } : params.orderId ? { orderId: params.orderId } : { date: params.date ?? "" }), kitchenService.schedule()]);
       setPreview(next);
       setToday(hours.today);
       setMonth((current) => current || (next.date > hours.today ? next.date : hours.today).slice(0, 7));
     } catch (err) {
       setFailure(err);
     }
-  }, [params.date, params.orderId]);
+  }, [params.date, params.orderId, params.orderIds]);
   useEffect(() => void load(), [load]);
   useEffect(() => setError(null), [kind, reason, newDate, from, to]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-prep" as never));
-  const title = params.orderId ? "Can't make this order" : "Can't cook on this day";
+  const someOrders = Boolean(params.orderId || params.orderIds);
+  const title = params.orderIds ? "Change these orders" : params.orderId ? "Can't make this order" : "Can't cook on this day";
   if (failure) return <SetupScreen title={title} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!preview) return <SetupScreen title={title} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
@@ -78,7 +79,7 @@ export default function KitchenChangeScreen() {
     try {
       await kitchenToolsService.applyChange({
         kind, reason, message: message.trim(), seen: [...orders, ...manual].map((entry) => entry.id),
-        ...(params.orderId ? { orderIds: orders.map((order) => order.id) } : { date: preview.date }),
+        ...(someOrders ? { orderIds: orders.map((order) => order.id) } : { date: preview.date }),
         ...(kind === "MOVE" && newDate ? { newDate, newFrom: from, newTo: to } : {}),
       });
       router.replace("/(kitchen)/kitchen-changes" as never);

@@ -47,6 +47,7 @@ export default function KitchenChangesScreen() {
             <Heading>{change.kind === "MOVE" ? `${change.dayName}: new date offered` : `${change.dayName}: cancelled`}</Heading>
             {change.newWhen ? <Hint>{change.newWhen}</Hint> : null}
             {change.reason === "NOT_ENOUGH_ORDERS" ? <Hint>Not enough orders by the deadline, so Eki cancelled the day and refunded everyone in full.</Hint> : null}
+            {change.reason === "NOT_ENOUGH_AT_POINT" ? <Hint>Not enough people ordered for a collection point, so Eki refunded everyone collecting there in full.</Hint> : null}
             {waiting > 0 && change.answerBy ? <Notice tone="wait">{`${waiting} still to answer. Anyone who doesn't by ${new Date(change.answerBy).toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" })} is refunded.`}</Notice> : null}
             {change.orders.length === 0 ? <Hint>No Eki orders were affected.</Hint> : null}
             {change.orders.map((order) => <Row key={order.id} title={order.buyer} lines={[order.orderNumber]} pill={LOOK[order.outcome]} right={money(order.totalInCents, order.currency)} />)}
