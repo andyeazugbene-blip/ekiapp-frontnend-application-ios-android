@@ -6,21 +6,29 @@ import { useFocusEffect, useRouter } from "expo-router";
 
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { kitService, type Today } from "../../services/kitService";
+import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 
 /** The seller's kitchen, refreshed whenever the screen comes back. Null while Home Cook is closed or can't be read. */
 export function useKitchen(): HomeCookState | null {
   const [state, setState] = useState<HomeCookState | null>(null);
+  const userId = useAuthStore((s) => s.user?.id);
+  const setCook = useFeatureStore((s) => s.setCook);
   useFocusEffect(
     useCallback(() => {
       let active = true;
       homeCookService.state().then(
-        (next) => active && setState(next.enabled && next.store ? next : null),
+        (next) => {
+          if (!active) return;
+          setState(next.enabled && next.store ? next : null);
+          if (userId) setCook(userId, next.enabled && Boolean(next.categories?.homeCook));
+        },
         () => undefined,
       );
       return () => {
         active = false;
       };
-    }, []),
+    }, [setCook, userId]),
   );
   return state;
 }
@@ -110,7 +118,8 @@ export function TodayCard({ state }: { state: HomeCookState | null }) {
     if (open) kitService.today().then(setToday, () => undefined);
   }, [open]));
   if (!open) return null;
-  const parts = today ? [today.toPack > 0 ? `${today.toPack} to pack` : null, today.toCook > 0 ? `${today.toCook} to cook or host` : null].filter(Boolean) : [];
+  const waiting = (today?.needs?.toAccept ?? 0) + (today?.needs?.toQuote ?? 0);
+  const parts = today ? [waiting > 0 ? `${waiting} to answer` : null, today.toPack > 0 ? `${today.toPack} to pack` : null, today.toCook > 0 ? `${today.toCook} to cook or host` : null].filter(Boolean) : [];
   const body = !today ? "What to pack and cook, in time order." : parts.length > 0 ? parts.join(" · ") : "Nothing to pack or cook today.";
   return (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Today. ${body}`} activeOpacity={0.85} onPress={() => router.push("/(kitchen)/kitchen-today" as never)} style={styles.card}>

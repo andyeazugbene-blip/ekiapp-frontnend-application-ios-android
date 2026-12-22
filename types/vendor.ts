@@ -16,6 +16,8 @@ export interface VendorSummary {
   totalProducts: number;
   totalOrders: number;
   joinedAt: string;
+  /** Said to buyers while the seller is on a break. */
+  awayText?: string | null;
   coverImage?: string;
   avatar?: string;
   verificationStatus: VendorVerificationStatus;

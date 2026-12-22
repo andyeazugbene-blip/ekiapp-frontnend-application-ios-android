@@ -24,8 +24,16 @@ export interface TodayItem {
   at: string;
   until: string | null;
   ready: boolean;
+  /** Absent on older servers, like everything after it. */
+  side?: "FOODSTUFF" | "MEAL" | "PARTY" | "CHEF" | "EXPERIENCE";
+  handover?: "COLLECTION" | "DELIVERY" | null;
 }
-export interface Today { date: string; toPack: number; toCook: number; items: TodayItem[] }
+export interface UpcomingItem { key: string; open: TodayItem["open"]; title: string; date: string; from: string; line: string }
+export interface Today {
+  date: string; toPack: number; toCook: number; items: TodayItem[];
+  upcoming?: UpcomingItem[];
+  needs?: { toAccept: number; toQuote: number; balances: number };
+}
 
 export type SidesPeriod = "30d" | "90d" | "all";
 export interface SideNumbers { earningsMinor: number; orders: number; buyers: number }

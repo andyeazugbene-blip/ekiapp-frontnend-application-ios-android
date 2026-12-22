@@ -278,6 +278,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     vendorName: raw.vendorName ?? raw.vendor?.storeName ?? raw.items?.[0]?.vendor?.storeName ?? "",
     items,
     food: raw.fulfilment ? { kind: raw.fulfilment, day: raw.fulfilOn ? String(raw.fulfilOn).slice(0, 10) : null, from: raw.fulfilFrom ?? null, to: raw.fulfilTo ?? null } : null,
+    side: raw.sessionId ? "EVENT" : raw.bookingId ? "BOOKING" : raw.mealMethod || raw.fulfilment ? "MEAL" : "FOODSTUFF",
     handover: raw.handover ?? null,
     dateChange: raw.dateChange ?? null,
     gift: raw.gift ?? null,

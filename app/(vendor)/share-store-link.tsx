@@ -19,6 +19,7 @@ import QRCode from "react-native-qrcode-svg";
 
 import { getPublicStoreUrl, toCompactStoreSlug, withSharePlace } from "../../utils/shareLinks";
 import { publicStoreService } from "../../services/publicStoreService";
+import { StoreOptionsCards } from "../../components/vendor/StoreOptions";
 import { ShareResultsCard } from "../../components/vendor/ShareResultsCard";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -100,7 +101,7 @@ export default function ShareStoreLinkScreen() {
           <View style={styles.brandPill}>
             <Text style={styles.brandPillText}>eki</Text>
           </View>
-          <Text style={styles.topTitle}>My Store</Text>
+          <Text style={styles.topTitle}>Your store</Text>
           <TouchableOpacity
             onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
             activeOpacity={0.85}
@@ -127,11 +128,9 @@ export default function ShareStoreLinkScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{isVerified ? "Your web store link" : "Your web store isn't live yet"}</Text>
+          <Text style={styles.cardTitle}>Your web store link</Text>
           <Text style={styles.cardBody}>
-            {isVerified
-              ? "Buyers can order directly from your public store and track their order without waiting for DMs."
-              : "Complete verification and your published foodstuff becomes visible at this link."}
+            Buyers can order directly from your public store and track their order without waiting for DMs.
           </Text>
 
           <View style={styles.linkRow}>
@@ -191,6 +190,8 @@ export default function ShareStoreLinkScreen() {
             </View>
           </View>
         ) : null}
+
+        <StoreOptionsCards />
 
         <ShareResultsCard />
 

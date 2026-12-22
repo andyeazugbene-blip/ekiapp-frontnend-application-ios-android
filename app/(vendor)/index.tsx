@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { BreakNotice } from "../../components/vendor/StoreOptions";
 import { KitchenEntry, OtherSideCard, TodayCard, useKitchen } from "../../components/home-cook/KitchenEntry";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -464,6 +465,7 @@ export default function VendorDashboardScreen() {
                 <AlertRow icon="notifications-off-outline" label="Turn on notifications for orders and reminders" count={0} onPress={() => navigate("/(vendor)/notification-permission")} />
               </View>
             ) : null}
+            <BreakNotice />
             <TodayCard state={kitchen} />
             <KitchenEntry state={kitchen} />
             <OtherSideCard state={kitchen} />

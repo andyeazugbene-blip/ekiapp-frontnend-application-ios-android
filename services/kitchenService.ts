@@ -111,6 +111,9 @@ export interface CalendarDate {
   portions: number;
   orders: number;
   cookingDays: { id: string; name: string | null; status: CookingDayStatus; points?: { name: string; from: string; to: string }[] }[];
+  /** Booked parties and chef visits, and dining events. Absent on older servers. */
+  bookings?: { id: string; kind: string; title: string; from: string; guests: number }[];
+  events?: { id: string; title: string; from: string; seats: number }[];
 }
 export interface CalendarMonth { month: string; today: string; paused: boolean; dates: CalendarDate[] }
 

@@ -5,21 +5,31 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
+
+type Tab = "enquiry" | "order" | "support";
+/** Handbook 6a: the same three tabs as the seller's inbox. */
+const TABS: { key: Tab; label: string; empty: string }[] = [
+  { key: "enquiry", label: "Enquiries", empty: "No messages yet. Ask a seller a question from their store." },
+  { key: "order", label: "Orders & bookings", empty: "No messages about an order yet." },
+  { key: "support", label: "Eki support", empty: "No messages with Eki support yet." },
+];
+const tabOf = (conversation: Conversation): Tab => (conversation.participantRole === "admin" ? "support" : conversation.orderId ? "order" : "enquiry");
 
 export default function BuyerMessagesScreen() {
   const router = useRouter();
+  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
+  const tab = useFeatureStore((state) => state.homeCook);
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations: rawConversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
   const conversations = rawConversations ?? [];
-  const [activeTab, setActiveTab] = useState<"vendor" | "order">("vendor");
+  const [activeTab, setActiveTab] = useState<Tab>("enquiry");
 
   const filteredConversations = useMemo(
-    () => conversations.filter((conversation) => (activeTab === "order" ? Boolean(conversation.orderId) : !conversation.orderId)),
+    () => conversations.filter((conversation) => tabOf(conversation) === activeTab),
     [activeTab, conversations],
   );
-  const vendorConversationCount = useMemo(() => conversations.filter((conversation) => !conversation.orderId).length, [conversations]);
-  const orderConversationCount = useMemo(() => conversations.filter((conversation) => Boolean(conversation.orderId)).length, [conversations]);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,27 +67,28 @@ export default function BuyerMessagesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        {tab ? null : (
+          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
+            <Ionicons name="arrow-back" size={20} color="#282828" />
+          </TouchableOpacity>
+        )}
         <Text style={styles.headerTitle}>Messages</Text>
       </View>
 
-      <View style={styles.segmentWrap}>
-        <TouchableOpacity
-          onPress={() => setActiveTab("vendor")}
-          activeOpacity={0.86}
-          style={activeTab === "vendor" ? styles.segmentActive : styles.segmentInactive}
-        >
-          <Text style={activeTab === "vendor" ? styles.segmentActiveText : styles.segmentInactiveText}>Vendor messages ({vendorConversationCount})</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setActiveTab("order")}
-          activeOpacity={0.86}
-          style={activeTab === "order" ? styles.segmentActive : styles.segmentInactive}
-        >
-          <Text style={activeTab === "order" ? styles.segmentActiveText : styles.segmentInactiveText}>Order messages ({orderConversationCount})</Text>
-        </TouchableOpacity>
+      <View style={styles.tabs}>
+        {TABS.map((entry) => {
+          const unread = conversations.filter((conversation) => tabOf(conversation) === entry.key && conversation.unreadCount > 0).length;
+          const on = activeTab === entry.key;
+          return (
+            <TouchableOpacity key={entry.key} onPress={() => setActiveTab(entry.key)} activeOpacity={0.86} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.tab, on && styles.tabOn]}>
+              <Text style={[styles.tabText, on && styles.tabTextOn]}>{unread > 0 ? `${entry.label} (${unread})` : entry.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <View style={styles.safety}>
+        <Ionicons name="shield-checkmark-outline" size={16} color="#076B51" />
+        <Text style={styles.safetyText}>Keep payments on Eki. We can only protect what is paid here.</Text>
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -87,9 +98,7 @@ export default function BuyerMessagesScreen() {
           </View>
         ) : filteredConversations.length === 0 ? (
           <Text style={styles.emptyText}>
-            {activeTab === "order"
-              ? "No order messages yet. Order conversations will appear here once a vendor starts chatting on an order."
-              : "No vendor messages yet. Reach out to a vendor from any store or product page."}
+            {TABS.find((entry) => entry.key === activeTab)?.empty}
           </Text>
         ) : (
           filteredConversations.map((convo) => (
@@ -155,11 +164,13 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
   backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  segmentWrap: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingBottom: 14 },
-  segmentActive: { flex: 1, height: 52, borderRadius: 26, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  segmentInactive: { flex: 1, height: 52, borderRadius: 26, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
-  segmentActiveText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  segmentInactiveText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  tab: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, backgroundColor: "#F4F4F4" },
+  tabOn: { backgroundColor: "#076B51" },
+  tabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#4B5157" },
+  tabTextOn: { color: "#FFFFFF" },
+  safety: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: "#EAF6F2" },
+  safetyText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Medium", color: "#076B51" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
   placeholder: { paddingVertical: 40, alignItems: "center" },
   emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 40 },

@@ -9,6 +9,8 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useAuthStore } from "../../stores/authStore";
 import { uploadService } from "../../services/uploadService";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
@@ -42,6 +44,8 @@ function showAppVersionDetails() {
 
 export default function ProfileScreen() {
   const router = useRouter();
+  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
+  const tab = useFeatureStore((state) => state.homeCook);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -182,9 +186,11 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#076B51" />
-        </TouchableOpacity>
+        {tab ? null : (
+          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={22} color="#076B51" />
+          </TouchableOpacity>
+        )}
         <View style={styles.profileRow}>
           <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatar}>
             {user?.avatar ? (
@@ -255,7 +261,7 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           {items.map((item, index) => (
             <TouchableOpacity

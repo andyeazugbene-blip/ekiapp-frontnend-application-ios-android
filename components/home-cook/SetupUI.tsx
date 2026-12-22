@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
 import { ScreenHeader } from "../shared/ScreenHeader";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -19,6 +20,7 @@ export function SetupScreen({
   busy,
   actionDisabled,
   error,
+  tab,
 }: {
   title: string;
   subtitle?: string;
@@ -29,6 +31,8 @@ export function SetupScreen({
   busy?: boolean;
   actionDisabled?: boolean;
   error?: string | null;
+  /** This screen sits above the bottom bar. */
+  tab?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -36,11 +40,11 @@ export function SetupScreen({
       <StatusBar style="light" />
       <ScreenHeader title={title} subtitle={subtitle} onBack={onBack} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.flex} contentContainerStyle={[styles.body, tab && !action && { paddingBottom: TAB_BAR_RESERVED_SPACE + insets.bottom + 24 }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {children}
         </ScrollView>
         {action ? (
-          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + (tab ? TAB_BAR_RESERVED_SPACE : 0) }]}>
             {error ? <ErrorText>{error}</ErrorText> : null}
             <TouchableOpacity
               accessibilityRole="button"

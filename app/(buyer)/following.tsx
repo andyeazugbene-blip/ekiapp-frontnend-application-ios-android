@@ -6,10 +6,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { followService, type FollowedStore } from "../../services/followService";
 import { countryDisplayName } from "../../utils/countries";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 
 export default function FollowingScreen() {
   const router = useRouter();
+  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
+  const tab = useFeatureStore((state) => state.homeCook);
+  const suggestions = useFeatureStore((state) => state.sellerSuggestions);
   const [stores, setStores] = useState<FollowedStore[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,13 +32,15 @@ export default function FollowingScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/profile" as any)} activeOpacity={0.86} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        {tab ? null : (
+          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/profile" as any)} activeOpacity={0.86} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
         <Text style={styles.headerTitle}>Following</Text>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false}>
         {loading ? (
           <View style={styles.stateBlock}>
             <ActivityIndicator color="#076B51" />
@@ -50,9 +57,9 @@ export default function FollowingScreen() {
             <Ionicons name="storefront-outline" size={48} color="#858585" />
             <Text style={styles.emptyTitle}>You don't follow any stores yet</Text>
             <Text style={styles.emptyBody}>Tap Follow on a store to find it here.</Text>
-            <TouchableOpacity onPress={() => router.push("/(buyer)/explore" as any)} activeOpacity={0.85} accessibilityRole="button" style={styles.actionButton}>
+            {tab && !suggestions ? null : <TouchableOpacity onPress={() => router.push("/(buyer)/explore" as any)} activeOpacity={0.85} accessibilityRole="button" style={styles.actionButton}>
               <Text style={styles.actionButtonText}>Browse stores</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>}
           </View>
         ) : (
           <View style={styles.card}>

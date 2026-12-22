@@ -173,6 +173,8 @@ export default function VendorDetailScreen() {
             </View>
           ) : null}
 
+          {vendor.awayText ? <Text style={styles.away} accessibilityRole="alert">{vendor.awayText}</Text> : null}
+
           <RegularDeliveryEntry vendorId={vendor.id} mode="store" />
 
           {vendor.storeSlug ? <StoreMenu storeSlug={vendor.storeSlug} onLoad={setMealCount} /> : null}
@@ -303,6 +305,7 @@ const styles = StyleSheet.create({
   heroSafe: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 8 },
   heroButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   heroCopy: { position: "absolute", left: 24, right: 24, bottom: 26 },
+  away: { marginBottom: 14, padding: 14, borderRadius: 14, backgroundColor: "#FFF6D6", color: "#6B5200", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Medium", overflow: "hidden" },
   storeName: { color: "#FFFFFF", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-ExtraBold" },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
   ratingText: { color: "rgba(255,255,255,0.88)", fontSize: 15, fontFamily: "Outfit-Regular" },

@@ -7,16 +7,24 @@ import { AddButton, Card, MonthGrid, Tick, type DayLook } from "../../components
 import { Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
-import { kitchenService, shortDay, toCount, type CalendarMonth } from "../../services/kitchenService";
+import { kitchenService, shortDay, toCount, type CalendarDate, type CalendarMonth } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const STATUS = { DRAFT: "Draft", OPEN: "Taking orders", CLOSED: "Not taking orders", CANCELLED: "Cancelled" } as const;
 const OPEN_COLOR = "#076B51";
 const DRAFT_COLOR = "#D9A400";
-const TITLE = "Your cooking calendar";
+const BOOKED_COLOR = "#2F5FA8";
+const isBooked = (entry: CalendarDate) => (entry.bookings?.length ?? 0) + (entry.events?.length ?? 0) > 0;
+const TITLE = "Your calendar";
+const SUBTITLE = "Cooking days, made-to-order dates, bookings and experiences in one place.";
 
-/** S05: every day at a glance, with days off and limits. */
+/** S05 and D02: every day at a glance, with bookings, days off and limits. */
 export default function KitchenCalendarScreen() {
+  return <KitchenCalendar />;
+}
+
+/** `tab` is the same calendar in the bottom bar. */
+export function KitchenCalendar({ tab }: { tab?: boolean }) {
   const router = useRouter();
   const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -47,9 +55,9 @@ export default function KitchenCalendarScreen() {
     }, [load, month]),
   );
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/(vendor-onboarding)/kitchen-setup" as never));
-  if (failure) return <SetupScreen title={TITLE} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load(month)} /></SetupScreen>;
-  if (!data || !kitchen?.place) return <SetupScreen title={TITLE} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
+  const back = tab ? undefined : () => (router.canGoBack() ? router.back() : router.replace("/(vendor-onboarding)/kitchen-setup" as never));
+  if (failure) return <SetupScreen title={TITLE} subtitle={SUBTITLE} tab={tab} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load(month)} /></SetupScreen>;
+  if (!data || !kitchen?.place) return <SetupScreen title={TITLE} subtitle={SUBTITLE} tab={tab} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
   const locale = kitchen.place.dateLocale;
   const cookingDays = kitchen.kitchen?.methods.includes("COOKING_DAY") ?? false;
@@ -63,8 +71,8 @@ export default function KitchenCalendarScreen() {
     return {
       muted: entry.closed || date < data.today,
       note: entry.closed ? "Off" : entry.portions === 0 ? undefined : full ? "Full" : count,
-      dot: entry.cookingDays.some((cooking) => cooking.status === "OPEN") ? OPEN_COLOR : entry.cookingDays.length > 0 ? DRAFT_COLOR : undefined,
-      label: [entry.closed ? "Day off" : "", entry.portions ? `${entry.portions} portions ordered` : "", entry.cookingDays.length ? "Cooking day" : ""].filter(Boolean).join(", "),
+      dot: entry.cookingDays.some((cooking) => cooking.status === "OPEN") ? OPEN_COLOR : isBooked(entry) ? BOOKED_COLOR : entry.cookingDays.length > 0 ? DRAFT_COLOR : undefined,
+      label: [entry.closed ? "Day off" : "", entry.portions ? `${entry.portions} portions ordered` : "", entry.cookingDays.length ? "Cooking day" : "", isBooked(entry) ? "Booking or event" : ""].filter(Boolean).join(", "),
     };
   };
   const choose = (date: string) => {
@@ -97,7 +105,7 @@ export default function KitchenCalendarScreen() {
   const create = () => router.push((selected && selected >= data.today ? `/(kitchen)/kitchen-day?date=${selected}` : "/(kitchen)/kitchen-day") as never);
 
   return (
-    <SetupScreen title={TITLE} onBack={back} action={cookingDays ? "Create a cooking day" : undefined} onAction={create} busy={busy} error={cookingDays ? error : null}>
+    <SetupScreen title={TITLE} subtitle={SUBTITLE} tab={tab} onBack={back} action={cookingDays ? "Create a cooking day" : undefined} onAction={create} busy={busy} error={cookingDays ? error : null}>
       {!cookingDays && error ? <Notice tone="bad">{error}</Notice> : null}
       {data.paused ? <Notice tone="wait" title="New orders are paused" action="Take orders again" onAction={() => pause(false)}>Orders you already have stay on. Your foodstuffs still sell.</Notice> : null}
       <MonthGrid
@@ -116,6 +124,7 @@ export default function KitchenCalendarScreen() {
       <View style={styles.legend}>
         {cookingDays ? <Legend color={OPEN_COLOR} text="Taking orders" /> : null}
         {cookingDays ? <Legend color={DRAFT_COLOR} text="Draft or closed" /> : null}
+        {data.dates.some(isBooked) ? <Legend color={BOOKED_COLOR} text="Booking or event" /> : null}
         <Text style={styles.small}>Numbers are portions ordered</Text>
       </View>
 
@@ -133,6 +142,8 @@ export default function KitchenCalendarScreen() {
               <Ionicons name="chevron-forward" size={18} color="#858585" />
             </TouchableOpacity>
           ))}
+          {(day.bookings ?? []).map((entry) => <Entry key={entry.id} title={entry.title} body={`${entry.kind === "PRIVATE_CHEF" ? "Chef visit" : "Party order"} at ${entry.from}, ${entry.guests} guests`} onPress={() => router.push(`/(kitchen)/kitchen-booking?id=${encodeURIComponent(entry.id)}` as never)} />)}
+          {(day.events ?? []).map((entry) => <Entry key={entry.id} title={entry.title} body={`Dining event at ${entry.from}, ${entry.seats} seats`} onPress={() => router.push(`/(kitchen)/kitchen-event-date?id=${encodeURIComponent(entry.id)}` as never)} />)}
           {day.orders > 0 ? <LinkButton title="See orders and what to cook" onPress={() => router.push(`/(kitchen)/kitchen-prep?date=${day.date}` as never)} /> : null}
           {day.date >= data.today ? (
             <Card>
@@ -152,6 +163,18 @@ export default function KitchenCalendarScreen() {
       )}
       {data.paused ? null : <LinkButton title="Pause kitchen" onPress={() => pause(true)} />}
     </SetupScreen>
+  );
+}
+
+function Entry({ title, body, onPress }: { title: string; body: string; onPress: () => void }) {
+  return (
+    <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} style={styles.cooking}>
+      <View style={styles.flex}>
+        <Text style={styles.cookingTitle}>{title}</Text>
+        <Text style={styles.small}>{body}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color="#858585" />
+    </TouchableOpacity>
   );
 }
 

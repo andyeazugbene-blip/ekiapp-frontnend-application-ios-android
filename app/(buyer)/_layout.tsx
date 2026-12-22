@@ -1,14 +1,34 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { Redirect, Tabs, useSegments } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCartStore } from "../../stores/cartStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
 import { TAB_BAR_HEIGHT, TAB_BAR_GAP } from "../../components/layout/tabBarConstants";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
 
-const BUYER_TAB_SCREENS = ["community-buy", "messages", "cart", "wallet"] as const;
+const SHOP_TAB_SCREENS = ["community-buy", "messages", "cart", "wallet"] as const;
+const KITCHEN_TAB_SCREENS = [...SHOP_TAB_SCREENS, "orders", "following", "profile"] as const;
+
+interface TabItem { name: string; title: string; icon: keyof typeof Ionicons.glyphMap }
+/** Community Buy keeps a short label: the full name would be cut off at this width. */
+const SHOP_TABS: TabItem[] = [
+  { name: "index", title: "Home", icon: "home-outline" },
+  { name: "community-buy", title: "Community", icon: "people-outline" },
+  { name: "messages", title: "Messages", icon: "chatbubble-ellipses-outline" },
+  { name: "cart", title: "Cart", icon: "cart-outline" },
+  { name: "wallet", title: "Wallet", icon: "wallet-outline" },
+];
+/** Handbook 6a: the buyer's bar once Home Cook is open. */
+const KITCHEN_TABS: TabItem[] = [
+  { name: "index", title: "Home", icon: "home-outline" },
+  { name: "orders", title: "Orders", icon: "receipt-outline" },
+  { name: "following", title: "Following", icon: "heart-outline" },
+  { name: "messages", title: "Messages", icon: "chatbubble-ellipses-outline" },
+  { name: "profile", title: "Account", icon: "person-outline" },
+];
 
 function CartBadge() {
   const items = useCartStore((s) => s.items);
@@ -31,6 +51,9 @@ export default function BuyerLayout() {
   const role = useAuthStore((s) => s.user?.role);
   const accountId = useAuthStore((s) => s.user?.id) ?? "guest";
   const segments = useSegments() as string[];
+  const homeCook = useFeatureStore((s) => s.homeCook);
+  const loadFeatures = useFeatureStore((s) => s.load);
+  useEffect(() => void loadFeatures(), [loadFeatures]);
   const screen = segments[1] ?? "index";
 
   if (isInitializing) {
@@ -49,7 +72,7 @@ export default function BuyerLayout() {
 
 
   return (
-    <EdgeSwipeBack tabScreens={BUYER_TAB_SCREENS}>
+    <EdgeSwipeBack tabScreens={homeCook ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
     <Tabs
       // A different account (or signing out) starts every tab fresh, so no screen keeps the last person's data.
       key={accountId}
@@ -64,8 +87,8 @@ export default function BuyerLayout() {
           right: 14,
           bottom: Math.max(insets.bottom, TAB_BAR_GAP),
           height: TAB_BAR_HEIGHT,
-          paddingTop: 8,
-          paddingBottom: 8,
+          paddingTop: 4,
+          paddingBottom: 4,
           backgroundColor: "#FFFFFF",
           borderTopWidth: 0,
           borderRadius: 24,
@@ -76,72 +99,37 @@ export default function BuyerLayout() {
           elevation: 14,
         },
         tabBarItemStyle: {
-          paddingVertical: 4,
+          paddingVertical: 0,
         },
         tabBarLabelStyle: {
           fontSize: 10,
+          lineHeight: 13,
           fontFamily: "Manrope-Bold",
-          marginTop: 2,
+          marginTop: 0,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
-        }}
-      />
-      {/* Promoted from a hidden-tab-bar detail screen to a real tab —
-          Community Buy is a primary destination reachable directly from
-          role-selection and Buyer Home, not a drill-down page, so it needs
-          the same persistent-tab-bar access as Home/Messages/Cart/Wallet
-          rather than only a back button. The screen itself (its own
-          Discover/Joined/Organised/Drafts hub) is unchanged. */}
-      <Tabs.Screen
-        name="community-buy"
-        options={{
-          // Tab label kept short on purpose: every existing 5-tab label in
-          // this app (Vendor shell: Dashboard/Orders/Foodstuff/Buyers/
-          // Earnings) is a single short word at this same 10px bold size in
-          // the same ~69px-wide slot (375px screen / 5 tabs). "Community
-          // Buy" is visibly longer than any of those and risks wrapping or
-          // clipping. The full name is still used everywhere a user
-          // actually reads about the feature (role-select, Buyer Home,
-          // the hub's own header).
-          title: "Community",
-          tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: "Messages",
-          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses-outline" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: "Cart",
-          tabBarIcon: ({ color, size }) => (
-            <View>
-              <Ionicons name="cart-outline" size={size} color={color} />
-              <CartBadge />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="wallet"
-        options={{
-          title: "Wallet",
-          tabBarIcon: ({ color, size }) => <Ionicons name="wallet-outline" size={size} color={color} />,
-        }}
-      />
+      {(homeCook ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            href: undefined,
+            title: tab.title,
+            tabBarIcon: ({ color, size }) => (
+              <View>
+                <Ionicons name={tab.icon} size={size} color={color} />
+                {tab.name === "cart" ? <CartBadge /> : null}
+              </View>
+            ),
+          }}
+        />
+      ))}
+      {/* Still one tap away from home or the account page, and still with the bottom bar. */}
+      {homeCook
+        ? ["community-buy", "cart", "wallet"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)
+        : ["orders", "following", "profile"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null, tabBarStyle: { display: "none" } }} />)}
       <Tabs.Screen name="explore" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="orders" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="profile" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="checkout" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="order-confirmation" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="product-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
@@ -155,7 +143,6 @@ export default function BuyerLayout() {
       <Tabs.Screen name="referral-program" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="invite-friend" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="reward-history" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="following" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="my-bookings" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="my-meal-boxes" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="rewards" options={{ href: null, tabBarStyle: { display: "none" } }} />

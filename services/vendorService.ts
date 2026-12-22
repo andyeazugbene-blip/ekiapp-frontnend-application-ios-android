@@ -151,6 +151,13 @@ export interface VendorPayoutAccountStatus {
   requirements: string[];
 }
 
+export interface StoreOptions {
+  away: boolean;
+  awayUntil: string | null;
+  firstSection: "meals" | "foodstuffs" | null;
+  hasBoth: boolean;
+}
+
 function normalizeVendor(raw: any): VendorSummary {
   const rawVerificationStatus = (raw?.verificationStatus ?? "pending_docs").toString().toLowerCase();
   const verificationStatus = rawVerificationStatus === "pending" ? "pending_docs" : rawVerificationStatus;
@@ -177,6 +184,7 @@ function normalizeVendor(raw: any): VendorSummary {
     totalProducts: toNumber(raw?.totalProducts),
     totalOrders: toNumber(raw?.totalOrders),
     joinedAt: toText(raw?.joinedAt ?? raw?.createdAt),
+    awayText: typeof raw?.awayText === "string" ? raw.awayText : null,
     coverImage: raw?.coverImage ? toText(raw.coverImage) : undefined,
     avatar: raw?.avatar ? toText(raw.avatar) : undefined,
     verificationStatus: verificationStatus as VendorSummary["verificationStatus"],
@@ -214,6 +222,15 @@ export const vendorService = {
   async updateMyProfile(data: Partial<VendorSummary>): Promise<VendorSummary> {
     const response = await apiClient.patch<VendorMeResponse>("/api/vendors/me", data);
     return normalizeVendor(response.vendor);
+  },
+
+  getStoreOptions(): Promise<StoreOptions> {
+    return apiClient.get<StoreOptions>("/api/vendors/me/store-options");
+  },
+
+  /** Only what is sent changes. */
+  setStoreOptions(change: { away?: boolean; awayUntil?: string | null; firstSection?: StoreOptions["firstSection"] }): Promise<StoreOptions> {
+    return apiClient.put<StoreOptions>("/api/vendors/me/store-options", change);
   },
 
   /** Vendor-activation spec: full storefront preview, including PENDING_ACTIVATION listings not yet visible to buyers. */

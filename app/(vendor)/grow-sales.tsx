@@ -3,6 +3,9 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { FloatingCard, IconAvatar, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { homeCookService } from "../../services/homeCookService";
@@ -157,6 +160,7 @@ export default function GrowSalesScreen() {
   }, []);
 
   useFocusEffect(loadActivity);
+  const tab = useFeatureStore((s) => s.cookFor !== null && s.cookFor === useAuthStore.getState().user?.id);
   const [sellsToCooks, setSellsToCooks] = useState(false);
   useEffect(() => {
     homeCookService.state().then((state) => setSellsToCooks(state.enabled && Boolean(state.categories?.foodstuffs))).catch(() => undefined);
@@ -167,10 +171,10 @@ export default function GrowSalesScreen() {
       <PremiumHeader
         title="Grow your sales"
         subtitle="Bring back past buyers and get more orders"
-        onBack={() => goBackOrReplace(router, "/(vendor)" as any)}
+        onBack={tab ? undefined : () => goBackOrReplace(router, "/(vendor)" as any)}
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 48 }]} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <Text style={styles.sectionTitle}>Marketing campaigns</Text>
 

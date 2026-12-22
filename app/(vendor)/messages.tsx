@@ -7,13 +7,20 @@ import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 
-type MsgTab = "all" | "buyer" | "order";
+type MsgTab = "enquiry" | "order" | "support";
+/** Handbook 6a: the seller's inbox. */
+const TABS: { key: MsgTab; label: string; empty: string }[] = [
+  { key: "enquiry", label: "Enquiries", empty: "No messages yet. Buyers can ask you questions from your store." },
+  { key: "order", label: "Orders & bookings", empty: "No messages about an order yet." },
+  { key: "support", label: "Eki support", empty: "No messages with Eki support yet." },
+];
+const tabOf = (conversation: Conversation): MsgTab => (conversation.participantRole === "admin" ? "support" : conversation.orderId ? "order" : "enquiry");
 
 export default function MessagesScreen() {
   const router = useRouter();
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
-  const [activeTab, setActiveTab] = useState<MsgTab>("all");
+  const [activeTab, setActiveTab] = useState<MsgTab>("enquiry");
 
   useFocusEffect(
     useCallback(() => {
@@ -21,20 +28,8 @@ export default function MessagesScreen() {
     }, [loadConversations])
   );
 
-  const filtered = useMemo(() => {
-    if (activeTab === "order") return conversations.filter((c) => !!c.orderId);
-    if (activeTab === "buyer") return conversations.filter((c) => !c.orderId && c.participantRole !== "admin");
-    return conversations;
-  }, [activeTab, conversations]);
-
-  const emptyStateText =
-    conversations.length === 0
-      ? "No conversations yet. Buyers will appear here as soon as they message you."
-      : activeTab === "order"
-        ? "No order-linked conversations yet."
-        : activeTab === "buyer"
-          ? "No direct buyer conversations yet."
-          : "No conversations yet.";
+  const filtered = useMemo(() => conversations.filter((conversation) => tabOf(conversation) === activeTab), [activeTab, conversations]);
+  const emptyStateText = TABS.find((tab) => tab.key === activeTab)?.empty;
 
   const openConversation = (convo: Conversation) => {
     setSelectedConversation(convo);
@@ -72,37 +67,32 @@ export default function MessagesScreen() {
 
       {/* Tabs */}
       <View style={styles.tabRow}>
-        <TouchableOpacity
-          onPress={() => setActiveTab("all")}
-          activeOpacity={0.85}
-          style={[styles.tab, activeTab === "all" && styles.tabActive]}
-        >
-          <Text style={[styles.tabText, activeTab === "all" && styles.tabTextActive]}>All</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setActiveTab("buyer")}
-          activeOpacity={0.85}
-          style={[styles.tab, activeTab === "buyer" && styles.tabActive]}
-        >
-          <Text style={[styles.tabText, activeTab === "buyer" && styles.tabTextActive]}>Buyer messages</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setActiveTab("order")}
-          activeOpacity={0.85}
-          style={[styles.tab, activeTab === "order" && styles.tabActive]}
-        >
-          <Text style={[styles.tabText, activeTab === "order" && styles.tabTextActive]}>Order messages</Text>
-        </TouchableOpacity>
+        {TABS.map((tab) => {
+          const unread = conversations.filter((conversation) => tabOf(conversation) === tab.key && conversation.unreadCount > 0).length;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activeTab === tab.key }}
+              onPress={() => setActiveTab(tab.key)}
+              activeOpacity={0.85}
+              style={[styles.tab, activeTab === tab.key && styles.tabActive]}
+            >
+              <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>{unread > 0 ? `${tab.label} (${unread})` : tab.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Security warning banner */}
       <View style={styles.noticeBanner}>
         <Ionicons name="shield-checkmark-outline" size={14} color="#076B51" />
-        <Text style={styles.noticeText}>Keep all communication on Eki for secure transactions</Text>
+        <Text style={styles.noticeText}>Keep payments and messages on Eki. We can only protect what is paid here.</Text>
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Vendor -> Eki support entry (handbook 6.1). Replies land in the list below under "Eki Support". */}
+        {activeTab === "support" ? (
         <TouchableOpacity
           onPress={() => router.push("/(vendor)/contact-support" as any)}
           activeOpacity={0.85}
@@ -119,6 +109,7 @@ export default function MessagesScreen() {
           </View>
           <Ionicons name="chevron-forward" size={18} color="#858585" />
         </TouchableOpacity>
+        ) : null}
         <View style={styles.card}>
           {isLoading && filtered.length === 0 ? (
             <View style={styles.placeholder}>
@@ -184,7 +175,7 @@ const styles = StyleSheet.create({
   backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   tabRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, paddingBottom: 12, backgroundColor: "#FFFFFF", flexWrap: "wrap" },
-  tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#F4F4F4" },
+  tab: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 20, backgroundColor: "#F4F4F4" },
   tabActive: { backgroundColor: "#076B51" },
   tabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#858585" },
   tabTextActive: { color: "#FFFFFF" },
@@ -193,7 +184,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingVertical: 10,
+    padding: 10,
     backgroundColor: "#E8F4ED",
     marginHorizontal: 16,
     marginTop: 10,

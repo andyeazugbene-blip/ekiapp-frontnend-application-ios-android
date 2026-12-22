@@ -107,6 +107,8 @@ export interface Order {
   items: OrderLine[];
   /** Set on food orders: how and when the buyer gets it. Lists have this without the full `handover`. */
   food?: { kind: "COLLECTION" | "LOCAL_DELIVERY"; day: string | null; from: string | null; to: string | null } | null;
+  /** What was bought: foodstuffs, a meal, a quoted party or chef visit, or seats at an event. */
+  side?: "FOODSTUFF" | "MEAL" | "BOOKING" | "EVENT";
   handover?: OrderHandover | null;
   dateChange?: OrderDateChange | null;
   gift?: OrderGift | null;

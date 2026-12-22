@@ -1,14 +1,35 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { ColorValue, Platform, StyleSheet, View as RNView } from "react-native";
+import { ColorValue, Platform, StyleSheet, Text, View as RNView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_HEIGHT, TAB_BAR_GAP } from "../../components/layout/tabBarConstants";
+import { homeCookService } from "../../services/homeCookService";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
 
-const VENDOR_TAB_SCREENS = ["orders", "foodstuff", "buyers", "earnings"] as const;
+const SHOP_TAB_SCREENS = ["orders", "foodstuff", "buyers", "earnings"] as const;
+const KITCHEN_TAB_SCREENS = [...SHOP_TAB_SCREENS, "calendar", "grow-sales", "more"] as const;
+
+type Icon = keyof typeof Ionicons.glyphMap;
+interface TabItem { name: string; title: string; icon: Icon; outline: Icon; twoLines?: boolean }
+const SHOP_TABS: TabItem[] = [
+  { name: "index", title: "Dashboard", icon: "grid", outline: "grid-outline" },
+  { name: "orders", title: "Orders", icon: "bag-handle", outline: "bag-handle-outline" },
+  { name: "foodstuff", title: "Foodstuff", icon: "cart", outline: "cart-outline" },
+  { name: "buyers", title: "Buyers", icon: "people", outline: "people-outline" },
+  { name: "earnings", title: "Earnings", icon: "wallet", outline: "wallet-outline" },
+];
+/** Handbook 6a. A seller with only foodstuffs keeps the bar above. */
+const KITCHEN_TABS: TabItem[] = [
+  { name: "index", title: "Home", icon: "home", outline: "home-outline" },
+  { name: "orders", title: "Orders & bookings", icon: "bag-handle", outline: "bag-handle-outline", twoLines: true },
+  { name: "calendar", title: "Calendar", icon: "calendar", outline: "calendar-outline" },
+  { name: "grow-sales", title: "Grow", icon: "trending-up", outline: "trending-up-outline" },
+  { name: "more", title: "More", icon: "menu", outline: "menu-outline" },
+];
 
 export default function VendorLayout() {
   const insets = useSafeAreaInsets();
@@ -16,6 +37,16 @@ export default function VendorLayout() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const role = useAuthStore((s) => s.user?.role);
   const hasVendor = useAuthStore((s) => s.user?.hasVendor === true);
+  const userId = useAuthStore((s) => s.user?.id);
+  const cooks = useFeatureStore((s) => Boolean(userId) && s.cookFor === userId);
+  const setCook = useFeatureStore((s) => s.setCook);
+  const loadFeatures = useFeatureStore((s) => s.load);
+  useEffect(() => {
+    if (!userId || !hasVendor) return;
+    void loadFeatures();
+    // A store opened from a notification never passes the dashboard, so ask here too.
+    homeCookService.state().then((state) => setCook(userId, state.enabled && Boolean(state.categories?.homeCook)), () => undefined);
+  }, [hasVendor, loadFeatures, setCook, userId]);
 
   if (isInitializing) {
     return (
@@ -50,7 +81,7 @@ export default function VendorLayout() {
   }
 
   return (
-    <EdgeSwipeBack tabScreens={VENDOR_TAB_SCREENS}>
+    <EdgeSwipeBack tabScreens={cooks ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
     <Tabs
       backBehavior="history"
       screenOptions={{
@@ -63,8 +94,8 @@ export default function VendorLayout() {
           right: 14,
           bottom: Math.max(insets.bottom, TAB_BAR_GAP),
           height: TAB_BAR_HEIGHT,
-          paddingTop: 8,
-          paddingBottom: 8,
+          paddingTop: 4,
+          paddingBottom: 4,
           backgroundColor: "#FFFFFF",
           borderTopWidth: 0,
           borderRadius: 24,
@@ -75,60 +106,33 @@ export default function VendorLayout() {
           elevation: 14,
         },
         tabBarItemStyle: {
-          paddingVertical: 4,
+          paddingVertical: 0,
         },
         tabBarLabelStyle: {
           fontSize: 10,
+          lineHeight: 13,
           fontFamily: "Manrope-Bold",
-          marginTop: 2,
+          marginTop: 0,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} color={color} name="grid" outline="grid-outline" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: "Orders",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} color={color} name="bag-handle" outline="bag-handle-outline" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="foodstuff"
-        options={{
-          title: "Foodstuff",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} color={color} name="cart" outline="cart-outline" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="buyers"
-        options={{
-          title: "Buyers",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} color={color} name="people" outline="people-outline" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="earnings"
-        options={{
-          title: "Earnings",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} color={color} name="wallet" outline="wallet-outline" />
-          ),
-        }}
-      />
+      {(cooks ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            href: undefined,
+            title: tab.title,
+            tabBarLabel: tab.twoLines
+              ? ({ color }) => <Text style={[iconStyles.twoLines, { color }]} numberOfLines={2}>{tab.title}</Text>
+              : undefined,
+            tabBarIcon: ({ color, focused }) => <TabIcon focused={focused} color={color} name={tab.icon} outline={tab.outline} />,
+          }}
+        />
+      ))}
+      {cooks
+        ? ["foodstuff", "buyers", "earnings"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)
+        : ["calendar", "grow-sales", "more"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null, tabBarStyle: { display: "none" } }} />)}
 
       <Tabs.Screen name="first-sale-campaign" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="referrals" options={{ href: null, tabBarStyle: { display: "none" } }} />
@@ -142,7 +146,6 @@ export default function VendorLayout() {
       <Tabs.Screen name="activation" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="buyers-profile" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="analytics" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="grow-sales" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="app-welcome-offer" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="cook-customers" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="trade-prices" options={{ href: null, tabBarStyle: { display: "none" } }} />
@@ -225,6 +228,7 @@ function TabIcon({
 }
 
 const iconStyles = StyleSheet.create({
+  twoLines: { fontSize: 9, lineHeight: 10, fontFamily: "Manrope-Bold", textAlign: "center" },
   wrap: {
     alignItems: "center",
     justifyContent: "center",
