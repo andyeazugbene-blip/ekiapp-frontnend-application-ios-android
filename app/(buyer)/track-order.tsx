@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { RestockCard } from "../../components/buyer/RestockCard";
 import { BuyerHandover } from "../../components/home-cook/BuyerHandover";
+import { PayerGiftCard } from "../../components/home-cook/GiftCard";
 import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 import { Ionicons } from "@expo/vector-icons";
 import { ApiRequestError } from "../../services/api";
@@ -297,6 +298,7 @@ export default function TrackOrderScreen() {
           ) : null}
         </View>
 
+        {order.gift && order.status !== "cancelled" && order.status !== "refunded" && order.status !== "delivered" && order.status !== "completed" ? <PayerGiftCard gift={order.gift} /> : null}
         {order.handover && order.status !== "cancelled" && order.status !== "refunded" ? <BuyerHandover order={order} onChanged={() => load(true)} /> : null}
 
         <View style={styles.sectionCard}>

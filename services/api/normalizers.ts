@@ -280,6 +280,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     food: raw.fulfilment ? { kind: raw.fulfilment, day: raw.fulfilOn ? String(raw.fulfilOn).slice(0, 10) : null, from: raw.fulfilFrom ?? null, to: raw.fulfilTo ?? null } : null,
     handover: raw.handover ?? null,
     dateChange: raw.dateChange ?? null,
+    gift: raw.gift ?? null,
     subtotal: centsToUnit(raw.subtotalAmount ?? raw.subtotal),
     deliveryCost: centsToUnit(raw.deliveryFeeAmount ?? raw.deliveryCost),
     total: centsToUnit(raw.totalAmount ?? raw.total),

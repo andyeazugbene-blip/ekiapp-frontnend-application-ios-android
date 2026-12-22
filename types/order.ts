@@ -71,6 +71,9 @@ export interface OrderHandover {
 /** A new date the cook offered and the buyer still has to answer. */
 export interface OrderDateChange { newWhen: string; answerBy: string; message: string | null }
 
+/** The food is for someone else. The buyer gets `url`, a page to send them. The seller gets `recipientPhone` until it's handed over. */
+export interface OrderGift { recipientName: string; fromName: string; note: string | null; url?: string; recipientPhone?: string | null }
+
 /** What was agreed for one meal on the day it was ordered. */
 export interface MealLineDetail {
   note: string | null;
@@ -98,6 +101,7 @@ export interface Order {
   food?: { kind: "COLLECTION" | "LOCAL_DELIVERY"; day: string | null; from: string | null; to: string | null } | null;
   handover?: OrderHandover | null;
   dateChange?: OrderDateChange | null;
+  gift?: OrderGift | null;
   subtotal: number;
   deliveryCost: number;
   total: number;

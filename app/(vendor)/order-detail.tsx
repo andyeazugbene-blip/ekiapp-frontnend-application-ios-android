@@ -20,6 +20,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { CookHandover } from "../../components/home-cook/CookHandover";
+import { SellerGiftNote } from "../../components/home-cook/GiftCard";
 import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { useCurrencyStore } from "../../stores/currencyStore";
@@ -212,6 +213,7 @@ export default function OrderDetailScreen() {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Buyer Information</Text>
+          {order.gift ? <SellerGiftNote gift={order.gift} /> : null}
           <View style={styles.buyerRow}>
             <View style={styles.avatar}>
               {order.buyerAvatar ? (

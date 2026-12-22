@@ -64,7 +64,7 @@ export function CookHandover({ order, onAccept, onChanged }: { order: Order; onA
     return (
       <Card>
         <Heading>{collecting ? "Is the food ready?" : "Leaving with the food?"}</Heading>
-        <Text style={styles.text}>{collecting ? "We tell the buyer to come at their time." : "We tell the buyer you're on your way."}</Text>
+        <Text style={styles.text}>{order.gift ? "We tell the person who paid. They let the other person know." : collecting ? "We tell the buyer to come at their time." : "We tell the buyer you're on your way."}</Text>
         {error ? <ErrorText>{error}</ErrorText> : null}
         <KitchenButton title={collecting ? "It's ready" : "I'm on my way"} busy={busy} onPress={() => void run(() => kitchenToolsService.ready(order.id))} />
         {cantMake}
@@ -74,12 +74,12 @@ export function CookHandover({ order, onAccept, onChanged }: { order: Order; onA
 
   return (
     <View style={styles.stack}>
-      {handover.arrivedAt ? <Notice tone="info" title={`${order.buyerName.split(" ")[0] || "The buyer"} is outside`}>{`Told us at ${new Date(handover.arrivedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}.`}</Notice> : null}
+      {handover.arrivedAt ? <Notice tone="info" title={`${(order.gift?.recipientName ?? order.buyerName).split(" ")[0] || "The buyer"} is outside`}>{`Told us at ${new Date(handover.arrivedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}.`}</Notice> : null}
       {handover.missedAt ? <Notice tone="wait" title="Marked as not collected">If the buyer comes later, enter their code as usual. If they report nothing, you're paid a day after you marked it.</Notice> : null}
       <Card>
         <Heading>Hand over the food</Heading>
-        <Text style={styles.text}>Ask the buyer for the 4-number code on their order page. You're paid straight away.</Text>
-        <TextField label="Buyer's code" value={code} onChange={(value) => setCode(value.replace(/\D/g, "").slice(0, 4))} placeholder="1234" keyboardType="number-pad" maxLength={4} />
+        <Text style={styles.text}>{`Ask ${order.gift ? order.gift.recipientName : "the buyer"} for the 4-number code on their ${order.gift ? "gift" : "order"} page. You're paid straight away.`}</Text>
+        <TextField label={order.gift ? "Their code" : "Buyer's code"} value={code} onChange={(value) => setCode(value.replace(/\D/g, "").slice(0, 4))} placeholder="1234" keyboardType="number-pad" maxLength={4} />
         {error && step === "MAIN" ? <ErrorText>{error}</ErrorText> : null}
         <KitchenButton title="Confirm" busy={busy && step === "MAIN"} disabled={code.length !== 4} onPress={() => void run(() => kitchenToolsService.handOver(order.id, { code }))} />
 
