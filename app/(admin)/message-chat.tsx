@@ -93,7 +93,7 @@ export default function AdminMessageChatScreen() {
           ) : (
             <>
               <Text style={styles.emptyTitle}>Conversation unavailable</Text>
-              <Text style={styles.emptyText}>This admin chat could not be loaded from the backend.</Text>
+              <Text style={styles.emptyText}>We couldn't load this chat. Go back and try again.</Text>
               <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} style={styles.backToListButton}>
                 <Text style={styles.backToListText}>Back to Messages</Text>
               </TouchableOpacity>
@@ -123,7 +123,7 @@ export default function AdminMessageChatScreen() {
 
       <View style={styles.noticeBanner}>
         <Ionicons name="shield-checkmark-outline" size={14} color="#076B51" />
-        <Text style={styles.noticeText}>Admin messages are auditable and synced from the backend conversation log.</Text>
+        <Text style={styles.noticeText}>Messages sent here are kept on record.</Text>
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>

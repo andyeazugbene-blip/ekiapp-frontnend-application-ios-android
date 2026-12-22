@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { AddButton, Card, PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
-import { Row } from "../../components/home-cook/KitchenRows";
+import { AskFirst, Row } from "../../components/home-cook/KitchenRows";
 import { ChoiceGroupCard } from "../../components/home-cook/ChoiceGroupCard";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { useUnsaved } from "../../components/home-cook/Unsaved";
@@ -46,6 +46,7 @@ export default function KitchenMealScreen() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   const [photo, setPhoto] = useState<string | null>(null);
@@ -206,6 +207,19 @@ export default function KitchenMealScreen() {
     setSaved(next);
     return next;
   };
+  const remove = () => {
+    if (!saved) return;
+    void run(async () => {
+      try {
+        await kitchenService.deleteMeal(saved.id);
+      } catch (err) {
+        setDeleting(false);
+        throw err;
+      }
+      unsaved.saved();
+      leave();
+    });
+  };
   const next = () => {
     const stop = problem(step);
     if (stop) return setError(stop);
@@ -286,6 +300,9 @@ export default function KitchenMealScreen() {
               <Heading>More for this dish</Heading>
               <Row icon="document-text-outline" title="Your private recipe" lines={["Your shopping list and what a portion costs"]} onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} />
               <Row icon="basket-outline" title="Sell the ingredients for this dish" lines={["A kit for buyers who prefer to cook it"]} onPress={() => router.push(`/(kitchen)/kitchen-kit?mealId=${encodeURIComponent(saved.id)}` as never)} />
+              {deleting ? (
+                <AskFirst question={`Delete ${saved.title}?`} body="It leaves your menu for good. A meal that already has orders can only be paused." yes="Delete meal" no="Keep it" busy={busy} onYes={remove} onNo={() => setDeleting(false)} />
+              ) : <LinkButton title="Delete this meal" onPress={() => setDeleting(true)} />}
             </>
           ) : null}
         </>

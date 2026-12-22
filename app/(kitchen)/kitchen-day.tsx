@@ -5,7 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { AddButton, Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
-import { Row } from "../../components/home-cook/KitchenRows";
+import { AskFirst, Row } from "../../components/home-cook/KitchenRows";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { useUnsaved } from "../../components/home-cook/Unsaved";
 import { ProfitCalculator } from "../../components/home-cook/ProfitCalculator";
@@ -36,6 +36,7 @@ export default function KitchenDayScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [date, setDate] = useState<string | null>(null);
   const [month, setMonth] = useState("");
@@ -292,7 +293,8 @@ export default function KitchenDayScreen() {
       ) : null}
       {saved && date && date >= schedule.today && (status === "DRAFT" || status === "OPEN") ? <LinkButton title="Cook this day with another seller" onPress={() => router.push(`/(kitchen)/kitchen-together-invite?day=${encodeURIComponent(saved.id)}` as never)} /> : null}
       {saved ? <LinkButton title="Duplicate cooking day" onPress={() => setCopying(true)} /> : null}
-      {saved && status === "DRAFT" ? <LinkButton title="Delete this draft" onPress={remove} /> : null}
+      {saved && status === "DRAFT" && deleting ? <AskFirst question="Delete this draft?" body="Your meals stay on your menu." yes="Delete draft" no="Keep it" busy={busy} onYes={remove} onNo={() => setDeleting(false)} /> : null}
+      {saved && status === "DRAFT" && !deleting ? <LinkButton title="Delete this draft" onPress={() => setDeleting(true)} /> : null}
     </SetupScreen>
   );
 }

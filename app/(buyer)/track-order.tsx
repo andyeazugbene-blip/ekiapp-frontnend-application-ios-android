@@ -337,7 +337,7 @@ export default function TrackOrderScreen() {
             <Text style={styles.sectionTitle}>Delivery OTP</Text>
             <Text style={styles.deliveryText}>
               When the vendor dispatches this order, Eki sends a 6-digit delivery OTP to your phone. Enter it here after
-              you receive the goods so the backend can confirm delivery and release payment safely.
+              you receive the goods. Then Eki confirms delivery and pays the vendor.
             </Text>
             {otpDeliveryHint ? <Text style={styles.otpHintText}>{otpDeliveryHint}</Text> : null}
             <TouchableOpacity
@@ -500,7 +500,7 @@ export default function TrackOrderScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Confirm delivery</Text>
             <Text style={styles.modalBody}>
-              Enter the 6-digit OTP sent to your phone when the vendor dispatched the order. Payment is only released after the backend confirms this code.
+              Enter the 6-digit OTP sent to your phone when the vendor dispatched the order. The vendor is paid only after this code is confirmed.
             </Text>
             {otpDeliveryHint ? <Text style={styles.otpHintText}>{otpDeliveryHint}</Text> : null}
 
