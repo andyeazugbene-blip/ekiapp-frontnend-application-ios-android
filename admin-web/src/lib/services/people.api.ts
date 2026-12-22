@@ -248,11 +248,11 @@ export const peopleAPI = {
     return apiClient.post("/admin/users/demo-create", body, { twoFactorCode });
   },
 
-  async notes(kind: "users" | "vendors", id: string): Promise<AdminNote[]> {
+  async notes(kind: "users" | "vendors" | "orders", id: string): Promise<AdminNote[]> {
     const res = await apiClient.get<{ notes: AdminNote[] }>(`/admin/${kind}/${id}/notes`, { bypassCache: true });
     return res.notes ?? [];
   },
-  async addNote(kind: "users" | "vendors", id: string, body: string): Promise<void> {
+  async addNote(kind: "users" | "vendors" | "orders", id: string, body: string): Promise<void> {
     await apiClient.post(`/admin/${kind}/${id}/notes`, { body });
   },
   async timeline(kind: "users" | "vendors", id: string): Promise<TimelineEvent[]> {

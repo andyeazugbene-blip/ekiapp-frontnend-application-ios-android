@@ -226,7 +226,7 @@ const BASE = "/admin/home-cook";
 export interface BothSidesTotals { days: number; approvedCooks: number; sellersOfBoth: number; ordersWithBoth: number; kitsOnSale: number; kitOrders: number; dishOrders: number }
 
 export interface KitchenActivation {
-  days: number; total: number; day60: { of: number; selling: number }; day90: { of: number; paying: number };
+  days: number; total: number; country: string | null; countries: { code: string; name: string }[]; day60: { of: number; selling: number }; day90: { of: number; paying: number };
   steps: { key: string; label: string; means: string; reached: number; ofAll: number; nudge: string | null; waitingCount: number; waiting: { vendorId: string; storeName: string; startedAt: string; days: number; remindedAt: string | null }[] }[];
 }
 type Money = { currency: string; amountMinor: number }[];
@@ -252,7 +252,7 @@ export interface Membership {
 export interface MembershipList { tiles: Record<string, number>; show: string; page: number; total: number; pageSize: number; campaignLimit: number; rows: Membership[] }
 
 export const homeCookAPI = {
-  activation: (days: number) => apiClient.get<KitchenActivation>(`${BASE}/activation?days=${days}`),
+  activation: (days: number, country: string) => apiClient.get<KitchenActivation>(`${BASE}/activation?days=${days}${country ? `&country=${country}` : ""}`),
   remindKitchen: (vendorId: string, message: string) => apiClient.post<{ sent: boolean }>(`${BASE}/activation/${encodeURIComponent(vendorId)}/remind`, { message }),
   sales: (days: number) => apiClient.get<KitchenSales>(`${BASE}/sales?days=${days}`),
   memberships: (params: { show: string; q: string; page: number }) => apiClient.get<MembershipList>(`${BASE}/memberships?${new URLSearchParams({ show: params.show, page: String(params.page), ...(params.q ? { q: params.q } : {}) })}`),

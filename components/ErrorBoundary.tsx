@@ -5,14 +5,13 @@ import { captureException } from "../services/monitoring";
 
 interface ErrorBoundaryState {
   hasError: boolean;
-  message?: string;
 }
 
 export class ErrorBoundary extends React.Component<React.PropsWithChildren, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false };
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, message: error.message };
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error) {
@@ -21,12 +20,12 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Erro
   }
 
   private retry = () => {
-    this.setState({ hasError: false, message: undefined });
+    this.setState({ hasError: false });
   };
 
   private resetSession = async () => {
     await useAuthStore.getState().beginFreshAuthFlow();
-    this.setState({ hasError: false, message: undefined });
+    this.setState({ hasError: false });
   };
 
   render() {
@@ -35,11 +34,6 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren, Erro
         <View style={styles.container}>
           <Text style={styles.title}>Something went wrong</Text>
           <Text style={styles.body}>Please close and reopen Eki. If this continues, contact support.</Text>
-          {this.state.message ? (
-            <Text style={styles.debugText} numberOfLines={3}>
-              {this.state.message}
-            </Text>
-          ) : null}
           <TouchableOpacity activeOpacity={0.86} onPress={this.retry} style={styles.primaryButton}>
             <Text style={styles.primaryButtonText}>Try again</Text>
           </TouchableOpacity>
@@ -74,15 +68,6 @@ const styles = StyleSheet.create({
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     lineHeight: 20,
-    textAlign: "center",
-  },
-  debugText: {
-    color: "#7F1D1D",
-    fontFamily: "Outfit-Regular",
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 14,
-    maxWidth: 320,
     textAlign: "center",
   },
   primaryButton: {

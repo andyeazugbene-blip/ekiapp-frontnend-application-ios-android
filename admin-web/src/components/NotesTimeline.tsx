@@ -8,16 +8,17 @@ import { usePermissions } from "@/lib/hooks/usePermissions";
 import { peopleAPI, type AdminNote, type TimelineEvent } from "@/lib/services/people.api";
 
 type Kind = "users" | "vendors";
+type NoteKind = Kind | "orders";
 
-/** Internal staff notes. Never visible to the user/vendor. */
-export function NotesCard({ kind, id }: { kind: Kind; id: string }) {
+/** Internal staff notes. Never visible to the buyer or the vendor. */
+export function NotesCard({ kind, id }: { kind: NoteKind; id: string }) {
   const [notes, setNotes] = useState<AdminNote[]>([]);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // Backend: POST notes needs users.mutate / vendors.mutate; reading needs the matching .read.
+  // Backend: POST notes needs the matching .mutate; reading needs the matching .read.
   const { has } = usePermissions();
-  const canAdd = has(kind === "users" ? "users.mutate" : "vendors.mutate");
+  const canAdd = has(kind === "orders" ? "orders.mutate" : kind === "users" ? "users.mutate" : "vendors.mutate");
 
   const load = useCallback(async () => {
     try { setError(""); setNotes(await peopleAPI.notes(kind, id)); }
@@ -41,7 +42,7 @@ export function NotesCard({ kind, id }: { kind: Kind; id: string }) {
       {canAdd ? <div className="space-y-2">
         <textarea
           value={body} onChange={(e) => setBody(e.target.value)} rows={2} maxLength={500}
-          placeholder="Add a note for other staff (not visible to the user)…"
+          placeholder="Add a note for other staff (buyers and vendors never see it)…"
           className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#096B4A]"
         />
         <Button className="h-9 px-4" disabled={busy || body.trim().length < 5} onClick={() => void add()}>Add note</Button>

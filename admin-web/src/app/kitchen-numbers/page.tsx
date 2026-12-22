@@ -21,14 +21,15 @@ function Activation({ days }: { days: string }) {
   const [error, setError] = useState("");
   const [open, setOpen] = useState("");
   const [sent, setSent] = useState("");
+  const [country, setCountry] = useState("");
   const load = useCallback(async () => {
     try {
       setError("");
-      setData(await homeCookAPI.activation(Number(days)));
+      setData(await homeCookAPI.activation(Number(days), country));
     } catch (err) {
       setError(messageOf(err, "Could not load kitchen activation"));
     }
-  }, [days]);
+  }, [days, country]);
   useEffect(() => { void load(); }, [load]);
 
   if (error) return <ErrorPanel message={error} onRetry={() => void load()} />;
@@ -41,6 +42,15 @@ function Activation({ days }: { days: string }) {
   return (
     <div className="space-y-6">
       {sent ? <Banner tone="success">{sent}</Banner> : null}
+      {data.countries.length > 1 ? (
+        <label className="flex w-fit items-center gap-3 text-sm font-bold text-[#101820]">
+          Country
+          <select value={country} onChange={(event) => setCountry(event.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+            <option value="">All countries</option>
+            {data.countries.map((entry) => <option key={entry.code} value={entry.code}>{entry.name}</option>)}
+          </select>
+        </label>
+      ) : null}
       <Card className="space-y-5">
         <div>
           <h2 className="text-xl font-black text-[#101820]">{data.total} {data.total === 1 ? "kitchen" : "kitchens"} started in this period</h2>
