@@ -1,16 +1,21 @@
 import React, { useCallback, useState } from "react";
-import { Share } from "react-native";
+import { Share, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useFocusEffect, useRouter } from "expo-router";
 
 import { KitchenButton, Row } from "../../components/home-cook/KitchenRows";
 import { ChoiceCard, Chips, ErrorText, FieldTitle, Heading, Hint, Notice, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
-import { demandService, type Demand, type SellerPoll } from "../../services/demandService";
+import { demandService, type Demand, type DemandDashboard, type SellerPoll } from "../../services/demandService";
 import { kitchenService, shortDay, type CookingDay, type Meal } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const TITLE = "What buyers want";
+const PERIODS = [
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+  { value: "90", label: "90 days" },
+];
 const CLOSES = [
   { value: "1", label: "In 1 day" },
   { value: "3", label: "In 3 days" },
@@ -24,7 +29,8 @@ function errorText(err: unknown): string {
 /** M05 and section 9: who is waiting for which meal, and polls on what to cook next. */
 export default function KitchenDemandScreen() {
   const router = useRouter();
-  const [data, setData] = useState<{ demand: Demand; meals: Meal[]; days: CookingDay[] } | null>(null);
+  const [data, setData] = useState<{ demand: Demand; meals: Meal[]; days: CookingDay[]; seen: DemandDashboard } | null>(null);
+  const [period, setPeriod] = useState("30");
   const [failure, setFailure] = useState<unknown>(null);
   const [making, setMaking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
@@ -36,12 +42,12 @@ export default function KitchenDemandScreen() {
   const load = useCallback(async () => {
     setFailure(null);
     try {
-      const [demand, meals, days] = await Promise.all([demandService.demand(), kitchenService.meals(), kitchenService.cookingDays()]);
-      setData({ demand, meals: meals.items, days: days.upcoming });
+      const [demand, meals, days, seen] = await Promise.all([demandService.demand(), kitchenService.meals(), kitchenService.cookingDays(), demandService.dashboard(Number(period))]);
+      setData({ demand, meals: meals.items, days: days.upcoming, seen });
     } catch (err) {
       setFailure(err);
     }
-  }, []);
+  }, [period]);
   useFocusEffect(useCallback(() => void load(), [load]));
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(vendor-onboarding)/kitchen-setup" as never));
@@ -63,10 +69,37 @@ export default function KitchenDemandScreen() {
     }
   };
   const meals = data.meals.filter((meal) => meal.status !== "DRAFT");
+  const { seen } = data;
+  const last = `in the last ${seen.days} days`;
+  const counted = (rows: { title: string; count: number }[], one: string, many: string) => rows.slice(0, 5).map((row) => `${row.title}: ${row.count} ${row.count === 1 ? one : many}`);
+  const plan = seen.suggestion;
 
   return (
-    <SetupScreen title={TITLE} subtitle="Waitlists and polls" onBack={back}>
+    <SetupScreen title={TITLE} subtitle="Searches, sales, waitlists and polls" onBack={back}>
       {said ? <Notice tone="good">{said}</Notice> : null}
+
+      {plan ? (
+        <Row icon="bulb-outline" title={`Idea: cook ${plan.title} on ${shortDay(plan.date)}`} lines={[...plan.why, `Suggested minimum: ${plan.minPortions} portions. You can change everything.`]}>
+          <View style={{ marginTop: 12 }}>
+            <KitchenButton title="Plan this day" onPress={() => router.push(`/(kitchen)/kitchen-day?date=${plan.date}&meal=${encodeURIComponent(plan.mealId)}&min=${plan.minPortions}` as never)} />
+          </View>
+        </Row>
+      ) : (
+        <Notice tone="info" title="Not enough to go on yet">Once buyers order, vote or join a waitlist, you'll get an idea for your next cooking day here. Start with a poll below.</Notice>
+      )}
+
+      <Chips label="Period" options={PERIODS} selected={[period]} onToggle={setPeriod} />
+      <Heading>What buyers search for</Heading>
+      {seen.searches.length === 0
+        ? <Hint>{`Searches show once at least ${seen.minSearchers} different people look for the same thing.`}</Hint>
+        : <Row icon="search-outline" title={seen.area ? `Near ${seen.area}` : "In your country"} lines={[...seen.searches.map((item) => `${item.term}: ${item.people} people${item.onYourMenu ? " (on your menu)" : ""}`), `Searches on Eki ${last}. Only shown when ${seen.minSearchers} or more people searched.`]} />}
+
+      <Heading>Your own numbers</Heading>
+      <Row icon="restaurant-outline" title="Portions sold" lines={seen.sold.length ? [...counted(seen.sold, "portion", "portions"), `From ${seen.orders} paid ${seen.orders === 1 ? "order" : "orders"} ${last}.`] : [`No paid meal orders ${last}.`]} />
+      <Row icon="people-outline" title="Your buyers" lines={[`${seen.buyers.total} ${seen.buyers.total === 1 ? "person has" : "people have"} ordered, ${seen.buyers.repeat} more than once.`, `${seen.followers.total} ${seen.followers.total === 1 ? "follower" : "followers"}, ${seen.followers.recent} new ${last}.`]} />
+      {seen.leftBaskets > 0 ? <Row icon="cart-outline" title="Didn't finish paying" lines={[`${seen.leftBaskets} ${seen.leftBaskets === 1 ? "person" : "people"} started to pay ${last} and didn't order after.`]} /> : null}
+      {seen.requests.open + seen.requests.unmet > 0 ? <Row icon="mail-outline" title="Booking requests" lines={[`${seen.requests.open} waiting on you or the buyer.`, `${seen.requests.unmet} ended without a booking ${last}.`]} onPress={() => router.push("/(kitchen)/kitchen-bookings" as never)} /> : null}
+      {seen.buyers.total + seen.followers.total > 0 ? <KitchenButton title="Message your buyers" line onPress={() => router.push("/(vendor)/campaign" as never)} /> : null}
 
       <Heading>Waiting for a meal</Heading>
       {data.demand.waitlist.length === 0

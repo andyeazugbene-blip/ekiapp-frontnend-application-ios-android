@@ -11,7 +11,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { StripeProvider } from "../components/providers/StripeProvider";
 import { useAuthStore } from "../stores/authStore";
 import { resolveBroadcastLink } from "../utils/broadcastLink";
-import { resolveAutomationLink } from "../utils/automationLink";
+import { homeCookAlert, resolveAutomationLink } from "../utils/automationLink";
 import { pushTokenService } from "../services/notificationService";
 import { initMonitoring, wrapRootComponent } from "../services/monitoring";
 import "../global.css";
@@ -358,6 +358,8 @@ function RootLayout() {
           } else {
             router.push(`/(buyer)/community-buy-campaign?id=${campaignId}`);
           }
+        } else if (homeCookAlert(data)) {
+          router.push(resolveAutomationLink(homeCookAlert(data)!, data as Record<string, unknown>, useAuthStore.getState().user?.role) as any);
         } else if (typeof type === "string" && type.startsWith("automation_")) {
           router.push(resolveAutomationLink(type, data as Record<string, unknown>, useAuthStore.getState().user?.role) as any);
         } else if (type === "regular_delivery_frequency_changed") {

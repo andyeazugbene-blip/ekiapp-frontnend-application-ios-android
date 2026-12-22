@@ -20,11 +20,30 @@ export interface Demand {
   polls: SellerPoll[];
 }
 
+type MealCount = { mealId: string; title: string; count: number };
+/** What buyers near a kitchen want. Every number is a total; nothing points at one person. */
+export interface DemandDashboard {
+  days: number;
+  area: string | null;
+  searches: { term: string; people: number; onYourMenu: boolean }[];
+  minSearchers: number;
+  waitlist: MealCount[];
+  votes: MealCount[];
+  sold: MealCount[];
+  orders: number;
+  buyers: { total: number; repeat: number };
+  followers: { total: number; recent: number };
+  requests: { open: number; unmet: number };
+  leftBaskets: number;
+  suggestion: { mealId: string; title: string; date: string; minPortions: number; why: string[] } | null;
+}
+
 const BASE = "/api/home-cook";
 const at = (id: string) => encodeURIComponent(id);
 
 export const demandService = {
   demand: () => apiClient.get<Demand>(`${BASE}/me/demand`),
+  dashboard: (days: number) => apiClient.get<DemandDashboard>(`${BASE}/me/demand/dashboard?days=${days}`),
   createPoll: (input: { productIds: string[]; closesAt: string; question?: string }) => apiClient.post<{ id: string; url: string }>(`${BASE}/me/polls`, input),
   closePoll: (id: string) => apiClient.post<{ closed: true }>(`${BASE}/me/polls/${at(id)}/close`, {}),
   announcePoll: (id: string, optionId: string, cookingDayId: string) => apiClient.post<{ announced: true; told: number }>(`${BASE}/me/polls/${at(id)}/announce`, { optionId, cookingDayId }),

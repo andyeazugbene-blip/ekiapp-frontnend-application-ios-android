@@ -6,7 +6,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationService, type AppNotification } from "../../services/notificationService";
 import { resolveBroadcastLink } from "../../utils/broadcastLink";
-import { resolveAutomationLink } from "../../utils/automationLink";
+import { homeCookAlert, resolveAutomationLink } from "../../utils/automationLink";
 
 const ICON_FOR_TYPE: Record<AppNotification["type"], React.ComponentProps<typeof Ionicons>["name"]> = {
   order: "cart-outline",
@@ -148,6 +148,11 @@ export default function NotificationsScreen() {
                   const broadcastLink = resolveBroadcastLink(notif.data, "vendor");
                   if (broadcastLink) {
                     router.push(broadcastLink as any);
+                    return;
+                  }
+                  const alert = homeCookAlert(notif.data);
+                  if (alert) {
+                    router.push(resolveAutomationLink(alert, notif.data, "vendor") as any);
                     return;
                   }
                   if (notif.type === "verification" || notif.data?.type === "stripe_onboarding_reminder") {

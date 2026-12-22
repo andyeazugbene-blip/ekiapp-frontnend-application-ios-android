@@ -211,6 +211,15 @@ export default function AutomationCenterScreen() {
               );
             })}
 
+            <View style={[premiumStyles.block, { gap: 10 }]}>
+              <Text style={styles.categoryTitle}>Also sent for you</Text>
+              <FloatingCard style={{ gap: 8 }}>
+                <Text style={styles.automationBody}>Waitlists: one email to each waiting buyer when a sold-out meal is back.</Text>
+                <Text style={styles.automationBody}>Followers: a notice when you open a cooking day.</Text>
+                <Text style={styles.automationBody}>Only for sellers who cook to order. A buyer who stops your messages gets no offers or reminders from you.</Text>
+              </FloatingCard>
+            </View>
+
             <View style={premiumStyles.block}>
               <View style={styles.sectionRow}>
                 <Text style={styles.sectionTitle}>Recent activity</Text>

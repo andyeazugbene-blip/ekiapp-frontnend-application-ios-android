@@ -25,7 +25,7 @@ const DEADLINES = [
 export default function KitchenDayScreen() {
   const router = useRouter();
   const allowance = useAllowancePrompt();
-  const params = useLocalSearchParams<{ id?: string; date?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; meal?: string; min?: string }>();
   const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [menu, setMenu] = useState<Meal[]>([]);
@@ -73,13 +73,16 @@ export default function KitchenDayScreen() {
         setWindows(draftWindows(hours.windows.length ? hours.windows : [{ from: "16:00", to: "18:00", maxOrders: null }]));
         setCollection(hours.collectionOn);
         setDelivery(hours.deliveryOn);
+        // From an idea on "What buyers want": the meal and minimum are filled in, and stay editable.
+        if (params.meal && meals.items.some((meal) => meal.id === params.meal)) setPicked({ [params.meal]: "" });
+        if (params.min && /^\d{1,3}$/.test(params.min)) setMinimum(params.min);
       }
       setKitchen(state);
       setSchedule(hours);
     } catch (err) {
       setFailure(err);
     }
-  }, [params.id, params.date]);
+  }, [params.id, params.date, params.meal, params.min]);
   useEffect(() => {
     void load();
   }, [load]);
