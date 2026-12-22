@@ -43,6 +43,7 @@ export function resolveAutomationLink(
       }
       case "home_cook": {
         if (data?.screen === "checks") return "/(vendor-onboarding)/kitchen-checks";
+        if (data?.screen === "setup") return "/(vendor)";
         const venueId = text("venueId");
         if (venueId) return `/(kitchen)/kitchen-venue?id=${venueId}`;
         const cookingDayId = text("cookingDayId");

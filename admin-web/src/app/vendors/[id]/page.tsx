@@ -400,7 +400,7 @@ function MembershipTrialCard({ vendorId, canExtend }: { vendorId: string; canExt
   const valid = Number.isInteger(count) && count >= 1 && count <= 365;
   return (
     <Card>
-      <h3 className="mb-1 text-lg font-black text-[#101820]">Free trial without a card</h3>
+      <h3 id="trial" className="mb-1 scroll-mt-24 text-lg font-black text-[#101820]">Free trial without a card</h3>
       <p className="mb-4 text-sm text-slate-500">Started from the app, never charged. No limit on listings or cooking days while it runs.</p>
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       {twoFactor.error ? <Banner tone="danger">{twoFactor.error}</Banner> : null}

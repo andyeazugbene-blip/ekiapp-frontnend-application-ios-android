@@ -144,6 +144,8 @@ export interface ConfirmDialogProps {
   requireReason?: boolean;
   reasonLabel?: string;
   minReasonLength?: number;
+  /** Text already in the box, for a message the admin can change. */
+  initialReason?: string;
   /** Extra form fields rendered under the reason box. */
   children?: ReactNode;
   loading?: boolean;
@@ -154,14 +156,14 @@ export interface ConfirmDialogProps {
 
 export function ConfirmDialog({
   open, title, description, confirmLabel = "Confirm", tone = "danger",
-  requireReason = true, reasonLabel = "Reason (recorded in the audit log)", minReasonLength = 5,
+  requireReason = true, reasonLabel = "Reason (recorded in the audit log)", minReasonLength = 5, initialReason = "",
   children, loading, error, onConfirm, onCancel,
 }: ConfirmDialogProps) {
   const [reason, setReason] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (open) { setReason(""); setTimeout(() => ref.current?.focus(), 30); }
-  }, [open]);
+    if (open) { setReason(initialReason); setTimeout(() => ref.current?.focus(), 30); }
+  }, [open, initialReason]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !loading) onCancel(); };

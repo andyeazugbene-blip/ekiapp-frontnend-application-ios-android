@@ -22,6 +22,7 @@ function ReportView({ id, onBack }: { id: string; onBack: () => void }) {
   const confirm = useConfirm();
   const [report, setReport] = useState<FoodReportDetail | null>(null);
   const [error, setError] = useState("");
+  const [assignError, setAssignError] = useState("");
   const load = useCallback(async () => {
     try {
       setError("");
@@ -31,6 +32,14 @@ function ReportView({ id, onBack }: { id: string; onBack: () => void }) {
     }
   }, [id]);
   useEffect(() => { void load(); }, [load]);
+
+  const assign = async (value: string) => {
+    try {
+      setReport(await homeCookAPI.assignFoodReport(id, value || null));
+    } catch (err) {
+      setAssignError(messageOf(err, "Could not assign this report"));
+    }
+  };
 
   if (error) return <div className="space-y-4"><Button variant="ghost" onClick={onBack}>Back to reports</Button><ErrorPanel message={error} onRetry={() => void load()} /></div>;
   if (!report) return <LoadingPanel label="Loading report…" />;
@@ -61,6 +70,16 @@ function ReportView({ id, onBack }: { id: string; onBack: () => void }) {
         />
         {report.adminNote ? <Banner tone="info" title="Note">{report.adminNote}</Banner> : null}
         <TextLink href={`/kitchens?kitchen=${encodeURIComponent(report.vendorId)}`}>Open the kitchen</TextLink>
+        {canAct && report.status !== "RESOLVED" ? (
+          <label className="flex flex-wrap items-center gap-3 text-sm font-bold text-[#101820]">
+            Looked after by
+            <select value={report.assignedToId ?? ""} onChange={(event) => { setAssignError(""); void assign(event.target.value); }} className="h-10 rounded-xl border border-slate-200 bg-white px-3 font-semibold">
+              <option value="">Nobody yet</option>
+              {report.team.map((admin) => <option key={admin.id} value={admin.id}>{admin.name}</option>)}
+            </select>
+          </label>
+        ) : null}
+        {assignError ? <Banner tone="danger">{assignError}</Banner> : null}
         {canAct ? (
           <div className="flex flex-wrap gap-3">
             {report.status !== "RESOLVED" && !report.buyersToldAt && report.orders.length > 0 ? (
@@ -122,6 +141,7 @@ function ReportList({ onOpen }: { onOpen: (id: string) => void }) {
     { key: "meal", header: "Meal", render: (row) => row.meal ?? "All meals" },
     { key: "store", header: "Kitchen", render: (row) => row.storeName },
     { key: "by", header: "Reported by", render: (row) => (row.reportedBy === "COOK" ? "Cook" : "Buyer") },
+    { key: "who", header: "Looked after by", render: (row) => row.assignedTo ?? "Nobody yet" },
     { key: "at", header: "Reported", render: (row) => formatDateTime(row.createdAt) },
   ];
   return (

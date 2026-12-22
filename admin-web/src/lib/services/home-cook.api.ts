@@ -79,8 +79,11 @@ export interface FoodReportRow {
   meal: string | null;
   date: string | null;
   createdAt: string;
+  assignedTo: string | null;
 }
-export interface FoodReportDetail extends Omit<FoodReportRow, "meal"> {
+export interface FoodReportDetail extends Omit<FoodReportRow, "meal" | "assignedTo"> {
+  assignedToId: string | null;
+  team: { id: string; name: string }[];
   description: string;
   buyersToldAt: string | null;
   adminNote: string | null;
@@ -222,7 +225,38 @@ const BASE = "/admin/home-cook";
 /** Sellers and buyers who use foodstuffs and cooked food together. */
 export interface BothSidesTotals { days: number; approvedCooks: number; sellersOfBoth: number; ordersWithBoth: number; kitsOnSale: number; kitOrders: number; dishOrders: number }
 
+export interface KitchenActivation {
+  days: number; total: number; day60: { of: number; selling: number }; day90: { of: number; paying: number };
+  steps: { key: string; label: string; means: string; reached: number; ofAll: number; nudge: string | null; waitingCount: number; waiting: { vendorId: string; storeName: string; startedAt: string; days: number; remindedAt: string | null }[] }[];
+}
+type Money = { currency: string; amountMinor: number }[];
+type Demand = { joined: number; told: number; bought: number };
+type Used = { used: number; of: number; percent: number };
+export interface KitchenSales {
+  days: number;
+  types: { key: string; label: string; orders: number; sales: Money; fees: Money; refunds: Money }[];
+  places: { portions: Used; seats: Used };
+  buyers: { total: number; repeat: number; percent: number };
+  web: { started: number; paid: number; percent: number };
+  shares: { place: string; visits: number }[];
+  follows: { source: string; count: number }[];
+  permissions: { given: { source: string; count: number }[]; stopped: number };
+  demand: { waitlists: Demand; polls: Demand };
+  plans: { active: number; paused: number };
+  campaigns: { app: number; email: number; opened: number };
+}
+export interface Membership {
+  vendorId: string; storeName: string; state: "ACTIVE" | "PAST_DUE" | "TRIAL" | "CANCELLED" | "ENDED" | "FREE"; plan: string; until: string | null;
+  liveListings: number; campaigns: number; promoMonths: number; overFairUse: boolean;
+}
+export interface MembershipList { tiles: Record<string, number>; show: string; page: number; total: number; pageSize: number; campaignLimit: number; rows: Membership[] }
+
 export const homeCookAPI = {
+  activation: (days: number) => apiClient.get<KitchenActivation>(`${BASE}/activation?days=${days}`),
+  remindKitchen: (vendorId: string, message: string) => apiClient.post<{ sent: boolean }>(`${BASE}/activation/${encodeURIComponent(vendorId)}/remind`, { message }),
+  sales: (days: number) => apiClient.get<KitchenSales>(`${BASE}/sales?days=${days}`),
+  memberships: (params: { show: string; q: string; page: number }) => apiClient.get<MembershipList>(`${BASE}/memberships?${new URLSearchParams({ show: params.show, page: String(params.page), ...(params.q ? { q: params.q } : {}) })}`),
+  assignFoodReport: (id: string, assignedToId: string | null) => apiClient.post<FoodReportDetail>(`${BASE}/food-reports/${encodeURIComponent(id)}/actions`, { action: "ASSIGN", assignedToId }),
   kitchens(params: { status: KitchenStatus; q?: string; cursor?: string }) {
     const query = new URLSearchParams({ status: params.status });
     if (params.q) query.set("q", params.q);
