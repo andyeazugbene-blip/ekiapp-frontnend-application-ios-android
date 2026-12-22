@@ -98,6 +98,7 @@ export default function KitchenPrepScreen() {
       <Heading>More</Heading>
       <Row icon="people-outline" title="Group deliveries" lines={["Orders you hand over together"]} onPress={() => go("kitchen-groups")} />
       <Row icon="storefront-outline" title="Markets and pop-ups" lines={["Your stall, its QR code and sales"]} onPress={() => go("kitchen-stalls")} />
+      <Row icon="restaurant-outline" title="Cook together" lines={["Share a cooking day with a seller you know"]} onPress={() => go("kitchen-together")} />
       <Row icon="cube-outline" title="Regular meal boxes" lines={["Who gets one, and what to cook each week"]} onPress={() => go("kitchen-boxes")} />
       <Row icon="cart-outline" title="What do I need to buy?" lines={["Your shopping list for this day"]} onPress={() => go(prep.date >= prep.today ? `kitchen-shopping?date=${prep.date}` : "kitchen-shopping")} />
       {open.length > 0 || prep.unpaid.length > 0 ? <Row icon="calendar-clear-outline" title="I can't cook on this day" lines={["Refund these buyers or offer a new date"]} onPress={() => go(`kitchen-change?date=${prep.date}`)} /> : null}

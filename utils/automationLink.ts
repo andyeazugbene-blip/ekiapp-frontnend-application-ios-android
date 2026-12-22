@@ -41,8 +41,10 @@ export function resolveAutomationLink(
         const boxId = text("boxId");
         return boxId ? `/(kitchen)/kitchen-box?id=${boxId}` : "/(kitchen)/kitchen-boxes";
       }
-      case "home_cook":
-        return "/(kitchen)/kitchen-calendar";
+      case "home_cook": {
+        const togetherId = text("togetherId");
+        return togetherId ? `/(kitchen)/kitchen-together-day?id=${togetherId}` : "/(kitchen)/kitchen-calendar";
+      }
       case "seller_campaign_update": {
         const campaignId = text("campaignId");
         return campaignId ? `/(vendor)/campaign?id=${campaignId}` : "/(vendor)/campaigns";

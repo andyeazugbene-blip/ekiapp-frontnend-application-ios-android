@@ -118,6 +118,8 @@ const BASE = "/api/home-cook/me";
 const at = (id: string) => encodeURIComponent(id);
 
 /** A market or pop-up coming up. */
+/** A day this kitchen cooks with another one. */
+export interface PublicTogether { id: string; with: string; date: string }
 export interface PublicStall { id: string; name: string; area: string | null; date: string; from: string; to: string; phase: "PREORDER" | "WAITING" | "OPEN" }
 /** What any buyer can see of a kitchen's menu. */
 export interface StoreMenuData {
@@ -131,7 +133,7 @@ export interface StoreMenuData {
 }
 
 export const kitchenService = {
-  storeMenu: (storeSlug: string) => apiClient.get<{ menu: StoreMenuData | null; /** Absent on older servers. */ stalls?: PublicStall[] }>(`/api/public/stores/${at(storeSlug)}/menu`),
+  storeMenu: (storeSlug: string) => apiClient.get<{ menu: StoreMenuData | null; /** Absent on older servers. */ stalls?: PublicStall[]; together?: PublicTogether[] }>(`/api/public/stores/${at(storeSlug)}/menu`),
   meals: () => apiClient.get<{ items: Meal[] }>(`${BASE}/meals`),
   meal: (id: string) => apiClient.get<Meal>(`${BASE}/meals/${at(id)}`),
   saveMeal: (id: string | null, input: MealInput) => (id ? apiClient.put<Meal>(`${BASE}/meals/${at(id)}`, input) : apiClient.post<Meal>(`${BASE}/meals`, input)),

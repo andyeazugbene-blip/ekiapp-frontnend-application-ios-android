@@ -277,6 +277,7 @@ export default function KitchenDayScreen() {
           onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/store/${encodeURIComponent(kitchen.store!.slug)}/card/day/${encodeURIComponent(saved.id)}`)}
         />
       ) : null}
+      {saved && date && date >= schedule.today && (status === "DRAFT" || status === "OPEN") ? <LinkButton title="Cook this day with another seller" onPress={() => router.push(`/(kitchen)/kitchen-together-invite?day=${encodeURIComponent(saved.id)}` as never)} /> : null}
       {saved ? <LinkButton title="Duplicate cooking day" onPress={() => setCopying(true)} /> : null}
       {saved && status === "DRAFT" ? <LinkButton title="Delete this draft" onPress={remove} /> : null}
     </SetupScreen>

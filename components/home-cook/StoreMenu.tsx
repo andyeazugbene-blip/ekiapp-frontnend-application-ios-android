@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { demandService } from "../../services/demandService";
-import { kitchenService, money, shortDay, type PublicStall, type StoreMenuData } from "../../services/kitchenService";
+import { kitchenService, money, shortDay, type PublicStall, type PublicTogether, type StoreMenuData } from "../../services/kitchenService";
 import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 import { webOrderService } from "../../services/webOrderService";
 import { useAuthStore } from "../../stores/authStore";
@@ -18,23 +18,25 @@ const SHOWN = 4;
 export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (meals: number) => void }) {
   const [menu, setMenu] = useState<StoreMenuData | null>(null);
   const [stalls, setStalls] = useState<PublicStall[]>([]);
+  const [together, setTogether] = useState<PublicTogether[]>([]);
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState<Record<string, "busy" | "on">>({});
 
   useEffect(() => {
     setMenu(null);
     setStalls([]);
+    setTogether([]);
     if (!storeSlug) return;
     let active = true;
     kitchenService
       .storeMenu(storeSlug)
-      .then((answer) => { if (active) { setMenu(answer.menu); setStalls(answer.stalls ?? []); onLoad(answer.menu?.meals.length ?? 0); } })
+      .then((answer) => { if (active) { setMenu(answer.menu); setStalls(answer.stalls ?? []); setTogether(answer.together ?? []); onLoad(answer.menu?.meals.length ?? 0); } })
       // An older server has no menus. The store works without this card.
       .catch(() => undefined);
     return () => { active = false; };
   }, [onLoad, storeSlug]);
 
-  if (!menu && stalls.length === 0) return null;
+  if (!menu && stalls.length + together.length === 0) return null;
 
   const open = async (path: string) => {
     setError("");
@@ -104,7 +106,18 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
           ))}
         </>
       ) : null}
-      {stalls.length > 0 ? <Text style={[styles.title, menu && styles.next]}>Find us at</Text> : null}
+      {together.length > 0 ? <Text style={[styles.title, menu && styles.next]}>Cooking together</Text> : null}
+      {together.map((day) => (
+        <TouchableOpacity key={day.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/together/${encodeURIComponent(day.id)}`).catch(() => setError("We couldn't open this. Please try again."))} style={styles.row}>
+          <View style={styles.about}>
+            <Text style={styles.name} numberOfLines={2}>{`With ${day.with}`}</Text>
+            <Text style={styles.price}>{shortDay(day.date)}</Text>
+            <Text style={styles.plain}>Two menus, one payment</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+        </TouchableOpacity>
+      ))}
+      {stalls.length > 0 ? <Text style={[styles.title, (menu || together.length > 0) && styles.next]}>Find us at</Text> : null}
       {stalls.map((stall) => (
         <TouchableOpacity key={stall.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/stall/${encodeURIComponent(stall.id)}`).catch(() => setError("We couldn't open this. Please try again."))} style={styles.row}>
           <View style={styles.about}>
