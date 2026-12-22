@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Share } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { Card, TimeStepper, Tick } from "../../components/home-cook/KitchenInputs";
@@ -15,7 +16,9 @@ import { DATE_LOOK } from "./kitchen-events";
 import { TERMS_OPTIONS } from "./kitchen-package";
 
 const CLOSES = [2, 6, 12, 24, 48, 72].map((hours) => ({ value: String(hours), label: hours < 24 ? `${hours} hours before` : `${hours / 24} ${hours === 24 ? "day" : "days"} before` }));
-type Ask = "OPEN" | "MOVE" | "CANCEL" | null;
+const REPEAT = [{ value: "NO", label: "No" }, { value: "WEEKLY", label: "Weekly" }, { value: "MONTHLY", label: "Monthly" }];
+type Repeat = "NO" | "WEEKLY" | "MONTHLY";
+type Ask = "OPEN" | "MOVE" | "CANCEL" | "WRITE" | null;
 
 /** E03 to E05: one date of an event, its seats, and the guests on the night. */
 export default function KitchenEventDateScreen() {
@@ -38,10 +41,14 @@ export default function KitchenEventDateScreen() {
   const [inviteOnly, setInviteOnly] = useState(false);
   const [code, setCode] = useState("");
   const [reason, setReason] = useState("");
+  const [message, setMessage] = useState("");
+  const [repeat, setRepeat] = useState<Repeat>("NO");
+  const [times, setTimes] = useState(3);
   const [ask, setAsk] = useState<Ask>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [addedNote, setAddedNote] = useState<string | null>(null);
 
   const show = (entry: EventDate) => {
     setSaved(entry);
@@ -78,7 +85,7 @@ export default function KitchenEventDateScreen() {
     }
   }, [params.id]);
   useFocusEffect(useCallback(() => void load(), [load]));
-  useEffect(() => { setError(null); setNote(null); }, [venueId, date, fromTime, toTime, capacity, minGuests, maxPerOrder, price, closes, terms, inviteOnly, code, reason, ask]);
+  useEffect(() => setError(null), [venueId, date, fromTime, toTime, capacity, minGuests, maxPerOrder, price, closes, terms, inviteOnly, code, reason, message, repeat, times, ask]);
 
   const heading = saved ? `${shortDay(saved.date)}, ${saved.fromTime}` : "New date";
   const back = () => (router.canGoBack() ? router.back() : router.replace(`/(kitchen)/kitchen-experience?id=${encodeURIComponent(params.experienceId)}` as never));
@@ -99,6 +106,8 @@ export default function KitchenEventDateScreen() {
   const run = async (work: () => Promise<void>, fallback: string) => {
     setBusy(true);
     setError(null);
+    setNote(null);
+    setAddedNote(null);
     try {
       await work();
     } catch (err) {
@@ -116,6 +125,27 @@ export default function KitchenEventDateScreen() {
     if (!toCents(price)) return "Check the price per seat.";
     return null;
   };
+  /** Adds the later dates and says which ones didn't fit. */
+  const addDates = async (id: string): Promise<string> => {
+    if (repeat === "NO") return "";
+    const { added, skipped } = await bookingsService.repeatDate(id, repeat, times);
+    setRepeat("NO");
+    const done = added.length > 0 ? `Added ${added.map((entry) => shortDay(entry)).join(", ")}.` : "No dates were added.";
+    return skipped.length > 0 ? `${done} Not added: ${skipped.map((entry) => `${shortDay(entry.date)} (${entry.reason})`).join(", ")}` : done;
+  };
+  const addOnly = () => {
+    if (saved) void run(async () => setAddedNote(await addDates(saved.id)), "The dates weren't added. Try again.");
+  };
+  const write = () => {
+    if (!saved) return;
+    if (message.trim().length < 3) return setError("Write your message first.");
+    void run(async () => {
+      const { sent } = await bookingsService.messageGuests(saved.id, message.trim());
+      setMessage("");
+      setAsk(null);
+      setNote(`Sent to ${sent} ${sent === 1 ? "booking" : "bookings"}.`);
+    }, "Your message wasn't sent. Try again.");
+  };
   const save = (open: boolean) => {
     const stop = problem();
     if (stop) return setError(stop);
@@ -129,14 +159,17 @@ export default function KitchenEventDateScreen() {
       if (!saved) router.setParams({ id: next.id });
       setList(await bookingsService.guests(next.id));
       show(next);
-      setNote(next.status === "OPEN" ? "Seats are on sale." : "Saved.");
+      const more = await addDates(next.id);
+      setNote(`${next.status === "OPEN" ? "Seats are on sale." : "Saved."}${more ? ` ${more}` : ""}`);
     }, "The date wasn't saved. Try again.");
   };
   const move = () => {
     if (!saved || !date) return;
     if (toTime <= fromTime) return setError("The end time must be after the start time.");
+    if (reason.trim().length < 5) return setError("Tell your guests why, in a few words.");
     void run(async () => {
-      show(await bookingsService.moveDate(saved.id, { date, fromTime, toTime }));
+      show(await bookingsService.moveDate(saved.id, { date, fromTime, toTime, reason: reason.trim() }));
+      setReason("");
       setAsk(null);
       setNote("Moved. Every guest was told and can cancel for a full refund.");
     }, "The date wasn't moved. Try again.");
@@ -192,6 +225,16 @@ export default function KitchenEventDateScreen() {
             />
           ))}
           {saved?.date === today ? <Hint>Tap a name to check them in, or tap again to undo.</Hint> : null}
+          {!cancelled && ask !== "WRITE" ? <KitchenButton title="Message all guests" line onPress={() => setAsk("WRITE")} /> : null}
+          {ask === "WRITE" ? (
+            <Card>
+              <TextField label="Message to all guests" value={message} onChange={setMessage} multiline placeholder="Doors open at 18:45. Please ring the side bell." hint="About this date only. Everyone with a paid seat gets it by email and in the app." maxLength={1000} />
+              {error ? <Notice tone="bad" title={error} /> : null}
+              <KitchenButton title="Send to all guests" busy={busy} onPress={write} />
+              <KitchenButton title="Don't send" line onPress={() => setAsk(null)} />
+            </Card>
+          ) : null}
+          {list.listUrl ? <KitchenButton title="Download list" line onPress={() => void WebBrowser.openBrowserAsync(list.listUrl!).catch(() => setError("We couldn't open the list. Try again."))} /> : null}
         </>
       ) : null}
 
@@ -228,6 +271,23 @@ export default function KitchenEventDateScreen() {
             </>
           ) : <Row title="Per seat" right={money(saved!.priceInCents, saved!.currency)} lines={[`Buyers see: ${saved!.termsInWords}`]} />}
 
+          {ask === "MOVE" ? <TextField label="Why? Guests see this." value={reason} onChange={setReason} multiline placeholder="The room isn't free that night" maxLength={300} /> : null}
+
+          {ask !== "MOVE" ? (
+            <>
+              <FieldTitle>Repeat this date</FieldTitle>
+              <Chips label="Repeat this date" options={REPEAT} selected={[repeat]} onToggle={(value) => setRepeat(value as Repeat)} />
+              {repeat !== "NO" ? (
+                <>
+                  <Card><Stepper label="How many more dates" value={times} min={1} max={12} onChange={setTimes} /></Card>
+                  <Hint>{`Same place, seats and price, ${repeat === "WEEKLY" ? "every week" : "once a month on the same weekday"}. You can change or cancel each date on its own.`}</Hint>
+                  {saved ? <KitchenButton title={times === 1 ? "Add this date" : "Add these dates"} busy={busy} onPress={addOnly} /> : null}
+                </>
+              ) : null}
+              {addedNote ? <Notice tone="info" title={addedNote} /> : null}
+            </>
+          ) : null}
+
           {saved?.inviteLink ? <KitchenButton title="Share the invite link" line onPress={invite} /> : null}
           {saved && saved.status === "DRAFT" ? <KitchenButton title="Save without opening" line busy={busy} onPress={() => save(false)} /> : null}
           {saved && sold && ask !== "MOVE" ? <KitchenButton title="Move to another date" line onPress={() => setAsk("MOVE")} /> : null}
@@ -240,7 +300,7 @@ export default function KitchenEventDateScreen() {
               <AskFirst question="Cancel this date?" body={`Every guest gets everything back${saved && saved.seatsPaid > 0 ? ` (${saved.seatsPaid} ${saved.seatsPaid === 1 ? "seat" : "seats"})` : ""}. Cancelling often can pause your events.`} yes="Cancel date" no="Keep it" busy={busy} onYes={cancel} onNo={() => setAsk(null)} />
             </>
           ) : null}
-          {ask && error ? <Notice tone="bad" title={error} /> : null}
+          {ask && ask !== "WRITE" && error ? <Notice tone="bad" title={error} /> : null}
         </>
       ) : null}
     </SetupScreen>

@@ -238,6 +238,8 @@ export interface EventDateInput {
 export interface GuestList {
   session: EventDate;
   checkedIn: number;
+  /** Absent on older servers. */
+  listUrl?: string;
   guests: { id: string; name: string; dietary: string | null; orderNumber: string; checkedIn: boolean; code: string | null }[];
 }
 
@@ -275,7 +277,9 @@ export const bookingsService = {
   saveDate: (id: string | null, input: EventDateInput) =>
     id ? apiClient.put<EventDate>(`${BASE}/me/sessions/${at(id)}`, input) : apiClient.post<EventDate>(`${BASE}/me/sessions`, input),
   openDate: (id: string) => apiClient.post<EventDate>(`${BASE}/me/sessions/${at(id)}/open`, {}),
-  moveDate: (id: string, input: { date: string; fromTime: string; toTime: string }) => apiClient.post<EventDate>(`${BASE}/me/sessions/${at(id)}/move`, input),
+  moveDate: (id: string, input: { date: string; fromTime: string; toTime: string; reason: string }) => apiClient.post<EventDate>(`${BASE}/me/sessions/${at(id)}/move`, input),
+  repeatDate: (id: string, every: "WEEKLY" | "MONTHLY", times: number) => apiClient.post<{ added: string[]; skipped: { date: string; reason: string }[] }>(`${BASE}/me/sessions/${at(id)}/repeat`, { every, times }),
+  messageGuests: (id: string, message: string) => apiClient.post<{ sent: number }>(`${BASE}/me/sessions/${at(id)}/message`, { message }),
   cancelDate: (id: string, reason: string) => apiClient.post<unknown>(`${BASE}/me/sessions/${at(id)}/cancel`, { reason }),
   guests: (id: string) => apiClient.get<GuestList>(`${BASE}/me/sessions/${at(id)}/guests`),
   checkIn: (id: string, input: { code?: string; ticketId?: string; undo?: boolean }) => apiClient.post<GuestList>(`${BASE}/me/sessions/${at(id)}/check-in`, input),
