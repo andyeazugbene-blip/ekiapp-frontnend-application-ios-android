@@ -10,7 +10,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { walletService, type Wallet } from "../../services/walletService";
 import { campaignService, type Campaign } from "../../services/campaignService";
 import { promoService } from "../../services/promoService";
-import { loyaltyService, welcomeOff, type StoreDiscount } from "../../services/webOrderService";
+import { loyaltyService, storeDiscountOff, type StoreDiscount } from "../../services/webOrderService";
 import { ApiRequestError } from "../../services/api/client";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
 import { orderService } from "../../services/orderService";
@@ -88,6 +88,7 @@ export default function CheckoutScreen() {
   const [createdOrderIds, setCreatedOrderIds] = useState<string[]>([]);
   const [appliedCampaign, setAppliedCampaign] = useState<{ title: string; discount: number } | null>(null);
   const [welcomeOffers, setWelcomeOffers] = useState<StoreDiscount[]>([]);
+  const [offersCheck, setOffersCheck] = useState(0);
   const [eligibleDeal, setEligibleDeal] = useState<Campaign | null>(null);
   const [promoQuote, setPromoQuote] = useState<PromoQuote>({ status: "idle" });
   // Pre-filled from a shared store link's ?promo= param (see store/[slug].tsx)
@@ -134,16 +135,17 @@ export default function CheckoutScreen() {
     let cancelled = false;
     loyaltyService.discounts(storeIds.split(",")).then((answer) => { if (!cancelled) setWelcomeOffers(answer.items); }).catch(() => {});
     return () => { cancelled = true; };
-  }, [storeIds]);
-  // Handbook AD07 and M15: an app welcome offer or loyalty reward applies by itself, per store, and like
-  // a code it never stacks with a code or a Hot Deal. The server works it out again.
-  const welcomeDiscount = codeEntered ? 0 : welcomeOffers.reduce((sum, offer) => {
+  }, [storeIds, offersCheck]);
+  // Handbook AD07, M06 and M15: a welcome offer, loyalty reward or first-order offer applies by itself, per
+  // store, and like a code it never stacks with a code or a Hot Deal. The server works it out again.
+  const storeDiscounts = codeEntered ? [] : welcomeOffers.flatMap((offer) => {
     const storeItems = items.filter((item) => item.product.vendorId === offer.vendorId);
     const nativeCurrency = storeItems[0]?.product.currency;
-    if (!nativeCurrency || nativeCurrency.toUpperCase() !== offer.terms.currency.toUpperCase()) return sum;
-    const storeSubtotal = storeItems.reduce((total, item) => total + Math.round(item.product.price * 100) * item.quantity, 0);
-    return sum + convertMoney(welcomeOff(offer.terms, storeSubtotal) / 100, nativeCurrency, checkoutCurrency);
-  }, 0);
+    if (!nativeCurrency || nativeCurrency.toUpperCase() !== offer.terms.currency.toUpperCase()) return [];
+    const off = storeDiscountOff(offer, storeItems.map((item) => ({ productId: item.product.id, minor: Math.round(item.product.price * 100) * item.quantity })));
+    return off > 0 ? [{ vendorId: offer.vendorId, label: offer.label, amount: convertMoney(off / 100, nativeCurrency, checkoutCurrency) }] : [];
+  });
+  const welcomeDiscount = storeDiscounts.reduce((sum, entry) => sum + entry.amount, 0);
   const campaignDiscount = !codeEntered && welcomeDiscount === 0 && eligibleDeal && eligibleDeal.discountValue != null
     ? eligibleDeal.discountType === "PERCENTAGE"
       ? grandTotal * eligibleDeal.discountValue / 100
@@ -344,7 +346,7 @@ export default function CheckoutScreen() {
     try {
       const walletCents = paymentMethod === "wallet" ? Math.round(walletBalance * 100) : undefined;
       const trimmedPromo = promoCode.trim() || undefined;
-      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo);
+      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo, storeDiscounts.map((entry) => entry.vendorId));
       setCreatedOrderIds(intent.orderIds);
       setAppliedCampaign(
         intent.campaignTitle && intent.campaignDiscount
@@ -364,7 +366,11 @@ export default function CheckoutScreen() {
       if (result.status === "succeeded") { await clearCart(); setShowSuccess(true); return; }
       if (result.status === "cancelled") { setError("Cancelled."); return; }
       setError(result.message);
-    } catch (err) { setError(err instanceof Error ? err.message : "Failed."); }
+    } catch (err) {
+      // The total on screen had a discount that has since ended: show the new total before they pay.
+      if (err instanceof ApiRequestError && err.code === "SELLER_DISCOUNT_GONE") setOffersCheck((count) => count + 1);
+      setError(err instanceof Error ? err.message : "Failed.");
+    }
     finally { setSubmitting(false); }
   };
 
@@ -600,7 +606,7 @@ export default function CheckoutScreen() {
           {estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>
-                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(welcomeOffers.map((offer) => offer.label))].join(" and ") : eligibleDeal?.title}
+                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(storeDiscounts.map((entry) => entry.label))].join(" and ") : eligibleDeal?.title}
               </Text>
               <Text style={[styles.summaryValue, { color: "#D6552F" }]}>
                 −{formatDisplayMoney(estimatedDiscount, checkoutCurrency, checkoutCurrency)}

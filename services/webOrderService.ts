@@ -55,12 +55,21 @@ export const webOrderService = {
     apiClient.put<SellerWelcomeOffer>("/api/growth/app-welcome", input),
 };
 
-/** The one seller-paid discount the app checkout takes off for a store: welcome offer or loyalty reward. */
+/** The one seller-paid discount the app checkout takes off for a store: welcome offer, loyalty reward or first-order offer. */
 export interface StoreDiscount {
   vendorId: string;
   label: string;
   terms: WelcomeOffer["terms"];
   expiresAt: string;
+  /** When set, only these items count, and only once they reach the minimum. */
+  productIds?: string[];
+  minOrderMinor?: number | null;
+}
+
+/** What a store's discount takes off its items in the basket. The server works it out again. */
+export function storeDiscountOff(offer: StoreDiscount, lines: { productId: string; minor: number }[]): number {
+  const base = lines.filter((line) => !offer.productIds?.length || offer.productIds.includes(line.productId)).reduce((sum, line) => sum + line.minor, 0);
+  return offer.minOrderMinor && base < offer.minOrderMinor ? 0 : welcomeOff(offer.terms, base);
 }
 
 export interface LoyaltyCard {

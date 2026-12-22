@@ -5,19 +5,10 @@ import { ChoiceCard, Heading, Hint, Notice, SetupScreen, TextField } from "../..
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { webOrderService, type SellerWelcomeOffer } from "../../services/webOrderService";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { minorFrom, symbolOf, textFrom } from "../../utils/moneyInput";
 import { goBackOrReplace } from "../../utils/navigation";
 
 type Choice = "OFF" | "5" | "10" | "15" | "FIXED";
-
-const minorFrom = (text: string): number | null => {
-  const value = Number(text.replace(",", "."));
-  return text.trim() && Number.isFinite(value) && value > 0 ? Math.round(value * 100) : null;
-};
-const textFrom = (minor: number | null) => (minor ? (minor / 100).toFixed(minor % 100 === 0 ? 0 : 2) : "");
-const symbolOf = (currency: string) => {
-  try { return new Intl.NumberFormat("en-GB", { style: "currency", currency }).formatToParts(0).find((part) => part.type === "currency")?.value ?? currency; }
-  catch { return currency; }
-};
 
 /** Handbook AD08: Grow → App welcome offer. The seller pays for it; it comes off that order's payout. */
 export default function AppWelcomeOfferScreen() {

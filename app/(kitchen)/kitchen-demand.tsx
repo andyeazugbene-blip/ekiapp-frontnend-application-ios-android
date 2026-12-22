@@ -99,7 +99,7 @@ export default function KitchenDemandScreen() {
       <Row icon="people-outline" title="Your buyers" lines={[`${seen.buyers.total} ${seen.buyers.total === 1 ? "person has" : "people have"} ordered, ${seen.buyers.repeat} more than once.`, `${seen.followers.total} ${seen.followers.total === 1 ? "follower" : "followers"}, ${seen.followers.recent} new ${last}.`]} />
       {seen.leftBaskets > 0 ? <Row icon="cart-outline" title="Didn't finish paying" lines={[`${seen.leftBaskets} ${seen.leftBaskets === 1 ? "person" : "people"} started to pay ${last} and didn't order after.`]} /> : null}
       {seen.requests.open + seen.requests.unmet > 0 ? <Row icon="mail-outline" title="Booking requests" lines={[`${seen.requests.open} waiting on you or the buyer.`, `${seen.requests.unmet} ended without a booking ${last}.`]} onPress={() => router.push("/(kitchen)/kitchen-bookings" as never)} /> : null}
-      {seen.buyers.total + seen.followers.total > 0 ? <KitchenButton title="Message your buyers" line onPress={() => router.push("/(vendor)/campaign" as never)} /> : null}
+      {seen.buyers.total + seen.followers.total > 0 ? <KitchenButton title="Message your buyers" line onPress={() => router.push(`/(vendor)/campaign?fresh=${Date.now()}` as never)} /> : null}
 
       <Heading>Waiting for a meal</Heading>
       {data.demand.waitlist.length === 0

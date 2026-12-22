@@ -5,7 +5,7 @@ export type CampaignAudience =
   | "all_buyers" | "recent_buyers" | "repeat_buyers" | "first_time_buyers"
   | "lapsed_30" | "lapsed_60" | "lapsed_90" | "bought_item" | "followers" | "waiting" | "event_guests";
 export type CampaignChannel = "BEST" | "APP" | "EMAIL";
-export type CampaignLink = "STORE" | "ITEM" | "COOKING_DAY";
+export type CampaignLink = "STORE" | "ITEM" | "COOKING_DAY" | "SEASON";
 export type CampaignStatus = "DRAFT" | "SCHEDULED" | "SENDING" | "SENT" | "HELD" | "CANCELLED";
 
 export interface CampaignInput {
@@ -52,6 +52,7 @@ export interface CampaignOptions {
   items: { id: string; title: string; meal: boolean }[];
   cookingDays: { id: string; title: string }[];
   codes: { id: string; code: string }[];
+  seasons?: { id: string; title: string }[];
 }
 export interface CampaignPreview {
   matched: number;

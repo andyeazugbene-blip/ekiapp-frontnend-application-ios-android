@@ -146,6 +146,10 @@ export default function VendorLayout() {
       <Tabs.Screen name="app-welcome-offer" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="loyalty" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="early-access" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="first-order-offer" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="review-cards" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="seasons" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="season" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="campaigns" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="campaign" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="coupon-history" options={{ href: null, tabBarStyle: { display: "none" } }} />

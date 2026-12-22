@@ -229,6 +229,8 @@ export const cartService = {
     checkoutCurrency?: string;
     walletAmount?: number;
     promoCode?: string;
+    /** Stores whose seller-paid discount is in the total the buyer sees. */
+    sellerDiscountStores?: string[];
   }): Promise<CheckoutIntent> {
     return apiClient.post<CheckoutIntent>("/api/payments/create-intent", payload);
   },

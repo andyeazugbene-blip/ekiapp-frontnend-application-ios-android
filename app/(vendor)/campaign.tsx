@@ -18,6 +18,7 @@ const FIRST_AUDIENCES: CampaignAudience[] = ["all_buyers", "followers", "repeat_
 const LINKS: { value: CampaignLink; label: string }[] = [
   { value: "STORE", label: "My store" },
   { value: "COOKING_DAY", label: "A cooking day" },
+  { value: "SEASON", label: "A seasonal page" },
   { value: "ITEM", label: "One meal or product" },
 ];
 const CHANNELS: { value: CampaignChannel; label: string }[] = [
@@ -29,13 +30,20 @@ const EMPTY: CampaignInput = { audience: "all_buyers", productId: null, channel:
 const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
 const textOf = (problem: unknown) => (problem instanceof Error && problem.message ? problem.message : "Something went wrong. Please try again.");
 
-/** Write a message, see who it reaches and what they read, then send or plan it. */
+type Params = { id?: string; audience?: string; season?: string; fresh?: string };
+
+/** Tabs keep a screen alive, so each message gets a form of its own. */
 export default function CampaignScreen() {
+  const { id, audience, season, fresh } = useLocalSearchParams<Params>();
+  return <CampaignForm key={id ?? [fresh, audience, season].join("|")} params={{ id, audience, season }} />;
+}
+
+/** Write a message, see who it reaches and what they read, then send or plan it. */
+function CampaignForm({ params }: { params: Params }) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string; audience?: string }>();
   const [options, setOptions] = useState<CampaignOptions | null>(null);
   const [saved, setSaved] = useState<Campaign | null>(null);
-  const [draft, setDraft] = useState<CampaignInput>({ ...EMPTY, audience: AUDIENCES.includes(params.audience as CampaignAudience) ? (params.audience as CampaignAudience) : "all_buyers" });
+  const [draft, setDraft] = useState<CampaignInput>({ ...EMPTY, audience: AUDIENCES.includes(params.audience as CampaignAudience) ? (params.audience as CampaignAudience) : "all_buyers", ...(params.season ? { linkKind: "SEASON" as const, linkId: params.season } : {}) });
   const [preview, setPreview] = useState<CampaignPreview | null>(null);
   const [step, setStep] = useState<"write" | "check" | "done">("write");
   const [allAudiences, setAllAudiences] = useState(false);
@@ -72,7 +80,7 @@ export default function CampaignScreen() {
     if (draft.audience === "bought_item" && !draft.productId) return setError("Choose what they bought.");
     if (!draft.title.trim()) return setError("Add a title.");
     if (!draft.message.trim()) return setError("Write your message.");
-    if (draft.linkKind !== "STORE" && !draft.linkId) return setError(draft.linkKind === "ITEM" ? "Choose the meal or product." : "Choose the cooking day.");
+    if (draft.linkKind !== "STORE" && !draft.linkId) return setError(draft.linkKind === "ITEM" ? "Choose the meal or product." : draft.linkKind === "SEASON" ? "Choose the seasonal page." : "Choose the cooking day.");
     void run(async () => {
       const campaign = await campaignService.save(saved?.id ?? null, draft);
       setSaved(campaign);
@@ -180,6 +188,9 @@ export default function CampaignScreen() {
       {draft.linkKind === "COOKING_DAY" ? (options.cookingDays.length
         ? <Chips label="Cooking day" options={options.cookingDays.map((entry) => ({ value: entry.id, label: entry.title }))} selected={draft.linkId ? [draft.linkId] : []} onToggle={(linkId) => set({ linkId })} />
         : <Hint>No cooking day is taking orders from everyone right now.</Hint>) : null}
+      {draft.linkKind === "SEASON" ? (options.seasons?.length
+        ? <Chips label="Seasonal page" options={options.seasons.map((entry) => ({ value: entry.id, label: entry.title }))} selected={draft.linkId ? [draft.linkId] : []} onToggle={(linkId) => set({ linkId })} />
+        : <Hint>No seasonal page is taking orders right now.</Hint>) : null}
       {draft.linkKind === "ITEM" ? (options.items.length
         ? <Chips label="Meal or product" options={options.items.map((item) => ({ value: item.id, label: item.title }))} selected={draft.linkId ? [draft.linkId] : []} onToggle={(linkId) => set({ linkId })} />
         : <Hint>You have nothing on sale yet.</Hint>) : null}

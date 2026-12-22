@@ -89,6 +89,27 @@ const GRID_TOOLS = [
     route: "/(vendor)/early-access",
     tone: "info",
   },
+  {
+    icon: "gift-outline",
+    title: "First-order offer",
+    subtitle: "Win new buyers, within a budget",
+    route: "/(vendor)/first-order-offer",
+    tone: "success",
+  },
+  {
+    icon: "calendar-outline",
+    title: "Seasonal pages",
+    subtitle: "Christmas, Eid, Easter pre-orders",
+    route: "/(vendor)/seasons",
+    tone: "info",
+  },
+  {
+    icon: "chatbubble-ellipses-outline",
+    title: "Review cards",
+    subtitle: "Share what buyers said",
+    route: "/(vendor)/review-cards",
+    tone: "success",
+  },
 ] as const;
 
 const MANAGE_LINKS = [

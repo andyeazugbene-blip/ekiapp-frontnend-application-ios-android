@@ -20,6 +20,14 @@ export interface SubmitReviewInput {
   vendorId?: string;
   rating: number;
   comment: string;
+  shareOk?: boolean;
+}
+
+/** The buyer's own review of one order, and whether they can let the seller share it. */
+export interface OrderReview {
+  review: { id: string; rating: number; comment: string | null; status: "PENDING" | "APPROVED" | "HIDDEN" | "REJECTED"; shareOk: boolean } | null;
+  sharing: boolean;
+  wording: string;
 }
 
 interface ReviewListResponse {
@@ -93,6 +101,9 @@ export const reviewService = {
     const res = await apiClient.post<SingleReviewResponse>("/api/reviews", input);
     return normalizeReview(res.review);
   },
+
+  forOrder: (orderId: string) => apiClient.get<OrderReview>(`/api/reviews/order/${encodeURIComponent(orderId)}`),
+  setShare: (reviewId: string, shareOk: boolean) => apiClient.put<{ review: OrderReview["review"] }>(`/api/reviews/${encodeURIComponent(reviewId)}/share`, { shareOk }),
 
   async listForAdmin(status?: ReviewStatus): Promise<AdminReview[]> {
     const query = status ? `?status=${encodeURIComponent(status.toUpperCase())}` : "";

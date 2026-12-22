@@ -40,7 +40,7 @@ interface CartStore {
   calculateDelivery: (country: string) => Promise<void>;
   setDeliveryCountry: (country: string) => void;
   setPendingPromoCode: (code: string) => void;
-  createCheckout: (address: string, walletAmount?: number, deliveryCountryOverride?: string, promoCode?: string) => Promise<CheckoutIntent>;
+  createCheckout: (address: string, walletAmount?: number, deliveryCountryOverride?: string, promoCode?: string, sellerDiscountStores?: string[]) => Promise<CheckoutIntent>;
 
   subtotal: () => number;
   totalItems: () => number;
@@ -306,7 +306,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   // VENDOR) if any vendor can't actually deliver there — this never
   // pre-picks a zone client-side, so that check can never be stale or
   // bypassed by an out-of-date zones list.
-  createCheckout: async (address, walletAmount, deliveryCountryOverride, promoCode) => {
+  createCheckout: async (address, walletAmount, deliveryCountryOverride, promoCode, sellerDiscountStores) => {
     set({ isLoading: true, error: null });
     try {
       const cart = await cartService.getCart();
@@ -324,6 +324,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
         checkoutCurrency,
         walletAmount,
         promoCode,
+        ...(sellerDiscountStores?.length ? { sellerDiscountStores } : {}),
       });
       set({ checkoutIntent: intent, isLoading: false });
       return intent;
