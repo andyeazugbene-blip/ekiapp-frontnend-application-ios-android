@@ -42,6 +42,9 @@ export function resolveAutomationLink(
         return boxId ? `/(kitchen)/kitchen-box?id=${boxId}` : "/(kitchen)/kitchen-boxes";
       }
       case "home_cook": {
+        if (data?.screen === "checks") return "/(vendor-onboarding)/kitchen-checks";
+        const venueId = text("venueId");
+        if (venueId) return `/(kitchen)/kitchen-venue?id=${venueId}`;
         const togetherId = text("togetherId");
         return togetherId ? `/(kitchen)/kitchen-together-day?id=${togetherId}` : "/(kitchen)/kitchen-calendar";
       }

@@ -101,6 +101,7 @@ export interface FoodRules {
   training: { label: string | null; required: boolean };
   chefEvidence: string | null;
   hostEvidence: string | null;
+  serviceInsurance: boolean;
   buyerAddressRequired: boolean;
   allergenList: "UK_EU_14" | "US_9" | "CA_PRIORITY" | "FSANZ";
   units: { volume: "L" | "QT"; weight: "KG" | "LB"; distance: "KM" | "MI" };

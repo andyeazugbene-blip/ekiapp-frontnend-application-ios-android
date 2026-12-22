@@ -6,6 +6,8 @@ import type { AssetUploadState, PhotoSource } from "../../hooks/useAssetUpload";
 interface Props {
   state: AssetUploadState;
   onPick: (source: PhotoSource) => void;
+  /** Give this where a PDF is accepted too. */
+  onPickPdf?: () => void;
   onRetry: () => void;
   onRemove: () => void;
   maxLabel: string;
@@ -13,14 +15,20 @@ interface Props {
 }
 
 /** Camera / library picker with preview, upload progress, failure + retry and permission-denied guidance. */
-export function PhotoAttach({ state, onPick, onRetry, onRemove, maxLabel, disabled }: Props) {
+export function PhotoAttach({ state, onPick, onPickPdf, onRetry, onRemove, maxLabel, disabled }: Props) {
   const uploading = state.status === "uploading";
+  const thing = state.fileName ? "document" : "photo";
   return (
     <View style={styles.wrap}>
       {state.previewUri ? (
         <View style={styles.previewRow}>
-          <Image source={{ uri: state.previewUri }} style={styles.preview} accessibilityLabel="Selected photo preview" />
+          {state.fileName ? (
+            <View style={[styles.preview, styles.file]}><Ionicons name="document-text-outline" size={34} color="#076B51" /></View>
+          ) : (
+            <Image source={{ uri: state.previewUri }} style={styles.preview} accessibilityLabel="Selected photo preview" />
+          )}
           <View style={{ flex: 1, gap: 6 }}>
+            {state.fileName ? <Text style={styles.fileName} numberOfLines={1}>{state.fileName}</Text> : null}
             {uploading ? (
               <>
                 <Text style={styles.status}>Uploading {Math.round(state.progress * 100)}%</Text>
@@ -29,7 +37,7 @@ export function PhotoAttach({ state, onPick, onRetry, onRemove, maxLabel, disabl
                 </View>
               </>
             ) : state.status === "done" ? (
-              <Text style={[styles.status, { color: "#076B51" }]}>Photo ready to submit</Text>
+              <Text style={[styles.status, { color: "#076B51" }]}>{state.fileName ? "Document" : "Photo"} ready to submit</Text>
             ) : state.status === "failed" ? (
               <>
                 <Text style={[styles.status, { color: "#FB6363" }]}>{state.error ?? "Upload failed."}</Text>
@@ -40,8 +48,8 @@ export function PhotoAttach({ state, onPick, onRetry, onRemove, maxLabel, disabl
               </>
             ) : null}
             {!uploading ? (
-              <TouchableOpacity onPress={onRemove} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="Remove photo">
-                <Text style={styles.remove}>Remove photo</Text>
+              <TouchableOpacity onPress={onRemove} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={`Remove ${thing}`}>
+                <Text style={styles.remove}>Remove {thing}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -59,6 +67,14 @@ export function PhotoAttach({ state, onPick, onRetry, onRemove, maxLabel, disabl
         </View>
       )}
 
+      {onPickPdf && !state.previewUri ? (
+        <TouchableOpacity disabled={disabled} onPress={onPickPdf} activeOpacity={0.85} style={[styles.pdfBtn, disabled && styles.disabled]} accessibilityRole="button" accessibilityLabel="Choose a PDF">
+          <Ionicons name="document-text-outline" size={18} color="#076B51" />
+          <Text style={styles.pickText}>Choose a PDF</Text>
+        </TouchableOpacity>
+      ) : null}
+      {!state.previewUri && state.error ? <Text style={[styles.status, { color: "#C62828" }]}>{state.error}</Text> : null}
+
       {state.permissionDenied ? (
         <View style={styles.denied}>
           <Text style={styles.deniedText}>
@@ -72,7 +88,7 @@ export function PhotoAttach({ state, onPick, onRetry, onRemove, maxLabel, disabl
           ) : null}
         </View>
       ) : null}
-      <Text style={styles.hint}>JPEG, PNG or WebP. {maxLabel}</Text>
+      <Text style={styles.hint}>{onPickPdf ? "PDF, JPEG, PNG or WebP." : "JPEG, PNG or WebP."} {maxLabel}</Text>
     </View>
   );
 }
@@ -81,6 +97,9 @@ const styles = StyleSheet.create({
   wrap: { gap: 10 },
   buttons: { flexDirection: "row", gap: 10 },
   pickBtn: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  pdfBtn: { height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  file: { alignItems: "center", justifyContent: "center", backgroundColor: "#EAF6F2" },
+  fileName: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#282828" },
   pickText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   disabled: { opacity: 0.5 },
   previewRow: { flexDirection: "row", gap: 12, alignItems: "center" },

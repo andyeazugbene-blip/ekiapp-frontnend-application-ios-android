@@ -9,6 +9,7 @@ import { PhotoAttach } from "../../components/shared/PhotoAttach";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { useAssetUpload } from "../../hooks/useAssetUpload";
 import { homeCookService, type HomeCookState, type KitchenCheck } from "../../services/homeCookService";
+import { formatDayDate } from "../../utils/formatters";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const HUB = "/(vendor-onboarding)/kitchen-setup" as never;
@@ -21,6 +22,10 @@ const STATUS: Record<string, { text: string; color: string; bg: string }> = {
   CHANGES_NEEDED: { text: "Needs changes", color: "#9B2C2C", bg: "#FEE9E9" },
   DECLINED: { text: "Not accepted", color: "#9B2C2C", bg: "#FEE9E9" },
 };
+const EXPIRY = {
+  SOON: { text: "Expiring soon", color: "#6B5200", bg: "#FFF6D6" },
+  EXPIRED: { text: "Expired", color: "#9B2C2C", bg: "#FEE9E9" },
+};
 
 function CheckCard({ check, onSaved }: { check: KitchenCheck; onSaved: (state: HomeCookState) => void }) {
   const shown = check.renewal ?? check;
@@ -31,10 +36,15 @@ function CheckCard({ check, onSaved }: { check: KitchenCheck; onSaved: (state: H
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const upload = useAssetUpload("verification", MAX_BYTES);
-  const look = STATUS[check.status] ?? STATUS.NOT_STARTED;
+  // An old message must not stay once a file or date was added.
+  useEffect(() => setError(null), [upload.state.status, expiresOn, effectiveOn]);
+  const look = check.expiry ? EXPIRY[check.expiry] : STATUS[check.status] ?? STATUS.NOT_STARTED;
+  const sales = check.methods.length > 0 ? "bookings" : "orders and bookings";
 
   const send = async () => {
-    if (upload.state.status === "uploading") return setError("Wait for your photo to finish uploading.");
+    if (upload.state.status === "uploading") return setError("Wait for your document to finish uploading.");
+    if (check.needsDocument && !shown.hasDocument && !upload.state.assetId) return setError("Add a photo or PDF of the document.");
+    if (check.needsExpiry && !expiresOn) return setError("Add the date it ends.");
     setError(null);
     setBusy(true);
     try {
@@ -58,6 +68,8 @@ function CheckCard({ check, onSaved }: { check: KitchenCheck; onSaved: (state: H
         </View>
       </View>
       <Hint>{check.why}</Hint>
+      {check.expiry === "SOON" && check.expiresOn && !check.renewal ? <Notice tone="wait">{`Expires on ${formatDayDate(`${check.expiresOn}T12:00:00`)}. Update before then${check.required ? ` to keep taking ${sales}` : ""}.`}</Notice> : null}
+      {check.expiry === "EXPIRED" && !check.renewal ? <Notice tone="bad">{check.required ? `This document has expired. New ${sales} are paused until you update it. Existing ones aren't affected.` : "This document has expired. Send the new one."}</Notice> : null}
       {check.sellerNote ? <Notice tone="bad">{check.sellerNote}</Notice> : null}
       {check.renewal ? <Notice tone={check.renewal.sellerNote ? "bad" : "wait"}>{check.renewal.sellerNote ?? "Your new document is being checked. The approved one stays in use until then."}</Notice> : null}
       {open ? (
@@ -65,15 +77,15 @@ function CheckCard({ check, onSaved }: { check: KitchenCheck; onSaved: (state: H
           <Hint>{check.evidence}</Hint>
           {check.needsDate ? <DatePickerField label="Date you registered or got your permit" value={effectiveOn} onChange={setEffectiveOn} maximumDate={new Date()} /> : null}
           <TextField label={check.needsDocument ? "Reference number (optional)" : "Reference number"} value={reference} onChange={setReference} maxLength={120} autoCapitalize="characters" />
-          <DatePickerField label="Expiry date (if it has one)" value={expiresOn} onChange={setExpiresOn} minimumDate={new Date()} placeholder="No expiry date" />
-          {expiresOn ? <LinkButton title="It has no expiry date" onPress={() => setExpiresOn(null)} /> : null}
-          {shown.hasDocument && !upload.state.previewUri ? <Hint>Your document is saved. Add a photo only to replace it.</Hint> : null}
-          <PhotoAttach state={upload.state} onPick={(source) => void upload.pick(source)} onRetry={() => void upload.retry()} onRemove={upload.reset} maxLabel="Only Eki's review team can open it. Up to 10 MB." />
+          <DatePickerField label={check.needsExpiry ? "Expiry date" : "Expiry date (if it has one)"} value={expiresOn} onChange={setExpiresOn} minimumDate={new Date()} placeholder={check.needsExpiry ? "Choose the date it ends" : "No expiry date"} />
+          {expiresOn && !check.needsExpiry ? <LinkButton title="It has no expiry date" onPress={() => setExpiresOn(null)} /> : null}
+          {shown.hasDocument && !upload.state.previewUri ? <Hint>Your document is saved. Add another only to replace it.</Hint> : null}
+          <PhotoAttach state={upload.state} onPick={(source) => void upload.pick(source)} onPickPdf={() => void upload.pickPdf()} onRetry={() => void upload.retry()} onRemove={upload.reset} maxLabel="Only Eki's review team can open it. Up to 10 MB." />
           {error ? <ErrorText>{error}</ErrorText> : null}
           <OutlineButton title={busy ? "Sending..." : "Send this check"} onPress={() => void send()} disabled={busy} />
         </View>
       ) : (
-        <LinkButton title={check.status === "NOT_STARTED" ? "Add details" : check.status === "APPROVED" ? "Send a new document" : "Change details"} onPress={() => setOpen(true)} />
+        <LinkButton title={check.status === "NOT_STARTED" ? "Add details" : check.status === "APPROVED" ? (check.expiry ? "Update document" : "Send a new document") : "Change details"} onPress={() => setOpen(true)} />
       )}
     </View>
   );
@@ -117,6 +129,9 @@ export default function KitchenChecksScreen() {
   if (!state?.kitchen || !state.place || !state.checks) return <SetupScreen title="Your setup requirements" onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
   const { place } = state;
+  const general = state.checks.filter((check) => check.methods.length === 0);
+  const service = state.checks.filter((check) => check.methods.length > 0);
+  const card = (check: KitchenCheck) => <CheckCard key={`${check.key}:${check.status}:${check.renewal?.status ?? ""}`} check={check} onSaved={setState} />;
   const answer = state.kitchen.registrationAnswer;
   const save = async () => {
     if (place.buyerAddressRequired && !address.trim()) return setError("Add the business address buyers can write to.");
@@ -140,9 +155,14 @@ export default function KitchenChecksScreen() {
           {place.registrationHelp}
         </Notice>
       ) : null}
-      {state.checks.map((check) => (
-        <CheckCard key={`${check.key}:${check.status}:${check.renewal?.status ?? ""}`} check={check} onSaved={setState} />
-      ))}
+      {general.map(card)}
+      {service.length > 0 ? (
+        <>
+          <Heading>Your service checks</Heading>
+          <Hint>{`Because you cook for guests or host them, we need a few extra details for ${state.kitchen.regionName ?? state.kitchen.countryName}.${state.kitchen.methods.some((method) => method !== "PRIVATE_CHEF" && method !== "DINING_EXPERIENCE") ? " You can sell meals while we check these." : ""}`}</Hint>
+          {service.map(card)}
+        </>
+      ) : null}
       <Heading>Before you sell</Heading>
       <TextField
         label={place.buyerAddressRequired ? "Business address for buyers" : "Business address for buyers (optional)"}

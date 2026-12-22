@@ -62,7 +62,7 @@ export default function KitchenVenueScreen() {
 
   const locked = venue?.status === "SUBMITTED";
   const send = async () => {
-    if (upload.state.status === "uploading") return setError("Wait for your photo to finish uploading.");
+    if (upload.state.status === "uploading") return setError("Wait for your document to finish uploading.");
     if (!name.trim()) return setError("Give the place a name guests will recognise.");
     if (!area.trim()) return setError("Write the area, like a neighbourhood. Guests see it before they pay.");
     if (address.trim().length < 6) return setError("Write the full address. Guests only see it once they've paid.");
@@ -106,8 +106,8 @@ export default function KitchenVenueScreen() {
 
       <Heading>Proof you can host here</Heading>
       <Hint>{kind === "HOME" ? "A photo of a recent bill or your tenancy with your name and this address." : "A photo of your booking or hire agreement for this place."} Only Eki's review team can open it.</Hint>
-      {venue?.hasEvidence && !upload.state.previewUri ? <Hint>Your document is saved. Add a photo only to replace it.</Hint> : null}
-      <PhotoAttach state={upload.state} onPick={(source) => void upload.pick(source)} onRetry={() => void upload.retry()} onRemove={upload.reset} maxLabel="Up to 10 MB." disabled={locked} />
+      {venue?.hasEvidence && !upload.state.previewUri ? <Hint>Your document is saved. Add another only to replace it.</Hint> : null}
+      <PhotoAttach state={upload.state} onPick={(source) => void upload.pick(source)} onPickPdf={() => void upload.pickPdf()} onRetry={() => void upload.retry()} onRemove={upload.reset} maxLabel="Up to 10 MB." disabled={locked} />
     </SetupScreen>
   );
 }

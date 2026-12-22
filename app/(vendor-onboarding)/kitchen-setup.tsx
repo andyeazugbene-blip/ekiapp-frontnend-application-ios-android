@@ -88,6 +88,7 @@ export default function KitchenSetupScreen() {
   const sellsMeals = kitchen.methods.some((method) => method === "COOKING_DAY" || method === "MADE_TO_ORDER" || method === "READY_MADE");
   const bookingTools = BOOKING_TOOLS.filter((tool) => tool.methods.some((method) => (kitchen.methods as string[]).includes(method)));
   const tools = [...(status === "APPROVED" ? [TODAY_TOOL] : []), ...TOOLS, ...(state.categories?.foodstuffs && status === "APPROVED" ? [SIDES_TOOL] : [])];
+  const expiring = (state.checks ?? []).filter((check) => check.expiry && check.required && !check.renewal);
   const canSubmit = status === "SETTING_UP" || status === "CHANGES_NEEDED";
   const tasks = state.checklist.filter((task) => task.key !== "SUBMIT");
   const doneCount = tasks.filter((task) => task.done).length;
@@ -125,6 +126,11 @@ export default function KitchenSetupScreen() {
       {status === "CHANGES_NEEDED" ? <Notice tone="bad" title="We need a little more information">{note ?? "Open your setup requirements to see what's needed."}</Notice> : null}
       {status === "DECLINED" ? <Notice tone="bad" title="Your kitchen wasn't approved">{note ?? "Contact Eki support to talk about it."}</Notice> : null}
       {status === "PAUSED" ? <Notice tone="bad" title="New orders are paused">{note ?? "Contact Eki support to talk about it."}</Notice> : null}
+      {expiring.length > 0 ? (
+        <Notice tone={expiring.some((check) => check.expiry === "EXPIRED") ? "bad" : "wait"} title={expiring.some((check) => check.expiry === "EXPIRED") ? "A document has expired" : "A document expires soon"} action="Update documents" onAction={() => router.push(ROUTES.CHECKS as never)}>
+          {expiring.map((check) => check.title).join(", ")}
+        </Notice>
+      ) : null}
       {status === "APPROVED" && ready.length > 0 ? <Notice tone="good" title="You can take orders">{ready.map((entry) => METHOD_COPY[entry.method].title).join(", ")}</Notice> : null}
       {status === "APPROVED" && ready.length === 0 && place.ordersOpen && !availableFrom ? (
         <Notice tone="bad" title="You can't take orders yet">{state.methods?.[0]?.blockers[0]?.message ?? "Open your setup requirements to see what's needed."}</Notice>

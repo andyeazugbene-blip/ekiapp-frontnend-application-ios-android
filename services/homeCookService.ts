@@ -67,6 +67,11 @@ export interface KitchenCheck extends CheckState {
   required: boolean;
   needsDate: boolean;
   needsDocument: boolean;
+  needsExpiry: boolean;
+  /** Empty means it covers every way of selling. */
+  methods: string[];
+  /** Set once an approved document is within 30 days of its end date, or past it. */
+  expiry: "SOON" | "EXPIRED" | null;
   renewal: CheckState | null;
 }
 
