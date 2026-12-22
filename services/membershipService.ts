@@ -24,5 +24,7 @@ export const membershipService = {
   status: () => apiClient.get<MembershipStatus>(BASE),
   startTrial: () => apiClient.post<MembershipStatus>(`${BASE}/trial`, {}),
   keep: (ids: string[]) => apiClient.put<MembershipStatus>(`${BASE}/keep`, { ids }),
+  /** Takes one live listing off sale, to make room for another. */
+  swapOut: (id: string) => apiClient.post<MembershipStatus>(`${BASE}/swap`, { id }),
   restore: () => apiClient.post<{ restored: number; left: number; status: MembershipStatus }>(`${BASE}/restore`, {}),
 };

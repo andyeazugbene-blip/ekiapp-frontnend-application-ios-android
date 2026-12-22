@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
 import { Product } from "../../types/product";
@@ -34,6 +35,7 @@ export default function PublishCheckScreen() {
   const [hasDelivery, setHasDelivery] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const allowance = useAllowancePrompt();
   const [result, setResult] = useState<{ id: string; name: string; mode: "live" | "pending" } | null>(null);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function PublishCheckScreen() {
   ];
   const allDone = CHECKS.every((item) => item.done);
 
-  const handlePublish = async () => {
+  const handlePublish = async (asDraft = false) => {
     if (!allDone || !vendor) return;
     setSubmitting(true);
     setError("");
@@ -75,11 +77,15 @@ export default function PublishCheckScreen() {
         vendorName: vendor.storeName,
         vendorCity: vendor.city ?? "",
         stock,
-        status: "active",
+        status: asDraft ? "draft" : "active",
         weight: Number(params.weight) || 0,
         unit: params.unit || "kg",
       };
-      const product = await productService.createProduct(payload);
+      const product = await productService.createProduct({ ...payload, asDraft });
+      if (asDraft) {
+        router.replace("/(vendor)/foodstuff" as any);
+        return;
+      }
       // The frontend must use the actual persisted backend status, never
       // assume success from a 2xx response. "pending_activation" can still
       // exist on older rows and is shown as not yet visible. A "draft" here
@@ -90,6 +96,7 @@ export default function PublishCheckScreen() {
       }
       setResult({ id: product.id, name: product.name, mode: product.status === "pending_activation" ? "pending" : "live" });
     } catch (err) {
+      if (allowance.caught(err)) return;
       // Verification is required at withdrawal, not publishing, so a refusal
       // here (plan limit, suspension) must show the backend's real reason.
       setError(err instanceof Error ? err.message : "Could not publish foodstuff.");
@@ -97,6 +104,10 @@ export default function PublishCheckScreen() {
       setSubmitting(false);
     }
   };
+
+  // Nothing is saved yet when the plan limit refuses, so a draft is saved now.
+  allowance.again.current = () => void handlePublish();
+  allowance.keepDraft.current = () => void handlePublish(true);
 
   if (result) {
     const isPending = result.mode === "pending";
@@ -212,6 +223,7 @@ export default function PublishCheckScreen() {
             </View>
           ) : null}
 
+          {allowance.prompt}
           {error ? <Text style={styles.warningText}>{error}</Text> : null}
         </View>
       </ScrollView>
@@ -221,7 +233,7 @@ export default function PublishCheckScreen() {
           accessibilityRole="button"
           activeOpacity={allDone ? 0.86 : 1}
           disabled={!allDone || submitting}
-          onPress={handlePublish}
+          onPress={() => void handlePublish()}
           style={[styles.publishButton, (!allDone || submitting) && styles.publishDisabled]}
         >
           {submitting ? (

@@ -232,6 +232,8 @@ export default function KitchenMealScreen() {
     });
   };
 
+  allowance.again.current = () => finish(true);
+
   const setSize = (id: string, change: Partial<SizeDraft>) => setSizes((all) => all.map((size) => (size.id === id ? { ...size, ...change } : size)));
   const setGroup = (id: string, change: Partial<GroupDraft>) => setGroups((all) => all.map((group) => (group.id === id ? { ...group, ...change } : group)));
   /** Fills in a familiar dish. Tapping it again starts from scratch; sizes keep any price already typed. */

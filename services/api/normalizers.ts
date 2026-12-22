@@ -145,7 +145,7 @@ export function normalizeProducts(items: Record<string, any>[]): Product[] {
  * weight (kg) → weightGrams (integer grams)
  */
 export function toBackendProductInput(
-  data: Partial<Product> & { priceAmount?: number }
+  data: Partial<Product> & { priceAmount?: number; asDraft?: boolean }
 ): Record<string, any> {
   const out: Record<string, any> = {};
 
@@ -165,6 +165,7 @@ export function toBackendProductInput(
   if (data.weight !== undefined)
     out.weightGrams = displayWeightToGrams(data.weight as number, data.unit);
   if (data.unit !== undefined) out.weightUnit = data.unit;
+  if (data.asDraft) out.asDraft = true;
 
   return out;
 }

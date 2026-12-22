@@ -103,6 +103,7 @@ export default function KitchenExperienceScreen() {
       setBusy(false);
     }
   };
+  allowance.again.current = () => void save(true);
   const toggle = (list: string[], set: (next: string[]) => void) => (value: string) => set(list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]);
 
   return (

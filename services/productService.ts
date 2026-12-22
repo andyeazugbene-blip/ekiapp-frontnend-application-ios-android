@@ -71,12 +71,12 @@ export const productService = {
     return normalizeProducts(response?.items ?? response?.products ?? []);
   },
 
-  async createProduct(payload: Omit<Product, "id" | "createdAt" | "updatedAt">) {
+  async createProduct(payload: Omit<Product, "id" | "createdAt" | "updatedAt"> & { asDraft?: boolean }) {
     const response = await apiClient.post<ProductResponse>("/api/products", toBackendProductInput(payload as any));
     return normalizeProduct(response.product);
   },
 
-  async updateProduct(id: string, payload: Partial<Product>) {
+  async updateProduct(id: string, payload: Partial<Product> & { asDraft?: boolean }) {
     const response = await apiClient.patch<ProductResponse>(`/api/products/${id}`, toBackendProductInput(payload as any));
     return normalizeProduct(response.product);
   },

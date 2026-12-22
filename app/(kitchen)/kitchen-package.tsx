@@ -120,6 +120,7 @@ export default function KitchenPackageScreen() {
       setBusy(false);
     }
   };
+  allowance.again.current = () => void save(true);
   const pause = async () => {
     if (!saved) return;
     setBusy(true);
