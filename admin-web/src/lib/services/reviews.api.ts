@@ -12,6 +12,7 @@ export interface AdminReview {
   productTitle: string | null;
   rating: number;
   body: string | null;
+  photos: string[];
   status: ReviewStatus;
   moderatedBy: string | null;
   createdAt: string;
@@ -28,6 +29,7 @@ function normalizeReview(raw: any): AdminReview {
     productTitle: raw.productTitle ?? null,
     rating: raw.rating ?? 0,
     body: raw.comment ?? null,
+    photos: Array.isArray(raw.photos) ? raw.photos : [],
     status: raw.status ?? "PENDING",
     moderatedBy: raw.moderatedBy ?? null,
     createdAt: raw.createdAt ?? "",

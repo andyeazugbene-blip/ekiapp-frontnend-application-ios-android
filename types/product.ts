@@ -63,6 +63,7 @@ export interface Review {
   vendorId?: string;
   rating: number;
   comment: string;
+  photos?: string[];
   createdAt: string;
 }
 

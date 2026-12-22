@@ -383,6 +383,7 @@ const FOLDER_TO_CATEGORY: Record<string, string> = {
   verification: "verification",
   messages: "message",
   message: "message",
+  review: "review",
 };
 
 /**

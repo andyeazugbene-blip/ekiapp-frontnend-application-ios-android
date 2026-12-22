@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Tick } from "../../components/home-cook/KitchenInputs";
+import { ReviewPhotoPicker, ReviewPhotoRow, type ReviewPhoto } from "../../components/home-cook/ReviewPhotos";
 import { reviewService, type OrderReview } from "../../services/reviewService";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -32,6 +33,9 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
   const [known, setKnown] = useState<OrderReview | null>(null);
   const [shareOk, setShareOk] = useState(false);
   const [shareNote, setShareNote] = useState("");
+  const [photos, setPhotos] = useState<ReviewPhoto[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [dish, setDish] = useState(productId ?? "");
 
   // An older server doesn't know this address. The form then works as it always has.
   useFocusEffect(useCallback(() => {
@@ -78,12 +82,13 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
       await reviewService.submitReview({
         orderId,
         vendorId: vendorId || undefined,
-        productId: productId || undefined,
+        productId: dish || (known?.dishes?.length === 1 ? known.dishes[0].id : undefined),
         rating,
         comment: comment.trim(),
         ...(known?.sharing ? { shareOk } : {}),
+        ...(photos.length > 0 ? { photoIds: photos.map((photo) => photo.id) } : {}),
       });
-      Alert.alert("Review Submitted", "Thank you for your feedback!", [
+      Alert.alert("Review sent", "Thank you. We check every review before it shows.", [
         { text: "OK", onPress: () => goBackOrReplace(router, "/(buyer)/orders" as any) },
       ]);
     } catch (err) {
@@ -127,6 +132,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
               {[1, 2, 3, 4, 5].map((star) => <Ionicons key={star} name={star <= written.rating ? "star" : "star-outline"} size={28} color={star <= written.rating ? "#D97706" : "#E0E0E0"} />)}
             </View>
             {written.comment ? <Text style={styles.words}>{written.comment}</Text> : null}
+            <ReviewPhotoRow uris={written.photos} />
             <Text style={styles.ratingLabel}>{REVIEW_STATE[written.status]}</Text>
             {known.sharing && written.comment ? <Tick label={known.wording} on={shareOk} onChange={changeShare} /> : null}
             {shareNote ? <Text style={styles.note} accessibilityLiveRegion="polite">{shareNote}</Text> : null}
@@ -138,11 +144,11 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      {header("Leave a Review")}
+      {header("Share a review")}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>How was your experience?</Text>
+          <Text style={styles.sectionTitle}>How was your order?</Text>
 
           {/* Star rating */}
           <View style={styles.starsRow}>
@@ -161,7 +167,19 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
           </Text>
 
           {/* Comment */}
-          <Text style={styles.fieldLabel}>Your review</Text>
+          {(known?.dishes?.length ?? 0) > 1 ? (
+            <View style={styles.dishes}>
+              <Text style={styles.fieldLabel}>What is it about?</Text>
+              <View style={styles.chips}>
+                {[{ id: "", name: "The whole order" }, ...(known?.dishes ?? [])].map((entry) => (
+                  <TouchableOpacity key={entry.id} accessibilityRole="radio" aria-checked={dish === entry.id} activeOpacity={0.8} onPress={() => setDish(entry.id)} style={[styles.chip, dish === entry.id && styles.chipOn]}>
+                    <Text style={[styles.chipText, dish === entry.id && styles.chipTextOn]}>{entry.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          <Text style={styles.fieldLabel}>What did you love?</Text>
           <TextInput
             value={comment}
             onChangeText={setComment}
@@ -173,18 +191,20 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
             style={styles.textArea}
           />
 
+          {known?.dishes ? <ReviewPhotoPicker photos={photos} onChange={setPhotos} onBusy={setAdding} /> : null}
           {known?.sharing ? <View style={styles.share}><Tick label={known.wording} on={shareOk} onChange={setShareOk} /></View> : null}
 
+          <Text style={styles.onlyReal}>Reviews come from completed orders only.</Text>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
 
         <TouchableOpacity
           onPress={handleSubmit}
           activeOpacity={0.85}
-          style={[styles.submitBtn, (submitting || rating === 0) && { opacity: 0.6 }]}
-          disabled={submitting || rating === 0}
+          style={[styles.submitBtn, (submitting || adding || rating === 0) && { opacity: 0.6 }]}
+          disabled={submitting || adding || rating === 0}
         >
-          <Text style={styles.submitBtnText}>{submitting ? "Submitting..." : "Submit Review"}</Text>
+          <Text style={styles.submitBtnText}>{submitting ? "Sending..." : "Post review"}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -204,6 +224,13 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 8 },
   textArea: { backgroundColor: "#F4F4F4", borderRadius: 12, minHeight: 120, paddingHorizontal: 16, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
   share: { marginTop: 14 },
+  dishes: { marginBottom: 18 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: "#D5D9DC", backgroundColor: "#FFFFFF" },
+  chipOn: { borderColor: "#076B51", backgroundColor: "#EAF6F2" },
+  chipText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  chipTextOn: { fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  onlyReal: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4B5157", marginTop: 14 },
   words: { fontSize: 15, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#282828", textAlign: "center", marginBottom: 12 },
   note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#076B51", marginTop: 8 },
   errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginTop: 12 },

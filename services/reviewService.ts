@@ -21,11 +21,14 @@ export interface SubmitReviewInput {
   rating: number;
   comment: string;
   shareOk?: boolean;
+  photoIds?: string[];
 }
 
 /** The buyer's own review of one order, and whether they can let the seller share it. */
 export interface OrderReview {
-  review: { id: string; rating: number; comment: string | null; status: "PENDING" | "APPROVED" | "HIDDEN" | "REJECTED"; shareOk: boolean } | null;
+  review: { id: string; rating: number; comment: string | null; status: "PENDING" | "APPROVED" | "HIDDEN" | "REJECTED"; shareOk: boolean; photos?: string[] } | null;
+  /** What was in the order. Missing on an older server, which has no photos either. */
+  dishes?: { id: string; name: string }[];
   sharing: boolean;
   wording: string;
 }
@@ -51,12 +54,13 @@ function normalizeReview(raw: any): Review {
   return {
     id: raw.id,
     userId: raw.userId ?? raw.buyerId ?? "",
-    userName: raw.userName ?? raw.buyer?.name ?? "",
+    userName: raw.userName ?? raw.buyer?.name ?? raw.buyerDisplayName ?? raw.buyerName ?? "",
     userAvatar: raw.userAvatar ?? raw.buyer?.avatar,
     productId: raw.productId,
     vendorId: raw.vendorId,
     rating: raw.rating ?? 0,
     comment: raw.comment ?? "",
+    photos: Array.isArray(raw.photos) ? raw.photos : [],
     createdAt: raw.createdAt ?? "",
   };
 }
