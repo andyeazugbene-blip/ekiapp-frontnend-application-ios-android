@@ -154,6 +154,9 @@ export interface VendorPayoutAccountStatus {
 export interface StoreOptions {
   away: boolean;
   awayUntil: string | null;
+  /** The seller's message to buyers during the break. */
+  awayNote?: string | null;
+  hasMeals?: boolean;
   firstSection: "meals" | "foodstuffs" | null;
   hasBoth: boolean;
 }
@@ -229,7 +232,7 @@ export const vendorService = {
   },
 
   /** Only what is sent changes. */
-  setStoreOptions(change: { away?: boolean; awayUntil?: string | null; firstSection?: StoreOptions["firstSection"] }): Promise<StoreOptions> {
+  setStoreOptions(change: { away?: boolean; awayUntil?: string | null; awayNote?: string | null; firstSection?: StoreOptions["firstSection"] }): Promise<StoreOptions> {
     return apiClient.put<StoreOptions>("/api/vendors/me/store-options", change);
   },
 

@@ -4,7 +4,7 @@ import { useFocusEffect } from "expo-router";
 
 import { AskFirst, KitchenButton } from "../home-cook/KitchenRows";
 import { MonthGrid } from "../home-cook/KitchenInputs";
-import { ErrorText, LinkButton, Notice } from "../home-cook/SetupUI";
+import { ErrorText, LinkButton, Notice, TextField } from "../home-cook/SetupUI";
 import { shortDay } from "../../services/kitchenService";
 import { vendorService, type StoreOptions } from "../../services/vendorService";
 
@@ -55,13 +55,15 @@ export function StoreOptionsCards() {
   const today = localDay(new Date());
   const [choosing, setChoosing] = useState(false);
   const [day, setDay] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const [month, setMonth] = useState(today.slice(0, 7));
   if (!options) return null;
 
   const start = async () => {
-    if (await save({ away: true, awayUntil: day })) {
+    if (await save({ away: true, awayUntil: day, awayNote: note.trim() || null })) {
       setChoosing(false);
       setDay(null);
+      setNote("");
     }
   };
 
@@ -81,15 +83,17 @@ export function StoreOptionsCards() {
         {options.away ? (
           <>
             <Text style={styles.body}>{options.awayUntil ? `You're taking a break. Your store opens again on ${shortDay(options.awayUntil)}.` : "You're taking a break. Your store stays closed until you open it."}</Text>
+            {options.awayNote ? <Text style={styles.body}>Your message to buyers: "{options.awayNote}"</Text> : null}
             <KitchenButton title="Open again now" busy={busy} onPress={() => void save({ away: false })} />
           </>
         ) : choosing ? (
           <>
             <Text style={styles.body}>Which day do you open again? Leave it empty to open when you choose.</Text>
             <MonthGrid month={month} onMonth={setMonth} selected={day} onSelect={(next) => { if (next > today) setDay(next === day ? null : next); }} today={today} />
+            <TextField label="Message to buyers (optional)" value={note} onChange={setNote} placeholder="Back soon with fresh egusi!" maxLength={160} />
             <AskFirst
               question={day ? `Take a break until ${shortDay(day)}?` : "Take a break until you open again?"}
-              body="Buyers can see your store but can't order. You still need to complete orders you already have. Event tickets, market stalls and Foodstuff Subscriptions carry on."
+              body={`Your store stays visible${options.hasMeals ? ", and buyers can join the waitlist for your meals" : ""}. No new orders until you're back. You still need to complete orders you already have. Event tickets, market stalls and Foodstuff Subscriptions carry on.`}
               yes="Take a break"
               busy={busy}
               onYes={() => void start()}

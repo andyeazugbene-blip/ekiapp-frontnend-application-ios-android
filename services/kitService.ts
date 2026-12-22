@@ -31,6 +31,8 @@ export interface TodayItem {
 export interface UpcomingItem { key: string; open: TodayItem["open"]; title: string; date: string; from: string; line: string }
 export interface Today {
   date: string; toPack: number; toCook: number; items: TodayItem[];
+  /** Portions still to cook today. */
+  portions?: number;
   upcoming?: UpcomingItem[];
   needs?: { toAccept: number; toQuote: number; balances: number };
 }

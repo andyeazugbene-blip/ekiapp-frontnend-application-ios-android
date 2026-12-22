@@ -14,7 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { BreakNotice } from "../../components/vendor/StoreOptions";
-import { KitchenEntry, OtherSideCard, TodayCard, useKitchen } from "../../components/home-cook/KitchenEntry";
+import { BusinessTabs, KitchenEntry, OtherSideCard, sellsBoth, TellBuyersCard, TodayCard, TrialCard, useKitchen, type BusinessView } from "../../components/home-cook/KitchenEntry";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -115,6 +115,12 @@ export default function VendorDashboardScreen() {
   const user = useAuthStore((s) => s.user);
   const kitchen = useKitchen();
   const cookOnly = kitchen?.categories?.foodstuffs === false;
+  const [chosenView, setView] = useState<BusinessView>("ALL");
+  const view = sellsBoth(kitchen) ? chosenView : "ALL";
+  // G04: only the tools for what this seller sells, and for the part they picked.
+  // The kitchen's own yellow line already says which orders need accepting.
+  const kitchenOpen = kitchen?.categories?.homeCook?.status === "APPROVED";
+  const showFoodstuff = !cookOnly && view !== "HOME_COOK";
 
   const [agg, setAgg] = useState<AggregatedDashboard>({
     profile: null,
@@ -466,14 +472,17 @@ export default function VendorDashboardScreen() {
               </View>
             ) : null}
             <BreakNotice />
-            <TodayCard state={kitchen} />
-            <KitchenEntry state={kitchen} />
+            <BusinessTabs state={kitchen} view={view} onView={setView} />
+            <TodayCard state={kitchen} view={view} />
+            {view === "FOODSTUFFS" ? null : <TellBuyersCard state={kitchen} />}
+            {view === "FOODSTUFFS" ? null : <KitchenEntry state={kitchen} />}
+            <TrialCard state={kitchen} />
             <OtherSideCard state={kitchen} />
             {/* ── Alerts — hide any urgent action with zero activity ──── */}
-            {(alertOrderAction > 0 || alertLowStock > 0 || alertUnreadMessages > 0) && (
+            {((alertOrderAction > 0 && !kitchenOpen) || (alertLowStock > 0 && showFoodstuff) || alertUnreadMessages > 0) && (
               // Only the first thing under the green header reaches up into it.
               <View style={[styles.alertsList, (notificationsOff || kitchen) && { marginTop: 0 }]}>
-                {alertOrderAction > 0 && (
+                {alertOrderAction > 0 && !kitchenOpen && (
                   <AlertRow
                     icon="cart-outline"
                     label="Orders requiring action"
@@ -481,7 +490,7 @@ export default function VendorDashboardScreen() {
                     onPress={() => navigate("/(vendor)/orders")}
                   />
                 )}
-                {alertLowStock > 0 && (
+                {alertLowStock > 0 && showFoodstuff && (
                   <AlertRow
                     icon="cube-outline"
                     label="Low stock alerts"
@@ -555,7 +564,7 @@ export default function VendorDashboardScreen() {
             {/* ── Business Insights ───────────────────────────────────── */}
             <Text style={styles.section}>Business Insights</Text>
             <View style={styles.insightsCardContainer}>
-              {/* Row 1 */}
+              {showFoodstuff ? (
               <View style={styles.insightTimelineRow}>
                 <View style={styles.timelineLeftCol}>
                   <View style={styles.timelineCircle}>
@@ -568,6 +577,7 @@ export default function VendorDashboardScreen() {
                   <Text style={styles.insightTitle}>{bestSellingText}</Text>
                 </View>
               </View>
+              ) : null}
 
               {/* Row 2 */}
               <View style={styles.insightTimelineRow}>
@@ -640,6 +650,8 @@ export default function VendorDashboardScreen() {
 
             {data?.state === "NO_SALE" ? null : renderFirstOrder()}
             {/* ── Your Foodstuff ──────────────────────────────────────── */}
+            {showFoodstuff ? (
+            <>
             <Text style={styles.section}>Your Foodstuff</Text>
             <View style={styles.foodstuffList}>
               <FoodRow
@@ -663,6 +675,8 @@ export default function VendorDashboardScreen() {
                 onPress={() => navigate("/(vendor)/foodstuff")}
               />
             </View>
+            </>
+            ) : null}
 
             {/* ── Business Tools (Automation, Regular Deliveries, Community Buy) ── */}
             <Text style={styles.section}>Business Tools</Text>
