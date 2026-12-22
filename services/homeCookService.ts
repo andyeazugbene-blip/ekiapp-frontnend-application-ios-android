@@ -88,6 +88,8 @@ export interface Kitchen {
   cookingStyle: string | null;
   serviceArea: string | null;
   buyerFacingAddress: string | null;
+  /** Absent on older servers. */
+  hygieneRatingUrl?: string | null;
   registrationAnswer: RegistrationAnswer | null;
   methods: HomeCookMethod[];
   buyerChannels: string[];
@@ -142,7 +144,7 @@ export const homeCookService = {
     apiClient.put<HomeCookState>(`${BASE}/me/methods`, { methods, ...(buyerChannels?.length ? { buyerChannels } : {}) }),
   sendCheck: (key: string, input: { reference?: string; effectiveOn?: string | null; expiresOn?: string | null; documentId?: string | null }) =>
     apiClient.put<HomeCookState>(`${BASE}/me/checks/${encodeURIComponent(key)}`, input),
-  saveStatements: (input: { kitchen: boolean; allergens: boolean; buyerFacingAddress?: string }) =>
+  saveStatements: (input: { kitchen: boolean; allergens: boolean; buyerFacingAddress?: string; hygieneRatingUrl?: string | null }) =>
     apiClient.put<HomeCookState>(`${BASE}/me/declarations`, input),
   submit: () => apiClient.post<HomeCookState>(`${BASE}/me/submit`, {}),
   joinWaitlist: () => apiClient.post<{ waiting: boolean }>(`${BASE}/me/waitlist`, {}),

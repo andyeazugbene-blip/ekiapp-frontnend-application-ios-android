@@ -13,9 +13,10 @@ import { FailureState, LoadingState } from "../../components/shared/ScreenStates
 import { METHOD_COPY, homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { fromCents, kitchenService, moneySign, newId, toCents, toCount, type GroupKind, type Meal, type MealInput, type MealMethod, type Storage } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { DIETARY_OPTIONS } from "../../utils/dietary";
+import { DISHES, allergenPrompt, fillDish } from "../../utils/dishTemplates";
 import { flip, newOption, type GroupDraft, type OptionDraft, type SizeDraft } from "../../utils/mealDraft";
 
-const IDEAS = ["Egusi soup", "Jollof rice", "Ofada stew", "Waakye", "Ndolé", "Thieboudienne", "Small chops"];
 const GROUP_IDEAS: { kind: GroupKind; name: string; one: boolean }[] = [
   { kind: "PROTEIN", name: "Protein", one: true },
   { kind: "SWALLOW", name: "Swallow", one: true },
@@ -60,6 +61,10 @@ export default function KitchenMealScreen() {
   const [allergens, setAllergens] = useState<string[]>([]);
   const [mayContain, setMayContain] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
+  const [dietary, setDietary] = useState<string[]>([]);
+  const [careNote, setCareNote] = useState("");
+  /** The dish whose usual sizes and choices are filled in, until the cook changes them. */
+  const [dish, setDish] = useState<string | null>(null);
 
   const fill = useCallback((meal: Meal) => {
     setSaved(meal);
@@ -86,6 +91,8 @@ export default function KitchenMealScreen() {
     setAllergens(meal.allergens);
     setMayContain(meal.mayContain);
     setChecked(meal.allergensChecked);
+    setDietary(meal.dietary ?? []);
+    setCareNote(meal.careNote ?? "");
   }, []);
 
   const load = useCallback(async () => {
@@ -107,7 +114,7 @@ export default function KitchenMealScreen() {
   }, [load]);
 
   // An old message must not stay once the answer it was about has changed.
-  useEffect(() => setError(null), [step, photo, title, sizes, groups, soldBy, stock, storage, useBy, prepacked, ingredients, allergens, checked]);
+  useEffect(() => setError(null), [step, photo, title, sizes, groups, soldBy, stock, storage, useBy, prepacked, ingredients, allergens, checked, dietary, careNote]);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-menu" as never));
   if (failure) return <SetupScreen title="Add a meal" onBack={leave}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
@@ -150,7 +157,8 @@ export default function KitchenMealScreen() {
     title: title.trim(),
     description: description.trim() || null,
     images: photo ? [photo, ...(saved?.images.slice(1) ?? [])] : [],
-    sizes: sizes.map((size) => ({ id: size.id, label: size.label.trim() || "Regular", priceInCents: toCents(size.price) ?? 0, portions: toCount(size.portions) ?? 1, available: size.available })),
+    // After step 1 a new dish has one price. Its other usual sizes are saved once they have theirs.
+    sizes: sizes.filter((size) => step > 0 || toCents(size.price)).map((size) => ({ id: size.id, label: size.label.trim() || "Regular", priceInCents: toCents(size.price) ?? 0, portions: toCount(size.portions) ?? 1, available: size.available })),
     groups: groups.map((group) => ({
       ...group,
       name: group.name.trim(),
@@ -160,7 +168,7 @@ export default function KitchenMealScreen() {
         label: option.label.trim(),
         priceInCents: toCents(price) ?? 0,
         // Sizes and options that were removed since must not be sent back.
-        priceBySize: Object.fromEntries(sizes.flatMap(({ id }) => { const cents = toCents(priceBySize[id] ?? ""); return cents === null ? [] : [[id, cents]]; })),
+        priceBySize: Object.fromEntries(sizes.filter((size) => step > 0 || toCents(size.price)).flatMap(({ id }) => { const cents = toCents(priceBySize[id] ?? ""); return cents === null ? [] : [[id, cents]]; })),
         notWith: option.notWith.filter((id) => groups.some((entry) => entry.options.some((other) => other.id === id && !isBlank(other)))),
       })),
     })),
@@ -174,6 +182,8 @@ export default function KitchenMealScreen() {
     allergens,
     mayContain: mayContain.filter((entry) => !allergens.includes(entry)),
     allergensChecked: checked,
+    dietary,
+    careNote: careNote.trim() || null,
   });
 
   const run = async (work: () => Promise<void>) => {
@@ -224,6 +234,16 @@ export default function KitchenMealScreen() {
 
   const setSize = (id: string, change: Partial<SizeDraft>) => setSizes((all) => all.map((size) => (size.id === id ? { ...size, ...change } : size)));
   const setGroup = (id: string, change: Partial<GroupDraft>) => setGroups((all) => all.map((group) => (group.id === id ? { ...group, ...change } : group)));
+  /** Fills in a familiar dish. Tapping it again starts from scratch; sizes keep any price already typed. */
+  const chooseDish = (name: string) => {
+    const same = dish === name;
+    const filled = same ? { sizes: [{ id: newId(), label: "Regular", price: "", portions: "1", available: true }], groups: [] } : fillDish(name, kitchen.place?.units?.volume ?? "L");
+    if (!filled) return;
+    setTitle(same ? "" : name);
+    setSizes(filled.sizes.map((entry, index) => (index === 0 ? { ...entry, price: sizes[0].price } : entry)));
+    setGroups(filled.groups);
+    setDish(same ? null : name);
+  };
   const chooseMethod = (method: MealMethod) =>
     setSoldBy((all) => (method === "READY_MADE" ? (all.includes(method) ? [] : [method]) : flip(all.filter((entry) => entry !== "READY_MADE"), method)));
 
@@ -245,7 +265,8 @@ export default function KitchenMealScreen() {
           {!params.id ? (
             <>
               <Hint>Start with one dish you're known for. Tap an idea or type your own.</Hint>
-              <Chips label="Meal ideas" options={IDEAS.map((idea) => ({ value: idea, label: idea }))} selected={[title]} onToggle={(idea) => setTitle(idea === title ? "" : idea)} />
+              <Chips label="Meal ideas" options={DISHES.map(({ name }) => ({ value: name, label: name }))} selected={dish ? [dish] : []} onToggle={chooseDish} />
+              {dish ? <Hint>{`We filled in the usual sizes and choices for ${dish}. Change anything in the next step, and set your own prices.`}</Hint> : null}
             </>
           ) : null}
           <PhotoField uri={photo} onChange={setPhoto} onBusy={setUploading} />
@@ -325,7 +346,13 @@ export default function KitchenMealScreen() {
           <Chips label="Contains" options={allergenItems} selected={allergens} onToggle={(value) => setAllergens((all) => flip(all, value))} />
           <FieldTitle>It may contain traces of</FieldTitle>
           <Chips label="May contain" options={allergenItems.filter((item) => !allergens.includes(item.value))} selected={mayContain} onToggle={(value) => setMayContain((all) => flip(all, value))} />
+          {allergenPrompt(title) ? <Notice tone="wait" title="Check these first">{`${allergenPrompt(title)} Recipes differ, so check every ingredient you use.`}</Notice> : null}
           <Tick label="I checked every ingredient, and this list is right" on={checked} onChange={setChecked} />
+
+          <FieldTitle>Suitable for (optional)</FieldTitle>
+          <Chips label="Suitable for" options={DIETARY_OPTIONS} selected={dietary} onToggle={(value) => setDietary((all) => flip(all, value))} />
+          <Hint>Choose only what is true for every size and choice of this meal. Buyers can filter your menu by it.</Hint>
+          <TextField label="Storage and reheating (optional)" value={careNote} onChange={setCareNote} multiline maxLength={300} placeholder="Keep in the fridge and eat within 2 days. Reheat until steaming hot." />
 
           {readyMade ? null : <Tick label="I pack this food before it is ordered" on={prepacked} onChange={setPrepacked} />}
           {prepacked || readyMade ? <TextField label="Ingredients" value={ingredients} onChange={setIngredients} multiline maxLength={3000} placeholder="Rice, tomato, onion, celery..." hint="Prepacked food needs its full ingredients, with the allergens standing out." /> : null}

@@ -37,6 +37,9 @@ export interface Meal {
   mayContain: string[];
   allergensChecked: boolean;
   ingredients: string | null;
+  /** What every version of the meal suits. Absent on older servers. */
+  dietary?: string[];
+  careNote?: string | null;
   prepacked: boolean;
   storage: Storage | null;
   useBy: string | null;
@@ -130,6 +133,8 @@ export interface StoreMenuData {
   earlyAccess?: { opensAt: string; opensAtText: string } | null;
   paused: boolean;
   currency: string;
+  /** Absent on older servers. */
+  kitchen?: { registered?: boolean; ratingUrl?: string | null };
   meals: { id: string; title: string; images: string[]; fromPriceInCents: number; sizes: MealSize[]; soldOut: boolean }[];
   /** Regular meal boxes. Absent on older servers. */
   boxes?: { id: string; title: string; portions: number; priceInCents: number; currency: string; every: string }[];

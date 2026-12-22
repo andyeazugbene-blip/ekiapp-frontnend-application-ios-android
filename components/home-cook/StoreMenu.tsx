@@ -70,6 +70,8 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
       {menu ? (
         <>
           <Text style={styles.title}>Meals</Text>
+          {menu.kitchen?.registered ? <Text style={styles.trust}>Registered food business</Text> : null}
+          {menu.kitchen?.ratingUrl ? <Text accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(menu.kitchen!.ratingUrl!).catch(() => undefined)} style={[styles.trust, styles.link]}>See our food hygiene rating</Text> : null}
           {menu.paused ? <Text style={styles.note}>This kitchen isn't taking new orders right now.</Text> : null}
           {!menu.paused && menu.earlyAccess ? <Text style={styles.note}>{`A new cooking day opens to everyone ${menu.earlyAccess.opensAtText}. Follow this kitchen to order now.`}</Text> : null}
           {menu.meals.slice(0, SHOWN).map((meal) => (
@@ -138,6 +140,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "700", color: "#111827" },
   next: { marginTop: 18 },
   note: { marginTop: 6, fontSize: 14, color: "#6B5200" },
+  trust: { marginTop: 6, fontSize: 14, fontWeight: "600", color: "#076B51" },
+  link: { textDecorationLine: "underline", paddingVertical: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEF2EF" },
   photo: { width: 56, height: 56, borderRadius: 10, backgroundColor: "#EEF8EE" },
   about: { flex: 1, minWidth: 0 },

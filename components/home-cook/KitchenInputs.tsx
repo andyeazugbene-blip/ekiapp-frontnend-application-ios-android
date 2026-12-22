@@ -94,6 +94,7 @@ export function PhotoField({ uri, onChange, onBusy }: { uri: string | null; onCh
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [4, 3], quality: 0.8 });
       const asset = result.canceled ? null : result.assets[0];
       if (!asset) return;
+      if (asset.width > 0 && asset.width < 600) return setError("This photo is too small to look good on your store. Try another.");
       setPreview(asset.uri);
       onBusy(true);
       const type = asset.mimeType ?? "image/jpeg";

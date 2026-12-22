@@ -12,7 +12,7 @@ import { money, shortDay } from "../../services/kitchenService";
 import { reasonOf } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { DATE_LOOK } from "./kitchen-events";
-import { DIETARY_OPTIONS } from "./kitchen-package";
+import { DIETARY_OPTIONS } from "../../utils/dietary";
 
 const LENGTHS = [90, 120, 150, 180, 240].map((value) => ({ value: String(value), label: value % 60 ? `${Math.floor(value / 60)}½ hours` : `${value / 60} hours` }));
 

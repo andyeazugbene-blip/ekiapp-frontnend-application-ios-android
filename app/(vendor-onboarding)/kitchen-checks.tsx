@@ -98,6 +98,7 @@ export default function KitchenChecksScreen() {
   const [kitchen, setKitchen] = useState(false);
   const [allergens, setAllergens] = useState(false);
   const [address, setAddress] = useState("");
+  const [rating, setRating] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -112,6 +113,7 @@ export default function KitchenChecksScreen() {
       setKitchen(Boolean(next.kitchen.kitchenDeclaredAt));
       setAllergens(Boolean(next.kitchen.allergenDeclaredAt));
       setAddress(next.kitchen.buyerFacingAddress ?? "");
+      setRating(next.kitchen.hygieneRatingUrl ?? "");
       setState(next);
     } catch (err) {
       setFailure(err);
@@ -122,7 +124,7 @@ export default function KitchenChecksScreen() {
   }, [load]);
 
   // An old message must not stay once the answer it was about has changed.
-  useEffect(() => setError(null), [kitchen, allergens, address]);
+  useEffect(() => setError(null), [kitchen, allergens, address, rating]);
 
   const back = () => router.dismissTo(HUB);
   if (failure) return <SetupScreen title="Your setup requirements" onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
@@ -133,13 +135,15 @@ export default function KitchenChecksScreen() {
   const service = state.checks.filter((check) => check.methods.length > 0);
   const card = (check: KitchenCheck) => <CheckCard key={`${check.key}:${check.status}:${check.renewal?.status ?? ""}`} check={check} onSaved={setState} />;
   const answer = state.kitchen.registrationAnswer;
+  // The UK publishes hygiene ratings. Buyers get the seller's own page there, never a number typed by hand.
+  const hasRatings = state.kitchen.countryCode === "GB" && state.kitchen.hygieneRatingUrl !== undefined;
   const save = async () => {
     if (place.buyerAddressRequired && !address.trim()) return setError("Add the business address buyers can write to.");
     if (!kitchen || !allergens) return setError("Tick both statements to save.");
     setError(null);
     setBusy(true);
     try {
-      await homeCookService.saveStatements({ kitchen, allergens, buyerFacingAddress: address.trim() || undefined });
+      await homeCookService.saveStatements({ kitchen, allergens, buyerFacingAddress: address.trim() || undefined, ...(hasRatings ? { hygieneRatingUrl: rating.trim() || null } : {}) });
       back();
     } catch (err) {
       setError(err instanceof Error ? err.message : "We couldn't save this. Try again.");
@@ -172,6 +176,7 @@ export default function KitchenChecksScreen() {
         multiline
         hint="Buyers can see this address. It can be somewhere other than your home."
       />
+      {hasRatings ? <TextField label="Your food hygiene rating page (optional)" value={rating} onChange={setRating} maxLength={500} placeholder="https://ratings.food.gov.uk/business/..." hint="Find your kitchen on ratings.food.gov.uk and paste the link. Buyers see your official rating there." /> : null}
       <ChoiceCard multiple title="I confirm my kitchen is registered or permitted for the food I sell where I live." selected={kitchen} onPress={() => setKitchen((value) => !value)} />
       <ChoiceCard multiple title="I will keep my allergen information accurate." body={`${place.allergens.label} apply where you sell.`} selected={allergens} onPress={() => setAllergens((value) => !value)} />
       <Hint>Eki's checks don't replace local food rules. You stay responsible for following them.</Hint>

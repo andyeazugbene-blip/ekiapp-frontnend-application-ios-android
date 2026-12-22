@@ -22,7 +22,7 @@ const TOOLS = [
   { title: "My suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
-  { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
+  { title: "Your calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
   { title: "What buyers want", body: "Who's waiting, and polls on what to cook next", icon: "people-outline", route: "/(kitchen)/kitchen-demand" },
   { title: "Your month in the kitchen", body: "Share what you cooked, with the numbers you choose", icon: "sparkles-outline", route: "/(kitchen)/kitchen-wrapped" },
   { title: "Membership", body: "Free trial, your allowance and paused listings", icon: "ribbon-outline", route: "/(vendor)/membership" },
