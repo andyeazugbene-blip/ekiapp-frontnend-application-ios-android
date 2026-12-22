@@ -10,6 +10,8 @@ import { classifyFailure } from "../../utils/disputeHelpers";
 import { savePendingSupplier } from "../../utils/pendingSupplier";
 
 /** Everyday tools, shown once the kitchen sells meals. */
+const TODAY_TOOL = { title: "Today", body: "Everything to pack and cook, in time order", icon: "today-outline", route: "/(kitchen)/kitchen-today" } as const;
+const SIDES_TOOL = { title: "How each side is doing", body: "Foodstuffs, Home Cook and both together", icon: "stats-chart-outline", route: "/(kitchen)/kitchen-sides" } as const;
 const TOOLS = [
   { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
   { title: "Shopping list", body: "What to buy, your recipes and what a day cost", icon: "cart-outline", route: "/(kitchen)/kitchen-shopping" },
@@ -81,6 +83,7 @@ export default function KitchenSetupScreen() {
   const missing = state.missingForReview ?? [];
   const sellsMeals = kitchen.methods.some((method) => method === "COOKING_DAY" || method === "MADE_TO_ORDER" || method === "READY_MADE");
   const bookingTools = BOOKING_TOOLS.filter((tool) => tool.methods.some((method) => (kitchen.methods as string[]).includes(method)));
+  const tools = [...(status === "APPROVED" ? [TODAY_TOOL] : []), ...TOOLS, ...(state.categories?.foodstuffs && status === "APPROVED" ? [SIDES_TOOL] : [])];
   const canSubmit = status === "SETTING_UP" || status === "CHANGES_NEEDED";
   const tasks = state.checklist.filter((task) => task.key !== "SUBMIT");
   const doneCount = tasks.filter((task) => task.done).length;
@@ -133,7 +136,7 @@ export default function KitchenSetupScreen() {
         <>
           <Heading>Your food</Heading>
           <View style={styles.card}>
-            {TOOLS.map((tool, index) => (
+            {tools.map((tool, index) => (
               <TouchableOpacity key={tool.route} accessibilityRole="button" accessibilityLabel={`${tool.title}. ${tool.body}`} activeOpacity={0.8} onPress={() => router.push(tool.route as never)} style={[styles.row, index > 0 && styles.rowLine]}>
                 <Ionicons name={tool.icon} size={24} color="#076B51" />
                 <View style={styles.flex}>

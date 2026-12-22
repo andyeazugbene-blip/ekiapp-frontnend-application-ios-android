@@ -250,7 +250,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
           </Animated.View>
           <Animated.View style={{ transform: [{ translateY: editTranslateY }], opacity: headerMetaOpacity }}>
             <TouchableOpacity
-              onPress={() => router.push({ pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } } as any)}
+              onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)}
               style={styles.editButton}
             >
               <Text style={styles.editButtonText}>Edit</Text>

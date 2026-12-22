@@ -128,6 +128,7 @@ export function normalizeProduct(raw: Record<string, any>): Product {
         ? gramsToDisplayWeight(raw.weightGrams, raw.weightUnit)
         : raw.weight,
     unit: raw.weightUnit ?? raw.unit ?? "kg",
+    isKit: raw.isKit === true,
     createdAt: isoString(raw.createdAt),
     updatedAt: isoString(raw.updatedAt),
   };
@@ -236,7 +237,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
         };
     const quantity = item.quantity ?? 1;
     const snapshot = item.mealSnapshot;
-    if (!snapshot) return { product, quantity };
+    if (!snapshot) return Array.isArray(item.kitParts) && item.kitParts.length > 0 ? { product, quantity, kit: item.kitParts } : { product, quantity };
     // A meal is shown as it was ordered: its choices, its price and its allergens on that day.
     return {
       product: { ...product, name: item.productTitle ?? product.name, price: centsToUnit(item.unitAmount) },

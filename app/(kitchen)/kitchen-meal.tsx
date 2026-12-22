@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { AddButton, Card, PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
+import { Row } from "../../components/home-cook/KitchenRows";
 import { ChoiceGroupCard } from "../../components/home-cook/ChoiceGroupCard";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { DatePickerField } from "../../components/shared/DatePickerField";
@@ -251,6 +252,13 @@ export default function KitchenMealScreen() {
           <TextField label="Meal name" value={title} onChange={setTitle} placeholder="Egusi soup" maxLength={80} autoCapitalize="sentences" />
           <TextField label="Short description (optional)" value={description} onChange={setDescription} placeholder="What makes it special?" multiline maxLength={1000} />
           <TextField label={`Price (${symbol})`} value={sizes[0].price} onChange={(price) => setSize(sizes[0].id, { price })} placeholder="12.50" keyboardType="decimal-pad" hint={sizes.length > 1 ? `This is the price for ${sizes[0].label}.` : "You can add more sizes next."} />
+          {params.id && saved ? (
+            <>
+              <Heading>More for this dish</Heading>
+              <Row icon="document-text-outline" title="Your private recipe" lines={["Your shopping list and what a portion costs"]} onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} />
+              <Row icon="basket-outline" title="Sell the ingredients for this dish" lines={["A kit for buyers who prefer to cook it"]} onPress={() => router.push(`/(kitchen)/kitchen-kit?mealId=${encodeURIComponent(saved.id)}` as never)} />
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -322,7 +330,8 @@ export default function KitchenMealScreen() {
           {readyMade ? null : <Tick label="I pack this food before it is ordered" on={prepacked} onChange={setPrepacked} />}
           {prepacked || readyMade ? <TextField label="Ingredients" value={ingredients} onChange={setIngredients} multiline maxLength={3000} placeholder="Rice, tomato, onion, celery..." hint="Prepacked food needs its full ingredients, with the allergens standing out." /> : null}
 
-          {saved ? <LinkButton title="Your private recipe and what a portion costs" onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} /> : null}
+          {saved && !params.id ? <LinkButton title="Your private recipe and what a portion costs" onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} /> : null}
+          {saved && !params.id ? <LinkButton title="Sell the ingredients for this dish" onPress={() => router.push(`/(kitchen)/kitchen-kit?mealId=${encodeURIComponent(saved.id)}` as never)} /> : null}
           {live ? null : <LinkButton title="Save draft" onPress={() => finish(false)} />}
         </>
       ) : null}

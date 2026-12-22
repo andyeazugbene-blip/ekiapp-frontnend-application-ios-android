@@ -80,6 +80,8 @@ export interface MealLineDetail {
 
 export interface OrderLine extends CartItem {
   meal?: MealLineDetail;
+  /** What was in an ingredient kit when it was ordered, for one kit. */
+  kit?: { title: string; quantity: number; size: string | null }[];
 }
 
 export interface Order {

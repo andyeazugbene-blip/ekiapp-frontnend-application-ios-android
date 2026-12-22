@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import type { MealLineDetail, OrderHandover } from "../../types/order";
+import type { MealLineDetail, OrderHandover, OrderLine } from "../../types/order";
 
 /** When and where a meal order is handed over. The same words for the cook and the buyer. */
 export function HandoverCard({ handover }: { handover: OrderHandover }) {
@@ -27,6 +27,15 @@ export function MealLineNotes({ meal }: { meal: MealLineDetail }) {
       {meal.note ? <Text style={styles.note}>{`Note for the cook: ${meal.note}`}</Text> : null}
       <Text style={styles.text}>{meal.allergens.length > 0 ? `Contains ${meal.allergens.join(", ")}` : "No listed allergens"}</Text>
       {meal.mayContain.length > 0 ? <Text style={styles.text}>{`May contain ${meal.mayContain.join(", ")}`}</Text> : null}
+    </View>
+  );
+}
+
+/** What to pack for a kit, for the whole line. */
+export function KitLineNotes({ kit, quantity }: { kit: NonNullable<OrderLine["kit"]>; quantity: number }) {
+  return (
+    <View style={styles.notes}>
+      {kit.map((part, index) => <Text key={index} style={styles.text}>{`${part.quantity * quantity} × ${part.title}${part.size ? `, ${part.size}` : ""}`}</Text>)}
     </View>
   );
 }

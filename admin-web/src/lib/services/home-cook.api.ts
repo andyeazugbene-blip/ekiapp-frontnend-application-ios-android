@@ -217,6 +217,9 @@ export interface AdminEventDate {
 
 const BASE = "/admin/home-cook";
 
+/** Sellers and buyers who use foodstuffs and cooked food together. */
+export interface BothSidesTotals { days: number; approvedCooks: number; sellersOfBoth: number; ordersWithBoth: number; kitsOnSale: number; kitOrders: number; dishOrders: number }
+
 export const homeCookAPI = {
   kitchens(params: { status: KitchenStatus; q?: string; cursor?: string }) {
     const query = new URLSearchParams({ status: params.status });
@@ -251,6 +254,7 @@ export const homeCookAPI = {
     if (q.trim()) query.set("q", q.trim());
     return apiClient.get<{ items: AdminBookingRow[]; refundsToFinish: { id: string; reference: string }[] }>(`${BASE}/bookings?${query}`);
   },
+  bothSides: (days: number) => apiClient.get<BothSidesTotals>(`${BASE}/both-sides?days=${days}`),
   booking: (id: string) => apiClient.get<AdminBooking>(`${BASE}/bookings/${encodeURIComponent(id)}`),
   actOnBooking: (id: string, action: "CANCEL" | "RETRY_REFUNDS" | "MESSAGE", reason: string) =>
     apiClient.post<AdminBooking>(`${BASE}/bookings/${encodeURIComponent(id)}/actions`, { action, reason, percent: 100 }),

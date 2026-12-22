@@ -32,6 +32,8 @@ export interface Product {
   status: ProductStatus;
   weight?: number;
   unit?: string;
+  /** An ingredient kit. Its stock comes from the foodstuffs in it. */
+  isKit?: boolean;
   createdAt: string;
   updatedAt: string;
 }

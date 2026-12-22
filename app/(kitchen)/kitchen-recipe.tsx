@@ -206,6 +206,7 @@ export default function KitchenRecipeScreen() {
       {editor(true) ?? <AddButton title="Add packaging" onPress={() => open(newLine(true))} />}
 
       <TextField label="Notes for your kitchen (optional)" value={note} onChange={setNote} multiline maxLength={1000} placeholder="Soak the beans the night before" />
+      {data.recipe ? <LinkButton title="Sell these ingredients as a kit" onPress={() => router.push(`/(kitchen)/kitchen-kit?mealId=${encodeURIComponent(id)}` as never)} /> : null}
       {data.recipe ? (asking ? <AskFirst question="Delete this recipe?" body="Shopping lists you already made keep their amounts." yes="Delete recipe" busy={busy} onYes={remove} onNo={() => setAsking(false)} /> : <LinkButton title="Delete this recipe" onPress={() => setAsking(true)} />) : null}
     </SetupScreen>
   );

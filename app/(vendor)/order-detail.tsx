@@ -20,7 +20,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { CookHandover } from "../../components/home-cook/CookHandover";
-import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
+import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
@@ -262,6 +262,7 @@ export default function OrderDetailScreen() {
                 <Text style={styles.lineItemName}>{item.product.name}</Text>
                 <Text style={styles.lineItemMeta}>{item.quantity} x {formatMoney(order, item.product.price)}</Text>
                 {item.meal ? <MealLineNotes meal={item.meal} /> : null}
+                {item.kit ? <KitLineNotes kit={item.kit} quantity={item.quantity} /> : null}
               </View>
               <Text style={styles.lineItemTotal}>{formatMoney(order, item.product.price * item.quantity)}</Text>
             </View>
