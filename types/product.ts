@@ -43,9 +43,13 @@ export interface ProductCategory {
   count?: number;
 }
 
+/** A supplier's price for a cook they approved, in the product's own currency. */
+export interface CartTrade { shopMinor: number; tradeMinor: number; minQuantity: number; atTrade: boolean }
+
 export interface CartItem {
   product: Product;
   quantity: number;
+  trade?: CartTrade;
 }
 
 export interface Review {

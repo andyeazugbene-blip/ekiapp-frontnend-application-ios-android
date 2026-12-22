@@ -2,7 +2,7 @@
  * Cart Service — Multi-vendor cart backed by API.
  */
 import { apiClient } from "./api";
-import { CartItem } from "../types/product";
+import { CartItem, CartTrade } from "../types/product";
 import { normalizeProduct } from "./api/normalizers";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -18,6 +18,8 @@ export interface ServerCartItem {
   currency: string;
   quantity: number;
   weight?: number;
+  /** Set when this buyer has a trade price here. `price` is already the price they pay. */
+  trade?: CartTrade;
 }
 
 export interface ServerCart {
@@ -116,6 +118,7 @@ function normalizeCart(raw: any): ServerCart {
       currency: product?.currency ?? "GBP",
       quantity: item.quantity,
       weight: product?.weight,
+      trade: item.trade ?? undefined,
     };
   });
 
@@ -231,6 +234,8 @@ export const cartService = {
     promoCode?: string;
     /** Stores whose seller-paid discount is in the total the buyer sees. */
     sellerDiscountStores?: string[];
+    /** Trade prices on the screen, in minor units. The server refuses to charge if one changed. */
+    shownTradePrices?: Record<string, number>;
   }): Promise<CheckoutIntent> {
     return apiClient.post<CheckoutIntent>("/api/payments/create-intent", payload);
   },

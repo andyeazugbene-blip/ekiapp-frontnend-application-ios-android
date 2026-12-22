@@ -112,6 +112,8 @@ export interface Order {
   autoReleasedAt?: string;
   platformFee?: number;
   /** A discount the seller paid for, such as the app welcome offer. Already taken off subtotal. */
+  /** The kitchen a cook bought this for. */
+  businessBuyer?: string | null;
   sellerDiscount?: { amount: number; label: string } | null;
   vendorEarnings?: number;
   deliveryDetails: DeliveryDetails;

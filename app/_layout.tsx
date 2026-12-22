@@ -213,7 +213,9 @@ function RootLayout() {
         const router = require("expo-router").router;
         const type = data.type as string | undefined;
 
-        if (
+        if (type === "trade_prices") {
+          router.push(data.side === "supplier" ? "/(vendor)/cook-customers" : `/(kitchen)/kitchen-supplier?id=${encodeURIComponent(String(data.supplierId ?? ""))}`);
+        } else if (
           type === "order_status" || type === "new_order" ||
           // P0 fix: these previously had no frontend branch at all (dead
           // taps) — buyer_order_shipped/delivered and vendor_first_order
@@ -464,6 +466,7 @@ function RootLayout() {
             <Stack.Screen name="order/[id]" />
             <Stack.Screen name="chat/[id]" />
             <Stack.Screen name="invite/[code]" />
+            <Stack.Screen name="supplier-invite" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="supplier-invitation/[token]" options={{ animation: "slide_from_right" }} />
           </Stack>
         </StripeProvider>

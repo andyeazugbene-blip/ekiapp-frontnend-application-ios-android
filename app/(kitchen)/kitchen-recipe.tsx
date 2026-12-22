@@ -28,6 +28,7 @@ export default function KitchenRecipeScreen() {
   const [lines, setLines] = useState<RecipeLine[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [more, setMore] = useState(false);
+  const [picked, setSource] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -58,6 +59,15 @@ export default function KitchenRecipeScreen() {
   const gone = lines.filter((line) => line.optionId && !optionName(line.optionId));
   const set = (change: Partial<Draft>) => setDraft((all) => (all ? { ...all, ...change } : all));
   const listing = draft?.productId ? data.listings.find((entry) => entry.id === draft.productId) : undefined;
+
+  const sources = [...new Set(data.listings.map((entry) => entry.supplier ?? ""))];
+  // With one place to buy from there is nothing to choose, so its items show at once.
+  const source = sources.length === 1 ? sources[0] : picked;
+  const fromSource = data.listings.filter((entry) => source !== null && (entry.supplier ?? "") === source);
+  const words = (draft?.name ?? "").toLowerCase().split(/\s+/).filter((word) => word.length > 2);
+  const matches = (title: string) => words.some((word) => title.toLowerCase().includes(word));
+  // The chosen one and the ones that match the name come first; a long list is cut short.
+  const choices = [...fromSource].sort((a, b) => Number(b.id === draft?.productId) - Number(a.id === draft?.productId) || Number(matches(b.title)) - Number(matches(a.title))).slice(0, 15);
 
   /** The line being typed, or the reason it can't be added yet. */
   const readDraft = (from: Draft): RecipeLine | string => {
@@ -93,6 +103,7 @@ export default function KitchenRecipeScreen() {
       setLines(put(line));
     }
     setMore(Boolean(next.loss || next.optionId));
+    setSource(next.productId ? data.listings.find((entry) => entry.id === next.productId)?.supplier ?? "" : null);
     setDraft(next);
   };
 
@@ -125,7 +136,7 @@ export default function KitchenRecipeScreen() {
         key={line.id}
         title={line.name}
         right={amountLine(line)}
-        lines={[only ? `Only for ${only}` : null, line.loss ? `${line.loss}% lost when you prepare it` : null, own ? "From your own foodstuffs" : null, pack && price !== null ? `${money(price, data.currency)} for ${pack}` : "No price yet"]}
+        lines={[only ? `Only for ${only}` : null, line.loss ? `${line.loss}% lost when you prepare it` : null, own ? (own.supplier ? `From ${own.supplier}` : "From your own foodstuffs") : null, pack && price !== null ? `${money(price, data.currency)} for ${pack}` : "No price yet"]}
         pill={line.optionId && !only ? { text: "Choice removed. Tap to fix", tone: "bad" } : undefined}
         onPress={() => open(toDraft(line))}
       />
@@ -139,8 +150,10 @@ export default function KitchenRecipeScreen() {
       <Chips label="Unit" options={data.units.map((unit) => ({ value: unit, label: unit }))} selected={[draft.unit]} onToggle={(unit) => set({ unit })} />
       {!packaging && data.listings.length > 0 ? (
         <>
-          <FieldTitle>Do you sell this yourself? (optional)</FieldTitle>
-          <Chips label="Your foodstuffs" options={data.listings.slice(0, 40).map((entry) => ({ value: entry.id, label: entry.title }))} selected={draft.productId ? [draft.productId] : []} onToggle={(productId) => set({ productId: draft.productId === productId ? null : productId, name: draft.name.trim() || data.listings.find((entry) => entry.id === productId)?.title || "" })} />
+          <FieldTitle>{sources.length > 1 ? "Where does it come from? (optional)" : `From ${source || "your own foodstuffs"} (optional)`}</FieldTitle>
+          {sources.length > 1 ? <Chips label="Where it comes from" options={sources.map((name) => ({ value: name, label: name || "My own foodstuffs" }))} selected={source === null ? [] : [source]} onToggle={(name) => { setSource(source === name ? null : name); set({ productId: null }); }} /> : null}
+          {source !== null ? <Chips label="Pick the item" options={choices.map((entry) => ({ value: entry.id, label: entry.title }))} selected={draft.productId ? [draft.productId] : []} onToggle={(productId) => set({ productId: draft.productId === productId ? null : productId, name: draft.name.trim() || data.listings.find((entry) => entry.id === productId)?.title || "" })} /> : null}
+          {source !== null && choices.length < fromSource.length ? <Hint>Type the ingredient's name above to find more.</Hint> : null}
         </>
       ) : null}
       {listing?.pack ? <Hint>{`One pack is ${listing.pack}.${listing.packMinor !== null ? ` It costs you ${money(listing.packMinor, data.currency)}.` : ""}`}</Hint> : (

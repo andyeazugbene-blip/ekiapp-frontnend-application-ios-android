@@ -1,10 +1,11 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { goBackOrReplace } from "../../utils/navigation";
 import { FloatingCard, IconAvatar, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
+import { homeCookService } from "../../services/homeCookService";
 import { marketingService } from "../../services/marketingService";
 import { usePlanLimits } from "../../hooks/usePlanLimits";
 
@@ -111,6 +112,8 @@ const GRID_TOOLS = [
     tone: "success",
   },
 ] as const;
+/** Shown only to sellers of foodstuffs, once Home Cook is open. */
+const COOKS_TOOL = { icon: "restaurant-outline", title: "Cooks who buy from you", subtitle: "Trade prices and your link", route: "/(vendor)/cook-customers", tone: "info" } as const;
 
 const MANAGE_LINKS = [
   { icon: "pricetag-outline", title: "Coupons", route: "/(vendor)/coupon-history" },
@@ -154,6 +157,10 @@ export default function GrowSalesScreen() {
   }, []);
 
   useFocusEffect(loadActivity);
+  const [sellsToCooks, setSellsToCooks] = useState(false);
+  useEffect(() => {
+    homeCookService.state().then((state) => setSellsToCooks(state.enabled && Boolean(state.categories?.foodstuffs))).catch(() => undefined);
+  }, []);
 
   return (
     <View style={premiumStyles.page}>
@@ -168,7 +175,7 @@ export default function GrowSalesScreen() {
           <Text style={styles.sectionTitle}>Marketing campaigns</Text>
 
           <View style={styles.grid}>
-            {GRID_TOOLS.map((tool) => {
+            {[...GRID_TOOLS, ...(sellsToCooks ? [COOKS_TOOL] : [])].map((tool) => {
               // Only lock on a real answer: while limits load the server still decides.
               const locked = "planFeature" in tool && limits != null && !limits[tool.planFeature];
               return (

@@ -9,8 +9,9 @@ import { Chips, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, Text
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { ApiRequestError } from "../../services/api";
 import { fromCents, money, moneySign, shortDay, toCents } from "../../services/kitchenService";
-import { kitchenSupplyService, readAmount, type ShoppingLine, type ShoppingList } from "../../services/kitchenSupplyService";
+import { kitchenSupplyService, readAmount, type ShoppingLine, type ShoppingList, type SupplierGroup } from "../../services/kitchenSupplyService";
 import { reasonOf } from "../../services/kitchenToolsService";
+import { useCartStore } from "../../stores/cartStore";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 type Tab = "CHECK" | "BUY" | "GOT" | "COST";
@@ -40,6 +41,7 @@ export default function KitchenShoppingListScreen() {
   const [busy, setBusy] = useState(false);
   // A new number starts the screen from the top, where the result of a save is shown.
   const [saves, setSaves] = useState(0);
+  const [basket, setBasket] = useState<{ name: string; added: number; problems: string[] } | null>(null);
   const typed = useRef(false);
 
   const fill = useCallback((next: ShoppingList) => {
@@ -122,6 +124,12 @@ export default function KitchenShoppingListScreen() {
       setLeft({}); setLeftOpen(false); setNote("Costs saved.");
     });
   };
+  const addToBasket = (group: SupplierGroup) => void run(async () => {
+    const answer = await kitchenSupplyService.addToBasket(id, group.supplierId);
+    void useCartStore.getState().syncWithServer();
+    setBasket({ name: group.name, added: answer.added.length, problems: answer.problems });
+    setSaves((count) => count + 1);
+  });
   const update = (portions?: Record<string, number>) => void run(async () => { fill(await kitchenSupplyService.refreshList(id, list.version, portions)); setNote("Amounts updated."); });
   const saveExtra = () => {
     const rows = Object.entries(extra ?? {});
@@ -133,7 +141,12 @@ export default function KitchenShoppingListScreen() {
     const copy = () => Clipboard.setStringAsync(message).then(() => setNote("List copied."), () => setError("We couldn't share your list. Try again."));
     Share.share({ message }).catch(() => void copy());
   };
-  const everything = () => { typed.current = true; setGot((all) => ({ ...all, ...Object.fromEntries(buying.map((line) => [line.key, String(line.bring)])) })); };
+  const everything = () => {
+    typed.current = true;
+    setGot((all) => ({ ...all, ...Object.fromEntries(buying.map((line) => [line.key, String(line.bring)])) }));
+    // What was paid on Eki is known; everything else is the cook's to type.
+    setPaid((all) => ({ ...Object.fromEntries(buying.flatMap((line) => (line.orderedMinor !== null ? [[line.key, fromCents(line.orderedMinor)]] : []))), ...Object.fromEntries(Object.entries(all).filter(([, text]) => text.trim())) }));
+  };
 
   const ready = { CHECK: true, BUY: list.step !== "CHECK", GOT: list.step !== "CHECK", COST: list.step === "COSTS" || list.step === "DONE" };
   const show = (next: Tab) => { if (ready[next]) { setNote(null); setTab(next); } else setError(next === "COST" && list.step !== "CHECK" ? "Say what you got first." : "Check what you have first."); };
@@ -178,8 +191,12 @@ export default function KitchenShoppingListScreen() {
       {tab === "BUY" ? (
         <>
           {buying.length === 0 ? <Notice tone="good" title="You have everything">Nothing to buy for this day.</Notice> : <Heading>{`Buy by ${shortDay(list.neededBy)}`}</Heading>}
+          {basket && basket.added > 0 ? <Notice tone="good" title={`${basket.added} ${basket.added === 1 ? "item" : "items"} from ${basket.name} in your basket`} action="Open basket" onAction={() => router.push("/(buyer)/cart" as never)}>Nothing is ordered until you pay.</Notice> : null}
+          {basket?.problems.map((problem) => <Notice key={problem} tone="wait" title={problem} />)}
+          {list.step !== "DONE" ? list.suppliers.map((group) => <SupplierCard key={group.supplierId} group={group} day={list.dates.map((date) => shortDay(date)).join(", ")} currency={list.currency} busy={busy} onAdd={() => addToBasket(group)} onOpen={() => router.push(`/(kitchen)/kitchen-supplier?id=${encodeURIComponent(group.supplierId)}` as never)} />) : null}
           {buying.map((line) => (
-            <Row key={line.key} title={line.name} right={line.buyText ?? ""} pill={line.ownListing ? { text: "You sell this yourself", tone: "plain" } : undefined} lines={[
+            <Row key={line.key} title={line.name} right={line.buyText ?? ""} pill={line.orderedPacks ? { text: line.packs !== null && line.orderedPacks < line.packs ? `${line.orderedPacks} of ${line.packs} ordered` : "Ordered", tone: "good" } : line.ownListing ? { text: "You sell this yourself", tone: "plain" } : undefined} lines={[
+              line.supplier ? `From ${line.supplier}` : null,
               line.packs ? `${line.packs} × ${line.packText}` : null,
               line.unitsDiffer ? `The pack is ${line.packText}, so check how many you need` : null,
               line.costMinor !== null ? `About ${cash(line.costMinor)}` : "No price yet",
@@ -223,6 +240,7 @@ export default function KitchenShoppingListScreen() {
             <Line label="Packaging you bought" value={cash(list.costs.packagingMinor)} />
             {list.costs.notPriced.length > 0 ? <Text style={styles.warn}>{`Not counted, no price typed: ${list.costs.notPriced.join(", ")}`}</Text> : null}
             <Hint>Food you already had isn't counted.</Hint>
+            {list.supplierDeliveryMinor > 0 ? <Hint>{`You paid ${cash(list.supplierDeliveryMinor)} for delivery of your orders on Eki. Add it to Transport.`}</Hint> : null}
             {COSTS.map(({ key, label }) => <TextField key={key} label={`${label} (${symbol})`} value={costs[key]} onChange={(value) => { typed.current = true; setNote(null); setCosts((all) => ({ ...all, [key]: value })); }} keyboardType="decimal-pad" placeholder="0.00" maxLength={10} />)}
           </Card>
           {leftOpen ? (
@@ -245,6 +263,26 @@ export default function KitchenShoppingListScreen() {
         </>
       ) : null}
     </SetupScreen>
+  );
+}
+
+/** Handbook CX08. Shows exactly what goes in the basket and at what price; the cook taps, then pays as usual. */
+function SupplierCard({ group, day, currency, busy, onAdd, onOpen }: { group: SupplierGroup; day: string; currency: string; busy: boolean; onAdd: () => void; onOpen: () => void }) {
+  const count = group.items.length;
+  const trade = group.items.filter((item) => item.atTrade).length;
+  const items = `${count} ${count === 1 ? "item" : "items"}`;
+  const total = group.items.every((item) => item.unitMinor !== null) ? group.items.reduce((sum, item) => sum + item.unitMinor! * item.quantity, 0) : null;
+  if (count === 0 && group.choose.length === 0) return <Notice tone="good" title={`Ordered from ${group.name}`} action="Open this supplier" onAction={onOpen} />;
+  return (
+    <Card>
+      <Text style={styles.name}>{`Reorder for ${day} from ${group.name}`}</Text>
+      {count > 0 ? <Text style={styles.text}>{trade === count ? `${items} at your trade prices` : trade > 0 ? `${items}, ${trade} at your trade prices` : items}</Text> : null}
+      {group.items.map((item) => <Line key={item.productId} label={`${item.quantity} × ${item.title}${item.enough ? "" : " (not enough in stock)"}`} value={item.unitMinor === null ? "" : money(item.unitMinor * item.quantity, currency)} />)}
+      {count > 1 && total !== null ? <Line label="Before delivery" value={money(total, currency)} strong /> : null}
+      {group.choose.length > 0 ? <Text style={styles.warn}>{`Choose how many yourself: ${group.choose.join(", ")}`}</Text> : null}
+      {count > 0 ? <KitchenButton title="Add to basket" busy={busy} onPress={onAdd} /> : null}
+      <LinkButton title={`See everything from ${group.name}`} onPress={onOpen} />
+    </Card>
   );
 }
 

@@ -141,6 +141,8 @@ export default function CheckoutScreen() {
   const storeDiscounts = codeEntered ? [] : welcomeOffers.flatMap((offer) => {
     const storeItems = items.filter((item) => item.product.vendorId === offer.vendorId);
     const nativeCurrency = storeItems[0]?.product.currency;
+    // A trade price is already the seller's lower price.
+    if (storeItems.some((item) => item.trade?.atTrade)) return [];
     if (!nativeCurrency || nativeCurrency.toUpperCase() !== offer.terms.currency.toUpperCase()) return [];
     const off = storeDiscountOff(offer, storeItems.map((item) => ({ productId: item.product.id, minor: Math.round(item.product.price * 100) * item.quantity })));
     return off > 0 ? [{ vendorId: offer.vendorId, label: offer.label, amount: convertMoney(off / 100, nativeCurrency, checkoutCurrency) }] : [];
@@ -172,6 +174,10 @@ export default function CheckoutScreen() {
       }
       let message = "This code isn't valid for the stores in your basket.";
       for (const [vendorId, vendorItems] of byVendor) {
+        if (vendorItems.some((item) => item.trade?.atTrade)) {
+          message = "Codes don't work with trade prices.";
+          continue;
+        }
         const lines = vendorItems.map((item) => ({
           productId: item.product.id,
           amount: Math.round(item.product.price * 100) * item.quantity,
@@ -369,6 +375,7 @@ export default function CheckoutScreen() {
     } catch (err) {
       // The total on screen had a discount that has since ended: show the new total before they pay.
       if (err instanceof ApiRequestError && err.code === "SELLER_DISCOUNT_GONE") setOffersCheck((count) => count + 1);
+      if (err instanceof ApiRequestError && err.code === "TRADE_PRICE_CHANGED") void syncWithServer().catch(() => {});
       setError(err instanceof Error ? err.message : "Failed.");
     }
     finally { setSubmitting(false); }

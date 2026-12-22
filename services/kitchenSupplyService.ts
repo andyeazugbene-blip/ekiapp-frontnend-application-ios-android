@@ -23,7 +23,7 @@ export interface MealRecipe {
   currency: string;
   units: string[];
   options: { id: string; label: string; group: string }[];
-  listings: { id: string; title: string; pack: string | null; packUnit: string | null; packMinor: number | null }[];
+  listings: { id: string; title: string; pack: string | null; packUnit: string | null; packMinor: number | null; supplier: string | null }[];
   recipe: { portions: number; note: string | null; version: number; lines: RecipeLine[] } | null;
   cost: RecipeCost | null;
 }
@@ -43,6 +43,10 @@ export interface ShoppingLine {
   unit: string;
   meals: string[];
   ownListing: boolean;
+  supplier: string | null;
+  /** Packs already ordered and paid for on Eki for this list. */
+  orderedPacks: number | null;
+  orderedMinor: number | null;
   productId: string | null;
   need: number;
   needText: string;
@@ -60,6 +64,14 @@ export interface ShoppingLine {
   recorded: { amount: number; text: string; on: string } | null;
   stillMissing: string | null;
 }
+export interface SupplierGroup {
+  supplierId: string;
+  name: string;
+  items: { productId: string; title: string; quantity: number; unitMinor: number | null; atTrade: boolean; enough: boolean }[];
+  ordered: number;
+  /** Items with no pack size, so the cook picks how many. */
+  choose: string[];
+}
 export interface ShoppingList {
   id: string;
   version: number;
@@ -75,6 +87,8 @@ export interface ShoppingList {
   unpaid: number;
   orders: number;
   outOfDate: boolean;
+  suppliers: SupplierGroup[];
+  supplierDeliveryMinor: number;
   costs: { ingredientsMinor: number; packagingMinor: number; labourMinor: number | null; transportMinor: number | null; feesMinor: number | null; otherMinor: number | null; totalMinor: number; notPriced: string[] };
   takings: { onEkiMinor: number; outsideMinor: number; orderFeesMinor: number };
   portions: number;
@@ -95,6 +109,7 @@ export const kitchenSupplyService = {
   saveHave: (id: string, version: number, lines: { key: string; have?: number }[]) => apiClient.put<ShoppingList>(`${BASE}/shopping/${at(id)}/have`, { version, lines }),
   saveReceived: (id: string, version: number, lines: { key: string; got?: number; paidMinor: number | null }[]) => apiClient.put<ShoppingList>(`${BASE}/shopping/${at(id)}/received`, { version, lines }),
   saveCosts: (id: string, version: number, input: { labourMinor: number | null; transportMinor: number | null; feesMinor: number | null; otherMinor: number | null; left: { key: string; left: number }[] }) => apiClient.put<ShoppingList>(`${BASE}/shopping/${at(id)}/costs`, { version, ...input }),
+  addToBasket: (id: string, supplierId: string) => apiClient.post<{ added: string[]; problems: string[] }>(`${BASE}/shopping/${at(id)}/basket`, { supplierId }),
   removeList: (id: string) => apiClient.delete<void>(`${BASE}/shopping/${at(id)}`),
 };
 

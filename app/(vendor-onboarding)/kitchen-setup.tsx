@@ -7,11 +7,13 @@ import { Heading, Hint, Notice, SetupScreen } from "../../components/home-cook/S
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { METHOD_COPY, dayText, homeCookService, type HomeCookState } from "../../services/homeCookService";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { savePendingSupplier } from "../../utils/pendingSupplier";
 
 /** Everyday tools, shown once the kitchen sells meals. */
 const TOOLS = [
   { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
   { title: "Shopping list", body: "What to buy, your recipes and what a day cost", icon: "cart-outline", route: "/(kitchen)/kitchen-shopping" },
+  { title: "My suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
   { title: "Your cooking calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
@@ -41,6 +43,7 @@ export default function KitchenSetupScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  const [supplier, setSupplier] = useState<string | null>(null);
   const loaded = useRef(false);
 
   const load = useCallback(async () => {
@@ -53,6 +56,7 @@ export default function KitchenSetupScreen() {
       loaded.current = true;
       setFailure(null);
       setState(next);
+      if (next.kitchen) void savePendingSupplier().then((name) => { if (name) setSupplier(name); });
     } catch (err) {
       // Keep showing the last good answer if a refresh fails.
       if (!loaded.current) setFailure(err);
@@ -109,6 +113,7 @@ export default function KitchenSetupScreen() {
       actionDisabled={missing.length > 0}
       error={error}
     >
+      {supplier ? <Notice tone="good" title={`${supplier} is saved as your supplier`} action="See my suppliers" onAction={() => router.push("/(kitchen)/kitchen-suppliers" as never)} /> : null}
       {status === "IN_REVIEW" ? <Notice tone="wait" title="Your setup is under review">We'll let you know when you can accept orders or bookings. You can keep building your menu.</Notice> : null}
       {status === "CHANGES_NEEDED" ? <Notice tone="bad" title="We need a little more information">{note ?? "Open your setup requirements to see what's needed."}</Notice> : null}
       {status === "DECLINED" ? <Notice tone="bad" title="Your kitchen wasn't approved">{note ?? "Contact Eki support to talk about it."}</Notice> : null}

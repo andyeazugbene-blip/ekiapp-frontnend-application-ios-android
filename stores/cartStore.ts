@@ -130,6 +130,7 @@ function cartItemsFromServer(items: ServerCartItem[]): CartItem[] {
   return items.map((item) => ({
     product: productFromServerItem(item),
     quantity: item.quantity,
+    trade: item.trade,
   }));
 }
 
@@ -309,6 +310,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   createCheckout: async (address, walletAmount, deliveryCountryOverride, promoCode, sellerDiscountStores) => {
     set({ isLoading: true, error: null });
     try {
+      const shown = get().items.filter((item) => item.trade);
       const cart = await cartService.getCart();
       if (!cart.id) throw new Error("Your cart is not available on the server.");
       if (cart.items.length === 0) throw new Error("Your cart is empty.");
@@ -325,6 +327,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
         walletAmount,
         promoCode,
         ...(sellerDiscountStores?.length ? { sellerDiscountStores } : {}),
+        ...(shown.length ? { shownTradePrices: Object.fromEntries(shown.map((item) => [item.product.id, Math.round(item.product.price * 100)])) } : {}),
       });
       set({ checkoutIntent: intent, isLoading: false });
       return intent;

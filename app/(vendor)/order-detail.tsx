@@ -268,6 +268,7 @@ export default function OrderDetailScreen() {
           ))}
 
           <View style={styles.summaryRows}>
+            {order.businessBuyer ? <SummaryRow label="Bought for" value={order.businessBuyer} /> : null}
             <SummaryRow label="Total items" value={String(order.items?.length ?? 0).padStart(2, "0")} />
             {order.sellerDiscount ? (
               <SummaryRow label={`${order.sellerDiscount.label}, paid by you`} value={`−${formatMoney(order, order.sellerDiscount.amount)}`} />

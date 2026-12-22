@@ -144,6 +144,8 @@ export default function VendorLayout() {
       <Tabs.Screen name="analytics" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="grow-sales" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="app-welcome-offer" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="cook-customers" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="trade-prices" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="loyalty" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="early-access" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="first-order-offer" options={{ href: null, tabBarStyle: { display: "none" } }} />
