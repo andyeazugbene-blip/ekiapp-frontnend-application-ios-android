@@ -70,7 +70,7 @@ export default function KitchenMethodsScreen() {
   };
 
   return (
-    <SetupScreen title="How would you like to sell?" subtitle="Choose one or more. You can change this later." onBack={back} action="Continue" onAction={() => void save()} busy={busy} error={error}>
+    <SetupScreen title="How would you like to sell?" subtitle="Choose all that apply. You can add more later." onBack={back} action="Continue" onAction={() => void save()} busy={busy} error={error}>
       {options.methods.map((method) => (
         <ChoiceCard
           key={method}

@@ -8,7 +8,7 @@ import { AUDIENCE_LABELS, STATUS_PILL, campaignService, money, type Campaign, ty
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 
-const TITLE = "Messages to buyers";
+const TITLE = "Tell buyers you're cooking";
 
 function summary(campaign: Campaign): (string | null)[] {
   const results = campaign.results;

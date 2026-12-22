@@ -8,7 +8,7 @@ import { money } from "../../services/kitchenService";
 import { kitchenToolsService, type ChangeOutcome, type KitchenChange } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "Refunds and new dates";
+const TITLE = "Refunds and changes";
 const LOOK: Record<ChangeOutcome, { text: string; tone: PillTone }> = {
   WAITING: { text: "Waiting for an answer", tone: "wait" },
   MOVED: { text: "New date accepted", tone: "good" },

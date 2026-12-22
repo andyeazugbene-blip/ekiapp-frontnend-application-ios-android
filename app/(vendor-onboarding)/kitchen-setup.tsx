@@ -13,13 +13,13 @@ import { savePendingSupplier } from "../../utils/pendingSupplier";
 const TODAY_TOOL = { title: "Today", body: "Everything to pack and cook, in time order", icon: "today-outline", route: "/(kitchen)/kitchen-today" } as const;
 const SIDES_TOOL = { title: "How each side is doing", body: "Foodstuffs, Home Cook and both together", icon: "stats-chart-outline", route: "/(kitchen)/kitchen-sides" } as const;
 const TOOLS = [
-  { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
+  { title: "Your preparation list", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
   { title: "Group deliveries", body: "Many orders handed over at one place", icon: "location-outline", route: "/(kitchen)/kitchen-groups" },
   { title: "Markets and pop-ups", body: "Sell at a stall, with one QR code and pre-orders", icon: "storefront-outline", route: "/(kitchen)/kitchen-stalls" },
   { title: "Cook together", body: "Share a cooking day with another seller you know", icon: "people-outline", route: "/(kitchen)/kitchen-together" },
   { title: "Regular meal boxes", body: "The same buyers, every week or month", icon: "cube-outline", route: "/(kitchen)/kitchen-boxes" },
   { title: "Shopping list", body: "What to buy, your recipes and what a day cost", icon: "cart-outline", route: "/(kitchen)/kitchen-shopping" },
-  { title: "My suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },
+  { title: "Your suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },
   { title: "Your menu", body: "Add meals, sizes and extras", icon: "restaurant-outline", route: "/(kitchen)/kitchen-menu" },
   { title: "How buyers get their food", body: "Collection, delivery and times", icon: "bag-handle-outline", route: "/(kitchen)/kitchen-hours" },
   { title: "Your calendar", body: "Cooking days, days off and limits", icon: "calendar-outline", route: "/(kitchen)/kitchen-calendar" },
@@ -31,7 +31,7 @@ const TOOLS = [
 const BOOKING_TOOLS = [
   { title: "Bookings", body: "Requests, quotes and booked parties", icon: "chatbubbles-outline", route: "/(kitchen)/kitchen-bookings", methods: ["PARTY_ORDER", "PRIVATE_CHEF"] },
   { title: "Private chef", body: "Your profile, days and packages", icon: "person-outline", route: "/(kitchen)/kitchen-chef", methods: ["PRIVATE_CHEF"] },
-  { title: "Dining events", body: "Places, events, seats and guests", icon: "wine-outline", route: "/(kitchen)/kitchen-events", methods: ["DINING_EXPERIENCE"] },
+  { title: "Dining experiences", body: "Places, events, seats and guests", icon: "wine-outline", route: "/(kitchen)/kitchen-events", methods: ["DINING_EXPERIENCE"] },
 ] as const;
 
 const ROUTES: Record<string, string> = {
@@ -112,8 +112,8 @@ export default function KitchenSetupScreen() {
 
   return (
     <SetupScreen
-      title={state.store?.name ?? "Your kitchen"}
-      subtitle={`${kitchen.city} · ${doneCount} of ${tasks.length} steps done`}
+      title={status === "SETTING_UP" && doneCount > 0 && missing.length > 0 ? `Your kitchen is ${doneCount} ${doneCount === 1 ? "step" : "steps"} in` : state.store?.name ?? "Your kitchen"}
+      subtitle={status === "SETTING_UP" && missing.length > 0 ? "Finish these in any order. Everything saves as you go, on any device." : `${kitchen.city} · ${doneCount} of ${tasks.length} steps done`}
       onBack={leave}
       action={canSubmit ? "Submit for review" : undefined}
       onAction={() => void submit()}

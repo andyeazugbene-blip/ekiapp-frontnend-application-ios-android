@@ -183,7 +183,7 @@ export default function KitchenRecipeScreen() {
   const ingredients = lines.filter((line) => line.kind === "INGREDIENT" && line.id !== draft?.id);
   const packaging = lines.filter((line) => line.kind === "PACKAGING" && line.id !== draft?.id);
   return (
-    <SetupScreen key={saves} title="Your recipe" subtitle={data.title} onBack={back} action="Save recipe" onAction={save} busy={busy} error={error}>
+    <SetupScreen key={saves} title={`What goes into ${data.title}?`} subtitle="Add the ingredients for one batch. We'll work out what you need for each cooking day." onBack={back} action="Save recipe" onAction={save} busy={busy} error={error}>
       {data.recipe && data.cost ? (
         <Card>
           <Text style={styles.small}>What one portion costs you</Text>

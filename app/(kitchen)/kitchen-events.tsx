@@ -8,7 +8,7 @@ import { bookingsService, EXPERIENCE_KINDS, type EventDate, type Experience, typ
 import { money, shortDay } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "Dining events";
+const TITLE = "Dining experiences";
 export const VENUE_LOOK: Record<Venue["status"], { text: string; tone: PillTone }> = {
   NOT_STARTED: { text: "Not sent", tone: "plain" },
   SUBMITTED: { text: "Eki is checking", tone: "wait" },
@@ -47,7 +47,7 @@ export default function KitchenEventsScreen() {
   const upcoming = data.dates.filter((entry) => entry.date >= today && entry.status !== "CANCELLED");
   const approved = data.venues.some((venue) => venue.status === "APPROVED");
   return (
-    <SetupScreen title={TITLE} subtitle="Supper clubs, tastings and classes" onBack={back}>
+    <SetupScreen title={TITLE} subtitle="Supper clubs, tasting menus, cooking classes and pop-up tables. You set the seats, date and price." onBack={back}>
       {data.venues.length === 0 ? <Notice tone="info" title="Start with where you'll host">Eki checks each place before you sell seats. It usually takes a day or two.</Notice> : null}
       {data.venues.length > 0 && !approved ? <Notice tone="wait" title="Waiting for a venue check">You can set up your event and dates now. Seats go on sale once a venue is approved.</Notice> : null}
 

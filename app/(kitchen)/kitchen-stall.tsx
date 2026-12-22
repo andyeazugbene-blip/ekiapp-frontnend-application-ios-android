@@ -131,7 +131,7 @@ export default function KitchenStallScreen() {
         <Text style={styles.text}>{[stall.area, stall.address].filter(Boolean).join(", ")}</Text>
         {stall.phase === "PREORDER" && stall.preorderByDate ? <Text style={styles.text}>{`Pre-orders close ${shortDay(stall.preorderByDate)} at ${stall.preorderByTime}`}</Text> : null}
       </Card>
-      {stall.phase === "CANCELLED" ? <Notice tone="bad" title="This pop-up is cancelled">Everyone who hadn't collected gets all their money back. You can follow each refund in Refunds and new dates.</Notice> : null}
+      {stall.phase === "CANCELLED" ? <Notice tone="bad" title="This pop-up is cancelled">Everyone who hadn't collected gets all their money back. You can follow each refund in Refunds and changes.</Notice> : null}
 
       {selling ? (
         <Card>

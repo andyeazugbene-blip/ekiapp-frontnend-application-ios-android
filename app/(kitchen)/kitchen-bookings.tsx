@@ -46,7 +46,7 @@ export default function KitchenBookingsScreen() {
     <SetupScreen title={TITLE} subtitle="Parties and private chef" onBack={back}>
       {data.counts.NEW > 0 && tab !== "NEW" ? <Notice tone="wait" title={`${data.counts.NEW} new ${data.counts.NEW === 1 ? "request" : "requests"}`} action="Show them" onAction={() => setTab("NEW")}>Buyers wait for your quote. A request you don't answer in time closes by itself.</Notice> : null}
       <Chips label="Show" options={options} selected={[tab]} onToggle={(value) => setTab(value as BookingTab)} />
-      {shown.length === 0 ? <Hint>{tab === "NEW" ? "When someone asks you to cook for a party or as a private chef, it shows up here." : "Nothing here right now."}</Hint> : null}
+      {shown.length === 0 ? <Hint>{tab === "NEW" ? "No quote requests yet. Turn on party orders or add a chef package, and requests show here." : "Nothing here right now."}</Hint> : null}
       {shown.map((item) => (
         <Row
           key={item.id}

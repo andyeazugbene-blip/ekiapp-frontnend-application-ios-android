@@ -11,7 +11,7 @@ import { shortDay } from "../../services/kitchenService";
 import { kitchenToolsService, reasonOf, type Prep, type PrepLine, type PrepOrder, type PrepTotal } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "What to cook";
+const TITLE = "Your preparation list";
 const STATUS = { TO_DO: { text: "To make", tone: "wait" }, READY: { text: "Ready", tone: "good" }, DONE: { text: "Handed over", tone: "plain" } } as const;
 const lineText = (line: PrepLine) => `${line.quantity} × ${line.title}${[line.size, ...line.choices.map((choice) => choice.label)].filter(Boolean).length ? ` (${[line.size, ...line.choices.map((choice) => choice.label)].filter(Boolean).join(", ")})` : ""}`;
 
@@ -59,7 +59,7 @@ export default function KitchenPrepScreen() {
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Chips label="Day" options={days.map((entry) => ({ value: entry.date, label: `${entry.date === prep.today ? "Today" : shortDay(entry.date)}${entry.orders ? ` (${entry.orders})` : ""}` }))} selected={[prep.date]} onToggle={(date) => void load(date)} />
 
-      {prep.totals.length === 0 ? <Hint>{prep.orders.length > 0 ? "Everything for this day is handed over." : "Nothing to cook on this day yet."}</Hint> : <Heading>To cook</Heading>}
+      {prep.totals.length === 0 ? <Hint>{prep.orders.length > 0 ? "Everything for this day is handed over." : "Nothing to cook on this day yet."}</Hint> : <><Heading>What to prepare</Heading><Hint>Built from confirmed orders only.</Hint></>}
       {prep.totals.map((meal) => (
         <MealTotal key={meal.mealId} meal={meal} batch={prep.batches.find((entry) => entry.mealId === meal.mealId)?.code ?? null} onBatch={() => go(`kitchen-batch?id=${encodeURIComponent(meal.mealId)}&date=${prep.date}&title=${encodeURIComponent(meal.title)}`)} />
       ))}
@@ -103,7 +103,7 @@ export default function KitchenPrepScreen() {
       <Row icon="cart-outline" title="What do I need to buy?" lines={["Your shopping list for this day"]} onPress={() => go(prep.date >= prep.today ? `kitchen-shopping?date=${prep.date}` : "kitchen-shopping")} />
       {open.length > 0 || prep.unpaid.length > 0 ? <Row icon="calendar-clear-outline" title="I can't cook on this day" lines={["Refund these buyers or offer a new date"]} onPress={() => go(`kitchen-change?date=${prep.date}`)} /> : null}
       <Row icon="receipt-outline" title="Orders you took yourself" lines={["Cash, bank transfer and payment links"]} onPress={() => go("kitchen-outside-orders")} />
-      <Row icon="refresh-outline" title="Refunds and new dates" lines={["See what each buyer answered"]} onPress={() => go("kitchen-changes")} />
+      <Row icon="refresh-outline" title="Refunds and changes" lines={["See what each buyer answered"]} onPress={() => go("kitchen-changes")} />
       <LinkButton title="Report a food safety problem" onPress={() => go(`kitchen-report?date=${prep.date}`)} />
     </SetupScreen>
   );

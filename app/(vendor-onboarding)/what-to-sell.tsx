@@ -19,10 +19,10 @@ export default function WhatToSellScreen() {
   };
 
   return (
-    <SetupScreen title="What will you sell?" onBack={() => goBackOrReplace(router, "/launcher")} action="Continue" onAction={next} actionDisabled={!choice}>
-      <ChoiceCard icon="basket-outline" title="Foodstuffs" body="Groceries, ingredients and packaged food." selected={choice === "FOODSTUFFS"} onPress={() => setChoice("FOODSTUFFS")} />
-      <ChoiceCard icon="restaurant-outline" title="Home Cook" body="Food you cook: meals, party trays, private chef or dining." selected={choice === "HOME_COOK"} onPress={() => setChoice("HOME_COOK")} />
-      <ChoiceCard icon="storefront-outline" title="Both" body="One store, one account, one place for your earnings." selected={choice === "BOTH"} onPress={() => setChoice("BOTH")} />
+    <SetupScreen title="What would you like to sell?" onBack={() => goBackOrReplace(router, "/launcher")} action="Continue" onAction={next} actionDisabled={!choice}>
+      <ChoiceCard icon="basket-outline" title="Foodstuffs" body="Ingredients, groceries and food supplies." selected={choice === "FOODSTUFFS"} onPress={() => setChoice("FOODSTUFFS")} />
+      <ChoiceCard icon="restaurant-outline" title="Home Cook" body="Meals, party orders, private chef and dining experiences." selected={choice === "HOME_COOK"} onPress={() => setChoice("HOME_COOK")} />
+      <ChoiceCard icon="storefront-outline" title="Both" body="Sell foodstuff and your cooking from one store." selected={choice === "BOTH"} onPress={() => setChoice("BOTH")} />
       <Hint>You can add another selling category later.</Hint>
     </SetupScreen>
   );

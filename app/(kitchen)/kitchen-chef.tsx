@@ -10,7 +10,7 @@ import { WEEKDAYS, fromCents, money, moneySign, toCents } from "../../services/k
 import { reasonOf } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "Private chef";
+const TITLE = "Offer private chef services";
 const GAPS = [0, 30, 60, 90, 120, 180, 240].map((minutes) => ({ value: String(minutes), label: minutes === 0 ? "None" : minutes < 60 ? `${minutes} min` : `${minutes / 60} h`.replace(".5 h", "½ h") }));
 const LOOK = { DRAFT: { text: "Not live", tone: "plain" }, LIVE: { text: "Live", tone: "good" }, PAUSED: { text: "Paused", tone: "wait" } } as const;
 

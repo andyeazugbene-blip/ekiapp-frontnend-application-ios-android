@@ -33,7 +33,7 @@ export default function KitchenSuppliersScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(vendor-onboarding)/kitchen-setup" as never));
-  if (!items) return <SetupScreen title="My suppliers" onBack={back}>{failure ? <FailureState failure={classifyFailure(failure)} onRetry={() => { setFailure(null); void load(); }} /> : <LoadingState label="Loading..." />}</SetupScreen>;
+  if (!items) return <SetupScreen title="Your suppliers" onBack={back}>{failure ? <FailureState failure={classifyFailure(failure)} onRetry={() => { setFailure(null); void load(); }} /> : <LoadingState label="Loading..." />}</SetupScreen>;
 
   const open = (id: string) => router.push(`/(kitchen)/kitchen-supplier?id=${encodeURIComponent(id)}` as never);
   const save = async () => {
@@ -44,7 +44,7 @@ export default function KitchenSuppliersScreen() {
   };
 
   return (
-    <SetupScreen title="My suppliers" subtitle="Reorder from sellers you already buy from" onBack={back}>
+    <SetupScreen title="Your suppliers" subtitle="Reorder from sellers you already buy from" onBack={back}>
       {items.length === 0 ? <Notice tone="info" title="No suppliers saved yet">Save a seller you buy from, then use their foodstuffs in your recipes and reorder in one tap.</Notice> : null}
       {items.map((item) => <Row key={item.supplierId} icon="storefront-outline" title={item.name} lines={[item.city]} pill={item.open ? PILL[item.status] : { text: "Store closed", tone: "bad" }} onPress={() => open(item.supplierId)} />)}
       <Heading>Add a supplier</Heading>

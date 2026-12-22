@@ -3,9 +3,12 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
+import { useKitchen } from "../../components/home-cook/KitchenEntry";
 import { ErrorText, Heading, Hint, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { kitchenService, money, type Meal } from "../../services/kitchenService";
+import { membershipService, type MembershipStatus } from "../../services/membershipService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const LOOK = {
@@ -20,7 +23,10 @@ export default function KitchenMenuScreen() {
   const [failure, setFailure] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [plan, setPlan] = useState<MembershipStatus["listings"] | null>(null);
   const loaded = useRef(false);
+  const kitchen = useKitchen();
+  const allowance = useAllowancePrompt();
 
   const load = useCallback(async () => {
     try {
@@ -28,6 +34,7 @@ export default function KitchenMenuScreen() {
       loaded.current = true;
       setFailure(null);
       setMeals(items);
+      membershipService.status().then((status) => setPlan(status.listings), () => undefined);
     } catch (err) {
       if (!loaded.current) setFailure(err);
     }
@@ -42,18 +49,42 @@ export default function KitchenMenuScreen() {
     try {
       const next = await kitchenService.setMealStatus(meal.id, meal.status === "LIVE" ? "PAUSED" : "LIVE");
       setMeals((current) => current?.map((entry) => (entry.id === next.id ? next : entry)) ?? null);
+      membershipService.status().then((status) => setPlan(status.listings), () => undefined);
     } catch (err) {
+      if (allowance.caught(err)) {
+        allowance.again.current = () => void flip(meal);
+        // It is already saved, only not on the menu.
+        allowance.keepDraft.current = () => undefined;
+        return;
+      }
       setError(err instanceof Error ? err.message : "We couldn't change this meal. Try again.");
     } finally {
       setBusy(null);
     }
   };
 
-  if (failure) return <SetupScreen title="Your menu" onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
-  if (!meals) return <SetupScreen title="Your menu" onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
+  const methods = (kitchen?.kitchen?.methods ?? []) as string[];
+  const others = [
+    ...(kitchen?.categories?.foodstuffs ? [{ title: "Foodstuffs", route: "/(vendor)/foodstuff" }] : []),
+    ...(methods.includes("PRIVATE_CHEF") ? [{ title: "Chef packages", route: "/(kitchen)/kitchen-chef" }] : []),
+    ...(methods.includes("DINING_EXPERIENCE") ? [{ title: "Experiences", route: "/(kitchen)/kitchen-events" }] : []),
+  ];
+
+  if (failure) return <SetupScreen title="Your menu and services" onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
+  if (!meals) return <SetupScreen title="Your menu and services" onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
   return (
-    <SetupScreen title="Your menu" subtitle={meals.length ? `${meals.filter((meal) => meal.status === "LIVE").length} of ${meals.length} on your menu` : undefined} onBack={back} action={meals.length ? "Add a meal" : "Add your first meal"} onAction={() => open()}>
+    <SetupScreen title="Your menu and services" subtitle={meals.length ? `${meals.filter((meal) => meal.status === "LIVE").length} of ${meals.length} on your menu` : undefined} onBack={back} action={meals.length ? "Add a meal" : "Add your first meal"} onAction={() => open()}>
+      {allowance.prompt}
+      {others.length > 0 ? (
+        <View style={styles.tabs}>
+          <View style={[styles.tab, styles.tabOn]} accessible accessibilityRole="button" accessibilityState={{ selected: true }}><Text style={[styles.tabText, styles.tabTextOn]}>Meals</Text></View>
+          {others.map((tab) => (
+            <TouchableOpacity key={tab.title} accessibilityRole="button" activeOpacity={0.85} onPress={() => router.push(tab.route as never)} style={styles.tab}><Text style={styles.tabText}>{tab.title}</Text></TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+      {plan && plan.limit > 0 ? <Hint>{`${plan.used} of ${plan.limit} free listings live`}</Hint> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
       {meals.length === 0 ? (
         <View style={styles.empty}>
@@ -90,6 +121,11 @@ export default function KitchenMenuScreen() {
 }
 
 const styles = StyleSheet.create({
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  tabOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
+  tabText: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  tabTextOn: { color: "#FFFFFF" },
   flex: { flex: 1 },
   empty: { alignItems: "center", gap: 8, paddingVertical: 48 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", overflow: "hidden" },

@@ -151,12 +151,12 @@ export const homeCookService = {
 };
 
 export const METHOD_COPY: Record<HomeCookMethod, { title: string; body: string; icon: string }> = {
-  COOKING_DAY: { title: "Cooking days", body: "Pick a day, take orders, cook once for everyone.", icon: "calendar-outline" },
-  MADE_TO_ORDER: { title: "Made to order", body: "Cook each order when it comes in.", icon: "flame-outline" },
-  PARTY_ORDER: { title: "Party orders", body: "Trays and bulk food, with a deposit first.", icon: "people-outline" },
-  READY_MADE: { title: "Ready-made meals", body: "Chilled or frozen meals, ready to go.", icon: "snow-outline" },
-  PRIVATE_CHEF: { title: "Private chef", body: "Cook at a buyer's home or event.", icon: "restaurant-outline" },
-  DINING_EXPERIENCE: { title: "Dining experiences", body: "Sell seats at your table or a venue.", icon: "wine-outline" },
+  COOKING_DAY: { title: "Cooking days", body: "Pick a date, take pre-orders, cook once.", icon: "calendar-outline" },
+  MADE_TO_ORDER: { title: "Made to order", body: "Take orders on the days you choose, with notice.", icon: "flame-outline" },
+  PARTY_ORDER: { title: "Party orders", body: "Trays, coolers and food for events.", icon: "people-outline" },
+  READY_MADE: { title: "Ready-made meals", body: "Chilled or frozen meals buyers collect or have delivered.", icon: "snow-outline" },
+  PRIVATE_CHEF: { title: "Private chef", body: "Cook at your buyer's home or venue.", icon: "restaurant-outline" },
+  DINING_EXPERIENCE: { title: "Dining experiences", body: "Host guests for a meal, supper club or class.", icon: "wine-outline" },
 };
 
 export const CHANNEL_COPY: Record<string, string> = {

@@ -78,7 +78,7 @@ export default function KitchenPointScreen() {
   useEffect(() => setError(null), [name, address, hostName, permission, from, to, daysBefore, deadline, most, fewest, fee]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-calendar" as never));
-  const title = params.id ? "Collection point" : "New collection point";
+  const title = params.id ? "Collection point" : "Add a group collection point";
   if (failure) return <SetupScreen title={title} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!data) return <SetupScreen title={title} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 

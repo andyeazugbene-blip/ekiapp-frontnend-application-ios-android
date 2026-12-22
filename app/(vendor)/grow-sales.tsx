@@ -102,7 +102,7 @@ const GRID_TOOLS = [
   },
   {
     icon: "calendar-outline",
-    title: "Seasonal pages",
+    title: "Plan a seasonal menu",
     subtitle: "Christmas, Eid, Easter pre-orders",
     route: "/(vendor)/seasons",
     tone: "info",

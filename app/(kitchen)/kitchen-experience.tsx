@@ -5,6 +5,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
 import { KitchenButton, Row } from "../../components/home-cook/KitchenRows";
 import { Chips, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { useUnsaved } from "../../components/home-cook/Unsaved";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { bookingsService, EXPERIENCE_KINDS, type EventDate, type Experience, type ExperienceKind } from "../../services/bookingsService";
 import { homeCookService } from "../../services/homeCookService";
@@ -62,6 +63,7 @@ export default function KitchenExperienceScreen() {
         setAllergens(entry.allergens);
         setChecked(entry.allergensChecked);
       }
+      unsaved.loaded(Boolean(entry));
     } catch (err) {
       setFailure(err);
     }
@@ -69,8 +71,9 @@ export default function KitchenExperienceScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
   useEffect(() => setError(null), [photo, title, kind, description, menu, length, language, ageRule, accessibility, arrival, dietary, allergens, checked]);
 
-  const heading = saved?.title ?? "New event";
+  const heading = saved?.title ?? "Create an experience";
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-events" as never));
+  const unsaved = useUnsaved([photo, title, kind, description, menu, length, language, ageRule, accessibility, arrival, dietary, allergens, checked]);
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!allergenItems || (params.id && !saved)) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
@@ -90,6 +93,7 @@ export default function KitchenExperienceScreen() {
         dietary, allergens, mayContain: (saved?.mayContain ?? []).filter((entry) => !allergens.includes(entry)), allergensChecked: checked,
       });
       // Kept even if going live is refused, so trying again edits this event instead of adding another.
+      unsaved.saved();
       if (!saved) router.setParams({ id: next.id });
       setSaved(await bookingsService.experience(next.id));
       if (goLive && next.status !== "LIVE") {
@@ -108,6 +112,7 @@ export default function KitchenExperienceScreen() {
 
   return (
     <SetupScreen title={heading} subtitle="Dining event" onBack={back} action={saved?.status === "LIVE" ? "Save" : "Save and go live"} onAction={() => void save(true)} busy={busy} error={error}>
+      {unsaved.prompt}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {saved ? (

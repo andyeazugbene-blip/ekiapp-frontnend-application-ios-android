@@ -7,6 +7,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { AddButton, Card, MonthGrid, TimeStepper, WindowsEditor, draftWindows, type WindowDraft } from "../../components/home-cook/KitchenInputs";
 import { Row } from "../../components/home-cook/KitchenRows";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { useUnsaved } from "../../components/home-cook/Unsaved";
 import { ProfitCalculator } from "../../components/home-cook/ProfitCalculator";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
@@ -80,6 +81,7 @@ export default function KitchenDayScreen() {
       }
       setKitchen(state);
       setSchedule(hours);
+      unsaved.loaded(true);
     } catch (err) {
       setFailure(err);
     }
@@ -98,6 +100,7 @@ export default function KitchenDayScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-calendar" as never));
   const heading = params.id ? "Your cooking day" : "Create a cooking day";
+  const unsaved = useUnsaved([date, name, daysBefore, deadlineTime, limit, minimum, windows, collection, delivery, picked]);
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!kitchen?.place || !schedule) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
@@ -156,6 +159,7 @@ export default function KitchenDayScreen() {
       });
       // Kept even if publishing is refused, so trying again edits this day instead of adding another.
       setSaved(day);
+      unsaved.saved();
       if (next) return next(day.id);
       if (publish && day.status !== "OPEN") await kitchenService.setCookingDayStatus(day.id, "OPEN");
       back();
@@ -176,6 +180,7 @@ export default function KitchenDayScreen() {
     if (!saved) return;
     void run(async () => {
       await kitchenService.deleteCookingDay(saved.id);
+      unsaved.saved();
       back();
     });
   };
@@ -212,6 +217,7 @@ export default function KitchenDayScreen() {
       error={error}
     >
       {params.repost && saved && kitchen.store ? <Notice tone="info" title="Repost your card?" action="Repost" onAction={shareCard}>{`Your cooking day is now '${params.repost}'. The card you shared still shows the old state.`}</Notice> : null}
+      {unsaved.prompt}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {status === "CLOSED" ? <Notice tone="wait" title="Not taking orders" action="Take orders again" onAction={() => change("OPEN")}>The deadline has passed, or you stopped new orders.</Notice> : null}

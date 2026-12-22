@@ -8,7 +8,7 @@ import { seasonService, type Season } from "../../services/sellerGrowthService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 
-const TITLE = "Seasonal pages";
+const TITLE = "Plan a seasonal menu";
 const PILLS: Record<Season["state"], { text: string; tone: PillTone }> = {
   DRAFT: { text: "Draft", tone: "plain" },
   OPEN: { text: "Taking orders", tone: "good" },

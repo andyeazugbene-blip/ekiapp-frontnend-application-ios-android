@@ -8,6 +8,7 @@ import { AddButton, Card, PhotoField, Tick } from "../../components/home-cook/Ki
 import { Row } from "../../components/home-cook/KitchenRows";
 import { ChoiceGroupCard } from "../../components/home-cook/ChoiceGroupCard";
 import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { useUnsaved } from "../../components/home-cook/Unsaved";
 import { DatePickerField } from "../../components/shared/DatePickerField";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { METHOD_COPY, homeCookService, type HomeCookState } from "../../services/homeCookService";
@@ -105,6 +106,7 @@ export default function KitchenMealScreen() {
       }
       if (meal) fill(meal);
       setKitchen(state);
+      unsaved.loaded(Boolean(meal));
     } catch (err) {
       setFailure(err);
     }
@@ -117,6 +119,7 @@ export default function KitchenMealScreen() {
   useEffect(() => setError(null), [step, photo, title, sizes, groups, soldBy, stock, storage, useBy, prepacked, ingredients, allergens, checked, dietary, careNote]);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-menu" as never));
+  const unsaved = useUnsaved([photo, title, description, sizes, groups, soldBy, stock, storage, useBy, prepacked, ingredients, allergens, mayContain, checked, dietary, careNote]);
   if (failure) return <SetupScreen title="Add a meal" onBack={leave}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!kitchen?.kitchen || !kitchen.place || !kitchen.store) return <SetupScreen title="Add a meal" onBack={leave}><LoadingState label="Loading..." /></SetupScreen>;
 
@@ -210,6 +213,7 @@ export default function KitchenMealScreen() {
     if (live) return setStep(step + 1);
     void run(async () => {
       await save();
+      unsaved.saved();
       setStep(step + 1);
     });
   };
@@ -228,6 +232,7 @@ export default function KitchenMealScreen() {
     void run(async () => {
       const meal = await save();
       if (publish && meal.status !== "LIVE") await kitchenService.setMealStatus(meal.id, "LIVE");
+      unsaved.saved();
       leave();
     });
   };
@@ -260,6 +265,7 @@ export default function KitchenMealScreen() {
       busy={busy}
       error={error}
     >
+      {unsaved.prompt}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {step === 0 ? (

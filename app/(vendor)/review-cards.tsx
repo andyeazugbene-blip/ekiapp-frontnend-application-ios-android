@@ -10,7 +10,7 @@ import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 
-const TITLE = "What your buyers said";
+const TITLE = "Share a review";
 
 /** Handbook M07: real reviews, only with the buyer's yes, as a picture to post. */
 export default function ReviewCardsScreen() {

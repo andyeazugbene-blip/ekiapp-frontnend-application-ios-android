@@ -5,6 +5,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { Card, PhotoField, Tick } from "../../components/home-cook/KitchenInputs";
 import { AskFirst, KitchenButton, Stepper } from "../../components/home-cook/KitchenRows";
 import { Chips, FieldTitle, Heading, Hint, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { useUnsaved } from "../../components/home-cook/Unsaved";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { bookingsService, type ChefPackage, type Terms } from "../../services/bookingsService";
 import { homeCookService } from "../../services/homeCookService";
@@ -75,6 +76,7 @@ export default function KitchenPackageScreen() {
         setInstant(entry.instantBook);
         setDepositPercent(String(entry.depositPercent));
       }
+      unsaved.loaded(Boolean(entry));
     } catch (err) {
       setFailure(err);
     }
@@ -82,8 +84,9 @@ export default function KitchenPackageScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
   useEffect(() => setError(null), [photo, title, description, menu, price, perPerson, minGuests, maxGuests, length, includes, ingredients, dietary, allergens, checked, terms, instant, depositPercent]);
 
-  const heading = saved ? saved.title : "New package";
+  const heading = saved ? saved.title : "Create a chef package";
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-chef" as never));
+  const unsaved = useUnsaved([photo, title, description, menu, price, perPerson, minGuests, maxGuests, length, includes, ingredients, dietary, allergens, checked, terms, instant, depositPercent]);
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!allergenItems || (params.id && !saved)) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 
@@ -110,6 +113,7 @@ export default function KitchenPackageScreen() {
         terms, instantBook: instant, depositPercent: Number(depositPercent),
       });
       setSaved(next);
+      unsaved.saved();
       if (goLive && next.status !== "LIVE") next = await bookingsService.setPackageStatus(next.id, "LIVE");
       setSaved(next);
       back();
@@ -137,6 +141,7 @@ export default function KitchenPackageScreen() {
     setBusy(true);
     try {
       await bookingsService.removePackage(saved.id);
+      unsaved.saved();
       back();
     } catch (err) {
       setError(reasonOf(err, "The package wasn't removed. Try again."));
@@ -147,6 +152,7 @@ export default function KitchenPackageScreen() {
 
   return (
     <SetupScreen title={heading} subtitle="Private chef package" onBack={back} action={saved?.status === "LIVE" ? "Save" : "Save and go live"} onAction={() => void save(true)} busy={busy} error={error}>
+      {unsaved.prompt}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {saved?.status === "PAUSED" ? <Notice tone="wait" title="Paused">Buyers can't book this package until you turn it back on.</Notice> : null}
