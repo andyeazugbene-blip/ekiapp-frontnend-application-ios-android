@@ -124,6 +124,8 @@ export interface StoreMenuData {
   paused: boolean;
   currency: string;
   meals: { id: string; title: string; images: string[]; fromPriceInCents: number; sizes: MealSize[]; soldOut: boolean }[];
+  /** Regular meal boxes. Absent on older servers. */
+  boxes?: { id: string; title: string; portions: number; priceInCents: number; currency: string; every: string }[];
 }
 
 export const kitchenService = {

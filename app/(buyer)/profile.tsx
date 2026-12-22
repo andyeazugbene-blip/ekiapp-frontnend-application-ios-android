@@ -10,6 +10,7 @@ import * as Updates from "expo-updates";
 import { useAuthStore } from "../../stores/authStore";
 import { uploadService } from "../../services/uploadService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
 
 interface MenuItem {
@@ -51,8 +52,10 @@ export default function ProfileScreen() {
   const [savingName, setSavingName] = useState(false);
   // Shown only to buyers who have asked a cook for a party or a private chef.
   const [hasBookings, setHasBookings] = useState(false);
+  const [hasMealBoxes, setHasMealBoxes] = useState(false);
   useFocusEffect(useCallback(() => {
     myBookingsService.list().then((result) => setHasBookings(result.items.length > 0)).catch(() => setHasBookings(false));
+    mealBoxService.mine().then((result) => setHasMealBoxes(result.items.length > 0)).catch(() => setHasMealBoxes(false));
   }, []));
 
   const handleLogout = async () => {
@@ -116,6 +119,7 @@ export default function ProfileScreen() {
   const items: MenuItem[] = [
     { icon: "receipt-outline", label: "My Orders", action: "navigate", target: "/(buyer)/orders" },
     ...(hasBookings ? [{ icon: "calendar-outline", label: "My Bookings", action: "navigate", target: "/(buyer)/my-bookings" } as MenuItem] : []),
+    ...(hasMealBoxes ? [{ icon: "cube-outline", label: "Your Regular Meals", action: "navigate", target: "/(buyer)/my-meal-boxes" } as MenuItem] : []),
     { icon: "repeat-outline", label: "Foodstuff Subscription", action: "navigate", target: "/(buyer)/regular-deliveries" },
     { icon: "people-circle-outline", label: "Community Buy", action: "navigate", target: "/(buyer)/community-buy" },
     { icon: "notifications-outline", label: "Notifications", action: "navigate", target: "/(buyer)/notifications" },

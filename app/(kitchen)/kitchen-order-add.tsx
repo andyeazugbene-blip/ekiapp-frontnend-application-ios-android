@@ -3,8 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { AddButton, Card, MonthGrid, TimeStepper } from "../../components/home-cook/KitchenInputs";
-import { AskFirst, Row, Stepper } from "../../components/home-cook/KitchenRows";
-import { Chips, ChoiceCard, FieldTitle, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
+import { AskFirst, Row } from "../../components/home-cook/KitchenRows";
+import { MealLinePicker, lineTitle, lineTotal, usableMeals, type MealLine } from "../../components/home-cook/MealLinePicker";
+import { Chips, ChoiceCard, Heading, Hint, LinkButton, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { ApiRequestError } from "../../services/api";
 import { kitchenService, money, moneySign, shortDay, toCents, type Meal, type Schedule } from "../../services/kitchenService";
@@ -12,23 +13,12 @@ import { kitchenToolsService, reasonOf, type Fulfilment, type OutsideOrderInput 
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const TITLE = "Add an order";
-interface Line { meal: Meal; sizeId: string; optionIds: string[]; quantity: number; note: string }
 type Payment = OutsideOrderInput["payment"];
 const PAYMENTS: { value: Payment; title: string; body: string }[] = [
   { value: "LINK", title: "Send a payment link", body: "The buyer pays by card on Eki. It then becomes a normal Eki order." },
   { value: "PAID_OUTSIDE", title: "They've paid me", body: "Cash or bank transfer. It never goes into your Eki balance." },
   { value: "UNPAID", title: "They'll pay later", body: "We keep it apart from your paid orders." },
 ];
-
-const optionPrice = (line: Line, optionId: string): number => {
-  const option = line.meal.groups.flatMap((group) => group.options).find((entry) => entry.id === optionId);
-  return option ? option.priceBySize[line.sizeId] ?? option.priceInCents : 0;
-};
-const lineTotal = (line: Line): number => ((line.meal.sizes.find((size) => size.id === line.sizeId)?.priceInCents ?? 0) + line.optionIds.reduce((sum, id) => sum + optionPrice(line, id), 0)) * line.quantity;
-const lineTitle = (line: Line): string => {
-  const parts = [line.meal.sizes.length > 1 ? line.meal.sizes.find((size) => size.id === line.sizeId)?.label : null, ...line.meal.groups.flatMap((group) => group.options).filter((option) => line.optionIds.includes(option.id)).map((option) => option.label)];
-  return `${line.quantity} × ${line.meal.title}${parts.filter(Boolean).length ? ` (${parts.filter(Boolean).join(", ")})` : ""}`;
-};
 
 /** P06: an order from WhatsApp, a call or in person, so one calendar holds every order. */
 export default function KitchenOrderAddScreen() {
@@ -41,8 +31,7 @@ export default function KitchenOrderAddScreen() {
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState<string | null>(null);
 
-  const [lines, setLines] = useState<Line[]>([]);
-  const [draft, setDraft] = useState<Line | null>(null);
+  const [lines, setLines] = useState<MealLine[]>([]);
   const [picking, setPicking] = useState(false);
   const [buyerName, setBuyerName] = useState("");
   const [buyerContact, setBuyerContact] = useState("");
@@ -69,7 +58,7 @@ export default function KitchenOrderAddScreen() {
         setFrom(hours.windows[0].from);
         setTo(hours.windows[0].to);
       }
-      setMeals(menu.items.filter((meal) => meal.allergensChecked && meal.sizes.length > 0));
+      setMeals(usableMeals(menu.items));
       setSchedule(hours);
     } catch (err) {
       setFailure(err);
@@ -77,7 +66,7 @@ export default function KitchenOrderAddScreen() {
   }, [params.date]);
   useEffect(() => void load(), [load]);
 
-  useEffect(() => setError(null), [draft, lines, buyerName, date, from, to, fulfilment, address, fee, ownPrice, payment]);
+  useEffect(() => setError(null), [lines, buyerName, date, from, to, fulfilment, address, fee, ownPrice, payment]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-prep" as never));
   if (failure) return <SetupScreen title={TITLE} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
@@ -92,59 +81,17 @@ export default function KitchenOrderAddScreen() {
     );
   }
 
-  if (draft) {
-    const toggle = (groupId: string, optionId: string) => {
-      const group = draft.meal.groups.find((entry) => entry.id === groupId)!;
-      const inGroup = group.options.map((option) => option.id);
-      const had = draft.optionIds.includes(optionId);
-      const others = draft.optionIds.filter((id) => (group.max === 1 ? !inGroup.includes(id) : id !== optionId));
-      setDraft({ ...draft, optionIds: had ? draft.optionIds.filter((id) => id !== optionId) : [...others, optionId] });
-    };
-    const done = () => {
-      const short = draft.meal.groups.find((group) => group.options.filter((option) => draft.optionIds.includes(option.id)).length < group.min);
-      if (short) return setError(`Choose ${short.name.toLowerCase()}.`);
-      setLines((all) => [...all, draft]);
-      setDraft(null);
-      setPicking(false);
-      setError(null);
-    };
-    return (
-      <SetupScreen key="line" title={draft.meal.title} onBack={() => { setDraft(null); setError(null); }} action={`Add, ${money(lineTotal(draft), currency)}`} onAction={done} error={error}>
-        {draft.meal.sizes.length > 1 ? (
-          <>
-            <FieldTitle>Size</FieldTitle>
-            <Chips label="Size" options={draft.meal.sizes.map((size) => ({ value: size.id, label: `${size.label}, ${money(size.priceInCents, currency)}` }))} selected={[draft.sizeId]} onToggle={(sizeId) => setDraft({ ...draft, sizeId })} />
-          </>
-        ) : null}
-        {draft.meal.groups.map((group) => (
-          <View key={group.id} style={styles.stack}>
-            <FieldTitle>{`${group.name}${group.min === 0 ? " (optional)" : ""}`}</FieldTitle>
-            <Chips
-              label={group.name}
-              options={group.options.map((option) => { const price = optionPrice(draft, option.id); return { value: option.id, label: `${option.label}${price ? `, +${money(price, currency)}` : ""}` }; })}
-              selected={draft.optionIds}
-              onToggle={(id) => toggle(group.id, id)}
-            />
-          </View>
-        ))}
-        <Card><Stepper label="How many?" value={draft.quantity} min={1} onChange={(quantity) => setDraft({ ...draft, quantity })} /></Card>
-        <TextField label="Note (optional)" value={draft.note} onChange={(note) => setDraft({ ...draft, note })} placeholder="Less pepper" maxLength={300} />
-      </SetupScreen>
-    );
-  }
-
   if (picking || lines.length === 0) {
     return (
-      <SetupScreen key="pick" title={lines.length ? "Add another meal" : TITLE} subtitle={lines.length ? undefined : "What did they order?"} onBack={lines.length ? () => setPicking(false) : back}>
-        {meals.map((meal) => (
-          <Row
-            key={meal.id}
-            title={meal.title}
-            lines={[`${meal.sizes.length > 1 ? "From " : ""}${money(meal.fromPriceInCents, currency)}${meal.stock !== null ? ` · ${meal.stock} ready` : ""}`]}
-            onPress={() => setDraft({ meal, sizeId: meal.sizes[0].id, optionIds: [], quantity: 1, note: "" })}
-          />
-        ))}
-      </SetupScreen>
+      <MealLinePicker
+        meals={meals}
+        currency={currency}
+        title={lines.length ? "Add another meal" : TITLE}
+        subtitle={lines.length ? undefined : "What did they order?"}
+        withNote
+        onDone={(line) => { setLines((all) => [...all, line]); setPicking(false); }}
+        onBack={lines.length ? () => setPicking(false) : back}
+      />
     );
   }
 
@@ -222,7 +169,6 @@ export default function KitchenOrderAddScreen() {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: 10 },
   times: { flexDirection: "row", gap: 16 },
   bad: { color: "#9B2C2C", fontFamily: "Outfit-Medium", fontSize: 14 },
 });

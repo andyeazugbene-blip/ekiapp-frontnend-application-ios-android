@@ -157,6 +157,7 @@ export default function BuyerLayout() {
       <Tabs.Screen name="reward-history" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="following" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="my-bookings" options={{ href: null, tabBarStyle: { display: "none" } }} />
+      <Tabs.Screen name="my-meal-boxes" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="rewards" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="favorites" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="gift-card-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />

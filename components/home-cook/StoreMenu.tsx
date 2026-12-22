@@ -88,6 +88,16 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
       <TouchableOpacity accessibilityRole="link" activeOpacity={0.85} onPress={() => open("#meals")} style={styles.button}>
         <Text style={styles.buttonText}>{menu.meals.length > SHOWN ? `See all ${menu.meals.length} meals` : "Open the menu"}</Text>
       </TouchableOpacity>
+      {(menu.boxes ?? []).length > 0 ? <Text style={[styles.title, styles.next]}>Regular meal boxes</Text> : null}
+      {(menu.boxes ?? []).map((box) => (
+        <TouchableOpacity key={box.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/box/${encodeURIComponent(box.id)}`)} style={styles.row}>
+          <View style={styles.about}>
+            <Text style={styles.name} numberOfLines={2}>{box.title}</Text>
+            <Text style={styles.price}>{`${money(box.priceInCents, box.currency)} ${box.every}`}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+        </TouchableOpacity>
+      ))}
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
@@ -96,6 +106,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
 const styles = StyleSheet.create({
   card: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginVertical: 14, borderWidth: 1, borderColor: "#E5EAE6" },
   title: { fontSize: 18, fontWeight: "700", color: "#111827" },
+  next: { marginTop: 18 },
   note: { marginTop: 6, fontSize: 14, color: "#6B5200" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEF2EF" },
   photo: { width: 56, height: 56, borderRadius: 10, backgroundColor: "#EEF8EE" },

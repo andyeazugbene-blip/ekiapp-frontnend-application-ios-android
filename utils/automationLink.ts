@@ -6,7 +6,7 @@
  * `eventKey` is the server's `automation_<type>` key. Pushes carry it in
  * `data.type`, in-app notifications in `data.eventKey`.
  */
-const HOME_COOK_KEYS = ["booking", "home_cook", "cooking_day_published", "seller_campaign", "seller_campaign_update"];
+const HOME_COOK_KEYS = ["booking", "home_cook", "cooking_day_published", "seller_campaign", "seller_campaign_update", "meal_box", "meal_box_seller"];
 
 /** The alert's own key when it is one of these, however it arrived. Older screens group some of them under orders. */
 export function homeCookAlert(data: Record<string, unknown> | null | undefined): string | null {
@@ -28,11 +28,18 @@ export function resolveAutomationLink(
     return token ? `/store-message?token=${token}` : "/(buyer)";
   }
 
+  // A seller can get a box from another cook too.
+  if (eventKey === "meal_box") return "/(buyer)/my-meal-boxes";
+
   if (isVendor) {
     switch (eventKey) {
       case "booking": {
         const bookingId = text("bookingId");
         return bookingId ? `/(kitchen)/kitchen-booking?id=${bookingId}` : "/(kitchen)/kitchen-bookings";
+      }
+      case "meal_box_seller": {
+        const boxId = text("boxId");
+        return boxId ? `/(kitchen)/kitchen-box?id=${boxId}` : "/(kitchen)/kitchen-boxes";
       }
       case "home_cook":
         return "/(kitchen)/kitchen-calendar";
