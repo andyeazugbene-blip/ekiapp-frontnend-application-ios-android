@@ -93,7 +93,19 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
         </Card>
       ) : null}
 
-      {(handover.code || handover.done) && order.status !== "disputed" ? (
+      {handover.parcel && !handover.done && order.status !== "disputed" && order.status !== "cancelled" && order.status !== "refunded" ? (
+        <Card>
+          <Heading>{handover.parcel.outcome === "SEND_AGAIN" ? "A new parcel is coming" : handover.parcel.outcome === "WAIT" ? "Your parcel is late" : "Your parcel"}</Heading>
+          <Text style={styles.text}>{handover.parcel.outcome === "SEND_AGAIN" ? "Something went wrong with the first one. The kitchen is sending another, and you don't pay anything more." : `${handover.when}. ${handover.parcel.carrier}${handover.parcel.tracking ? `, tracking number ${handover.parcel.tracking}` : ""}.`}</Text>
+          <Text style={styles.text}>Put it in the fridge or freezer as soon as it comes. If it's warm or damaged, don't eat it. Tell us below.</Text>
+          {error && !dateChange && asking !== "PROBLEM" ? <ErrorText>{error}</ErrorText> : null}
+          {asking === "RECEIVED" ? (
+            <AskFirst question="Do you have your food?" body="The cook is paid straight away." yes="Yes, I have it" busy={busy} onYes={() => void send({ action: "RECEIVED" }, "Enjoy your meal.")} onNo={() => setAsking(null)} />
+          ) : handover.canReceive ? <KitchenButton title="I've got my food" disabled={busy} onPress={() => { setAsking("RECEIVED"); setError(null); }} /> : null}
+        </Card>
+      ) : null}
+
+      {(handover.code || handover.done || handover.parcel) && order.status !== "disputed" ? (
         asking === "PROBLEM" ? (
           <Card>
             <Heading>What happened?</Heading>

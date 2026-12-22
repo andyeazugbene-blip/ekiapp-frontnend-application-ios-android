@@ -43,6 +43,8 @@ export interface PlaceRules {
   words: { collection: string; takeaway: string; postcode: string };
   dateLocale: string;
   businessTip: string | null;
+  /** May chilled and frozen meals go by courier here? Missing on older servers. */
+  mealCourier?: boolean;
   fromHome: Record<HomeCookMethod, MethodPermission>;
   currency?: string;
 }

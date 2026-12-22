@@ -108,6 +108,7 @@ export interface FoodRules {
   words: { collection: string; takeaway: string; postcode: string };
   dateLocale: string;
   businessTip: string | null;
+  mealCourier: boolean;
   fromHome: Record<string, MethodPermission>;
 }
 

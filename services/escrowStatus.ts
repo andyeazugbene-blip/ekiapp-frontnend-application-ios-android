@@ -212,8 +212,8 @@ export function getEscrowTimeline(order?: Partial<Order> | null): EscrowTimeline
     return [
       { key: "paid", label: "Paid", caption: formatMoment(order.createdAt) },
       { key: "accepted", label: "Accepted by the cook", caption: order.vendorConfirmedAt ? formatMoment(order.vendorConfirmedAt) : "Waiting for the cook" },
-      { key: "processing", label: "Cooking", caption: `For ${handover.when}` },
-      { key: "shipped", label: collecting ? "Ready to collect" : "On its way", caption: handover.address ?? "" },
+      { key: "processing", label: handover.kind === "COURIER" ? "Packing" : "Cooking", caption: handover.kind === "COURIER" ? handover.when : `For ${handover.when}` },
+      { key: "shipped", label: collecting ? "Ready to collect" : "On its way", caption: handover.parcel ? [handover.parcel.carrier, handover.parcel.tracking].filter(Boolean).join(", ") : handover.address ?? "" },
       { key: "delivered", label: collecting ? "Collected" : "Delivered", caption: order.deliveredAt ? formatMoment(order.deliveredAt) : "" },
     ].map((st, i) => ({ ...st, done: i < ci, current: i === ci }));
   }

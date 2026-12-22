@@ -70,6 +70,7 @@ function RuleForm({ version, onClose, onSaved }: { version: FoodRuleVersion; onC
         <Field label="Word for postcode"><input className={inputClass} required maxLength={40} value={rules.words.postcode} onChange={(e) => set({ words: { ...rules.words, postcode: e.target.value } })} /></Field>
         <Field label="Sizes"><select className={inputClass} value={rules.units.volume} onChange={(e) => set({ units: { ...rules.units, volume: e.target.value as FoodRules["units"]["volume"] } })}><option value="L">Litres</option><option value="QT">Quarts</option></select></Field>
       </div>
+      <Field label="Can meals be sent by courier?" hint="Chilled and frozen ready-made meals only."><select className={inputClass} value={rules.mealCourier ? "yes" : "no"} onChange={(e) => set({ mealCourier: e.target.value === "yes" })}><option value="no">No</option><option value="yes">Yes</option></select></Field>
       <Field label="Business tip" hint="Optional. Shown at the end of setup."><input className={inputClass} maxLength={300} value={rules.businessTip ?? ""} onChange={(e) => set({ businessTip: orNull(e.target.value) })} /></Field>
       <fieldset className="space-y-3">
         <legend className="text-xs font-black uppercase tracking-wide text-slate-500">From a home kitchen</legend>

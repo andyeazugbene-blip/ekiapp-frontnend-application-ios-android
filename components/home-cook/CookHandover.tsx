@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 
 import { kitchenToolsService, reasonOf } from "../../services/kitchenToolsService";
 import type { Order } from "../../types/order";
+import { CookParcel } from "./CookParcel";
 import { Card } from "./KitchenInputs";
 import { AskFirst, KitchenButton } from "./KitchenRows";
 import { ErrorText, Heading, LinkButton, Notice, TextField } from "./SetupUI";
@@ -42,7 +43,7 @@ export function CookHandover({ order, onAccept, onChanged }: { order: Order; onA
   if (handover.done) {
     const waiting = handover.paidAfter && Date.parse(handover.paidAfter) > Date.now();
     return (
-      <Notice tone="good" title="Handed over">
+      <Notice tone="good" title={handover.kind === "COURIER" ? "Delivered" : "Handed over"}>
         {waiting ? `You'll be paid after ${new Date(handover.paidAfter!).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })}, unless the buyer reports a problem.` : "Your earnings are in your balance."}
       </Notice>
     );
@@ -53,13 +54,14 @@ export function CookHandover({ order, onAccept, onChanged }: { order: Order; onA
     return (
       <Card>
         <Heading>New order</Heading>
-        <Text style={styles.text}>Check the meals, notes and time, then accept.</Text>
+        <Text style={styles.text}>{handover.kind === "COURIER" ? "Check the meals, notes and sending day, then accept." : "Check the meals, notes and time, then accept."}</Text>
         {error ? <ErrorText>{error}</ErrorText> : null}
         <KitchenButton title="Accept order" busy={busy} onPress={() => void run(onAccept)} />
         {cantMake}
       </Card>
     );
   }
+  if (handover.kind === "COURIER") return <CookParcel order={order} onChanged={onChanged} />;
   if (!handover.ready) {
     return (
       <Card>

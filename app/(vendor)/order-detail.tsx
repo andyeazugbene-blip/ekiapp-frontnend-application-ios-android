@@ -310,7 +310,7 @@ export default function OrderDetailScreen() {
           </View>
           <View style={styles.paymentNotice}>
             <Text style={styles.paymentNoticeText}>
-              {order.handover ? "You're paid when you hand over the food and enter the buyer's code." : "Note: Payment will be released after delivery confirmation."}
+              {order.handover?.kind === "COURIER" ? "You're paid when the buyer has their food, or 3 days after it should arrive." : order.handover ? "You're paid when you hand over the food and enter the buyer's code." : "Note: Payment will be released after delivery confirmation."}
             </Text>
           </View>
         </LinearGradient>

@@ -46,7 +46,7 @@ export interface Meal {
 export type MealInput = Omit<Meal, "id" | "currency" | "fromPriceInCents" | "status" | "missing"> & { stockBefore?: number };
 
 export interface TimeWindow { from: string; to: string; maxOrders: number | null }
-export interface DeliveryArea { name: string; postcodes: string[]; feeInCents: number; minOrderInCents: number }
+export interface DeliveryArea { name: string; postcodes: string[]; feeInCents: number; minOrderInCents: number; weekdays?: number[]; orderByTime?: string | null }
 export interface ScheduleInput {
   weekdays: number[];
   windows: TimeWindow[];

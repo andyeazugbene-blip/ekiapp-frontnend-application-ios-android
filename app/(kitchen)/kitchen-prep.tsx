@@ -80,8 +80,8 @@ export default function KitchenPrepScreen() {
       {prep.orders.map((order) => (
         <Row
           key={order.id}
-          title={`${order.from} to ${order.to} · ${order.buyer}`}
-          lines={[...order.lines.map(lineText), ...order.lines.filter((line) => line.note).map((line) => `Note: ${line.note}`), order.notes, order.place ? (order.fulfilment === "COLLECTION" ? `Goes to ${order.place}` : `Goes with ${order.place}`) : null, order.fulfilment === "LOCAL_DELIVERY" ? `Deliver to ${order.address ?? "the buyer"}` : null, order.number]}
+          title={`${order.fulfilment === "COURIER" ? "By courier" : `${order.from} to ${order.to}`} · ${order.buyer}`}
+          lines={[...order.lines.map(lineText), ...order.lines.filter((line) => line.note).map((line) => `Note: ${line.note}`), order.notes, order.place ? (order.fulfilment === "COLLECTION" ? `Goes to ${order.place}` : `Goes with ${order.place}`) : null, order.fulfilment !== "COLLECTION" ? `${order.fulfilment === "COURIER" ? "Send" : "Deliver"} to ${order.address ?? "the buyer"}` : null, order.number]}
           pill={STATUS[order.status]}
           onPress={() => openOrder(order)}
         />

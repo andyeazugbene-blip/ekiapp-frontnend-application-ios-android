@@ -51,7 +51,7 @@ export interface OrderDisputeSummary {
 
 /** When and where a meal order changes hands. Foodstuff orders have none. */
 export interface OrderHandover {
-  kind: "COLLECTION" | "LOCAL_DELIVERY";
+  kind: "COLLECTION" | "LOCAL_DELIVERY" | "COURIER";
   label: string;
   date: string;
   when: string;
@@ -66,6 +66,10 @@ export interface OrderHandover {
   arrivedAt: string | null;
   missedAt: string | null;
   paidAfter: string | null;
+  /** The latest parcel of an order sent by courier. */
+  parcel?: { carrier: string; tracking: string | null; sentAt: string; problem: string | null; outcome: "WAIT" | "SEND_AGAIN" | "REPLACED" | "REFUND" | null; sent: number } | null;
+  /** The courier this kitchen usually uses. */
+  carrier?: string | null;
   /** Only the buyer gets these. */
   code?: string | null;
   canArrive?: boolean;

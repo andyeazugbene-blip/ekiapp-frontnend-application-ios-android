@@ -4,7 +4,7 @@
  */
 import { apiClient } from "./api";
 
-export type Fulfilment = "COLLECTION" | "LOCAL_DELIVERY";
+export type Fulfilment = "COLLECTION" | "LOCAL_DELIVERY" | "COURIER";
 export interface PrepLine { productId: string; title: string; quantity: number; size: string; choices: { group: string; label: string }[]; allergens: string[]; note: string | null }
 export interface PrepOrder {
   id: string;
@@ -100,7 +100,7 @@ export interface KitchenChange {
   id: string;
   kind: "CANCEL" | "MOVE";
   /** A seller's reason, or NOT_ENOUGH_ORDERS when Eki cancelled a day that missed its minimum. */
-  reason: ChangeReason | "NOT_ENOUGH_ORDERS" | "NOT_ENOUGH_AT_POINT";
+  reason: ChangeReason | "NOT_ENOUGH_ORDERS" | "NOT_ENOUGH_AT_POINT" | "PARCEL";
   createdAt: string;
   dayName: string;
   newWhen: string | null;

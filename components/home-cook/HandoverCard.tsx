@@ -9,7 +9,7 @@ export function HandoverCard({ handover }: { handover: OrderHandover }) {
   const collecting = handover.kind === "COLLECTION";
   return (
     <View style={styles.box}>
-      <Ionicons name={collecting ? "storefront-outline" : "bicycle-outline"} size={22} color="#076B51" />
+      <Ionicons name={collecting ? "storefront-outline" : handover.kind === "COURIER" ? "cube-outline" : "bicycle-outline"} size={22} color="#076B51" />
       <View style={styles.flex}>
         <Text style={styles.label}>{handover.label}</Text>
         <Text style={styles.when}>{handover.when}</Text>
