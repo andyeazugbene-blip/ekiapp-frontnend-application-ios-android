@@ -164,6 +164,20 @@ export default function KitchenBookingScreen() {
       {["CANCELLED", "DECLINED", "EXPIRED", "CLOSED"].includes(booking.status) ? <Notice tone="info" title="Closed">{booking.cancelReason ?? "This request is closed."}{booking.refundPercent !== null ? ` The buyer got ${booking.refundPercent}% back.` : ""}</Notice> : null}
       {booking.revision ? <Notice tone="wait" title="New quote waiting">The buyer has to accept your change. Until then the first quote stands.</Notice> : null}
 
+      {booking.isToday ? (
+        <>
+          <Heading>{`Today's booking · ${booking.fromTime}`}</Heading>
+          <Card>
+            <Row icon="checkmark-circle" title="Menu agreed" lines={[booking.quote?.lines.map((line) => line.name).join(", ")]} />
+            <Row icon={booking.dietary ? "alert-circle-outline" : "checkmark-circle"} title="Guest allergies" lines={[booking.dietary ?? "The buyer gave none. Ask before you serve."]} />
+            <Row icon="basket-outline" title="Shopping list" lines={["What to buy for today"]} onPress={() => router.push(`/(kitchen)/kitchen-shopping?date=${booking.date}` as never)} />
+            {booking.handover === "COLLECTION" ? null : <Row icon="location-outline" title="Address" lines={[booking.buyer.address ?? "Not given yet. Message the buyer.", booking.buyer.phone]} />}
+            {booking.canArrive ? <KitchenButton title="I've arrived" busy={busy && !ask} onPress={() => void run(async () => fill(await bookingsService.arrived(booking.id)), "The buyer wasn't told. Try again.")} /> : null}
+            {booking.arrivedAt ? <Hint>{`You arrived at ${new Date(booking.arrivedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}. The buyer has been told.`}</Hint> : null}
+          </Card>
+        </>
+      ) : null}
+
       <Heading>What they asked for</Heading>
       <Card>
         <Row title={`${booking.dateWords}, ${booking.fromTime}`} lines={[`${booking.guests} guests · ${booking.area}`, booking.kind === "PARTY_ORDER" ? (booking.handover === "LOCAL_DELIVERY" ? "Delivered" : "Collected") : "Cooked where the guests are"]} />
@@ -258,7 +272,7 @@ export default function KitchenBookingScreen() {
           ) : null}
           {error && !ask ? <Text style={styles.error}>{error}</Text> : null}
 
-          {booking.canComplete ? <KitchenButton title="Mark as done" line onPress={() => setAsk("DONE")} /> : null}
+          {booking.canComplete ? <KitchenButton title="Mark complete" line onPress={() => setAsk("DONE")} /> : null}
           {booking.canDecline ? <KitchenButton title="Decline this request" line onPress={() => setAsk("DECLINE")} /> : null}
           {booking.canCancel ? <KitchenButton title={booking.balanceLate ? "Cancel: the balance wasn't paid" : "Cancel this booking"} line onPress={() => setAsk(booking.balanceLate ? "LATE" : "CANCEL")} /> : null}
 

@@ -82,6 +82,10 @@ export interface Booking {
   payingNow: boolean;
   payments: { orderId: string; orderNumber: string; part: "DEPOSIT" | "BALANCE" | "FULL"; amountInCents: number; status: string }[];
   started: boolean;
+  /** Absent on older servers. */
+  isToday?: boolean;
+  canArrive?: boolean;
+  arrivedAt?: string | null;
   cancelledBy: string | null;
   cancelReason: string | null;
   refundPercent: number | null;
@@ -243,6 +247,7 @@ export const bookingsService = {
   quote: (id: string, input: QuoteInput) => apiClient.post<Booking>(`${BASE}/me/bookings/${at(id)}/quote`, input),
   decline: (id: string, reason: string) => apiClient.post<unknown>(`${BASE}/me/bookings/${at(id)}/decline`, { reason }),
   cancel: (id: string, reason: string, lateBalance = false) => apiClient.post<unknown>(`${BASE}/me/bookings/${at(id)}/cancel`, { reason, lateBalance }),
+  arrived: (id: string) => apiClient.post<Booking>(`${BASE}/me/bookings/${at(id)}/arrived`, {}),
   complete: (id: string) => apiClient.post<unknown>(`${BASE}/me/bookings/${at(id)}/complete`, {}),
   message: (id: string, body: string) => apiClient.post<unknown>(`${BASE}/me/bookings/${at(id)}/messages`, { body }),
 
