@@ -100,7 +100,7 @@ export default function AccountDeletionScreen() {
           <View style={styles.bulletList}>
             <Text style={styles.bullet}>• Completed financial records may be retained where required by law.</Text>
             <Text style={styles.bullet}>• Active orders and payout obligations must be cleared first.</Text>
-            <Text style={styles.bullet}>• This removes app access immediately after the backend confirms the request.</Text>
+            <Text style={styles.bullet}>• This removes app access as soon as your request is confirmed.</Text>
           </View>
         </View>
 

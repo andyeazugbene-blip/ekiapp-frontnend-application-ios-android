@@ -1815,7 +1815,7 @@ function StorePanel(props: {
           </View>
           <Text style={styles.confirmedTitle}>Payment received</Text>
           <Text style={styles.confirmedBody}>
-            {props.lookupStatus || "We are syncing this order to your buyer account so it can be tracked from the backend."}
+            {props.lookupStatus || "We are adding this order to your account so you can track it."}
           </Text>
 
           {props.orderLookupError ? <Text style={styles.errorText}>{props.orderLookupError}</Text> : null}
