@@ -15,6 +15,7 @@ const SIDES_TOOL = { title: "How each side is doing", body: "Foodstuffs, Home Co
 const TOOLS = [
   { title: "What to cook", body: "Orders, packing list and labels", icon: "list-outline", route: "/(kitchen)/kitchen-prep" },
   { title: "Group deliveries", body: "Many orders handed over at one place", icon: "location-outline", route: "/(kitchen)/kitchen-groups" },
+  { title: "Markets and pop-ups", body: "Sell at a stall, with one QR code and pre-orders", icon: "storefront-outline", route: "/(kitchen)/kitchen-stalls" },
   { title: "Regular meal boxes", body: "The same buyers, every week or month", icon: "cube-outline", route: "/(kitchen)/kitchen-boxes" },
   { title: "Shopping list", body: "What to buy, your recipes and what a day cost", icon: "cart-outline", route: "/(kitchen)/kitchen-shopping" },
   { title: "My suppliers", body: "Reorder from sellers you already buy from", icon: "storefront-outline", route: "/(kitchen)/kitchen-suppliers" },

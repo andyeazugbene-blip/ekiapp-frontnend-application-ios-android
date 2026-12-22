@@ -48,11 +48,12 @@ let windowKey = 0;
 export const draftWindows = (windows: TimeWindow[]): WindowDraft[] =>
   windows.map((window) => ({ key: `w${++windowKey}`, from: window.from, to: window.to, maxOrders: window.maxOrders ? String(window.maxOrders) : "" }));
 
-export function WindowsEditor({ windows, onChange }: { windows: WindowDraft[]; onChange: (windows: WindowDraft[]) => void }) {
+/** `start` is where the first time begins. */
+export function WindowsEditor({ windows, onChange, start = "16:00" }: { windows: WindowDraft[]; start?: string; onChange: (windows: WindowDraft[]) => void }) {
   const set = (key: string, change: Partial<WindowDraft>) => onChange(windows.map((window) => (window.key === key ? { ...window, ...change } : window)));
   const add = () => {
     const last = windows[windows.length - 1];
-    const from = last ? toClock(Math.min(1380, toMinutes(last.to))) : "16:00";
+    const from = last ? toClock(Math.min(1380, toMinutes(last.to))) : start;
     onChange([...windows, { key: `w${++windowKey}`, from, to: toClock(Math.min(1410, toMinutes(from) + 120)), maxOrders: "" }]);
   };
   return (

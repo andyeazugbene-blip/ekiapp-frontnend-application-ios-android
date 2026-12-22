@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { demandService } from "../../services/demandService";
-import { kitchenService, money, type StoreMenuData } from "../../services/kitchenService";
+import { kitchenService, money, shortDay, type PublicStall, type StoreMenuData } from "../../services/kitchenService";
 import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 import { webOrderService } from "../../services/webOrderService";
 import { useAuthStore } from "../../stores/authStore";
@@ -17,22 +17,24 @@ const SHOWN = 4;
  */
 export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (meals: number) => void }) {
   const [menu, setMenu] = useState<StoreMenuData | null>(null);
+  const [stalls, setStalls] = useState<PublicStall[]>([]);
   const [error, setError] = useState("");
   const [waiting, setWaiting] = useState<Record<string, "busy" | "on">>({});
 
   useEffect(() => {
     setMenu(null);
+    setStalls([]);
     if (!storeSlug) return;
     let active = true;
     kitchenService
       .storeMenu(storeSlug)
-      .then((answer) => { if (active) { setMenu(answer.menu); onLoad(answer.menu?.meals.length ?? 0); } })
+      .then((answer) => { if (active) { setMenu(answer.menu); setStalls(answer.stalls ?? []); onLoad(answer.menu?.meals.length ?? 0); } })
       // An older server has no menus. The store works without this card.
       .catch(() => undefined);
     return () => { active = false; };
   }, [onLoad, storeSlug]);
 
-  if (!menu) return null;
+  if (!menu && stalls.length === 0) return null;
 
   const open = async (path: string) => {
     setError("");
@@ -63,37 +65,52 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Meals</Text>
-      {menu.paused ? <Text style={styles.note}>This kitchen isn't taking new orders right now.</Text> : null}
-      {!menu.paused && menu.earlyAccess ? <Text style={styles.note}>{`A new cooking day opens to everyone ${menu.earlyAccess.opensAtText}. Follow this kitchen to order now.`}</Text> : null}
-      {menu.meals.slice(0, SHOWN).map((meal) => (
-        <TouchableOpacity key={meal.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/meal/${encodeURIComponent(meal.id)}`)} style={styles.row}>
-          {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={styles.photo} />}
+      {menu ? (
+        <>
+          <Text style={styles.title}>Meals</Text>
+          {menu.paused ? <Text style={styles.note}>This kitchen isn't taking new orders right now.</Text> : null}
+          {!menu.paused && menu.earlyAccess ? <Text style={styles.note}>{`A new cooking day opens to everyone ${menu.earlyAccess.opensAtText}. Follow this kitchen to order now.`}</Text> : null}
+          {menu.meals.slice(0, SHOWN).map((meal) => (
+            <TouchableOpacity key={meal.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/meal/${encodeURIComponent(meal.id)}`)} style={styles.row}>
+              {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={styles.photo} />}
+              <View style={styles.about}>
+                <Text style={styles.name} numberOfLines={2}>{meal.title}</Text>
+                {meal.soldOut && !menu.paused
+                  ? <Text style={styles.off}>Sold out</Text>
+                  : <Text style={styles.price}>{meal.sizes.length > 1 ? "From " : ""}{money(meal.fromPriceInCents, menu.currency)}</Text>}
+                {meal.soldOut && !menu.paused ? (
+                  waiting[meal.id] === "on"
+                    ? <Text style={styles.waiting}>We'll email you once when it's back</Text>
+                    : <TouchableOpacity accessibilityRole="button" disabled={waiting[meal.id] === "busy"} onPress={() => void tellMe(meal.id)} style={styles.tell}>
+                        <Text style={styles.tellText}>{waiting[meal.id] === "busy" ? "One moment..." : "Tell me when it's back"}</Text>
+                      </TouchableOpacity>
+                ) : null}
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity accessibilityRole="link" activeOpacity={0.85} onPress={() => open("#meals")} style={styles.button}>
+            <Text style={styles.buttonText}>{menu.meals.length > SHOWN ? `See all ${menu.meals.length} meals` : "Open the menu"}</Text>
+          </TouchableOpacity>
+          {(menu.boxes ?? []).length > 0 ? <Text style={[styles.title, styles.next]}>Regular meal boxes</Text> : null}
+          {(menu.boxes ?? []).map((box) => (
+            <TouchableOpacity key={box.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/box/${encodeURIComponent(box.id)}`)} style={styles.row}>
+              <View style={styles.about}>
+                <Text style={styles.name} numberOfLines={2}>{box.title}</Text>
+                <Text style={styles.price}>{`${money(box.priceInCents, box.currency)} ${box.every}`}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+            </TouchableOpacity>
+          ))}
+        </>
+      ) : null}
+      {stalls.length > 0 ? <Text style={[styles.title, menu && styles.next]}>Find us at</Text> : null}
+      {stalls.map((stall) => (
+        <TouchableOpacity key={stall.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/stall/${encodeURIComponent(stall.id)}`).catch(() => setError("We couldn't open this. Please try again."))} style={styles.row}>
           <View style={styles.about}>
-            <Text style={styles.name} numberOfLines={2}>{meal.title}</Text>
-            {meal.soldOut && !menu.paused
-              ? <Text style={styles.off}>Sold out</Text>
-              : <Text style={styles.price}>{meal.sizes.length > 1 ? "From " : ""}{money(meal.fromPriceInCents, menu.currency)}</Text>}
-            {meal.soldOut && !menu.paused ? (
-              waiting[meal.id] === "on"
-                ? <Text style={styles.waiting}>We'll email you once when it's back</Text>
-                : <TouchableOpacity accessibilityRole="button" disabled={waiting[meal.id] === "busy"} onPress={() => void tellMe(meal.id)} style={styles.tell}>
-                    <Text style={styles.tellText}>{waiting[meal.id] === "busy" ? "One moment..." : "Tell me when it's back"}</Text>
-                  </TouchableOpacity>
-            ) : null}
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
-        </TouchableOpacity>
-      ))}
-      <TouchableOpacity accessibilityRole="link" activeOpacity={0.85} onPress={() => open("#meals")} style={styles.button}>
-        <Text style={styles.buttonText}>{menu.meals.length > SHOWN ? `See all ${menu.meals.length} meals` : "Open the menu"}</Text>
-      </TouchableOpacity>
-      {(menu.boxes ?? []).length > 0 ? <Text style={[styles.title, styles.next]}>Regular meal boxes</Text> : null}
-      {(menu.boxes ?? []).map((box) => (
-        <TouchableOpacity key={box.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/box/${encodeURIComponent(box.id)}`)} style={styles.row}>
-          <View style={styles.about}>
-            <Text style={styles.name} numberOfLines={2}>{box.title}</Text>
-            <Text style={styles.price}>{`${money(box.priceInCents, box.currency)} ${box.every}`}</Text>
+            <Text style={styles.name} numberOfLines={2}>{stall.name}</Text>
+            <Text style={styles.price}>{`${shortDay(stall.date)}, ${stall.from} to ${stall.to}`}</Text>
+            <Text style={styles.plain}>{stall.phase === "PREORDER" ? "Pre-order and skip the queue" : stall.phase === "OPEN" ? "Open now. Order from your phone" : "See what they're selling"}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
         </TouchableOpacity>
@@ -113,6 +130,7 @@ const styles = StyleSheet.create({
   about: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, fontWeight: "600", color: "#111827" },
   price: { marginTop: 3, fontSize: 14, fontWeight: "700", color: "#076B51" },
+  plain: { marginTop: 3, fontSize: 13, color: "#4B5157" },
   off: { marginTop: 3, fontSize: 13, fontWeight: "600", color: "#B42318" },
   button: { marginTop: 14, minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
   buttonText: { fontSize: 15, fontWeight: "700", color: "#FFFFFF" },

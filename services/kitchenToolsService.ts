@@ -100,7 +100,7 @@ export interface KitchenChange {
   id: string;
   kind: "CANCEL" | "MOVE";
   /** A seller's reason, or NOT_ENOUGH_ORDERS when Eki cancelled a day that missed its minimum. */
-  reason: ChangeReason | "NOT_ENOUGH_ORDERS" | "NOT_ENOUGH_AT_POINT" | "PARCEL";
+  reason: ChangeReason | "NOT_ENOUGH_ORDERS" | "NOT_ENOUGH_AT_POINT" | "STALL_OFF" | "PARCEL";
   createdAt: string;
   dayName: string;
   newWhen: string | null;

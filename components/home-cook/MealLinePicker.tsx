@@ -22,8 +22,9 @@ export const lineTitle = (line: MealLine): string => {
 export const usableMeals = (meals: Meal[]): Meal[] => meals.filter((meal) => meal.allergensChecked && meal.sizes.length > 0);
 
 /** Picks a meal, then its size, choices and amount. Takes the whole screen until it is done. */
-export function MealLinePicker({ meals, currency, title, subtitle, withNote, onDone, onBack }: { meals: Meal[]; currency: string; title: string; subtitle?: string; withNote?: boolean; onDone: (line: MealLine) => void; onBack: () => void }) {
-  const [draft, setDraft] = useState<MealLine | null>(null);
+export function MealLinePicker({ meals, currency, title, subtitle, withNote, start, onDone, onBack }: { meals: Meal[]; currency: string; title: string; subtitle?: string; withNote?: boolean; /** Skips the list and opens on this meal. */ start?: Meal; onDone: (line: MealLine) => void; onBack: () => void }) {
+  const open = (meal: Meal): MealLine => ({ meal, sizeId: meal.sizes[0].id, optionIds: [], quantity: 1, note: "" });
+  const [draft, setDraft] = useState<MealLine | null>(start ? open(start) : null);
   const [error, setError] = useState<string | null>(null);
   const change = (next: MealLine | null) => { setDraft(next); setError(null); };
 
@@ -35,7 +36,7 @@ export function MealLinePicker({ meals, currency, title, subtitle, withNote, onD
             key={meal.id}
             title={meal.title}
             lines={[`${meal.sizes.length > 1 ? "From " : ""}${money(meal.fromPriceInCents, currency)}${meal.stock !== null ? ` · ${meal.stock} ready` : ""}`]}
-            onPress={() => change({ meal, sizeId: meal.sizes[0].id, optionIds: [], quantity: 1, note: "" })}
+            onPress={() => change(open(meal))}
           />
         ))}
       </SetupScreen>
@@ -55,7 +56,7 @@ export function MealLinePicker({ meals, currency, title, subtitle, withNote, onD
     onDone(draft);
   };
   return (
-    <SetupScreen key="line" title={draft.meal.title} onBack={() => change(null)} action={`Add, ${money(lineTotal(draft), currency)}`} onAction={done} error={error}>
+    <SetupScreen key="line" title={draft.meal.title} onBack={start ? onBack : () => change(null)} action={`Add, ${money(lineTotal(draft), currency)}`} onAction={done} error={error}>
       {draft.meal.sizes.length > 1 ? (
         <>
           <FieldTitle>Size</FieldTitle>
