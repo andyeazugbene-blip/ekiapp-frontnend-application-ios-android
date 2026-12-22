@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Share, StyleSheet, Text } from "react-native";
+import { withSharePlace } from "../../utils/shareLinks";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { Card, Tick } from "../../components/home-cook/KitchenInputs";
@@ -125,7 +126,7 @@ export default function KitchenGroupScreen() {
       </Card>
       {group.closed === "CANCELLED" ? <Notice tone="bad" title="Not enough orders">There is no collection here. Everyone was refunded in full.</Notice> : null}
       {group.closed !== "CANCELLED" && group.minOrders !== null && group.goAhead === null ? <Notice tone="info">{`Goes ahead with ${group.minOrders} paid orders. You have ${totals.orders}.`}</Notice> : null}
-      {group.takingOrders && group.shareUrl ? <KitchenButton line title="Share this place" onPress={() => void Share.share({ message: `Order food and collect it at ${group.title} on ${shortDay(group.date)}, ${group.from} to ${group.to}: ${group.shareUrl}` }).catch(() => undefined)} /> : null}
+      {group.takingOrders && group.shareUrl ? <KitchenButton line title="Share this place" onPress={() => void Share.share({ message: `Order food and collect it at ${group.title} on ${shortDay(group.date)}, ${group.from} to ${group.to}: ${withSharePlace(group.shareUrl ?? "", "more")}` }).catch(() => undefined)} /> : null}
       {group.orders.length === 0 ? <Hint>Nobody has paid for an order here yet.</Hint> : null}
 
       {packing.length > 0 ? (

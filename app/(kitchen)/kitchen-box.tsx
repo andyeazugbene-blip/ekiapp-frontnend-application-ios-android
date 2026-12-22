@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Share } from "react-native";
+import { withSharePlace } from "../../utils/shareLinks";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { AskFirst, KitchenButton, Row, type PillTone } from "../../components/home-cook/KitchenRows";
@@ -72,7 +73,7 @@ export default function KitchenBoxScreen() {
   };
   const go = (path: string) => router.push(`/(kitchen)/${path}` as never);
   const id = encodeURIComponent(box.id);
-  const share = () => void Share.share({ message: `${box.title}, ${money(box.priceInCents, box.currency)} ${EVERY[box.frequency]}. Skip or cancel any time: ${box.shareUrl}` }).catch(() => undefined);
+  const share = () => void Share.share({ message: `${box.title}, ${money(box.priceInCents, box.currency)} ${EVERY[box.frequency]}. Skip or cancel any time: ${withSharePlace(box.shareUrl, "more")}` }).catch(() => undefined);
   const people = box.active + box.paused;
   const [thisWeek] = box.weeks;
 

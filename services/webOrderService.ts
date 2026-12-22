@@ -101,7 +101,7 @@ export interface SellerLoyalty {
 }
 
 export const loyaltyService = {
-  discounts: (vendorIds: string[]) => apiClient.get<{ items: StoreDiscount[] }>(`/api/web-orders/discounts?vendorIds=${vendorIds.map(encodeURIComponent).join(",")}`),
+  discounts: (vendorIds: string[]) => apiClient.get<{ items: StoreDiscount[]; giftsOn?: boolean }>(`/api/web-orders/discounts?vendorIds=${vendorIds.map(encodeURIComponent).join(",")}`),
   mine: () => apiClient.get<{ items: LoyaltyCard[] }>("/api/loyalty/mine"),
   forStore: (slug: string) => apiClient.get<{ card: LoyaltyCard | null }>(`/api/loyalty/store/${encodeURIComponent(slug)}`),
   seller: () => apiClient.get<SellerLoyalty>("/api/growth/loyalty"),

@@ -17,6 +17,7 @@ import { orderService } from "../../services/orderService";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
 
@@ -88,6 +89,8 @@ export default function CheckoutScreen() {
   const [createdOrderIds, setCreatedOrderIds] = useState<string[]>([]);
   const [appliedCampaign, setAppliedCampaign] = useState<{ title: string; discount: number } | null>(null);
   const [welcomeOffers, setWelcomeOffers] = useState<StoreDiscount[]>([]);
+  const [giftsOn, setGiftsOn] = useState(false);
+  const [giftDraft, setGiftDraft] = useState<GiftDraft | null>(null);
   const [offersCheck, setOffersCheck] = useState(0);
   const [eligibleDeal, setEligibleDeal] = useState<Campaign | null>(null);
   const [promoQuote, setPromoQuote] = useState<PromoQuote>({ status: "idle" });
@@ -133,7 +136,7 @@ export default function CheckoutScreen() {
   useEffect(() => {
     if (!storeIds) { setWelcomeOffers([]); return; }
     let cancelled = false;
-    loyaltyService.discounts(storeIds.split(",")).then((answer) => { if (!cancelled) setWelcomeOffers(answer.items); }).catch(() => {});
+    loyaltyService.discounts(storeIds.split(",")).then((answer) => { if (!cancelled) { setWelcomeOffers(answer.items); setGiftsOn(answer.giftsOn === true); } }).catch(() => {});
     return () => { cancelled = true; };
   }, [storeIds, offersCheck]);
   // Handbook AD07, M06 and M15: a welcome offer, loyalty reward or first-order offer applies by itself, per
@@ -329,6 +332,11 @@ export default function CheckoutScreen() {
       );
       return;
     }
+    const { gift, problem } = readGiftDraft(giftsOn ? giftDraft : null);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError("");
 
     if (items.length === 0) {
@@ -352,7 +360,7 @@ export default function CheckoutScreen() {
     try {
       const walletCents = paymentMethod === "wallet" ? Math.round(walletBalance * 100) : undefined;
       const trimmedPromo = promoCode.trim() || undefined;
-      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo, storeDiscounts.map((entry) => entry.vendorId));
+      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo, storeDiscounts.map((entry) => entry.vendorId), gift);
       setCreatedOrderIds(intent.orderIds);
       setAppliedCampaign(
         intent.campaignTitle && intent.campaignDiscount
@@ -518,6 +526,10 @@ export default function CheckoutScreen() {
           </View>
         ) : null}
 
+        {giftsOn && items.length > 0 ? (
+          <GiftForm draft={giftDraft} payerName={(user?.name ?? "").trim().split(/\s+/)[0] ?? ""} onChange={setGiftDraft} />
+        ) : null}
+
         <Text style={styles.fieldLabel}>Promo code</Text>
         <View style={styles.inputWrap}>
           <TextInput
@@ -674,6 +686,7 @@ export default function CheckoutScreen() {
               {createdOrderIds.length > 1
                 ? `Your order has been split across ${createdOrderIds.length} sellers — each has been notified and will fulfil their part separately.`
                 : "Your order has been placed and the vendor has been notified."}
+              {giftsOn && giftDraft ? ` Open it to send ${giftDraft.recipientName.trim()} their gift page.` : ""}
             </Text>
             {appliedCampaign ? (
               <Text style={styles.modalDiscount}>

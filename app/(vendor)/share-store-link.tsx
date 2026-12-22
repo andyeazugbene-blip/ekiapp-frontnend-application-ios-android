@@ -1,6 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Linking,
   ScrollView,
@@ -12,66 +11,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Clipboard from "expo-clipboard";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
-import { getPublicStoreUrl, toCompactStoreSlug } from "../../utils/shareLinks";
-import { publicStoreService, type PublicStoreAnalyticsDetail } from "../../services/publicStoreService";
+import * as WebBrowser from "expo-web-browser";
+import QRCode from "react-native-qrcode-svg";
+
+import { getPublicStoreUrl, toCompactStoreSlug, withSharePlace } from "../../utils/shareLinks";
+import { publicStoreService } from "../../services/publicStoreService";
+import { ShareResultsCard } from "../../components/vendor/ShareResultsCard";
 import { goBackOrReplace } from "../../utils/navigation";
-
-function emptyAnalytics(storeSlug: string): PublicStoreAnalyticsDetail {
-  return {
-    storeSlug,
-    opens: 0,
-    cartAdds: 0,
-    checkoutStarts: 0,
-    ordersPlaced: 0,
-    trackRequests: 0,
-    reorders: 0,
-    appLaunches: 0,
-    saveVendorCount: 0,
-    weeklyOpens: 0,
-    weeklyOrders: 0,
-    conversionRate: 0,
-    totalRevenue: 0,
-    pendingRevenue: 0,
-    completedOrders: 0,
-    repeatRevenue: 0,
-    sourceBreakdown: {
-      instagram: 0,
-      whatsapp: 0,
-      sms: 0,
-      direct: 0,
-      tiktok: 0,
-      more: 0,
-      unknown: 0,
-    },
-    sourceOrders: {
-      instagram: 0,
-      whatsapp: 0,
-      sms: 0,
-      direct: 0,
-      tiktok: 0,
-      more: 0,
-      unknown: 0,
-    },
-    sourceRevenue: {
-      instagram: 0,
-      whatsapp: 0,
-      sms: 0,
-      direct: 0,
-      tiktok: 0,
-      more: 0,
-      unknown: 0,
-    },
-    sourcePerformance: [],
-    topProducts: [],
-  };
-}
-
-function formatPercent(value: number): string {
-  return `${Math.round(value)}%`;
-}
 
 export default function ShareStoreLinkScreen() {
   const router = useRouter();
@@ -85,51 +34,18 @@ export default function ShareStoreLinkScreen() {
     storeSlug,
     storeName: vendor?.storeName,
   });
-  const [analytics, setAnalytics] = useState<PublicStoreAnalyticsDetail>(emptyAnalytics(storeSlug));
-  const [loading, setLoading] = useState(true);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      if (!storeSlug) {
-        setAnalytics(emptyAnalytics(""));
-        setLoading(false);
-        return () => {
-          active = false;
-        };
-      }
-
-      setLoading(true);
-      publicStoreService
-        .getDetailedAnalytics(storeSlug)
-        .then((result) => {
-          if (active) setAnalytics(result);
-        })
-        .catch(() => {
-          if (active) setAnalytics(emptyAnalytics(storeSlug));
-        })
-        .finally(() => {
-          if (active) setLoading(false);
-        });
-
-      return () => {
-        active = false;
-      };
-    }, [storeSlug]),
-  );
-
   const storePreviewParams = useMemo(
     () => ({ pathname: "/store/[slug]", params: { slug: storeSlug, preview: "1" } } as any),
     [storeSlug],
   );
 
   const withSource = useCallback(
-    (source: string) => `${baseStoreUrl}${baseStoreUrl.includes("?") ? "&" : "?"}source=${encodeURIComponent(source)}`,
+    (source: Parameters<typeof withSharePlace>[1]) => withSharePlace(baseStoreUrl, source),
     [baseStoreUrl],
   );
 
   const shareMessage = useCallback(
-    (source: string) => `Shop from ${vendor?.storeName ?? "my Eki store"} on Eki.\n${withSource(source)}`,
+    (source: Parameters<typeof withSharePlace>[1]) => `Shop from ${vendor?.storeName ?? "my Eki store"} on Eki.\n${withSource(source)}`,
     [vendor?.storeName, withSource],
   );
 
@@ -146,7 +62,7 @@ export default function ShareStoreLinkScreen() {
   };
 
   const handleCopy = async () => {
-    await Clipboard.setStringAsync(withSource("direct"));
+    await Clipboard.setStringAsync(withSource("copy"));
     Alert.alert("Copied", "Your store link is ready to send.");
   };
 
@@ -220,7 +136,7 @@ export default function ShareStoreLinkScreen() {
 
           <View style={styles.linkRow}>
             <Text style={styles.linkText} numberOfLines={1}>
-              {withSource("direct")}
+              {baseStoreUrl}
             </Text>
             <TouchableOpacity onPress={handleCopy} activeOpacity={0.85} style={styles.copyButton}>
               <Text style={styles.copyButtonText}>Copy</Text>
@@ -261,19 +177,22 @@ export default function ShareStoreLinkScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.metricsStrip}>
-          {loading ? (
-            <View style={styles.loadingRow}>
-              <ActivityIndicator color="#076B51" />
+        {storeSlug ? (
+          <View style={styles.qrCard}>
+            <View style={styles.qrBox} accessible accessibilityRole="image" accessibilityLabel="QR code that opens your store">
+              <QRCode value={withSource("qr")} size={132} />
             </View>
-          ) : (
-            <>
-              <StatTile label="Link clicks" value={String(analytics.opens)} />
-              <StatTile label="This week" value={`+${analytics.weeklyOpens}`} />
-              <StatTile label="Conversion" value={formatPercent(analytics.conversionRate)} />
-            </>
-          )}
-        </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Your QR code</Text>
+              <Text style={styles.cardBody}>Buyers scan it to open your store. Print it on labels, bags or a poster.</Text>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} style={styles.qrButton} onPress={() => void WebBrowser.openBrowserAsync(`${baseStoreUrl.split("?")[0]}/card/qr`).catch(() => undefined)}>
+                <Text style={styles.qrButtonText}>Download QR code</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
+
+        <ShareResultsCard />
 
         <TouchableOpacity
           onPress={() => router.push("/(vendor)/analytics" as any)}
@@ -307,16 +226,11 @@ function ShareButton({
   );
 }
 
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.statTile}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
+  qrCard: { flexDirection: "row", alignItems: "center", gap: 16, backgroundColor: "#FFFFFF", borderRadius: 18, borderWidth: 1, borderColor: "#E7ECEA", padding: 16, marginBottom: 12 },
+  qrButton: { minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 12, marginTop: 10 },
+  qrButtonText: { color: "#076B51", fontSize: 14, fontFamily: "Manrope-Bold" },
+  qrBox: { padding: 8, borderRadius: 12, backgroundColor: "#FFFFFF" },
   container: { flex: 1, backgroundColor: "#F6F7F6" },
   content: { paddingHorizontal: 16, paddingBottom: 28 },
   topBar: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
@@ -437,20 +351,6 @@ const styles = StyleSheet.create({
   },
   previewTitle: { color: "#202124", fontSize: 15, fontFamily: "Manrope-Bold" },
   previewBody: { color: "#7A8188", fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", marginTop: 4 },
-  metricsStrip: {
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7ECEA",
-    flexDirection: "row",
-    alignItems: "stretch",
-    overflow: "hidden",
-    marginBottom: 14,
-  },
-  loadingRow: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 20 },
-  statTile: { flex: 1, paddingHorizontal: 14, paddingVertical: 16, borderRightWidth: 1, borderRightColor: "#EEF1EF" },
-  statValue: { color: "#174F3D", fontSize: 22, lineHeight: 26, fontFamily: "Manrope-ExtraBold" },
-  statLabel: { color: "#7A8188", fontSize: 12, lineHeight: 16, fontFamily: "Outfit-Regular", marginTop: 6 },
   primaryCta: {
     height: 52,
     borderRadius: 16,

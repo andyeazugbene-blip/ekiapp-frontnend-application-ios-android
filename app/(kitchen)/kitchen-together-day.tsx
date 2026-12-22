@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
+import { withSharePlace } from "../../utils/shareLinks";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 
@@ -91,8 +92,8 @@ export default function KitchenTogetherDayScreen() {
   const answering = active && item.status === "INVITED" && !item.hosting;
   const opening = active && item.status === "ACCEPTED" && item.hosting;
   const live = active && item.status === "LIVE";
-  const share = () => void Share.share({ message: `${other} and I are cooking together on ${shortDay(item.date)}. See both menus and order: ${item.shareUrl}` }).catch(() => undefined);
-  const copy = () => void Clipboard.setStringAsync(item.shareUrl).then(() => setCopied(true)).catch(() => undefined);
+  const share = () => void Share.share({ message: `${other} and I are cooking together on ${shortDay(item.date)}. See both menus and order: ${withSharePlace(item.shareUrl, "more")}` }).catch(() => undefined);
+  const copy = () => void Clipboard.setStringAsync(withSharePlace(item.shareUrl, "copy")).then(() => setCopied(true)).catch(() => undefined);
   const openDay = (day: string) => router.push(`/(kitchen)/kitchen-day?id=${encodeURIComponent(day)}` as never);
   const accept = () => {
     if (!dayId) return setError(days.length === 0 ? "Create your cooking day first." : "Choose your cooking day.");

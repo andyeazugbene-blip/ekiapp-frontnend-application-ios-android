@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Share, View } from "react-native";
+import { withSharePlace } from "../../utils/shareLinks";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { Card, Tick, TimeStepper } from "../../components/home-cook/KitchenInputs";
@@ -119,7 +120,7 @@ export default function KitchenPointScreen() {
     });
   };
   const share = () => {
-    if (saved) void Share.share({ message: `Order food and collect it at ${saved.name} on ${shortDay(saved.date)}, ${saved.from} to ${saved.to}: ${saved.shareUrl}` }).catch(() => undefined);
+    if (saved) void Share.share({ message: `Order food and collect it at ${saved.name} on ${shortDay(saved.date)}, ${saved.from} to ${saved.to}: ${withSharePlace(saved.shareUrl, "more")}` }).catch(() => undefined);
   };
   const setStatus = (status: "OPEN" | "CLOSED") => void run(async () => {
     if (saved) setSaved(await groupService.setPointStatus(saved.id, status));

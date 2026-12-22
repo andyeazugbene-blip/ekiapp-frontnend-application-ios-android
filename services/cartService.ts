@@ -1,6 +1,7 @@
 /**
  * Cart Service — Multi-vendor cart backed by API.
  */
+import type { GiftDetails } from "../components/home-cook/GiftForm";
 import { apiClient } from "./api";
 import { CartItem, CartTrade } from "../types/product";
 import { normalizeProduct } from "./api/normalizers";
@@ -234,6 +235,8 @@ export const cartService = {
     promoCode?: string;
     /** Stores whose seller-paid discount is in the total the buyer sees. */
     sellerDiscountStores?: string[];
+    /** Set when the food is for someone else. */
+    gift?: GiftDetails;
     /** Trade prices on the screen, in minor units. The server refuses to charge if one changed. */
     shownTradePrices?: Record<string, number>;
   }): Promise<CheckoutIntent> {

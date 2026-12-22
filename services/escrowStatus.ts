@@ -73,7 +73,8 @@ export function deriveEscrowStatus(order?: Partial<Order> | null): EscrowStatus 
   }
 
   if (statuses.has("REFUNDED")) return "REFUNDED";
-  if (statuses.has("PAID") || paymentStatus === "PAID") return "RELEASED";
+  // Paid, and Eki still holds the money until the order is delivered.
+  if (statuses.has("PAID") || paymentStatus === "PAID") return "PAID_HELD";
   if (statuses.has("PENDING") || paymentStatus === "PENDING") return "PENDING_PAYMENT";
 
   return "UNKNOWN";

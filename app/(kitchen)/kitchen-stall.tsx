@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
+import { withSharePlace } from "../../utils/shareLinks";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import QRCode from "react-native-qrcode-svg";
 
@@ -79,14 +80,14 @@ export default function KitchenStallScreen() {
   const canSell = stall.date <= stall.today && stall.phase !== "DRAFT" && stall.phase !== "CANCELLED";
   const toCollect = stall.orders.filter((order) => order.step === "WAITING" || order.step === "MISSED");
   const done = stall.orders.filter((order) => !toCollect.includes(order));
-  const share = () => void Share.share({ message: `${stall.phase === "PREORDER" ? "Pre-order and collect from my stall" : "Come and eat"} at ${stall.name} on ${shortDay(stall.date)}, ${stall.from} to ${stall.to}: ${stall.shareUrl}` }).catch(() => undefined);
-  const copy = () => void Clipboard.setStringAsync(stall.shareUrl).then(() => setCopied(true)).catch(() => undefined);
+  const share = () => void Share.share({ message: `${stall.phase === "PREORDER" ? "Pre-order and collect from my stall" : "Come and eat"} at ${stall.name} on ${shortDay(stall.date)}, ${stall.from} to ${stall.to}: ${withSharePlace(stall.shareUrl, "more")}` }).catch(() => undefined);
+  const copy = () => void Clipboard.setStringAsync(withSharePlace(stall.shareUrl, "copy")).then(() => setCopied(true)).catch(() => undefined);
 
   if (bigCode) {
     return (
       <SetupScreen key="code" title="Order here" subtitle={stall.name} onBack={() => setBigCode(false)}>
         <Card>
-          <View style={styles.code} accessible accessibilityRole="image" accessibilityLabel="QR code that opens your stall's menu"><QRCode value={stall.shareUrl} size={260} /></View>
+          <View style={styles.code} accessible accessibilityRole="image" accessibilityLabel="QR code that opens your stall's menu"><QRCode value={withSharePlace(stall.shareUrl, "qr")} size={260} /></View>
           <Text style={styles.codeText}>Scan, choose and pay on your phone</Text>
         </Card>
       </SetupScreen>

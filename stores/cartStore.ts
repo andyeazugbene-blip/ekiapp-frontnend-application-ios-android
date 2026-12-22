@@ -1,3 +1,4 @@
+import type { GiftDetails } from "../components/home-cook/GiftForm";
 import { create } from "zustand";
 import { CartItem, Product } from "../types/product";
 import { cartService, ServerCartItem, DeliveryEstimate, CheckoutIntent } from "../services/cartService";
@@ -40,7 +41,7 @@ interface CartStore {
   calculateDelivery: (country: string) => Promise<void>;
   setDeliveryCountry: (country: string) => void;
   setPendingPromoCode: (code: string) => void;
-  createCheckout: (address: string, walletAmount?: number, deliveryCountryOverride?: string, promoCode?: string, sellerDiscountStores?: string[]) => Promise<CheckoutIntent>;
+  createCheckout: (address: string, walletAmount?: number, deliveryCountryOverride?: string, promoCode?: string, sellerDiscountStores?: string[], gift?: GiftDetails) => Promise<CheckoutIntent>;
 
   subtotal: () => number;
   totalItems: () => number;
@@ -307,7 +308,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   // VENDOR) if any vendor can't actually deliver there — this never
   // pre-picks a zone client-side, so that check can never be stale or
   // bypassed by an out-of-date zones list.
-  createCheckout: async (address, walletAmount, deliveryCountryOverride, promoCode, sellerDiscountStores) => {
+  createCheckout: async (address, walletAmount, deliveryCountryOverride, promoCode, sellerDiscountStores, gift) => {
     set({ isLoading: true, error: null });
     try {
       const shown = get().items.filter((item) => item.trade);
@@ -327,6 +328,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
         walletAmount,
         promoCode,
         ...(sellerDiscountStores?.length ? { sellerDiscountStores } : {}),
+        ...(gift ? { gift } : {}),
         ...(shown.length ? { shownTradePrices: Object.fromEntries(shown.map((item) => [item.product.id, Math.round(item.product.price * 100)])) } : {}),
       });
       set({ checkoutIntent: intent, isLoading: false });

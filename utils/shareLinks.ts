@@ -56,6 +56,12 @@ export function getPublicStoreUrl(input: {
   return slug ? `${PUBLIC_DOMAIN}/store/${slug}` : PUBLIC_DOMAIN;
 }
 
+/** Says where a link was shared, so the seller sees which shares bring orders. */
+export function withSharePlace(url: string, place: "whatsapp" | "instagram" | "sms" | "copy" | "qr" | "more"): string {
+  const [address, anchor] = url.split("#");
+  return `${address}${address.includes("?") ? "&" : "?"}source=${place}${anchor ? `#${anchor}` : ""}`;
+}
+
 /**
  * Build the canonical referral invite URL.
  */
