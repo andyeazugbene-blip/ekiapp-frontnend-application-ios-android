@@ -294,6 +294,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     disputedAt: raw.disputedAt ? isoString(raw.disputedAt) : undefined,
     autoReleasedAt: raw.autoReleasedAt ? isoString(raw.autoReleasedAt) : undefined,
     platformFee: centsToUnit(raw.platformFeeAmount),
+    sellerDiscount: raw.sellerDiscountAmount > 0 ? { amount: centsToUnit(raw.sellerDiscountAmount), label: raw.sellerDiscountLabel ?? "Discount" } : null,
     vendorEarnings: centsToUnit(raw.vendorEarnings),
     deliveryDetails: {
       recipientName: raw.buyer?.name ?? "",

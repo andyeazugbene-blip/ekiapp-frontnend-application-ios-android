@@ -10,6 +10,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { walletService, type Wallet } from "../../services/walletService";
 import { campaignService, type Campaign } from "../../services/campaignService";
 import { promoService } from "../../services/promoService";
+import { loyaltyService, welcomeOff, type StoreDiscount } from "../../services/webOrderService";
 import { ApiRequestError } from "../../services/api/client";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
 import { orderService } from "../../services/orderService";
@@ -86,6 +87,7 @@ export default function CheckoutScreen() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [createdOrderIds, setCreatedOrderIds] = useState<string[]>([]);
   const [appliedCampaign, setAppliedCampaign] = useState<{ title: string; discount: number } | null>(null);
+  const [welcomeOffers, setWelcomeOffers] = useState<StoreDiscount[]>([]);
   const [eligibleDeal, setEligibleDeal] = useState<Campaign | null>(null);
   const [promoQuote, setPromoQuote] = useState<PromoQuote>({ status: "idle" });
   // Pre-filled from a shared store link's ?promo= param (see store/[slug].tsx)
@@ -126,13 +128,29 @@ export default function CheckoutScreen() {
   // the code (to that store's items) and skips the campaign, so the summary
   // must do the same or the buyer sees one total and is charged another.
   const codeEntered = promoCode.trim().length > 0;
-  const campaignDiscount = !codeEntered && eligibleDeal && eligibleDeal.discountValue != null
+  const storeIds = [...new Set(items.map((item) => item.product.vendorId))].sort().join(",");
+  useEffect(() => {
+    if (!storeIds) { setWelcomeOffers([]); return; }
+    let cancelled = false;
+    loyaltyService.discounts(storeIds.split(",")).then((answer) => { if (!cancelled) setWelcomeOffers(answer.items); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [storeIds]);
+  // Handbook AD07 and M15: an app welcome offer or loyalty reward applies by itself, per store, and like
+  // a code it never stacks with a code or a Hot Deal. The server works it out again.
+  const welcomeDiscount = codeEntered ? 0 : welcomeOffers.reduce((sum, offer) => {
+    const storeItems = items.filter((item) => item.product.vendorId === offer.vendorId);
+    const nativeCurrency = storeItems[0]?.product.currency;
+    if (!nativeCurrency || nativeCurrency.toUpperCase() !== offer.terms.currency.toUpperCase()) return sum;
+    const storeSubtotal = storeItems.reduce((total, item) => total + Math.round(item.product.price * 100) * item.quantity, 0);
+    return sum + convertMoney(welcomeOff(offer.terms, storeSubtotal) / 100, nativeCurrency, checkoutCurrency);
+  }, 0);
+  const campaignDiscount = !codeEntered && welcomeDiscount === 0 && eligibleDeal && eligibleDeal.discountValue != null
     ? eligibleDeal.discountType === "PERCENTAGE"
       ? grandTotal * eligibleDeal.discountValue / 100
       : Math.min(eligibleDeal.discountValue / 100, grandTotal)
     : 0;
   const codeDiscount = promoQuote.status === "valid" ? Math.min(promoQuote.discount, grandTotal) : 0;
-  const estimatedDiscount = codeEntered ? codeDiscount : campaignDiscount;
+  const estimatedDiscount = codeEntered ? codeDiscount : welcomeDiscount > 0 ? Math.min(welcomeDiscount, grandTotal) : campaignDiscount;
   const estimatedTotal = Math.max(0, grandTotal - estimatedDiscount);
 
   useEffect(() => {
@@ -579,10 +597,10 @@ export default function CheckoutScreen() {
             <Text style={styles.summaryLabel}>Shipping</Text>
             <Text style={styles.summaryValue}>{formatDisplayMoney(deliveryTotal, checkoutCurrency, checkoutCurrency)}</Text>
           </View>
-          {estimatedDiscount > 0 && (promoQuote.status === "valid" || eligibleDeal) ? (
+          {estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>
-                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : eligibleDeal?.title}
+                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(welcomeOffers.map((offer) => offer.label))].join(" and ") : eligibleDeal?.title}
               </Text>
               <Text style={[styles.summaryValue, { color: "#D6552F" }]}>
                 −{formatDisplayMoney(estimatedDiscount, checkoutCurrency, checkoutCurrency)}

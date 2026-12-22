@@ -57,6 +57,10 @@ export function resolveAutomationLink(
     }
     case "automation_buyer_win_back":
       return "/(buyer)";
+    case "cooking_day_published": {
+      const slug = text("storeSlug");
+      return slug ? `/store/${slug}` : "/(buyer)/following";
+    }
   }
 
   return isVendor ? "/(vendor)/automation-center" : "/(buyer)";

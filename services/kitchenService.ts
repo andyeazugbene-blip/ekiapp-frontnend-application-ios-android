@@ -117,6 +117,8 @@ const at = (id: string) => encodeURIComponent(id);
 
 /** What any buyer can see of a kitchen's menu. */
 export interface StoreMenuData {
+  /** Handbook AD09: a cooking day only followers can order yet. Absent on older servers. */
+  earlyAccess?: { opensAt: string; opensAtText: string } | null;
   paused: boolean;
   currency: string;
   meals: { id: string; title: string; images: string[]; fromPriceInCents: number; sizes: MealSize[]; soldOut: boolean }[];

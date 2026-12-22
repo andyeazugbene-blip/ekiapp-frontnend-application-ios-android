@@ -54,6 +54,27 @@ const GRID_TOOLS = [
     route: "/(vendor)/share-store-link",
     tone: "success",
   },
+  {
+    icon: "phone-portrait-outline",
+    title: "App welcome offer",
+    subtitle: "Bring web buyers to the app",
+    route: "/(vendor)/app-welcome-offer",
+    tone: "info",
+  },
+  {
+    icon: "ribbon-outline",
+    title: "Reward regulars",
+    subtitle: "A stamp card for repeat buyers",
+    route: "/(vendor)/loyalty",
+    tone: "success",
+  },
+  {
+    icon: "flash-outline",
+    title: "Early access",
+    subtitle: "Followers order first",
+    route: "/(vendor)/early-access",
+    tone: "info",
+  },
 ] as const;
 
 const MANAGE_LINKS = [

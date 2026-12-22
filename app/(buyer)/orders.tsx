@@ -91,6 +91,9 @@ export default function OrdersScreen() {
             >
               <Text style={styles.browseButtonText}>Browse Foodstuff</Text>
             </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/web-order" as any)} activeOpacity={0.85} accessibilityRole="link">
+              <Text style={styles.emptyBody}>Ordered on the web? Find your order</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.card}>

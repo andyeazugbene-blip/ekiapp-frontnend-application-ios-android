@@ -192,6 +192,20 @@ export const authService = {
     return { user: normalizeUser(response.user), token: response.token };
   },
 
+  /**
+   * Proves a web buyer's email with a code and brings their web orders into the
+   * app. Returns that account's session without using it: the caller decides
+   * whether to sign in with it (adoptSession).
+   */
+  async confirmWebOrder(input: { token?: string; email?: string; code: string }) {
+    const response = await apiClient.post<AuthResponse & { saved: import("./webOrderService").SavedWebOrders }>("/api/web-orders/confirm", input, { skipAuth: true });
+    return { user: normalizeUser(response.user), token: response.token, saved: response.saved };
+  },
+
+  async adoptSession(token: string) {
+    await tokenStorage.setToken(token);
+  },
+
   async completeOAuthSignup(payload: { ticket: string; name?: string; email?: string; role: "BUYER" | "VENDOR"; referralCode?: string; partnerCode?: string }) {
     const response = await apiClient.post<AuthResponse>("/api/auth/oauth/complete-signup", payload, { skipAuth: true });
     await tokenStorage.setToken(response.token);

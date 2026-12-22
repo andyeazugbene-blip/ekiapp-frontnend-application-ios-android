@@ -111,6 +111,8 @@ export interface Order {
   disputedAt?: string;
   autoReleasedAt?: string;
   platformFee?: number;
+  /** A discount the seller paid for, such as the app welcome offer. Already taken off subtotal. */
+  sellerDiscount?: { amount: number; label: string } | null;
   vendorEarnings?: number;
   deliveryDetails: DeliveryDetails;
   deliveryAddress?: string;

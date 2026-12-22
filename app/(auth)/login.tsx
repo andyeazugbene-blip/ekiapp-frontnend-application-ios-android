@@ -316,6 +316,15 @@ export default function LoginScreen() {
             <SocialAuthButtons onOutcome={handleOAuthOutcome} onError={setSocialError} disabled={isLoading} />
           </View>
 
+          {resolvedRole === "buyer" ? (
+            <View style={styles.footerRow}>
+              <Text style={styles.footerCopy}>Ordered on the web? </Text>
+              <TouchableOpacity onPress={() => router.push("/web-order" as any)} activeOpacity={0.86} accessibilityRole="link">
+                <Text style={styles.footerLink}>Find your order</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
           <View style={styles.footerRow}>
             <Text style={styles.footerCopy}>Don't have an account? </Text>
             <TouchableOpacity onPress={() => router.push({ pathname: "/(auth)/register", params: { role, redirect } })} activeOpacity={0.86}>
