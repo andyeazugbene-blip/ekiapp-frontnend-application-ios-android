@@ -28,7 +28,9 @@ export interface VendorReferralOverview {
   monthsPerCredit: number;
   creditsReadyForReview: number;
   monthsReleased: number;
-  referrals: { storeName: string | null; stage: string; joinedAt: string }[];
+  /** Free months for inviting a cook. Null when Eki has this turned off. */
+  cookInvites?: { limit: number; used: number } | null;
+  referrals: { storeName: string | null; stage: string; joinedAt: string; invite?: string | null }[];
 }
 
 export const growthService = {

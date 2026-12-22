@@ -26,7 +26,7 @@ const DEADLINES = [
 export default function KitchenDayScreen() {
   const router = useRouter();
   const allowance = useAllowancePrompt();
-  const params = useLocalSearchParams<{ id?: string; date?: string; meal?: string; min?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; meal?: string; min?: string; repost?: string }>();
   const [kitchen, setKitchen] = useState<HomeCookState | null>(null);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [menu, setMenu] = useState<Meal[]>([]);
@@ -194,6 +194,12 @@ export default function KitchenDayScreen() {
     );
   }
 
+  const shareCard = () => {
+    if (!saved || !kitchen.store) return;
+    kitchenService.cardShared(saved.id).catch(() => undefined);
+    void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/store/${encodeURIComponent(kitchen.store.slug)}/card/day/${encodeURIComponent(saved.id)}`);
+  };
+
   return (
     <SetupScreen
       key={saved?.id ?? "new"}
@@ -205,6 +211,7 @@ export default function KitchenDayScreen() {
       busy={busy}
       error={error}
     >
+      {params.repost && saved && kitchen.store ? <Notice tone="info" title="Repost your card?" action="Repost" onAction={shareCard}>{`Your cooking day is now '${params.repost}'. The card you shared still shows the old state.`}</Notice> : null}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
       {status === "CLOSED" ? <Notice tone="wait" title="Not taking orders" action="Take orders again" onAction={() => change("OPEN")}>The deadline has passed, or you stopped new orders.</Notice> : null}
@@ -274,7 +281,7 @@ export default function KitchenDayScreen() {
       {saved && status !== "DRAFT" && kitchen.store ? (
         <LinkButton
           title="Share your cooking day"
-          onPress={() => void WebBrowser.openBrowserAsync(`${PUBLIC_DOMAIN}/store/${encodeURIComponent(kitchen.store!.slug)}/card/day/${encodeURIComponent(saved.id)}`)}
+          onPress={shareCard}
         />
       ) : null}
       {saved && date && date >= schedule.today && (status === "DRAFT" || status === "OPEN") ? <LinkButton title="Cook this day with another seller" onPress={() => router.push(`/(kitchen)/kitchen-together-invite?day=${encodeURIComponent(saved.id)}` as never)} /> : null}

@@ -45,6 +45,8 @@ export function resolveAutomationLink(
         if (data?.screen === "checks") return "/(vendor-onboarding)/kitchen-checks";
         const venueId = text("venueId");
         if (venueId) return `/(kitchen)/kitchen-venue?id=${venueId}`;
+        const cookingDayId = text("cookingDayId");
+        if (cookingDayId) return `/(kitchen)/kitchen-day?id=${cookingDayId}${text("repost") ? `&repost=${text("repost")}` : ""}`;
         const togetherId = text("togetherId");
         return togetherId ? `/(kitchen)/kitchen-together-day?id=${togetherId}` : "/(kitchen)/kitchen-calendar";
       }

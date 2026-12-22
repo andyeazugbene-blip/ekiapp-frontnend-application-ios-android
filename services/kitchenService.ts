@@ -153,6 +153,8 @@ export const kitchenService = {
   calendar: (month: string) => apiClient.get<CalendarMonth>(`${BASE}/calendar?month=${month}`),
   setDate: (date: string, input: { closed: boolean; dailyPortions: number | null }) => apiClient.put<CalendarMonth>(`${BASE}/calendar/${date}`, input),
   cookingDays: () => apiClient.get<{ upcoming: CookingDay[]; past: CookingDay[] }>(`${BASE}/cooking-days`),
+  /** Remembers what the shared card said, so Eki can ask for a fresh one when it changes. */
+  cardShared: (id: string) => apiClient.post<unknown>(`${BASE}/cooking-days/${at(id)}/shared`, {}),
   cookingDay: (id: string) => apiClient.get<CookingDay>(`${BASE}/cooking-days/${at(id)}`),
   saveCookingDay: (id: string | null, input: CookingDayInput) =>
     id ? apiClient.put<CookingDay>(`${BASE}/cooking-days/${at(id)}`, input) : apiClient.post<CookingDay>(`${BASE}/cooking-days`, input),
