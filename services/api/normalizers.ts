@@ -297,6 +297,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     autoReleasedAt: raw.autoReleasedAt ? isoString(raw.autoReleasedAt) : undefined,
     platformFee: centsToUnit(raw.platformFeeAmount),
     businessBuyer: raw.businessBuyerName ?? null,
+    giftCardPaid: centsToUnit(raw.giftCardPaid ?? 0),
     sellerDiscount: raw.sellerDiscountAmount > 0 ? { amount: centsToUnit(raw.sellerDiscountAmount), label: raw.sellerDiscountLabel ?? "Discount" } : null,
     vendorEarnings: centsToUnit(raw.vendorEarnings),
     deliveryDetails: {

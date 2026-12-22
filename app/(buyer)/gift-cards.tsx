@@ -2,14 +2,23 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard, type PurchasedGiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { goBackOrReplace } from "../../utils/navigation";
 
+const STATE_WORDS: Record<string, string> = { REDEEMED: "Used up", EXPIRED: "Expired", PAUSED: "Paused by Eki", CANCELLED: "Cancelled" };
+
+function cardState(item: PurchasedGiftCard): string {
+  const state = item.status ?? (item.isRedeemed ? "REDEEMED" : "ACTIVE");
+  return STATE_WORDS[state] ?? `${item.currency} ${((item.remainingBalance ?? item.amount) / 100).toFixed(2)} left`;
+}
+
 export default function GiftCardsScreen() {
   const router = useRouter();
   const [active, setActive] = useState<GiftCard[]>([]);
+  const [shopUrl, setShopUrl] = useState<string | null>(null);
   const [purchased, setPurchased] = useState<PurchasedGiftCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [redeemCode, setRedeemCode] = useState("");
@@ -32,11 +41,12 @@ export default function GiftCardsScreen() {
   const load = useCallback(() => {
     setLoading(true);
     Promise.all([
-      giftCardService.getActive().catch(() => [] as GiftCard[]),
+      giftCardService.getShop().catch(() => ({ cards: [] as GiftCard[], shopUrl: null })),
       giftCardService.getPurchased().catch(() => [] as PurchasedGiftCard[]),
     ])
-      .then(([nextActive, nextPurchased]) => {
-        setActive(nextActive);
+      .then(([shop, nextPurchased]) => {
+        setActive(shop.cards);
+        setShopUrl(shop.shopUrl);
         setPurchased(nextPurchased);
       })
       .finally(() => setLoading(false));
@@ -64,7 +74,18 @@ export default function GiftCardsScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <Text style={styles.sectionTitle}>Redeem a Gift Card</Text>
+          {shopUrl ? (
+            <View style={styles.giveCard}>
+              <Text style={styles.giveTitle}>Give a taste of home</Text>
+              <Text style={styles.giveText}>Send an Eki gift card by email. They choose the kitchen and the food.</Text>
+              <TouchableOpacity onPress={() => void WebBrowser.openBrowserAsync(shopUrl).then(load)} activeOpacity={0.86} accessibilityRole="button" style={styles.giveButton}>
+                <Text style={styles.giveButtonText}>Buy a gift card</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          <Text style={styles.sectionTitle}>Got a gift card?</Text>
+          {shopUrl ? <Text style={styles.giveHint}>Type the code when you pay for a meal or a booking, or add the money to your wallet here.</Text> : null}
           <View style={styles.redeemRow}>
             <TextInput
               value={redeemCode}
@@ -76,12 +97,12 @@ export default function GiftCardsScreen() {
               accessibilityLabel="Gift card code"
             />
             <TouchableOpacity onPress={() => void redeem()} disabled={redeeming || !redeemCode.trim()} activeOpacity={0.86} style={[styles.redeemButton, (redeeming || !redeemCode.trim()) && { opacity: 0.5 }]}>
-              <Text style={styles.redeemButtonText}>{redeeming ? "..." : "Redeem"}</Text>
+              <Text style={styles.redeemButtonText}>{redeeming ? "Adding..." : "Add to wallet"}</Text>
             </TouchableOpacity>
           </View>
 
-          <Text style={[styles.sectionTitle, { marginTop: 28 }]}>Available Gift Cards</Text>
-          {active.length === 0 ? (
+          {shopUrl ? null : <Text style={[styles.sectionTitle, { marginTop: 28 }]}>Available Gift Cards</Text>}
+          {shopUrl ? null : active.length === 0 ? (
             <Text style={styles.emptyText}>No gift cards available right now.</Text>
           ) : (
             <View style={styles.grid}>
@@ -112,7 +133,7 @@ export default function GiftCardsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.purchasedTitle}>{item.title}</Text>
                   <Text style={styles.purchasedMeta}>
-                    {(item.status ?? (item.isRedeemed ? "REDEEMED" : "ACTIVE")).toLowerCase().replace("_", " ")} · {item.currency} {((item.remainingBalance ?? item.amount) / 100).toFixed(2)}{item.code ? ` · ${item.code}` : ""}
+                    {cardState(item)}{item.code ? ` · ${item.code}` : ""}
                   </Text>
                 </View>
               </View>
@@ -125,6 +146,12 @@ export default function GiftCardsScreen() {
 }
 
 const styles = StyleSheet.create({
+  giveCard: { backgroundColor: "#076B51", borderRadius: 20, padding: 20, marginBottom: 26 },
+  giveTitle: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 22 },
+  giveText: { color: "#FFFFFF", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 22, marginTop: 6 },
+  giveButton: { minHeight: 48, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 16 },
+  giveButtonText: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 16 },
+  giveHint: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, marginTop: 4 },
   redeemRow: { flexDirection: "row", gap: 10, alignItems: "center", marginTop: 8 },
   redeemInput: { flex: 1, height: 48, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, fontFamily: "Manrope-Bold", color: "#2B2B2B", borderWidth: 1, borderColor: "#E6E1D6" },
   redeemButton: { height: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },

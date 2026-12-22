@@ -128,6 +128,8 @@ export interface Order {
   /** A discount the seller paid for, such as the app welcome offer. Already taken off subtotal. */
   /** The kitchen a cook bought this for. */
   businessBuyer?: string | null;
+  /** The part of the total a gift card paid. */
+  giftCardPaid?: number;
   sellerDiscount?: { amount: number; label: string } | null;
   vendorEarnings?: number;
   deliveryDetails: DeliveryDetails;

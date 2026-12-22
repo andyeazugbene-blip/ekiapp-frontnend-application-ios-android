@@ -51,6 +51,7 @@ function paymentProviderLabel(order?: Order | null): string {
   if (provider === "paystack") return "Paystack";
   if (provider === "stripe") return "Stripe";
   if (provider === "wallet") return "Wallet";
+  if (provider === "gift_card") return "Gift card";
   if ((order?.escrowType ?? "").toLowerCase() === "domestic_africa") return "Paystack";
   return "Provider unavailable";
 }
@@ -279,6 +280,7 @@ export default function TrackOrderScreen() {
           <View style={styles.summaryGrid}>
             <InfoTile label="Payment provider" value={paymentProviderLabel(order)} />
             <InfoTile label="Total" value={formatMoney(order, order.total)} />
+            {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={formatMoney(order, order.giftCardPaid)} /> : null}
             <InfoTile label="Payment status" value={(order.food && order.status === "cancelled" && order.paymentStatus === "paid" ? "refunded" : order.paymentStatus).replace(/\b\w/g, (char) => char.toUpperCase())} />
             <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country || "Unavailable"} />
           </View>
