@@ -322,6 +322,7 @@ export default function KitchenMealScreen() {
           {readyMade ? null : <Tick label="I pack this food before it is ordered" on={prepacked} onChange={setPrepacked} />}
           {prepacked || readyMade ? <TextField label="Ingredients" value={ingredients} onChange={setIngredients} multiline maxLength={3000} placeholder="Rice, tomato, onion, celery..." hint="Prepacked food needs its full ingredients, with the allergens standing out." /> : null}
 
+          {saved ? <LinkButton title="Your private recipe and what a portion costs" onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} /> : null}
           {live ? null : <LinkButton title="Save draft" onPress={() => finish(false)} />}
         </>
       ) : null}
