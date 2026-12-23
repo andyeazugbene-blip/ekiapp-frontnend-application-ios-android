@@ -22,6 +22,8 @@ export default function PromoLinkScreen() {
   }>();
 
   const storeUrl = useMemo(() => {
+    // The server's own link carries the code buyers need. One built here from a name or product would lose the offer.
+    if (params.url) return params.url;
     const base = getPublicStoreUrl({
       shareUrl: vendor?.shareUrl,
       storeSlug: vendor?.storeSlug,
@@ -32,7 +34,7 @@ export default function PromoLinkScreen() {
     if (params.productId) search.set("product", params.productId);
     const query = search.toString();
     const canonicalUrl = query ? `${base}${base.includes("?") ? "&" : "?"}${query}` : base;
-    return canonicalUrl || params.url || "";
+    return canonicalUrl;
   }, [vendor, params.productId, params.promo, params.url]);
 
   const fallbackRoute = useMemo(
@@ -65,7 +67,7 @@ export default function PromoLinkScreen() {
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.sectionTitle}>Your link</Text>
 
-            {params.promo ? <StatusPill label={`Promo: ${params.promo}`} tone="success" /> : null}
+            {params.promo ? <StatusPill label={`${params.campaignType === "bundle" ? "Bundle" : "Promo"}: ${params.promo}`} tone="success" /> : null}
 
             {params.campaignType ? (
               <Text style={styles.campaignCopy}>
@@ -74,7 +76,9 @@ export default function PromoLinkScreen() {
                     ? `This discount link opens ${params.productName} with the offer already attached.`
                     : "This discount link opens your store with the offer already attached."
                   : params.campaignType === "bundle"
-                    ? "This bundle link opens your store with the bundle campaign attached."
+                    ? "This link opens your store with the bundle ready to add in one tap."
+                    : params.campaignType === "flash-sale"
+                    ? "This link opens your store with the sale price already applied."
                     : "Share this campaign link with buyers."}
               </Text>
             ) : null}

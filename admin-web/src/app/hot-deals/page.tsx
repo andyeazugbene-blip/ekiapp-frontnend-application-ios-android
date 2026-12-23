@@ -162,6 +162,9 @@ function HotDealsInner() {
         actions={canMutate ? <Button onClick={openNew}>New {kind === "rewards" ? "gift reward" : "hot deal"}</Button> : null}
       />
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
+      <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+        Buyers see and receive only two rewards from this page: &ldquo;Welcome Gift&rdquo; and &ldquo;Referral Bonus&rdquo;. For a discount at checkout, use Campaigns.
+      </p>
       <Card className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <SearchInput value={q} onChange={(v) => setParams({ q: v })} placeholder="Search by name or description" />

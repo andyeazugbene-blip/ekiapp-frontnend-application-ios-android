@@ -11,6 +11,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { StripeProvider } from "../components/providers/StripeProvider";
 import { useAuthStore } from "../stores/authStore";
 import { resolveBroadcastLink } from "../utils/broadcastLink";
+import { downloadUpdate, isRestarting } from "../utils/appUpdate";
 import { homeCookAlert, resolveAutomationLink } from "../utils/automationLink";
 import { pushTokenService } from "../services/notificationService";
 import { initMonitoring, wrapRootComponent } from "../services/monitoring";
@@ -92,29 +93,21 @@ function RootLayout() {
   // problem is whatever fatal JS error is being thrown during early launch
   // in the first place; this effect was never it.
   useEffect(() => {
-    if (!Updates.isEnabled) return;
-    (async () => {
-      try {
-        const result = await Updates.checkForUpdateAsync();
-        if (!result.isAvailable) return;
-        const fetched = await Updates.fetchUpdateAsync();
-        if (!fetched.isNew) return;
-        // A downloaded update otherwise only applies after a full close and
-        // reopen, which testers don't know to do. Ask rather than reload, so
-        // nobody is thrown out mid-login (see the note above).
-        Alert.alert(
-          "Update ready",
-          "A new version of Eki has been downloaded. Restart now to use it?",
-          [
-            { text: "Later", style: "cancel" },
-            { text: "Restart", onPress: () => void Updates.reloadAsync().catch(() => {}) },
-          ],
-        );
-      } catch {
-        // No network, update server unreachable, etc. — the app keeps
-        // running on whatever version is already active.
-      }
-    })();
+    void downloadUpdate().then((ready) => {
+      // A new install restarts by itself before its first screen (app/index.tsx).
+      if (!ready || isRestarting()) return;
+      // A downloaded update otherwise only applies after a full close and
+      // reopen, which testers don't know to do. Ask rather than reload, so
+      // nobody is thrown out mid-login (see the note above).
+      Alert.alert(
+        "Update ready",
+        "A new version of Eki has been downloaded. Restart now to use it?",
+        [
+          { text: "Later", style: "cancel" },
+          { text: "Restart", onPress: () => void Updates.reloadAsync().catch(() => {}) },
+        ],
+      );
+    });
   }, []);
 
   // Create notification channels (Android) and categories (iOS).

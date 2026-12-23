@@ -23,7 +23,7 @@ interface MenuItem {
   target?: string;
 }
 
-const SELLING = "Go to your store";
+const SELLING = "My business";
 
 // Same helper as (vendor)/settings.tsx — lets anyone confirm on-device
 // whether a given OTA update actually landed, instead of inferring it
@@ -122,21 +122,29 @@ export default function ProfileScreen() {
   };
 
   const go = (icon: MenuItem["icon"], label: string, target: string): MenuItem => ({ icon, label, action: "navigate", target });
+  // Figma G02: these seven, in this order. Everything else a buyer can do follows in its own group.
   const groups: { title: string; items: MenuItem[] }[] = [
     {
-      title: "Orders",
+      title: "Your account",
       items: [
         go("receipt-outline", "My orders", "/(buyer)/orders"),
+        go("storefront-outline", "Following", "/(buyer)/following"),
+        go("location-outline", "Saved addresses", "/(buyer)/saved-addresses"),
+        go("card-outline", "Payment methods", "/(buyer)/payment-methods"),
+        go("notifications-outline", "Notifications and contact", "/(buyer)/notifications"),
+        go("chatbox-ellipses-outline", "Help", "/support"),
+        user?.hasVendor ? go("storefront-outline", SELLING, "/(vendor)") : go("apps-outline", "Start selling", "/launcher"),
+      ],
+    },
+    {
+      title: "Shopping and rewards",
+      items: [
+        go("basket-outline", "Shop foodstuffs", "/(buyer)/explore"),
+        go("pricetags-outline", "Deals and bundles", "/(buyer)/deals"),
         ...(hasBookings ? [go("calendar-outline", "My bookings", "/(buyer)/my-bookings")] : []),
         ...(hasMealBoxes ? [go("cube-outline", "Your regular meals", "/(buyer)/my-meal-boxes")] : []),
         go("repeat-outline", "Foodstuff Subscription", "/(buyer)/regular-deliveries"),
         go("people-circle-outline", "Community Buy", "/(buyer)/community-buy"),
-      ],
-    },
-    {
-      title: "Stores and rewards",
-      items: [
-        go("storefront-outline", "Following", "/(buyer)/following"),
         go("heart-outline", "Favorites", "/(buyer)/favorites"),
         go("ribbon-outline", "Stamp cards", "/(buyer)/rewards"),
         go("wallet-outline", "Wallet and rewards", "/(buyer)/wallet"),
@@ -144,29 +152,14 @@ export default function ProfileScreen() {
       ],
     },
     {
-      title: "Your details",
-      items: [
-        go("location-outline", "Saved addresses", "/(buyer)/saved-addresses"),
-        go("card-outline", "Payment methods", "/(buyer)/payment-methods"),
-        go("notifications-outline", "Notifications and contact", "/(buyer)/notifications"),
-        go("chatbubble-ellipses-outline", "Messages", "/(buyer)/messages"),
-      ],
-    },
-    {
-      title: "My business",
-      items: [
-        ...(user?.hasVendor ? [go("storefront-outline", SELLING, "/(vendor)")] : []),
-        go("apps-outline", user?.hasVendor ? "Supply or organise" : "Start selling", "/launcher"),
-      ],
-    },
-    {
       // Client decision (2026-09-22): in-app messaging replaces email as the primary way to reach support.
-      title: "Help",
+      title: "More",
       items: [
-        go("chatbubble-ellipses-outline", "Message support", "/(buyer)/contact-support"),
+        ...(user?.hasVendor ? [go("apps-outline", "Supply or organise", "/launcher")] : []),
+        go("chatbubble-ellipses-outline", "Messages", "/(buyer)/messages"),
+        go("chatbubbles-outline", "Message support", "/(buyer)/contact-support"),
         go("warning-outline", "Report an issue", "/(buyer)/report-issue"),
         go("help-circle-outline", "How Eki works", "/how-eki-works"),
-        go("chatbox-ellipses-outline", "Help and support", "/support"),
         { icon: "information-circle-outline", label: "App version", action: "alert" },
       ],
     },

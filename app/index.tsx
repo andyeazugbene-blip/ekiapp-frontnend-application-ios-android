@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuthStore } from "../stores/authStore";
 import { resolveHomeRoute } from "../utils/homeRoute";
+import { startNewInstallOnLatest } from "../utils/appUpdate";
 import { START_SCREEN } from "../utils/startScreen";
 
 /**
@@ -57,7 +58,11 @@ export default function Index() {
         router.replace({ pathname: "/(auth)/register", params: { role: "buyer", ref } } as any);
         return;
       }
-      router.replace(START_SCREEN as any);
+      if (state.hasSeenOnboarding) {
+        router.replace(START_SCREEN as any);
+        return;
+      }
+      void startNewInstallOnLatest().then(() => router.replace(START_SCREEN as any));
     };
 
     // Check immediately (handles case where checkAuth already finished)

@@ -121,15 +121,6 @@ export function YourKitchens() {
           </View>
         ) : null}
 
-        {orders.length > 0 ? <Text style={styles.section} accessibilityRole="header">Your active orders</Text> : null}
-        {orders.length > 0 ? (
-          <View style={styles.card}>
-            {orders.map((order) => (
-              <Line key={order.id} image={null} icon="bag-handle-outline" title={order.vendorName ?? "Order"} body={`${order.orderNumber} · ${foodStatusText(order) ?? order.status.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase())}`} onPress={() => router.push({ pathname: "/(buyer)/track-order", params: { orderId: order.id } } as never)} />
-            ))}
-          </View>
-        ) : null}
-
         {data && data.following > 0 ? <Text style={styles.section} accessibilityRole="header">Upcoming from kitchens you follow</Text> : null}
         {data && data.following > 0 ? (
           <View style={styles.card}>
@@ -142,6 +133,15 @@ export function YourKitchens() {
           <View style={styles.card}>
             <Text style={styles.title}>No kitchens followed yet</Text>
             <Text style={styles.plain}>Follow a kitchen to see when they cook. Open a seller's link or scan their QR code to start.</Text>
+          </View>
+        ) : null}
+
+        {orders.length > 0 ? <Text style={styles.section} accessibilityRole="header">Your active orders</Text> : null}
+        {orders.length > 0 ? (
+          <View style={styles.card}>
+            {orders.map((order) => (
+              <Line key={order.id} image={null} icon="bag-handle-outline" title={`Order ${order.orderNumber}`} body={foodStatusText(order) ?? order.status.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase())} note={order.vendorName} onPress={() => router.push({ pathname: "/(buyer)/track-order", params: { orderId: order.id } } as never)} />
+            ))}
           </View>
         ) : null}
 

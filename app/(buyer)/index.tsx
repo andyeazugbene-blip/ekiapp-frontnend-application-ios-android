@@ -29,6 +29,7 @@ import { YourKitchens, YourKitchensHome } from "../../components/home-cook/YourK
 import { useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
+import { homeCurrency } from "../../utils/homeCurrency";
 import { useAuthStore } from "../../stores/authStore";
 import { type Product } from "../../types/product";
 import { type VendorSummary } from "../../types/vendor";
@@ -214,8 +215,8 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
       : undefined;
 
   React.useEffect(() => {
-    ensureCurrency(activeProducts[0]?.currency ?? userCurrency).catch(() => undefined);
-  }, [activeProducts, ensureCurrency, userCurrency]);
+    ensureCurrency(homeCurrency(user) ?? activeProducts[0]?.currency ?? userCurrency).catch(() => undefined);
+  }, [activeProducts, ensureCurrency, user, userCurrency]);
 
   const categoryItems = useMemo(() => {
     const seen = new Set<string>();
@@ -544,7 +545,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
                   style={styles.vendorCard}
                 >
                   <View style={styles.vendorImageWrap}>
-                    <RemoteImage uri={vendor.coverImage} style={styles.vendorImage} borderRadius={16} />
+                    <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.vendorImage} borderRadius={16} />
                     <View style={styles.ratingPill}>
                       <Ionicons name="star" size={12} color="#F4B400" />
                       <Text style={styles.ratingPillText}>
@@ -644,7 +645,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
                 activeOpacity={0.86}
                 style={styles.supportStoreRow}
               >
-                <RemoteImage uri={vendor.coverImage || vendor.avatar} style={styles.supportStoreImage} borderRadius={12} />
+                <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.supportStoreImage} borderRadius={12} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.supportStoreName}>{vendor.storeName}</Text>
                   <Text style={styles.supportStoreMeta} numberOfLines={1}>
@@ -979,7 +980,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   vendorCard: {
-    width: (SCREEN_WIDTH - 44) / 2,
+    width: "47.5%",
     backgroundColor: "#FFFFFF",
     borderRadius: 22,
     padding: 12,

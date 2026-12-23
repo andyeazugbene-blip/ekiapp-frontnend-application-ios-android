@@ -406,6 +406,7 @@ export const vendorService = {
       maxCoupons: number;
       currentCoupons: number;
       maxBundles: number;
+      currentBundles?: number;
       canReceiveOrders: boolean;
       canSendOffers: boolean;
       canAccessAnalytics: boolean;

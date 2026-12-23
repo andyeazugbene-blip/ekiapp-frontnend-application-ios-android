@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Animated, Dimensions, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Animated, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -7,7 +7,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { productService } from "../../services/productService";
 import { vendorService } from "../../services/vendorService";
 import { useCartStore } from "../../stores/cartStore";
+import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
+import { homeCurrency } from "../../utils/homeCurrency";
 import { Product } from "../../types/product";
 import { VendorSummary } from "../../types/vendor";
 import { RemoteImage } from "../../components/ui/RemoteImage";
@@ -15,8 +17,6 @@ import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const GRID_PRODUCT_WIDTH = Math.floor((SCREEN_WIDTH - 42) / 2);
 const HORIZ_CARD_WIDTH = 150;
 type ExploreView = "all" | "products" | "vendors";
 
@@ -24,6 +24,7 @@ export default function ExploreScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ search?: string; category?: string; view?: string; sort?: string }>();
   const addItem = useCartStore((s) => s.addItem);
+  const user = useAuthStore((s) => s.user);
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
   const ensureCurrency = useCurrencyStore((s) => s.ensureCurrency);
   const setSelectedCurrency = useCurrencyStore((s) => s.setSelectedCurrency);
@@ -77,9 +78,8 @@ export default function ExploreScreen() {
   }, []);
 
   useEffect(() => {
-    const firstCurrency = products[0]?.currency;
-    ensureCurrency(firstCurrency).catch(() => undefined);
-  }, [ensureCurrency, products]);
+    ensureCurrency(homeCurrency(user) ?? products[0]?.currency).catch(() => undefined);
+  }, [ensureCurrency, products, user]);
 
   const handleSearch = (text: string) => {
     setSearch(text);
@@ -338,16 +338,18 @@ export default function ExploreScreen() {
                   </>
                 )}
 
-                {/* Promo banner */}
-                <LinearGradient colors={["#076B51", "#4DB89A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.promoBanner}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.promoTitle}>20% OFF</Text>
-                    <Text style={styles.promoSub}>On all palm oil orders</Text>
-                  </View>
-                  <View style={styles.promoIcon}>
-                    <Ionicons name="flash" size={18} color="#FFFFFF" />
-                  </View>
-                </LinearGradient>
+                {/* Opens the deals sellers are really running. Never print a discount here that no seller gives. */}
+                <TouchableOpacity onPress={() => router.push("/(buyer)/deals")} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Deals and bundles">
+                  <LinearGradient colors={["#076B51", "#4DB89A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.promoBanner}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.promoTitle}>Deals and bundles</Text>
+                      <Text style={styles.promoSub}>Offers sellers are running now</Text>
+                    </View>
+                    <View style={styles.promoIcon}>
+                      <Ionicons name="flash" size={18} color="#FFFFFF" />
+                    </View>
+                  </LinearGradient>
+                </TouchableOpacity>
 
                 {/* Support new vendors */}
                 {newVendors.length > 0 && (
@@ -462,7 +464,7 @@ function HorizVendorCard({ vendor, onPress }: { vendor: VendorSummary; onPress: 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={styles.horizVendorCard}>
       <View style={styles.horizVendorImageWrap}>
-        <RemoteImage uri={vendor.coverImage ?? vendor.avatar} style={{ width: "100%", height: "100%" }} borderRadius={12} />
+        <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={{ width: "100%", height: "100%" }} borderRadius={12} />
         {vendor.rating > 0 ? (
           <View style={styles.horizVendorRating}>
             <Ionicons name="star" size={10} color="#F4B400" />
@@ -578,7 +580,7 @@ const styles = StyleSheet.create({
   // Grid product card
   productGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, marginBottom: 10 },
   productCard: { width: 150, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#F0F0F0" },
-  productGridCard: { width: GRID_PRODUCT_WIDTH },
+  productGridCard: { width: "48%" },
   productImage: { width: "100%", height: 160, backgroundColor: "#F0E6D4" },
   productHeart: { position: "absolute", top: 8, right: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   productName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, paddingTop: 8 },

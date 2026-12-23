@@ -3,7 +3,7 @@
  * Use for product images, vendor avatars, user avatars.
  */
 import React, { useEffect, useState } from "react";
-import { Image, StyleSheet, View, ViewStyle } from "react-native";
+import { Image, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 interface RemoteImageProps {
@@ -13,6 +13,8 @@ interface RemoteImageProps {
   fallbackColor?: string;
   fallbackBg?: string;
   borderRadius?: number;
+  /** A store or person without a photo shows their initials instead of an empty picture. */
+  fallbackName?: string;
 }
 
 export function RemoteImage({
@@ -22,12 +24,23 @@ export function RemoteImage({
   fallbackColor = "#B0B0B0",
   fallbackBg = "#F0E6D4",
   borderRadius = 12,
+  fallbackName,
 }: RemoteImageProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
   }, [uri]);
+
+  const initials = fallbackName?.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase();
+
+  if ((!uri || failed) && initials) {
+    return (
+      <View style={[styles.fallback, { borderRadius }, style, styles.named]}>
+        <Text style={styles.initials} accessibilityElementsHidden importantForAccessibility="no">{initials}</Text>
+      </View>
+    );
+  }
 
   if (!uri || failed) {
     return (
@@ -52,4 +65,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  named: { backgroundColor: "#DDF1EA" },
+  initials: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 26 },
 });
