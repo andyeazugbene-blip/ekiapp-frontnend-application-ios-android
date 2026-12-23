@@ -155,7 +155,7 @@ function KitchenNumbers() {
   const [tab, setTab] = useState("activation");
   return (
     <div className="space-y-6">
-      <PageHeader title="Activation and sales" subtitle="How new kitchens get to their first orders, and what each way of selling brings in." />
+      <PageHeader title="Vendor activation" subtitle="How new kitchens get to their first orders, and what each way of selling brings in." />
       <div className="flex flex-wrap justify-between gap-3">
         <StatusTabs tabs={[{ key: "activation", label: "Activation" }, { key: "sales", label: "Sales" }]} active={tab} onChange={setTab} />
         <StatusTabs tabs={PERIODS} active={days} onChange={setDays} />

@@ -104,7 +104,7 @@ export default function PayoutHistoryScreen() {
                   </Text>
                   <View style={[styles.statusBadge, { backgroundColor: `${statusColor}18` }]}>
                     <Text style={[styles.statusText, { color: statusColor }]}>
-                      {payout.status.charAt(0).toUpperCase() + payout.status.slice(1)}
+                      {payout.status === "pending" ? "Payout pending" : payout.status.charAt(0).toUpperCase() + payout.status.slice(1)}
                     </Text>
                   </View>
                 </View>

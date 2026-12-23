@@ -154,6 +154,7 @@ export default function KitchenChecksScreen() {
 
   return (
     <SetupScreen title="Your setup requirements" subtitle="You can do these in any order." onBack={back} action="Save details" onAction={() => void save()} busy={busy} error={error}>
+      <Hint>Requirements depend on where your business operates, what you sell and where you plan to sell it.</Hint>
       {place.registrationHelp && answer !== "YES" ? (
         <Notice tone="info" title={answer === "WAITING" ? "Waiting for an answer?" : "How to register"} action={place.guidanceUrl ? "Open the official guidance" : undefined} onAction={() => place.guidanceUrl && void Linking.openURL(place.guidanceUrl)}>
           {place.registrationHelp}

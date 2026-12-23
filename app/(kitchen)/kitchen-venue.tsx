@@ -55,7 +55,7 @@ export default function KitchenVenueScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
   useEffect(() => setError(null), [name, kind, area, address, capacity, access, upload.state.status]);
 
-  const heading = venue?.name ?? "New place";
+  const heading = venue?.name ?? "Confirm your venue details";
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-events" as never));
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!ready) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;

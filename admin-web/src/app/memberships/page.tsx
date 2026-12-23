@@ -45,7 +45,7 @@ function Memberships() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Memberships" subtitle="Sellers on a trial or a paid plan, months given as rewards, and sellers who reached the fair-use limit." />
+      <PageHeader title="Memberships and usage" subtitle="Sellers on a trial or a paid plan, months given as rewards, and sellers who reached the fair-use limit." />
       <StatusTabs tabs={[{ key: "ALL", label: "All" }, ...VIEWS.map((view) => ({ ...view, count: data?.tiles[view.key] ?? null }))]} active={show} onChange={(key) => { setShow(key); setPage(1); }} />
       <SearchInput value={typed} onChange={setTyped} placeholder="Search by store name or email" />
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : !data ? <LoadingPanel label="Loading memberships…" /> : (

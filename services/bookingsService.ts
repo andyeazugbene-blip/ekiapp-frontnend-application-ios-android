@@ -193,6 +193,8 @@ export interface Experience {
   mayContain: string[];
   allergensChecked: boolean;
   missing: string[];
+  /** Set once guests can book it. Missing from older servers. */
+  bookingUrl?: string | null;
 }
 export interface EventDate {
   id: string;

@@ -172,7 +172,7 @@ function ActivityLogsContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Audit log"
+        title="Audit trail"
         subtitle="Every administrator action: who, what, why, and what changed. Entries are append-only and cannot be edited or deleted."
         actions={
           has("audit.read") ? (

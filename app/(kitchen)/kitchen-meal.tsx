@@ -330,7 +330,7 @@ export default function KitchenMealScreen() {
           {groups.map((group) => (
             <ChoiceGroupCard key={group.id} group={group} sizes={sizes} allGroups={groups} symbol={symbol} allergenItems={allergenItems} onChange={(change) => setGroup(group.id, change)} onRemove={() => setGroups((all) => all.filter((entry) => entry.id !== group.id))} />
           ))}
-          <FieldTitle>Add a choice group</FieldTitle>
+          <FieldTitle>{groups.length > 0 ? "Add another choice group" : "Add a choice group"}</FieldTitle>
           <View style={styles.chips}>
             {[...GROUP_IDEAS.filter((idea) => !groups.some((group) => group.kind === idea.kind)), { kind: "OTHER" as const, name: "", one: true }].map((idea) => (
               <TouchableOpacity

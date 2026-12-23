@@ -239,7 +239,7 @@ function Kitchens() {
   const selected = useSearchParams().get("kitchen");
   return (
     <div className="space-y-6">
-      <PageHeader title="Kitchens" subtitle="Home Cook sellers and their food checks. A verified identity isn't a food check." />
+      <PageHeader title="Eligibility review" subtitle="Home Cook sellers and their food checks. A verified identity isn't a food check." />
       {selected ? <KitchenView vendorId={selected} onBack={() => router.push("/kitchens")} /> : <KitchenQueue onOpen={(vendorId) => router.push(`/kitchens?kitchen=${encodeURIComponent(vendorId)}`)} />}
     </div>
   );

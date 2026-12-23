@@ -74,7 +74,7 @@ export default function KitchenStallEditScreen() {
   useEffect(() => setError(null), [name, address, date, from, to, chosen, preorders, closesOn, closesAt, slots, permission]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-stalls" as never));
-  const heading = params.id ? "Change this pop-up" : "Create a pop-up";
+  const heading = params.id ? "Change this pop-up" : "Sell at an event or market";
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!meals) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
   if (deleting) {

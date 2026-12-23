@@ -361,7 +361,7 @@ export default function VendorDashboardScreen() {
             {stepsDone < stepsTotal && !cookOnly ? (
               <View style={styles.firstOrderCard}>
                 <View style={styles.firstOrderHeader}>
-                  <Text style={styles.firstOrderTitle}>Get Your First Order</Text>
+                  <Text style={styles.firstOrderTitle}>Get ready for your first order</Text>
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => navigate("/(vendor)/activation")}

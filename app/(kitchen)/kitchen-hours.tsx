@@ -154,6 +154,7 @@ export default function KitchenHoursScreen() {
   return (
     <SetupScreen title={TITLE} onBack={back} action="Save" onAction={() => void save()} busy={busy} error={error}>
       <Heading>How will buyers get their food?</Heading>
+      <Hint>Where can buyers find or receive your offering? Choose the places you can currently serve. You can add more later.</Hint>
       <Hint>Choose what you offer.</Hint>
       <ChoiceCard multiple icon="storefront-outline" title={words.collection} body="Buyers come to you. They see your area only. The exact address is shared after they pay." selected={collection} onPress={() => setCollection(!collection)} />
       {collection ? (

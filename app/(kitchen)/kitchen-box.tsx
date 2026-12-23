@@ -96,7 +96,8 @@ export default function KitchenBoxScreen() {
       {box.status === "DRAFT" || box.status === "ENDED" ? null : (
         <>
           <Row icon="people-outline" title={`Active ${box.active}`} lines={[`Skipping this week ${thisWeek.skipping}`, `Paused ${box.paused}`]} right={`${people} of ${box.maxSubscribers}`} />
-          <Heading>{`${boxes(thisWeek.boxes)} to cook this week`}</Heading>
+          <Heading>Upcoming meal subscriptions</Heading>
+          <Hint>{`${boxes(thisWeek.boxes)} to cook this week`}</Hint>
           {box.weeks.map((week, index) => (
             <Row key={week.week} title={index === 0 ? "This week" : index === 1 ? "Next week" : `Week of ${shortDay(week.week)}`} lines={weekLines(week).length ? weekLines(week) : ["No boxes yet"]} pill={weekPill(week)} onPress={() => go(`kitchen-box-week?id=${id}&week=${week.week}`)} />
           ))}

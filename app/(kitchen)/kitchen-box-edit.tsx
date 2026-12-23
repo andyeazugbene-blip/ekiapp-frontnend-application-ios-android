@@ -80,7 +80,7 @@ export default function KitchenBoxEditScreen() {
   const currency = saved?.currency ?? schedule?.currency ?? "GBP";
   const contents = useBoxContents({ meals, currency, lines, onChange: setLines });
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-boxes" as never));
-  const heading = params.id ? "Change this meal box" : "Offer a regular meal box";
+  const heading = params.id ? "Change this meal box" : "Create a regular meal box";
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!schedule) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
   if (contents.picker) return <>{contents.picker}</>;
