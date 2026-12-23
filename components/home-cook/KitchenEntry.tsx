@@ -57,7 +57,7 @@ export function KitchenEntry({ state, invite }: { state: HomeCookState | null; i
   const started = Boolean(state.categories?.homeCook);
   if (!started && !invite) return null;
   const title = started ? "Your kitchen" : "Sell your cooking too?";
-  const body = started ? summary(state) : "Your store, buyers and earnings stay the same. Home Cook needs its own checks.";
+  const body = started ? summary(state) : "Your store, buyers and earnings stay the same. Home Cook needs its own checks before buyers can order.";
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -98,7 +98,7 @@ export function OtherSideCard({ state }: { state: HomeCookState | null }) {
   return (
     <View style={[styles.card, styles.offer]}>
       <Text style={styles.title} accessibilityRole="header">{offer === "HOME_COOK" ? "Sell your cooking too?" : "Sell foodstuff too?"}</Text>
-      <Text style={styles.body}>{`Your store, buyers and earnings stay the same. ${category} needs its own checks.`}</Text>
+      <Text style={styles.body}>{`Your store, buyers and earnings stay the same. ${category} needs its own checks before buyers can order.`}</Text>
       <View style={styles.buttons}>
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} style={styles.add} onPress={() => router.push((offer === "HOME_COOK" ? "/(vendor-onboarding)/kitchen" : "/(kitchen)/kitchen-add-foodstuffs") as never)}>
           <Text style={styles.addText}>{`Add ${category}`}</Text>

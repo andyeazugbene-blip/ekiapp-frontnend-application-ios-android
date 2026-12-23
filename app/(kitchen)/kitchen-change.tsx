@@ -93,20 +93,20 @@ export default function KitchenChangeScreen() {
   };
 
   return (
-    <SetupScreen title={title} subtitle={preview.dayName} onBack={back} action={asking ? undefined : "Continue"} onAction={next} error={asking ? null : error}>
+    <SetupScreen title={title} subtitle={preview.dayName} onBack={back} action={asking ? undefined : "Review changes"} onAction={next} error={asking ? null : error}>
       {nobody ? <Notice tone="info">Nobody has ordered for this day. We close it, so no new orders come in.</Notice> : (
         <Notice tone="wait" title={[orders.length ? count(orders.length, "Eki order") : "", manual.length ? count(manual.length, "order") + " you took yourself" : ""].filter(Boolean).join(" and ")}>
           {paidOrders > 0 ? `If you cancel, ${refund} goes back to ${count(paidOrders, "buyer")}.` : "No card payments to send back."}
         </Notice>
       )}
       {orders.map((order) => <Row key={order.id} title={order.buyer} lines={[order.time, order.items.join(", "), order.orderNumber]} pill={order.paid ? undefined : { text: "Paying now", tone: "wait" }} right={money(order.totalInCents, currency)} />)}
-      {manual.length > 0 ? <Notice tone="bad" title="Tell these buyers yourself">We can't message people who didn't order on Eki, or give back money you took yourself.</Notice> : null}
+      {manual.length > 0 ? <Notice tone="bad" title="Tell these buyers yourself">Orders paid outside Eki aren't refunded through Eki, and we can't message those buyers.</Notice> : null}
       {manual.map((order) => <Row key={order.id} title={order.buyer} lines={[order.contact, order.time, order.items.join(", "), order.reference]} />)}
       {preview.finished > 0 ? <Hint>{`${count(preview.finished, "order")} already handed over, so ${preview.finished === 1 ? "it isn't" : "they aren't"} changed.`}</Hint> : null}
 
       <Heading>What do you want to do?</Heading>
-      <ChoiceCard title={nobody ? "Close this day" : "Cancel and refund"} body={nobody ? undefined : "Buyers get all their money back, including delivery."} selected={kind === "CANCEL"} onPress={() => { setKind("CANCEL"); setAsking(false); }} />
-      {nobody ? null : <ChoiceCard title="Offer a new date" body="Each buyer says yes or gets a full refund. Nobody is moved without agreeing." selected={kind === "MOVE"} onPress={() => { setKind("MOVE"); setAsking(false); }} />}
+      <ChoiceCard title={nobody ? "Close this day" : "Cancel and refund"} body={nobody ? undefined : "Buyers paid through Eki are refunded in full, including delivery."} selected={kind === "CANCEL"} onPress={() => { setKind("CANCEL"); setAsking(false); }} />
+      {nobody ? null : <ChoiceCard title="Offer a new date" body="Buyers can accept the new date or get a full refund. Nobody is moved without agreeing." selected={kind === "MOVE"} onPress={() => { setKind("MOVE"); setAsking(false); }} />}
       {kind === "MOVE" && waitingAnswer ? <Notice tone="bad">You already offered some of these buyers a new date. Wait for their answer, or cancel and refund.</Notice> : null}
       {kind === "MOVE" ? (
         <>
@@ -128,7 +128,7 @@ export default function KitchenChangeScreen() {
         <AskFirst
           question={kind === "MOVE" ? `Offer ${newDate ? shortDay(newDate) : ""}, ${from} to ${to}?` : nobody ? "Close this day?" : `Cancel ${count(orders.length + manual.length, "order")}?`}
           body={kind === "MOVE" ? "We ask every buyer now. Anyone who says no, or doesn't answer in time, is refunded." : paidOrders > 0 ? `We send back ${refund} and tell every Eki buyer now. This can't be undone.` : "No new orders for this day."}
-          yes={kind === "MOVE" ? "Ask the buyers" : paidOrders > 0 ? `Refund ${refund}` : nobody ? "Close the day" : "Cancel orders"}
+          yes={kind === "MOVE" ? "Confirm and notify buyers" : paidOrders > 0 ? `Refund ${refund}` : nobody ? "Close the day" : "Cancel orders"}
           no="Go back"
           busy={busy}
           onYes={() => void apply()}

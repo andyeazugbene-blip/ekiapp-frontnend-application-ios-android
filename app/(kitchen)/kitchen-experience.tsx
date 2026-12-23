@@ -138,17 +138,17 @@ export default function KitchenExperienceScreen() {
       <PhotoField uri={photo} onChange={setPhoto} onBusy={setUploading} />
       <TextField label="Name" value={title} onChange={setTitle} placeholder="Lagos supper club" maxLength={120} />
       <FieldTitle>Kind</FieldTitle>
-      <Chips label="Kind" options={EXPERIENCE_KINDS} selected={[kind]} onToggle={(value) => setKind(value as ExperienceKind)} />
-      <TextField label="What it's like" value={description} onChange={setDescription} multiline placeholder="Five courses and stories from home, at one long table" maxLength={2000} />
+      <Chips label="Experience type" options={EXPERIENCE_KINDS} selected={[kind]} onToggle={(value) => setKind(value as ExperienceKind)} />
+      <TextField label="What guests will eat, see and do" value={description} onChange={setDescription} multiline placeholder="Five courses and stories from home, at one long table" maxLength={2000} />
       <TextField label="Menu" value={menu} onChange={setMenu} multiline placeholder={"Pepper soup\nSuya\nJollof with chicken"} maxLength={3000} />
       <FieldTitle>About how long</FieldTitle>
       <Chips label="About how long" options={LENGTHS} selected={[length]} onToggle={setLength} />
       <TextField label="Language (optional)" value={language} onChange={setLanguage} placeholder="English" maxLength={60} />
-      <TextField label="Who can come (optional)" value={ageRule} onChange={setAgeRule} placeholder="Adults only" maxLength={120} />
+      <TextField label="Age limit (optional)" value={ageRule} onChange={setAgeRule} placeholder="Adults only" maxLength={120} />
       <TextField label="Access (optional)" value={accessibility} onChange={setAccessibility} placeholder="Step-free, one floor" maxLength={300} />
       <TextField label="On arrival (optional)" value={arrival} onChange={setArrival} placeholder="Ring the green door" hint="On paid tickets only." maxLength={300} />
 
-      <Heading>Food needs</Heading>
+      <Heading>Allergens and dietary options</Heading>
       <FieldTitle>Suitable for</FieldTitle>
       <Chips label="Suitable for" options={DIETARY_OPTIONS} selected={dietary} onToggle={toggle(dietary, setDietary)} />
       <FieldTitle>Contains</FieldTitle>

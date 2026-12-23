@@ -75,6 +75,7 @@ export function KitchenCalendar({ tab }: { tab?: boolean }) {
       label: [entry.closed ? "Day off" : "", entry.portions ? `${entry.portions} portions ordered` : "", entry.cookingDays.length ? "Cooking day" : "", isBooked(entry) ? "Booking or event" : ""].filter(Boolean).join(", "),
     };
   };
+  const empty = !data.dates.some((entry) => entry.closed || entry.portions > 0 || entry.cookingDays.length > 0 || isBooked(entry));
   const choose = (date: string) => {
     setError(null);
     setSelected(date);
@@ -105,9 +106,9 @@ export function KitchenCalendar({ tab }: { tab?: boolean }) {
   const create = () => router.push((selected && selected >= data.today ? `/(kitchen)/kitchen-day?date=${selected}` : "/(kitchen)/kitchen-day") as never);
 
   return (
-    <SetupScreen title={TITLE} subtitle={SUBTITLE} tab={tab} onBack={back} action={cookingDays ? "Create a cooking day" : undefined} onAction={create} busy={busy} error={cookingDays ? error : null}>
+    <SetupScreen title={TITLE} subtitle={SUBTITLE} tab={tab} onBack={back} action={cookingDays ? "Create cooking day" : undefined} onAction={create} busy={busy} error={cookingDays ? error : null}>
       {!cookingDays && error ? <Notice tone="bad">{error}</Notice> : null}
-      {data.paused ? <Notice tone="wait" title="New orders are paused" action="Take orders again" onAction={() => pause(false)}>Orders you already have stay on. Your foodstuffs still sell.</Notice> : null}
+      {data.paused ? <Notice tone="wait" title="New orders are paused" action="Take orders again" onAction={() => pause(false)}>Orders already confirmed still need fulfilling. Your foodstuffs still sell.</Notice> : null}
       <MonthGrid
         month={month}
         onMonth={(next) => {
@@ -159,7 +160,7 @@ export function KitchenCalendar({ tab }: { tab?: boolean }) {
           ) : null}
         </>
       ) : (
-        <Hint>Tap a day to see its orders, take it off or change its limit.</Hint>
+        <Hint>{empty ? "Your calendar is clear. Add the days you want to cook." : "Tap a day to see its orders, take it off or change its limit."}</Hint>
       )}
       {data.paused ? null : <LinkButton title="Pause kitchen" onPress={() => pause(true)} />}
     </SetupScreen>

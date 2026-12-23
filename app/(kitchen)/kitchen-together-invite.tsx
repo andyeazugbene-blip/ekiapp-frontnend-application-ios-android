@@ -59,7 +59,7 @@ export default function KitchenTogetherInviteScreen() {
   const newDay = () => router.push("/(kitchen)/kitchen-day" as never);
 
   return (
-    <SetupScreen title={TITLE} subtitle="Host one cooking day with another Eki seller you know" onBack={back} action="Send invite" onAction={() => void send()} busy={busy} error={error}>
+    <SetupScreen title={TITLE} subtitle="Host one cooking day with another Eki seller you know. Each of you sells your own dishes and gets paid for them." onBack={back} action="Send invite" onAction={() => void send()} busy={busy} error={error}>
       <TextField label="Invite a seller" value={store} onChange={edit(setStore)} placeholder="Store link or name" hint="They need a kitchen on Eki that sells cooking days." autoCapitalize="none" maxLength={300} />
       <FieldTitle>Which cooking day?</FieldTitle>
       {days.length === 0 ? <Notice tone="info" title="You need a cooking day first" action="Create a cooking day" onAction={newDay}>Choose the date and your own dishes. You can keep it as a draft until they answer.</Notice> : null}

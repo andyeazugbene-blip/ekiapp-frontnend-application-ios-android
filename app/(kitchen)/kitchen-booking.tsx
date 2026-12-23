@@ -245,7 +245,7 @@ export default function KitchenBookingScreen() {
             </>
           ) : null}
 
-          <Heading>Cancelling</Heading>
+          <Heading>Cancellation terms</Heading>
           <FieldTitle>Your terms</FieldTitle>
           <Chips label="Your terms" options={booking.quoteRules.terms.map((entry) => ({ value: entry.key, label: entry.name }))} selected={[terms]} onToggle={(value) => setTerms(value as Terms)} />
           <Hint>{booking.quoteRules.terms.find((entry) => entry.key === terms)?.words ?? ""}</Hint>

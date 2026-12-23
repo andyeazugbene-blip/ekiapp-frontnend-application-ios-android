@@ -206,7 +206,7 @@ export default function KitchenShoppingListScreen() {
             <Card>
               <Line label="Estimated total" value={cash(list.estimate.minor)} strong />
               {list.estimate.noPrice.length > 0 ? <Text style={styles.warn}>{`Not counted, no price yet: ${list.estimate.noPrice.join(", ")}`}</Text> : null}
-              <KitchenButton line title="Share this list" onPress={share} />
+              <KitchenButton line title="Share list" onPress={share} />
             </Card>
           ) : null}
           {enough.length > 0 ? <Hint>{`You already have enough: ${enough.map((line) => line.name).join(", ")}.`}</Hint> : null}

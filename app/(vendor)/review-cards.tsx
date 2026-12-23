@@ -30,7 +30,7 @@ export default function ReviewCardsScreen() {
   return (
     <SetupScreen title={TITLE} subtitle="Turn a review into a picture to post" onBack={back}>
       {!data.platformOn ? <Notice tone="wait" title="Not switched on yet">Eki hasn't switched on review cards yet.</Notice> : null}
-      {data.items.length ? <Hint>Tap a review to make a picture for your Status or feed. Cards show the buyer's first name only.</Hint> : (
+      {data.items.length ? <Hint>Only reviews buyers agreed to share appear here. Tap one to make a picture for your Status or feed. Cards show the buyer's first name only.</Hint> : (
         <Notice tone="info" title="No reviews to share yet">When a buyer reviews a finished order, they choose if you may share it. Those reviews show up here.</Notice>
       )}
       {data.platformOn ? data.items.map((item) => (

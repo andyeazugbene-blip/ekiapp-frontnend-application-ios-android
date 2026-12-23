@@ -17,7 +17,7 @@ const PROBLEMS = [
   { value: "UNDERCOOKED", label: "Not cooked or kept cold properly" },
 ];
 
-/** The buyer's side of a food order: their code, "I'm outside", a new date to answer, and problems. */
+/** The buyer's side of a food order: their code, "I'm outside now", a new date to answer, and problems. */
 export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: () => Promise<void> }) {
   const [asking, setAsking] = useState<Asking>(null);
   const [about, setAbout] = useState("");
@@ -87,7 +87,7 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
             <AskFirst question="Do you have your food?" body="The cook is paid straight away." yes="Yes, I have it" busy={busy} onYes={() => void send({ action: "RECEIVED" }, "Enjoy your meal.")} onNo={() => setAsking(null)} />
           ) : (
             <>
-              {handover.canArrive ? <KitchenButton title="I'm outside" busy={busy} onPress={() => void send({ action: "ARRIVED" }, "We told the cook you're outside.")} /> : null}
+              {handover.canArrive ? <KitchenButton title="I'm outside now" busy={busy} onPress={() => void send({ action: "ARRIVED" }, "We told the cook you're outside.")} /> : null}
               {handover.canReceive ? <KitchenButton line title="I've got my food" disabled={busy} onPress={() => { setAsking("RECEIVED"); setError(null); }} /> : null}
               {directions ? <LinkButton title="Get directions" onPress={() => void Linking.openURL(directions).catch(() => setError("We couldn't open your map. Copy the address instead."))} /> : null}
             </>

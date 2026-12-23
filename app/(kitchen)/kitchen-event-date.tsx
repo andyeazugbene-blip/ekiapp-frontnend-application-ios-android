@@ -190,7 +190,7 @@ export default function KitchenEventDateScreen() {
       const next = await bookingsService.checkIn(saved.id, input.code !== undefined ? { code: input.code.trim().toUpperCase() } : input);
       setList(next);
       setCode("");
-      setNote(input.undo ? "Check-in undone." : "Checked in.");
+      setNote(input.undo ? "Check-in undone." : next.already ? "Already checked in. Nothing changed." : "Checked in.");
     }, "That didn't work. Try again.");
   };
   const invite = () => {
@@ -265,7 +265,7 @@ export default function KitchenEventDateScreen() {
               <FieldTitle>Booking closes</FieldTitle>
               <Chips label="Booking closes" options={CLOSES} selected={[closes]} onToggle={setCloses} />
               <FieldTitle>Cancelling</FieldTitle>
-              <Chips label="Cancelling" options={TERMS_OPTIONS} selected={[terms]} onToggle={(value) => setTerms(value as Terms)} />
+              <Chips label="Cancellation terms" options={TERMS_OPTIONS} selected={[terms]} onToggle={(value) => setTerms(value as Terms)} />
               <Hint>{`${TERMS_OPTIONS.find((entry) => entry.value === terms)?.words} If you cancel or too few book, everyone gets everything back.`}</Hint>
               <Tick label="Invite only: hide this date from your store page" on={inviteOnly} onChange={setInviteOnly} />
             </>

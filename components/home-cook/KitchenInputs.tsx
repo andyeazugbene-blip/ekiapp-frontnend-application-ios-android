@@ -123,7 +123,7 @@ export function PhotoField({ uri, onChange, onBusy }: { uri: string | null; onCh
           </View>
         )}
       </TouchableOpacity>
-      {error ? <ErrorText>{error}</ErrorText> : <Hint>A real photo of your own dish sells best.</Hint>}
+      {error ? <ErrorText>{error}</ErrorText> : <Hint>Natural light works best. Use a real photo of your own food.</Hint>}
     </View>
   );
 }

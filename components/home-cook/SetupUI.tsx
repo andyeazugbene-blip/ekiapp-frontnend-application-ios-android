@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   choiceBody: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, marginTop: 2 },
   choiceNote: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 12, lineHeight: 17, marginTop: 6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 40, justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#DADADA" },
+  chip: { minHeight: 40, maxWidth: "100%", justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#DADADA" },
   chipOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
   chipText: { color: "#282828", fontFamily: "Outfit-Medium", fontSize: 14 },
   chipTextOn: { color: "#FFFFFF" },

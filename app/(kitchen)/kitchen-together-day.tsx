@@ -123,7 +123,7 @@ export default function KitchenTogetherDayScreen() {
     >
       <Card>
         <Pill {...togetherLook(item)} />
-        <Text style={styles.text}>{answering ? `${other} wants to cook together on ${shortDay(item.date)}. Look at the date, their menu and pickup before you accept.` : item.hosting ? `You invited ${other}${item.other.city ? `, ${item.other.city}` : ""}.` : `${other} invited you.`}</Text>
+        <Text style={styles.text}>{answering ? `${other} wants to cook together on ${shortDay(item.date)}. Review the date, menus and fulfilment before accepting.` : item.hosting ? `You invited ${other}${item.other.city ? `, ${item.other.city}` : ""}.` : `${other} invited you.`}</Text>
         {item.message ? <Text style={styles.text}>{`Message: ${item.message}`}</Text> : null}
       </Card>
       {active && item.status === "INVITED" && item.hosting ? <Notice tone="wait" title="Waiting for their answer">We tell you as soon as they say yes or no. Buyers don't see anything yet.</Notice> : null}

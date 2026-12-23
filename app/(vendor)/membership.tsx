@@ -86,6 +86,7 @@ export default function MembershipScreen() {
           {`Order ${status.firstOrder.orderNumber} is in. Well done.`}
         </Notice>
       ) : null}
+      {status.firstOrder && kind === "FREE" ? <LinkButton title="Explore membership benefits" onPress={plans} /> : null}
 
       {kind === "FREE" && status.canStartTrial ? (
         <Card>
@@ -139,6 +140,7 @@ export default function MembershipScreen() {
         <Row label="Cooking days this month" value={allowance(status.cookingDays.used, status.cookingDays.limit)} />
         <Hint>{`Free: ${status.listings.freeLimit} live listings across foodstuffs, meals, chef packages and events, and ${status.cookingDays.freeLimit} cooking days a month. Drafts are unlimited. Order tools, labels, safety and refunds are always included.`}</Hint>
       </Card>
+      {kind === "FREE" && !status.canStartTrial && !ended ? <Hint>Choose what works for your business.</Hint> : null}
       {kind === "FREE" && !status.canStartTrial && !ended ? <KitchenButton title="Choose membership" onPress={plans} /> : null}
 
       {status.paused.length > 0 ? (

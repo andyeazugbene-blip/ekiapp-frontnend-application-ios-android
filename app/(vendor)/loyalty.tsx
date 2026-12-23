@@ -93,8 +93,8 @@ export default function LoyaltyScreen() {
       ) : (
         <TextField label={`Amount off (${symbol})`} value={fixed} onChange={setFixed} keyboardType="decimal-pad" maxLength={6} />
       )}
-      <Stepper label="Days a reward lasts" value={days} min={14} max={365} onChange={setDays} />
-      <Hint>You pay for the reward. It comes off that order's payout. It's a discount on a next order with you, never cash. A refunded order loses its stamp.</Hint>
+      <Stepper label="Expires after (days)" value={days} min={14} max={365} onChange={setDays} />
+      <Hint>You fund this reward. It comes off your earnings for that order. It's a discount on a next order with you, never cash. A refunded order loses its stamp.</Hint>
       {data.created ? (
         <Hint>{`${data.stats.collecting} ${data.stats.collecting === 1 ? "buyer is" : "buyers are"} collecting stamps. This month ${data.stats.givenThisMonth} earned a reward and ${data.stats.usedThisMonth} used one.`}</Hint>
       ) : (
