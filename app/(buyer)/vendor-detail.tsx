@@ -97,8 +97,8 @@ export default function VendorDetailScreen() {
   }
 
   const deliveryCountries = zones.length > 0
-    ? Array.from(new Set(zones.filter((zone) => zone.active).map((zone) => zone.country).filter(Boolean)))
-    : [vendor.country].filter(Boolean);
+    ? Array.from(new Set(zones.filter((zone) => zone.active).map((zone) => countryDisplayName(zone.country)).filter(Boolean)))
+    : [countryDisplayName(vendor.country)].filter(Boolean);
 
   const handleAddToCart = (product: Product) => {
     addItem(product, 1).catch((err) => {
