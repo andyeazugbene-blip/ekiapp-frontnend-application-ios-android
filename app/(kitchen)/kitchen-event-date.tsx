@@ -3,6 +3,7 @@ import { Share } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
+import { canScanCodes } from "../../components/home-cook/CodeScanner";
 import { Card, TimeStepper, Tick } from "../../components/home-cook/KitchenInputs";
 import { AskFirst, KitchenButton, Row, Stepper } from "../../components/home-cook/KitchenRows";
 import { Chips, FieldTitle, Heading, Hint, Notice, SetupScreen, TextField } from "../../components/home-cook/SetupUI";
@@ -211,10 +212,11 @@ export default function KitchenEventDateScreen() {
           <Heading>{`Guests (${list.checkedIn} of ${list.guests.length} in)`}</Heading>
           {saved && saved.date === today ? (
             <Card>
+              {canScanCodes() ? <KitchenButton title="Scan ticket" onPress={() => router.push(`/(kitchen)/kitchen-scan-tickets?id=${encodeURIComponent(saved.id)}` as never)} /> : null}
               <TextField label="Ticket code" value={code} onChange={(value) => setCode(value.toUpperCase())} autoCapitalize="characters" placeholder="K7P2QX" maxLength={6} />
-              <KitchenButton title="Check in" busy={busy} onPress={() => checkIn({ code })} />
+              <KitchenButton title="Check in" line={canScanCodes()} busy={busy} onPress={() => checkIn({ code })} />
             </Card>
-          ) : <Hint>Check-in opens on the day. Guests show the code on their ticket, or you tap their name.</Hint>}
+          ) : <Hint>Check-in opens on the day. You scan the guest's ticket, type its code, or tap their name.</Hint>}
           {list.guests.map((guest) => (
             <Row
               key={guest.id}

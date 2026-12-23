@@ -245,6 +245,15 @@ export interface GuestList {
   guests: { id: string; name: string; dietary: string | null; orderNumber: string; checkedIn: boolean; code: string | null }[];
 }
 
+/** Who the code belonged to and when they came in. Absent on older servers. */
+export type CheckInAnswer = GuestList & { already?: boolean; scanned?: { id: string; name: string; dietary: string | null; at: string } };
+
+/** The ticket's code from the square on it or from typing, or null when it isn't one of ours. */
+export function ticketCodeOf(text: string): string | null {
+  const code = text.trim().toUpperCase().replace(/^EKI-TICKET:/, "");
+  return /^[A-Z0-9]{6}$/.test(code) ? code : null;
+}
+
 export const bookingsService = {
   list: (tab?: BookingTab) => apiClient.get<{ counts: Record<BookingTab, number>; items: BookingRow[] }>(`${BASE}/me/bookings${tab ? `?tab=${tab}` : ""}`),
   get: (id: string) => apiClient.get<Booking>(`${BASE}/me/bookings/${at(id)}`),
@@ -284,7 +293,7 @@ export const bookingsService = {
   messageGuests: (id: string, message: string) => apiClient.post<{ sent: number }>(`${BASE}/me/sessions/${at(id)}/message`, { message }),
   cancelDate: (id: string, reason: string) => apiClient.post<unknown>(`${BASE}/me/sessions/${at(id)}/cancel`, { reason }),
   guests: (id: string) => apiClient.get<GuestList>(`${BASE}/me/sessions/${at(id)}/guests`),
-  checkIn: (id: string, input: { code?: string; ticketId?: string; undo?: boolean }) => apiClient.post<GuestList & { already?: boolean }>(`${BASE}/me/sessions/${at(id)}/check-in`, input),
+  checkIn: (id: string, input: { code?: string; ticketId?: string; undo?: boolean }) => apiClient.post<CheckInAnswer>(`${BASE}/me/sessions/${at(id)}/check-in`, input),
 };
 
 /** Bookings the signed-in buyer made. Each opens its private page on the web. */
