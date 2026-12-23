@@ -8,7 +8,7 @@ import { apiClient, APIError } from "@/lib/api";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, code?: string) => Promise<void>;
   logout: () => void;
   isAdmin: boolean;
   // Set only when a token exists but checkAuth() couldn't confirm it because
@@ -66,9 +66,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, code?: string) => {
     setLoading(true);
-    const response = await authAPI.login(email, password);
+    const response = await authAPI.login(email, password, code);
     if (response.user?.role !== "ADMIN") {
       apiClient.clearToken();
       setUser(null);

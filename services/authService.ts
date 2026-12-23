@@ -42,7 +42,7 @@ export const authService = {
     const response = await apiClient.post<AuthResponse>(
       "/api/auth/login",
       { email: credentials.email, password: credentials.password },
-      { skipAuth: true }
+      { skipAuth: true, headers: credentials.code ? { "x-2fa-code": credentials.code } : undefined }
     );
 
     await tokenStorage.setToken(response.token);

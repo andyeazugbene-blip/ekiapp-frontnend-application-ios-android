@@ -21,10 +21,11 @@ const ROLE_LABELS: Record<string, string> = {
 export default function LoginScreen() {
   const router = useRouter();
   const { role, redirect, email: knownEmail } = useLocalSearchParams<{ role?: string; redirect?: string; email?: string }>();
-  const { login, isLoading, error, isAuthenticated, user, clearError, beginFreshAuthFlow, setLastDestination } = useAuthStore();
+  const { login, isLoading, error, needsCode, isAuthenticated, user, clearError, beginFreshAuthFlow, setLastDestination } = useAuthStore();
 
   const [email, setEmail] = useState(knownEmail ?? "");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const scrollRef = useRef<ScrollView>(null);
@@ -66,6 +67,7 @@ export default function LoginScreen() {
 
   useEffect(() => {
     clearError();
+    useAuthStore.setState({ needsCode: false });
     setEmailError("");
     setPasswordError("");
   }, [clearError, resolvedRole, redirect]);
@@ -105,6 +107,7 @@ export default function LoginScreen() {
     await login({
       email: email.trim().toLowerCase(),
       password,
+      code: needsCode ? code.trim() || undefined : undefined,
     });
     // A failed login leaves isAuthenticated false — stay on this screen so
     // the error banner set by the store is visible, instead of falling
@@ -154,6 +157,23 @@ export default function LoginScreen() {
       },
     });
   };
+
+  // Only an admin account with two-factor on is ever asked for this.
+  const codeField = needsCode ? (
+    <Input
+      label="Authentication code"
+      placeholder="6-digit code or a backup code"
+      autoCapitalize="none"
+      autoComplete="one-time-code"
+      autoCorrect={false}
+      autoFocus
+      value={code}
+      onChangeText={(t) => {
+        setCode(t);
+        if (error) clearError();
+      }}
+    />
+  ) : null;
 
   if (isAdmin) {
     return (
@@ -209,6 +229,8 @@ export default function LoginScreen() {
                 }}
                 error={passwordError}
               />
+
+              {codeField}
 
               <Button title="Sign In  ->" fullWidth loading={isLoading} onPress={handleLogin} />
             </View>
@@ -304,6 +326,8 @@ export default function LoginScreen() {
             >
               <Text style={styles.forgotText}>Forgot password?</Text>
             </TouchableOpacity>
+
+            {codeField}
 
             <Button title={isAdmin ? "Sign In" : "Continue"} fullWidth loading={isLoading} onPress={handleLogin} />
 

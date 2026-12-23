@@ -43,6 +43,8 @@ interface AuthStore {
   lastDestination: LastDestination | null;
   error: string | null;
   isAccountLocked: boolean;
+  /** The password was right and this admin account also needs its authenticator code. */
+  needsCode: boolean;
   checkAuth: () => Promise<void>;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
@@ -152,6 +154,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     lastDestination: null,
     error: null,
     isAccountLocked: false,
+    needsCode: false,
 
     checkAuth: async () => {
       const cached = await readAuthCache();
@@ -247,6 +250,7 @@ export const useAuthStore = create<AuthStore>((set, get) => {
           lastDestination: (user.lastDestination as LastDestination | undefined) ?? get().lastDestination,
           isAuthenticated: true,
           isLoading: false,
+          needsCode: false,
           hasSeenOnboarding: true,
         });
         setMonitoringUser({ id: user.id, role: user.role });
@@ -261,6 +265,10 @@ export const useAuthStore = create<AuthStore>((set, get) => {
           })
           .catch(() => {});
       } catch (err: unknown) {
+        if (err instanceof ApiRequestError && err.code === "2FA_REQUIRED") {
+          set({ needsCode: true, isLoading: false });
+          return;
+        }
         if (err instanceof ApiRequestError && err.status === 423) {
           set({
             error: "Your account has been suspended. Contact support.",
