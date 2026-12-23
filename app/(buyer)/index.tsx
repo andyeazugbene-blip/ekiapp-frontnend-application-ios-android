@@ -544,7 +544,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
                   style={styles.vendorCard}
                 >
                   <View style={styles.vendorImageWrap}>
-                    <RemoteImage uri={vendor.coverImage} style={styles.vendorImage} borderRadius={16} />
+                    <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.vendorImage} borderRadius={16} />
                     <View style={styles.ratingPill}>
                       <Ionicons name="star" size={12} color="#F4B400" />
                       <Text style={styles.ratingPillText}>
@@ -644,7 +644,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
                 activeOpacity={0.86}
                 style={styles.supportStoreRow}
               >
-                <RemoteImage uri={vendor.coverImage || vendor.avatar} style={styles.supportStoreImage} borderRadius={12} />
+                <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.supportStoreImage} borderRadius={12} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.supportStoreName}>{vendor.storeName}</Text>
                   <Text style={styles.supportStoreMeta} numberOfLines={1}>

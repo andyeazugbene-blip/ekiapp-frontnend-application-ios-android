@@ -462,7 +462,7 @@ function HorizVendorCard({ vendor, onPress }: { vendor: VendorSummary; onPress: 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={styles.horizVendorCard}>
       <View style={styles.horizVendorImageWrap}>
-        <RemoteImage uri={vendor.coverImage ?? vendor.avatar} style={{ width: "100%", height: "100%" }} borderRadius={12} />
+        <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={{ width: "100%", height: "100%" }} borderRadius={12} />
         {vendor.rating > 0 ? (
           <View style={styles.horizVendorRating}>
             <Ionicons name="star" size={10} color="#F4B400" />

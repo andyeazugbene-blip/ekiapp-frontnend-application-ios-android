@@ -2,7 +2,7 @@
   "expo": {
     "name": "Eki",
     "slug": "eki-app",
-    "version": "1.5.8",
+    "version": "1.5.9",
     "orientation": "portrait",
     "scheme": ["ekiapp", "com.ekiapp.mobile"],
     "userInterfaceStyle": "light",
@@ -35,7 +35,7 @@
     "android": {
       "package": "com.ekiapp.mobile",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 116,
+      "versionCode": 117,
       "splash": {
         "image": "./assets/splash-icon.png",
         "resizeMode": "contain",

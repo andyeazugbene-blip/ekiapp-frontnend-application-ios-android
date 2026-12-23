@@ -157,7 +157,7 @@ export default function VendorAccountScreen() {
                 </View>
               ) : null}
               <LimitRow label="Coupons" current={account.limits.currentCoupons} max={account.limits.maxCoupons} />
-              <LimitRow label="Bundles" current={0} max={account.limits.maxBundles ?? null} />
+              <LimitRow label="Bundles" current={account.limits.currentBundles ?? 0} max={account.limits.maxBundles ?? null} />
             </View>
 
             {/* ── Store Capabilities ──────────────────────────── */}
