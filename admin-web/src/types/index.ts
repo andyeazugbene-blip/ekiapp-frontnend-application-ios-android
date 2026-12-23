@@ -355,6 +355,8 @@ export interface AdminPayoutRequest {
   vendorName?: string | null;
   payoutMethodId: string;
   amount: number;
+  /** What the seller is due after the withdrawal fee: the sum to send. */
+  netAmount?: number | null;
   currency: string;
   status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSING" | "ON_HOLD" | "PAID";
   notes?: string | null;

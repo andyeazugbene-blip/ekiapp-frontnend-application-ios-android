@@ -39,14 +39,14 @@ const GRID_TOOLS = [
   },
   {
     icon: "megaphone-outline",
-    title: "Message a group",
+    title: "Bring back your buyers",
     subtitle: "Buyers, followers, quiet buyers",
     route: "/(vendor)/campaigns",
     tone: "success",
   },
   {
     icon: "notifications-outline",
-    title: "Automatic reminders",
+    title: "Bring buyers back automatically",
     subtitle: "Win-back, reorder, unfinished baskets",
     route: "/(vendor)/automation-center",
     tone: "info",
@@ -81,7 +81,7 @@ const GRID_TOOLS = [
   },
   {
     icon: "ribbon-outline",
-    title: "Reward regulars",
+    title: "Reward your regulars",
     subtitle: "A stamp card for repeat buyers",
     route: "/(vendor)/loyalty",
     tone: "success",
@@ -109,7 +109,7 @@ const GRID_TOOLS = [
   },
   {
     icon: "chatbubble-ellipses-outline",
-    title: "Review cards",
+    title: "Share a review",
     subtitle: "Share what buyers said",
     route: "/(vendor)/review-cards",
     tone: "success",

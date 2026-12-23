@@ -2,19 +2,19 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD";
+export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD" | "AUD" | "ZAR";
 
 export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
-  "GBP", "USD", "EUR", "NGN", "GHS", "KES", "CAD",
+  "GBP", "USD", "EUR", "NGN", "GHS", "KES", "CAD", "AUD", "ZAR",
 ];
 
 const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
   GBP: "£", USD: "$", EUR: "€",
-  NGN: "₦", GHS: "GH₵", KES: "KSh", CAD: "C$",
+  NGN: "₦", GHS: "GH₵", KES: "KSh", CAD: "C$", AUD: "A$", ZAR: "R",
 };
 
 const GBP_BASE_RATES: Record<SupportedCurrency, number> = {
-  GBP: 1, USD: 1.28, EUR: 1.17, NGN: 1950, GHS: 16.45, KES: 166, CAD: 1.74,
+  GBP: 1, USD: 1.28, EUR: 1.17, NGN: 1950, GHS: 16.45, KES: 166, CAD: 1.74, AUD: 1.97, ZAR: 22.84,
 };
 
 const STORAGE_KEY = "eki_admin_display_currency";

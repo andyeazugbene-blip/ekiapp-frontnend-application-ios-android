@@ -18,6 +18,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
 import { countryDisplayName } from "../../utils/countries";
+import { getCurrencySymbol } from "../../utils/currency";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -25,8 +26,7 @@ const DETAIL_TABS = ["Overview", "Products", "Orders", "Revenue"] as const;
 type DetailTab = (typeof DETAIL_TABS)[number];
 
 function formatCurrency(cents: number, currency = "GBP"): string {
-  const symbols: Record<string, string> = { GBP: "£", USD: "$", EUR: "€", NGN: "₦" };
-  const sym = symbols[currency] ?? currency + " ";
+  const sym = getCurrencySymbol(currency);
   const val = cents / 100;
   if (val >= 1_000_000) return `${sym}${(val / 1_000_000).toFixed(1)}M`;
   if (val >= 1_000) return `${sym}${(val / 1_000).toFixed(1)}K`;

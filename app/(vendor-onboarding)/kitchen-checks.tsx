@@ -162,7 +162,7 @@ export default function KitchenChecksScreen() {
       {general.map(card)}
       {service.length > 0 ? (
         <>
-          <Heading>Your service checks</Heading>
+          <Heading>Complete your service checks</Heading>
           <Hint>{`Because you cook for guests or host them, we need a few extra details for ${state.kitchen.regionName ?? state.kitchen.countryName}.${state.kitchen.methods.some((method) => method !== "PRIVATE_CHEF" && method !== "DINING_EXPERIENCE") ? " You can sell meals while we check these." : ""}`}</Hint>
           {service.map(card)}
         </>

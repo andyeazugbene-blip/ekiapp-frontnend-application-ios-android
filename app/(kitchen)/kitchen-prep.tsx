@@ -70,7 +70,7 @@ export default function KitchenPrepScreen() {
           {prep.labels.missing.map((entry) => (
             <Notice key={entry.mealId} tone="bad" title={`${entry.title}: ${entry.labels} ${entry.labels === 1 ? "label" : "labels"} not ready`} action={entry.problems.some((text) => /ingredients/.test(text)) ? "Open this meal" : undefined} onAction={() => go(`kitchen-meal?id=${encodeURIComponent(entry.mealId)}`)}>{`${entry.problems.join(". ")}.`}</Notice>
           ))}
-          <KitchenButton title={`Print ${prep.labels.ready} ${prep.labels.ready === 1 ? "label" : "labels"}`} disabled={prep.labels.ready === 0} onPress={() => print("labels")} />
+          <KitchenButton title={`Print meal labels (${prep.labels.ready})`} disabled={prep.labels.ready === 0} onPress={() => print("labels")} />
           <KitchenButton line title="Print prep and packing list" onPress={() => print("prep")} />
           <Text style={styles.small}>Opens a page you can print or save as a PDF. Check every label against what you cooked.</Text>
         </Card>

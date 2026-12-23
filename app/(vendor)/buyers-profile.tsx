@@ -14,9 +14,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { buyerService, type VendorBuyerProfile } from "../../services/buyerService";
 import { Order } from "../../types/order";
-import { useCurrencyStore } from "../../stores/currencyStore";
 import { openConversationThread } from "../../utils/messaging";
-import { formatDisplayMoney } from "../../utils/currency";
+import { formatMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
 
 function formatDate(value: string | null | undefined, fallback = "No date"): string {
@@ -87,8 +86,6 @@ export default function BuyerProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [startingChat, setStartingChat] = useState(false);
-  const selectedCurrency = useCurrencyStore((state) => state.selectedCurrency);
-  const ensureCurrency = useCurrencyStore((state) => state.ensureCurrency);
 
   useEffect(() => {
     if (!resolvedBuyerId) {
@@ -114,13 +111,9 @@ export default function BuyerProfileScreen() {
     };
   }, [resolvedBuyerId]);
 
-  useEffect(() => {
-    ensureCurrency(profile?.currency).catch(() => undefined);
-  }, [ensureCurrency, profile?.currency]);
-
   const recentOrders = profile?.recentOrders ?? [];
   const mostRecent = recentOrders[0];
-  const totalSpentText = formatDisplayMoney(profile?.totalSpent ?? 0, profile?.currency, selectedCurrency);
+  const totalSpentText = formatMoney(profile?.totalSpent ?? 0, profile?.currency);
   const lastOrderText = formatDate(profile?.lastOrderAt, "No orders yet");
   const joinedText = formatDate(profile?.joinedAt, "Unknown");
   const topProductText = profile?.topProductName?.trim() || "Not enough data yet";
@@ -253,7 +246,7 @@ export default function BuyerProfileScreen() {
                   </Text>
                 </View>
                 <Text style={[styles.orderAmount, index === 0 && styles.orderAmountInverse]}>
-                  {formatDisplayMoney(order.total, order.currency, selectedCurrency)}
+                  {formatMoney(order.total, order.currency)}
                 </Text>
               </View>
 

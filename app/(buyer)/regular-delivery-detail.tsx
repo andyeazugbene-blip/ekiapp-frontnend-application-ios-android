@@ -3,8 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacit
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   ErrorState,
   FloatingCard,
@@ -42,7 +41,6 @@ function formatDate(value?: string | null): string {
 export default function RegularDeliveryDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [sub, setSub] = useState<BuyerSubscription | null>(null);
   const [loading, setLoading] = useState(true);
@@ -266,8 +264,8 @@ export default function RegularDeliveryDetailScreen() {
                 {changedItems.map((item) => (
                   <View key={item.productId} style={{ gap: 4 }}>
                     <Text style={styles.alertTitle}>{item.product?.title ?? "Foodstuff"}</Text>
-                    <Text style={styles.alertBody}>Previous price {formatDisplayMoney(item.previousUnitPrice / 100, latestRenewal.currency, selectedCurrency)}</Text>
-                    <Text style={styles.alertBody}>New price {formatDisplayMoney(item.currentUnitPrice / 100, latestRenewal.currency, selectedCurrency)}</Text>
+                    <Text style={styles.alertBody}>Previous price {formatMoney(item.previousUnitPrice / 100, latestRenewal.currency)}</Text>
+                    <Text style={styles.alertBody}>New price {formatMoney(item.currentUnitPrice / 100, latestRenewal.currency)}</Text>
                     {(latestRenewal.items ?? []).length > 1 ? (
                       <TouchableOpacity
                         disabled={actionBusy !== null}
@@ -288,7 +286,7 @@ export default function RegularDeliveryDetailScreen() {
                     disabled={actionBusy === "price-accept"}
                     onPress={() => Alert.alert(
                       "Confirm changes",
-                      `Updated estimate: ${formatDisplayMoney((latestRenewal.items ?? []).reduce((sum, item) => sum + item.currentUnitPrice * item.quantity, 0) / 100, latestRenewal.currency, selectedCurrency)}, plus any delivery fee.\nPayment date: ${formatDate(latestRenewal.cycleDate)}.`,
+                      `Updated estimate: ${formatMoney((latestRenewal.items ?? []).reduce((sum, item) => sum + item.currentUnitPrice * item.quantity, 0) / 100, latestRenewal.currency)}, plus any delivery fee.\nPayment date: ${formatDate(latestRenewal.cycleDate)}.`,
                       [
                         { text: "Go back", style: "cancel" },
                         { text: "Confirm changes", onPress: () => void runRenewalAction("price-accept", () => regularDeliveriesService.decideRenewalPriceChange(latestRenewal.id, "accepted")) },
@@ -451,7 +449,7 @@ export default function RegularDeliveryDetailScreen() {
                           </TouchableOpacity>
                         </View>
                       ) : (
-                        <Text style={styles.itemMeta}>x{item.quantity} · {formatDisplayMoney(item.product.priceInCents / 100, item.product.currency, selectedCurrency)}</Text>
+                        <Text style={styles.itemMeta}>x{item.quantity} · {formatMoney(item.product.priceInCents / 100, item.product.currency)}</Text>
                       )}
                     </View>
                   );
@@ -685,7 +683,7 @@ export default function RegularDeliveryDetailScreen() {
                           </View>
                         </View>
                         {r.subtotalAmount ? (
-                          <Text style={styles.renewalAmount}>{formatDisplayMoney(r.subtotalAmount / 100, r.currency, selectedCurrency)}</Text>
+                          <Text style={styles.renewalAmount}>{formatMoney(r.subtotalAmount / 100, r.currency)}</Text>
                         ) : null}
                         {trackable ? <Ionicons name="chevron-forward" size={16} color="#C7D2CB" /> : null}
                         {trackable ? (

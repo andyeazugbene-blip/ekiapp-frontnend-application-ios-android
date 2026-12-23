@@ -24,11 +24,9 @@ import { productService } from "../../services/productService";
 import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { getCurrencySymbol } from "../../utils/currency";
 
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  GBP: "£", USD: "$", EUR: "€", NGN: "₦", CAD: "C$", AUD: "A$", GHS: "₵", KES: "KSh",
-};
 
 const UNITS = ["kg", "g", "lb", "oz", "pack", "bunch", "piece", "litre", "ml"];
 
@@ -435,7 +433,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
                   they typed would actually be stored/charged in their real
                   store currency instead. */}
               <View style={[styles.selectInput, styles.selectInputDisabled]}>
-                <Text style={styles.selectText}>{CURRENCY_SYMBOLS[productCurrency] ?? ""} {productCurrency}</Text>
+                <Text style={styles.selectText}>{getCurrencySymbol(productCurrency)} {productCurrency}</Text>
               </View>
             </View>
 
@@ -443,7 +441,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
               <Text style={styles.fieldLabel}>Price ({productCurrency})</Text>
               <View style={styles.currencyInputRow}>
                 <View style={styles.currencyBadge}>
-                  <Text style={styles.currencyBadgeText}>{CURRENCY_SYMBOLS[productCurrency] ?? productCurrency}</Text>
+                  <Text style={styles.currencyBadgeText}>{getCurrencySymbol(productCurrency)}</Text>
                 </View>
                 <TextInput value={price} onChangeText={setPrice} placeholder="0.00" placeholderTextColor="#858585" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
               </View>

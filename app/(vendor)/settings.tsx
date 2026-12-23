@@ -16,6 +16,7 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { KitchenEntry, useKitchen } from "../../components/home-cook/KitchenEntry";
 import { useAuthStore } from "../../stores/authStore";
+import { goToStart } from "../../utils/startScreen";
 import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -83,7 +84,7 @@ export default function VendorSettingsScreen() {
           setSigningOut(true);
           try {
             await logout();
-            router.replace("/(buyer)");
+            goToStart(router);
           } catch {
             Alert.alert("Error", "Could not sign out. Please try again.");
           } finally {

@@ -1,8 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { ErrorState, FloatingCard, IconAvatar, LoadingBlock, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { communityBuyService, type Campaign, type Contribution } from "../../services/communityBuyService";
 import { BUYER_SERVICE_FEE_MAX_MINOR, BUYER_SERVICE_FEE_MIN_MINOR, calculateBuyerServiceFee } from "../../utils/communityBuyFees";
@@ -10,7 +9,6 @@ import { BUYER_SERVICE_FEE_MAX_MINOR, BUYER_SERVICE_FEE_MIN_MINOR, calculateBuye
 export default function CommunityBuyContributionConfirmedScreen() {
   const router = useRouter();
   const { id, contributionId } = useLocalSearchParams<{ id: string; contributionId: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [contribution, setContribution] = useState<Contribution | null>(null);
@@ -95,20 +93,20 @@ export default function CommunityBuyContributionConfirmedScreen() {
           <FloatingCard style={{ width: "100%", gap: 8 }}>
             <View style={styles.row}><Text style={styles.label}>Campaign</Text><Text style={styles.value} numberOfLines={1}>{campaign.title}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Shares</Text><Text style={styles.value}>{contribution.quantity}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Product subtotal</Text><Text style={styles.value}>{formatDisplayMoney(contribution.amount / 100, contribution.currency, selectedCurrency)}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Eki service fee (5%, min {formatDisplayMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, contribution.currency, selectedCurrency)}, max {formatDisplayMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, contribution.currency, selectedCurrency)})</Text><Text style={styles.value}>{formatDisplayMoney(serviceFee / 100, contribution.currency, selectedCurrency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Product subtotal</Text><Text style={styles.value}>{formatMoney(contribution.amount / 100, contribution.currency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Eki service fee (5%, min {formatMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, contribution.currency)}, max {formatMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, contribution.currency)})</Text><Text style={styles.value}>{formatMoney(serviceFee / 100, contribution.currency)}</Text></View>
             {isDelivery ? (
-              <View style={styles.row}><Text style={styles.label}>Delivery fee</Text><Text style={styles.value}>{deliveryFee > 0 ? formatDisplayMoney(deliveryFee / 100, contribution.currency, selectedCurrency) : "Free"}</Text></View>
+              <View style={styles.row}><Text style={styles.label}>Delivery fee</Text><Text style={styles.value}>{deliveryFee > 0 ? formatMoney(deliveryFee / 100, contribution.currency) : "Free"}</Text></View>
             ) : null}
             <View style={styles.row}><Text style={styles.label}>Receiving method</Text><Text style={styles.value}>{isDelivery ? "Home delivery" : "Collection point"}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Total if campaign succeeds</Text><Text style={styles.value}>{formatDisplayMoney(maxTotal / 100, contribution.currency, selectedCurrency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Total if campaign succeeds</Text><Text style={styles.value}>{formatMoney(maxTotal / 100, contribution.currency)}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Status</Text><Text style={styles.value}>Not charged yet</Text></View>
           </FloatingCard>
 
           <FloatingCard style={{ width: "100%", gap: 6, backgroundColor: "#FFF8E1" }}>
             <Text style={styles.whatsNextTitle}>What happens next</Text>
             <Text style={styles.infoText}>
-              {campaign?.paymentMode === "AUTHORISE_THEN_CAPTURE" ? "A temporary hold is placed on your card shortly before the deadline. If it goes ahead, " : "Your payment is confirmed only once the campaign reaches its target. If it does, "}you'll be charged {formatDisplayMoney(maxTotal / 100, contribution.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}). If it doesn't, you're never charged.
+              {campaign?.paymentMode === "AUTHORISE_THEN_CAPTURE" ? "A temporary hold is placed on your card shortly before the deadline. If it goes ahead, " : "Your payment is confirmed only once the campaign reaches its target. If it does, "}you'll be charged {formatMoney(maxTotal / 100, contribution.currency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}). If it doesn't, you're never charged.
             </Text>
           </FloatingCard>
 

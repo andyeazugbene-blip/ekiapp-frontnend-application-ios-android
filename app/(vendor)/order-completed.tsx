@@ -6,8 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { goBackOrReplace } from "../../utils/navigation";
+import { formatMoney } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€", NGN: "₦", GHS: "GH₵", KES: "KSh" };
 
 export default function OrderCompletedScreen() {
   const router = useRouter();
@@ -32,11 +32,9 @@ export default function OrderCompletedScreen() {
     return () => { cancelled = true; };
   }, [id]);
 
-  const symbol = order ? CURRENCY_SYMBOL[order.currency] ?? "£" : "£";
   const itemsCount = order?.items?.length ?? 0;
   const total = order?.total ?? 0;
-  // Show 90% of total as estimated earnings if backend hasn't surfaced a precise number.
-  const earnings = total * 0.9;
+  const earnings = order?.vendorEarnings || total;
   const isDelivered = order?.status === "delivered";
 
   return (
@@ -81,15 +79,15 @@ export default function OrderCompletedScreen() {
               <View style={styles.summaryBox}>
                 <View style={styles.summaryRow}>
                   <Text style={styles.summaryLabel}>Items</Text>
-                  <Text style={styles.summaryValue}>{itemsCount} products</Text>
+                  <Text style={styles.summaryValue}>{itemsCount} {itemsCount === 1 ? "product" : "products"}</Text>
                 </View>
                 <View style={styles.summaryRow}>
                   <Text style={styles.summaryLabel}>Total</Text>
-                  <Text style={styles.summaryValue}>{symbol}{total.toFixed(2)}</Text>
+                  <Text style={styles.summaryValue}>{formatMoney(total, order.currency)}</Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Estimated earnings</Text>
-                  <Text style={[styles.summaryValue, { color: "#076B51" }]}>{symbol}{earnings.toFixed(2)}</Text>
+                  <Text style={styles.summaryLabel}>Your earnings</Text>
+                  <Text style={[styles.summaryValue, { color: "#076B51" }]}>{formatMoney(earnings, order.currency)}</Text>
                 </View>
               </View>
             ) : null}

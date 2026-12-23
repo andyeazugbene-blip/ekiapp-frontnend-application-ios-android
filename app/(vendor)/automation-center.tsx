@@ -45,6 +45,7 @@ const ICON_FOR_TYPE: Record<AutomationType, React.ComponentProps<typeof Ionicons
   FIRST_SALE: "rocket-outline",
   CART_RECOVERY: "cart-outline",
   BUYER_WIN_BACK: "heart-outline",
+  NEW_FOLLOWER_WELCOME: "person-add-outline",
   REVIEW_REQUEST: "star-outline",
   LOW_STOCK_ALERT: "alert-circle-outline",
   BUYER_REFERRAL: "gift-outline",

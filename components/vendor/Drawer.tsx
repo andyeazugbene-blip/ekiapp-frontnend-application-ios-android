@@ -15,6 +15,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname, useRouter } from "expo-router";
 import { useAuthStore } from "../../stores/authStore";
+import { goToStart } from "../../utils/startScreen";
 import { LastDestination, VendorProfile } from "../../types/auth";
 import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
 
@@ -120,7 +121,7 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
   const handleLogout = async () => {
     onClose();
     await logout();
-    router.replace("/(buyer)" as any);
+    goToStart(router);
   };
 
   // Mirrors the buyer side's "Switch to Vendor" entry in (buyer)/profile.tsx —

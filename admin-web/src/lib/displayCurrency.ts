@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD";
+export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD" | "AUD" | "ZAR";
 
 export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   "GBP",
@@ -12,6 +12,8 @@ export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   "GHS",
   "KES",
   "CAD",
+  "AUD",
+  "ZAR",
 ];
 
 const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
@@ -22,6 +24,8 @@ const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
   GHS: "GH\u20B5",
   KES: "KSh",
   CAD: "C$",
+  AUD: "A$",
+  ZAR: "R",
 };
 
 const GBP_BASE_RATES: Record<SupportedCurrency, number> = {
@@ -32,6 +36,8 @@ const GBP_BASE_RATES: Record<SupportedCurrency, number> = {
   GHS: 16.45,
   KES: 166,
   CAD: 1.74,
+  AUD: 1.97,
+  ZAR: 22.84,
 };
 
 const STORAGE_KEY = "eki_admin_display_currency";

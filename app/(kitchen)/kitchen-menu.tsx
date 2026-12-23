@@ -90,7 +90,7 @@ export default function KitchenMenuScreen() {
         <View style={styles.empty}>
           <Ionicons name="restaurant-outline" size={40} color="#076B51" />
           <Heading>Add your first meal</Heading>
-          <Hint>Start with one dish you're known for. You can add more later.</Hint>
+          <Hint>Start with one dish you're known for. You can add more once your store is open.</Hint>
         </View>
       ) : null}
       {meals.map((meal) => {

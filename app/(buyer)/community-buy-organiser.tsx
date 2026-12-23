@@ -5,8 +5,7 @@ import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { startCommunityBuy } from "../../utils/startCommunityBuy";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import type { OrganiserHistory } from "../../services/communityBuyService";
 import {
   ErrorState,
@@ -46,7 +45,6 @@ function CommunityBuyOrganiserScreenInner() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   const fromVendor = from === "vendor";
-  const { selectedCurrency } = useCurrencyStore();
 
   const [profile, setProfile] = useState<OrganiserProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -231,7 +229,7 @@ function CommunityBuyOrganiserScreenInner() {
                           <RangeProgressBar value={c.confirmedShares} min={c.minimumShares!} goal={c.goalShares!} max={c.maximumShares!} />
                         ) : null}
                         <Text style={styles.cardMeta}>
-                          {c.confirmedShares} of {c.goalShares} goal ({c.minimumShares} min, {c.maximumShares} max) · {c.participantCount ?? 0} participant{(c.participantCount ?? 0) === 1 ? "" : "s"} · {formatDisplayMoney((c.paidTotal ?? 0) / 100, c.currency, selectedCurrency)} raised
+                          {c.confirmedShares} of {c.goalShares} goal ({c.minimumShares} min, {c.maximumShares} max) · {c.participantCount ?? 0} participant{(c.participantCount ?? 0) === 1 ? "" : "s"} · {formatMoney((c.paidTotal ?? 0) / 100, c.currency)} raised
                         </Text>
                         <Text style={styles.cardMeta}>{fulfilmentLabel}</Text>
                         {nextAction ? <Text style={styles.cardNextAction}>{nextAction}</Text> : null}

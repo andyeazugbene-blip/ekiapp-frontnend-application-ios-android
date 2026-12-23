@@ -5,9 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { goBackOrReplace } from "../../utils/navigation";
 import { HOLD_OUTCOME_STATUSES, OrganiserHoldOutcome } from "../../components/buyer/OrganiserHoldOutcome";
-import { formatDisplayMoney } from "../../utils/currency";
+import { formatMoney } from "../../utils/currency";
 import { getDraftProgress, type DraftStepKey } from "../../utils/campaignDraftProgress";
-import { useCurrencyStore } from "../../stores/currencyStore";
 import { presentSetupIntent } from "../../services/stripePayment";
 import { countryCodeForName, countryDisplayName } from "../../utils/countries";
 import { getPublicCommunityBuyUrl } from "../../utils/shareLinks";
@@ -231,7 +230,6 @@ function CommunityBuyOrganiserCampaignScreenInner() {
   const [activeTab, setActiveTab] = useState<OrganiserDashboardTab>("overview");
   const [organiserPayout, setOrganiserPayout] = useState<OrganiserPayout | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const { selectedCurrency } = useCurrencyStore();
 
   // Shared by the initial load and the country-picker's onPress — resolves
   // currency/fee config/verified-supplier list for whichever market the
@@ -1216,10 +1214,10 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     activeOpacity={0.88}
                     style={styles.fulfilBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={`Pledge ${formatDisplayMoney((Math.round(Number(topUpQuantity)) || 0) * campaign.pricePerShareMinor! / 100, campaign.currency!, selectedCurrency)}`}
+                    accessibilityLabel={`Pledge ${formatMoney((Math.round(Number(topUpQuantity)) || 0) * campaign.pricePerShareMinor! / 100, campaign.currency!)}`}
                     accessibilityState={{ busy: decisionBusy === "top-up", disabled: decisionBusy !== null }}
                   >
-                    {decisionBusy === "top-up" ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.fulfilBtnText}>Pledge {formatDisplayMoney((Math.round(Number(topUpQuantity)) || 0) * campaign.pricePerShareMinor! / 100, campaign.currency!, selectedCurrency)}</Text>}
+                    {decisionBusy === "top-up" ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.fulfilBtnText}>Pledge {formatMoney((Math.round(Number(topUpQuantity)) || 0) * campaign.pricePerShareMinor! / 100, campaign.currency!)}</Text>}
                   </TouchableOpacity>
                 </View>
 
@@ -1475,7 +1473,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   <Text style={styles.feeValue}>{(marketConfig.communityBuyFeeBps / 100).toFixed(2)}%</Text>
                   <Text style={styles.fieldHint}>
                     Taken from the supplier's payment when this campaign succeeds — never an extra charge to you or your participants.
-                    {pricePerShare && Number(pricePerShare) > 0 && minimumShares ? ` At the minimum (${minimumShares} shares), the supplier would receive approximately ${formatDisplayMoney((Math.round(Number(pricePerShare) * 100) * (Math.round(Number(minimumShares)) || 0) * (10000 - marketConfig.communityBuyFeeBps)) / 10000 / 100, currency, selectedCurrency)} after Eki's fee.` : ""}
+                    {pricePerShare && Number(pricePerShare) > 0 && minimumShares ? ` At the minimum (${minimumShares} shares), the supplier would receive approximately ${formatMoney((Math.round(Number(pricePerShare) * 100) * (Math.round(Number(minimumShares)) || 0) * (10000 - marketConfig.communityBuyFeeBps)) / 10000 / 100, currency)} after Eki's fee.` : ""}
                   </Text>
                 </FloatingCard>
               ) : (
@@ -1748,7 +1746,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                             <StatusPill label={SUPPLIER_PROPOSAL_STATUS_LABELS[p.status]} tone={SUPPLIER_PROPOSAL_STATUS_TONE[p.status]} />
                           </View>
                           {p.proposedWholesaleAmountMinor != null ? (
-                            <View style={styles.previewRow}><Text style={styles.fieldHint}>Wholesale amount</Text><Text style={styles.previewValue}>{formatDisplayMoney(p.proposedWholesaleAmountMinor / 100, currency, selectedCurrency)}</Text></View>
+                            <View style={styles.previewRow}><Text style={styles.fieldHint}>Wholesale amount</Text><Text style={styles.previewValue}>{formatMoney(p.proposedWholesaleAmountMinor / 100, currency)}</Text></View>
                           ) : null}
                           {p.proposedMaximumShares != null ? (
                             <View style={styles.previewRow}><Text style={styles.fieldHint}>Maximum shares</Text><Text style={styles.previewValue}>{p.proposedMaximumShares}</Text></View>
@@ -1894,7 +1892,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                         {/* M4 (AT-44): name is omitted for a self-supply campaign — the organiser gets only fulfilment-necessary data, same as a third-party supplier's masked manifest. */}
                         <Text style={styles.optionText}>{p.name ?? "Participant"}{p.isOrganiser ? " (you)" : ""}</Text>
                         {p.contributionStatus ? <Text style={styles.fieldHint}>{p.contributionStatus}</Text> : null}
-                        <Text style={styles.fieldHint}>{p.totalQuantity} share{p.totalQuantity === 1 ? "" : "s"} · {formatDisplayMoney(p.totalPaid / 100, currency, selectedCurrency)}</Text>
+                        <Text style={styles.fieldHint}>{p.totalQuantity} share{p.totalQuantity === 1 ? "" : "s"} · {formatMoney(p.totalPaid / 100, currency)}</Text>
                         {/* Phase 3 — present only for a DELIVERY campaign, only for this campaign's owning organiser. */}
                         {p.deliveryAddress ? (
                           <Text style={styles.fieldHint}>
@@ -1973,12 +1971,12 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 {organiserPayout ? (
                   <FloatingCard style={{ gap: 8 }}>
                     <View style={styles.previewRow}><Text style={styles.fieldHint}>Status</Text><Text style={styles.previewValue}>{ORGANISER_PAYOUT_STATUS_LABEL[organiserPayout.status]}</Text></View>
-                    <View style={styles.previewRow}><Text style={styles.fieldHint}>Gross proceeds</Text><Text style={styles.previewValue}>{formatDisplayMoney(organiserPayout.amount / 100, organiserPayout.currency, selectedCurrency)}</Text></View>
+                    <View style={styles.previewRow}><Text style={styles.fieldHint}>Gross proceeds</Text><Text style={styles.previewValue}>{formatMoney(organiserPayout.amount / 100, organiserPayout.currency)}</Text></View>
                     {organiserPayout.commissionAmount != null ? (
-                      <View style={styles.previewRow}><Text style={styles.fieldHint}>Eki organiser commission</Text><Text style={styles.previewValue}>-{formatDisplayMoney(organiserPayout.commissionAmount / 100, organiserPayout.currency, selectedCurrency)}</Text></View>
+                      <View style={styles.previewRow}><Text style={styles.fieldHint}>Eki organiser commission</Text><Text style={styles.previewValue}>-{formatMoney(organiserPayout.commissionAmount / 100, organiserPayout.currency)}</Text></View>
                     ) : null}
                     {organiserPayout.netAmount != null ? (
-                      <View style={[styles.previewRow, styles.payoutTotalRow]}><Text style={styles.rescueSectionLabel}>Net payout</Text><Text style={styles.feeValue}>{formatDisplayMoney(organiserPayout.netAmount / 100, organiserPayout.currency, selectedCurrency)}</Text></View>
+                      <View style={[styles.previewRow, styles.payoutTotalRow]}><Text style={styles.rescueSectionLabel}>Net payout</Text><Text style={styles.feeValue}>{formatMoney(organiserPayout.netAmount / 100, organiserPayout.currency)}</Text></View>
                     ) : (
                       <Text style={styles.fieldHint}>Your commission and net payout are calculated when this campaign is released for settlement.</Text>
                     )}
@@ -2025,7 +2023,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                               : "Supplier invited — awaiting response"}
                       </Text>
                     </View>
-                    <View style={styles.previewRow}><Text style={styles.fieldHint}>Participant price per share</Text><Text style={styles.previewValue}>{formatDisplayMoney(Number(pricePerShare) || 0, currency, selectedCurrency)} / share</Text></View>
+                    <View style={styles.previewRow}><Text style={styles.fieldHint}>Participant price per share</Text><Text style={styles.previewValue}>{formatMoney(Number(pricePerShare) || 0, currency)} / share</Text></View>
                     <View style={styles.previewRow}><Text style={styles.fieldHint}>Minimum, goal and maximum</Text><Text style={styles.previewValue}>{minimumShares || "—"} / {goalShares || "—"} / {maximumShares || "—"}</Text></View>
                     {perBuyerMinShares || perBuyerMaxShares ? (
                       <View style={styles.previewRow}><Text style={styles.fieldHint}>Per-buyer limit</Text><Text style={styles.previewValue}>{perBuyerMinShares || "—"} – {perBuyerMaxShares || "—"}</Text></View>
@@ -2036,7 +2034,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     ) : null}
                     <View style={styles.previewRow}><Text style={styles.fieldHint}>Eki's fee</Text><Text style={styles.previewValue}>{marketConfig?.communityBuyFeeBps != null ? `${(marketConfig.communityBuyFeeBps / 100).toFixed(2)}%` : "Not yet configured"}</Text></View>
                     {deliveryPreference === "DELIVERY" ? (
-                      <View style={styles.previewRow}><Text style={styles.fieldHint}>Delivery fee</Text><Text style={styles.previewValue}>{deliveryFeeAmount.trim() ? formatDisplayMoney(Number(deliveryFeeAmount) || 0, currency, selectedCurrency) : "Not yet set"}</Text></View>
+                      <View style={styles.previewRow}><Text style={styles.fieldHint}>Delivery fee</Text><Text style={styles.previewValue}>{deliveryFeeAmount.trim() ? formatMoney(Number(deliveryFeeAmount) || 0, currency) : "Not yet set"}</Text></View>
                     ) : null}
                     {campaign.fulfilmentOwner === "SUPPLIER" && !campaign.supplierCommitted ? (
                       <Text style={styles.outcomeHint}>Your supplier hasn't responded yet — that's fine, you can submit for review now. They can still accept or decline later, even after this campaign goes live.</Text>

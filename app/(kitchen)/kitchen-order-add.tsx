@@ -15,9 +15,9 @@ import { classifyFailure } from "../../utils/disputeHelpers";
 const TITLE = "Add an order";
 type Payment = OutsideOrderInput["payment"];
 const PAYMENTS: { value: Payment; title: string; body: string }[] = [
-  { value: "LINK", title: "Send a payment link", body: "The buyer pays by card on Eki. It then becomes a normal Eki order." },
-  { value: "PAID_OUTSIDE", title: "They've paid me", body: "Cash or bank transfer. It never goes into your Eki balance." },
-  { value: "UNPAID", title: "They'll pay later", body: "We keep it apart from your paid orders." },
+  { value: "LINK", title: "Create payment link", body: "The buyer pays by card on Eki. It then becomes a normal Eki order." },
+  { value: "PAID_OUTSIDE", title: "Record as already paid", body: "Cash or bank transfer. It never goes into your Eki balance." },
+  { value: "UNPAID", title: "Save unpaid order", body: "We keep it apart from your paid orders." },
 ];
 
 /** P06: an order from WhatsApp, a call or in person, so one calendar holds every order. */
@@ -130,7 +130,7 @@ export default function KitchenOrderAddScreen() {
   };
 
   return (
-    <SetupScreen key="form" title={TITLE} subtitle={total === null ? undefined : `Total ${money(total, currency)}`} onBack={back} action={over ? undefined : payment === "LINK" ? "Make payment link" : "Save order"} onAction={() => void save(false)} busy={busy} error={error}>
+    <SetupScreen key="form" title={TITLE} subtitle={total === null ? undefined : `Total ${money(total, currency)}`} onBack={back} action={over ? undefined : payment === "LINK" ? "Create payment link" : payment === "UNPAID" ? "Save unpaid order" : "Save order"} onAction={() => void save(false)} busy={busy} error={error}>
       <Heading>Meals</Heading>
       {lines.map((line, index) => (
         <Row key={index} title={lineTitle(line)} lines={[line.note ? `Note: ${line.note}` : null]} right={money(lineTotal(line), currency)}>

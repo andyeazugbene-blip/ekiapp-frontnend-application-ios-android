@@ -148,7 +148,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>How was your order?</Text>
+          <Text style={styles.sectionTitle}>{known?.meal ? "How was your meal?" : "How was your order?"}</Text>
 
           {/* Star rating */}
           <View style={styles.starsRow}>

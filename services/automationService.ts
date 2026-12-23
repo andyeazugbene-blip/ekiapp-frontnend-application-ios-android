@@ -7,6 +7,7 @@ export type AutomationType =
   | "FIRST_SALE"
   | "CART_RECOVERY"
   | "BUYER_WIN_BACK"
+  | "NEW_FOLLOWER_WELCOME"
   | "REVIEW_REQUEST"
   | "LOW_STOCK_ALERT"
   | "BUYER_REFERRAL"
@@ -62,6 +63,7 @@ export const VENDOR_AUTOMATION_TYPES: AutomationType[] = [
   "FIRST_SALE",
   "CART_RECOVERY",
   "BUYER_WIN_BACK",
+  "NEW_FOLLOWER_WELCOME",
   "REORDER_REMINDER",
   "CHECKOUT_PAYMENT_FOLLOW_UP",
   "BUYER_REFERRAL",
@@ -86,6 +88,7 @@ export const AUTOMATION_CATEGORY: Record<AutomationType, AutomationCategory | un
   CART_RECOVERY: "SALES_CONVERSION",
   CHECKOUT_PAYMENT_FOLLOW_UP: "SALES_CONVERSION",
   BUYER_WIN_BACK: "CUSTOMER_ENGAGEMENT",
+  NEW_FOLLOWER_WELCOME: "CUSTOMER_ENGAGEMENT",
   BUYER_REFERRAL: "CUSTOMER_ENGAGEMENT",
   REVIEW_REQUEST: "CUSTOMER_ENGAGEMENT",
   REORDER_REMINDER: "CUSTOMER_ENGAGEMENT",
@@ -112,6 +115,7 @@ export const AUTOMATION_EXPLAINER: Partial<Record<AutomationType, string>> = {
   FIRST_SALE: "Eki guides new stores through completing their store, sharing their store link, creating an introductory offer, and following up with interested buyers — to help your store get its first completed order.",
   CART_RECOVERY: "Eki reminds eligible buyers when they leave foodstuff without completing payment.",
   BUYER_WIN_BACK: "Eki reconnects with buyers who have not ordered recently.",
+  NEW_FOLLOWER_WELCOME: "Eki thanks buyers who start following your store and brings them back to see what's on.",
   REORDER_REMINDER: "Eki reminds buyers who received a delivery to consider reordering when their product is still available — sent once per delivered order, only when the product is in stock.",
   CHECKOUT_PAYMENT_FOLLOW_UP: "Eki follows up with buyers when a checkout payment was not completed. A payment status check runs immediately before sending — if the payment has since gone through, no message is sent.",
   REVIEW_REQUEST: "Eki asks buyers to review a completed order.",
@@ -143,6 +147,8 @@ export function getAutomationEligibilityDetail(type: AutomationType, config?: Re
       const days = config?.inactivityDays ?? 45;
       return `Runs for a buyer who has ordered from you before but not again in the last ${days} days.`;
     }
+    case "NEW_FOLLOWER_WELCOME":
+      return "Runs once for each buyer who starts following your store after you turn this on, and only if they agreed to hear about offers. It starts off.";
     case "REVIEW_REQUEST":
       return "Runs for an order delivered between 1 and 14 days ago that the buyer hasn't reviewed yet.";
     case "LOW_STOCK_ALERT":
@@ -168,6 +174,7 @@ export const AUTOMATION_LABELS: Record<AutomationType, string> = {
   FIRST_SALE: "First sale nudge",
   CART_RECOVERY: "Cart recovery",
   BUYER_WIN_BACK: "Buyer win-back",
+  NEW_FOLLOWER_WELCOME: "New follower welcome",
   REVIEW_REQUEST: "Review request",
   LOW_STOCK_ALERT: "Low stock alert",
   BUYER_REFERRAL: "Buyer referral",

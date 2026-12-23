@@ -56,7 +56,7 @@ function payoutView(account: VendorPayoutAccountStatus): StepView {
     return { pill: "On hold", tone: "error", body: "Stripe has put this account on hold. Open Stripe to see what it needs.", action: "Open Stripe" };
   }
   if (account.status === "pending_verification") {
-    return { pill: "Checking", tone: "info", body: "Stripe is checking the details you sent.", action: null };
+    return { pill: "Checking", tone: "info", body: "Your details have been submitted. Stripe is checking them.", action: null };
   }
   return { pill: "Not finished", tone: "warning", body: "You started payout setup but haven't finished it.", action: "Continue payout setup" };
 }
@@ -117,10 +117,10 @@ export default function PayoutAccountScreen() {
       ) : (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
-            <Text style={styles.intro}>Confirm your identity before you withdraw, and set up a payout account so Stripe can pay your bank.</Text>
+            <Text style={styles.intro}>Confirm your identity before you withdraw, and set up a payout account so Stripe can pay your bank. Eki never asks for your online banking password.</Text>
             {openError ? <Text style={styles.error} accessibilityRole="alert">{openError}</Text> : null}
             <StepCard icon="person-outline" title="1. Confirm your identity" view={identityView(identity)} busy={opening === "identity"} disabled={opening !== null} onPress={() => void open("identity")} />
-            <StepCard icon="card-outline" title="2. Payout account" view={payoutView(account)} busy={opening === "payout"} disabled={opening !== null} onPress={() => void open("payout")} />
+            <StepCard icon="card-outline" title="2. How would you like to get paid?" view={payoutView(account)} busy={opening === "payout"} disabled={opening !== null} onPress={() => void open("payout")} />
           </View>
         </ScrollView>
       )}

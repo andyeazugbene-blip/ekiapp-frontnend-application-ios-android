@@ -35,6 +35,8 @@ export interface Today {
   portions?: number;
   upcoming?: UpcomingItem[];
   needs?: { toAccept: number; toQuote: number; balances: number };
+  /** Set when noted stock won't cover the next cooking day. */
+  shortStock?: string | null;
 }
 
 export type SidesPeriod = "30d" | "90d" | "all";

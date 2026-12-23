@@ -63,6 +63,7 @@ export interface OrderRow {
 export interface OrderDetail extends OrderRow {
   subtotalAmount: number | null;
   deliveryFeeAmount: number | null;
+  paid?: { paidMinor: number; walletMinor: number; ekiDiscountMinor: number };
   platformFeeAmount: number | null;
   vendorEarnings: number | null;
   deliveryAddress: string | null;

@@ -2,8 +2,7 @@ import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { ErrorState, FloatingCard, LoadingBlock, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { communityBuyService, FULFILMENT_METHOD_LABELS, type Campaign, type CampaignFulfilment } from "../../services/communityBuyService";
 import { countryDisplayName } from "../../utils/countries";
@@ -20,7 +19,6 @@ function formatDeadline(value: string): string {
 export default function CommunityBuyReviewScreen() {
   const router = useRouter();
   const { id, quantity: quantityParam } = useLocalSearchParams<{ id: string; quantity: string }>();
-  const { selectedCurrency } = useCurrencyStore();
   const quantity = Math.max(1, Math.round(Number(quantityParam)) || 1);
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
@@ -97,15 +95,15 @@ export default function CommunityBuyReviewScreen() {
             <View style={styles.row}><Text style={styles.label}>Supplied by</Text><Text style={styles.value} numberOfLines={1}>{campaign.fulfilmentOwner === "SELF" ? "Organiser" : (campaign.supplier?.vendor?.storeName ?? campaign.supplierAccount?.user?.name ?? "Verified supplier")}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Market</Text><Text style={styles.value}>{countryDisplayName(campaign.country)}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Quantity</Text><Text style={styles.value}>{quantity} share{quantity === 1 ? "" : "s"}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Price per share</Text><Text style={styles.value}>{formatDisplayMoney(campaign.pricePerShareMinor! / 100, campaign.currency, selectedCurrency)}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Product subtotal</Text><Text style={styles.value}>{formatDisplayMoney(amount / 100, campaign.currency, selectedCurrency)}</Text></View>
-            <View style={styles.row}><Text style={styles.label}>Eki service fee ({feeBps / 100}%, min {formatDisplayMoney(feeMin / 100, campaign.currency, selectedCurrency)}, max {formatDisplayMoney(feeMax / 100, campaign.currency, selectedCurrency)})</Text><Text style={styles.value}>{formatDisplayMoney(serviceFee / 100, campaign.currency, selectedCurrency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Price per share</Text><Text style={styles.value}>{formatMoney(campaign.pricePerShareMinor! / 100, campaign.currency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Product subtotal</Text><Text style={styles.value}>{formatMoney(amount / 100, campaign.currency)}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Eki service fee ({feeBps / 100}%, min {formatMoney(feeMin / 100, campaign.currency)}, max {formatMoney(feeMax / 100, campaign.currency)})</Text><Text style={styles.value}>{formatMoney(serviceFee / 100, campaign.currency)}</Text></View>
             {isDelivery ? (
-              <View style={styles.row}><Text style={styles.label}>Delivery fee</Text><Text style={styles.value}>{deliveryFee > 0 ? formatDisplayMoney(deliveryFee / 100, campaign.currency, selectedCurrency) : "Free"}</Text></View>
+              <View style={styles.row}><Text style={styles.label}>Delivery fee</Text><Text style={styles.value}>{deliveryFee > 0 ? formatMoney(deliveryFee / 100, campaign.currency) : "Free"}</Text></View>
             ) : null}
             <View style={[styles.row, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total if campaign succeeds</Text>
-              <Text style={styles.totalValue}>{formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)}</Text>
+              <Text style={styles.totalValue}>{formatMoney(maxTotal / 100, campaign.currency)}</Text>
             </View>
           </FloatingCard>
 
@@ -122,7 +120,7 @@ export default function CommunityBuyReviewScreen() {
             <Text style={styles.sectionTitle}>Important conditions</Text>
             <FloatingCard style={{ gap: 8 }}>
               <Text style={styles.bodyText}>• {usesHold(campaign) ? HOLD_PAYMENT_LINE : "Your card is not charged now — only saved against this pledge."}</Text>
-              <Text style={styles.bodyText}>• You are only charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum required quantity by {formatDeadline(campaign.deadline!)}.</Text>
+              <Text style={styles.bodyText}>• You are only charged {formatMoney(maxTotal / 100, campaign.currency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum required quantity by {formatDeadline(campaign.deadline!)}.</Text>
               <Text style={styles.bodyText}>• Reaching the goal is not required — the campaign proceeds at the minimum.</Text>
               <Text style={styles.bodyText}>• {usesHold(campaign) ? "If it doesn't go ahead, the hold is released and you pay nothing." : "If the campaign fails, nothing is charged — there is nothing to refund."}</Text>
             </FloatingCard>

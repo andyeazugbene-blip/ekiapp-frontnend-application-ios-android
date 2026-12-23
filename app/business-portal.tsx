@@ -47,7 +47,7 @@ const NAV_ITEMS: NavItem[] = [
 
 function formatPrice(plan: SubscriptionPlan) {
   if (!plan.price) return "Free";
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: plan.currency || "GBP", maximumFractionDigits: 0 }).format(plan.price);
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: plan.currency || "GBP", minimumFractionDigits: Number.isInteger(plan.price) ? 0 : 2 }).format(plan.price);
 }
 
 function paidPlanId(plan: SubscriptionPlan): PaidSubscriptionPlan | null {

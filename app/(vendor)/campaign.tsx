@@ -109,7 +109,7 @@ function CampaignForm({ params }: { params: Params }) {
         {saved.status === "SCHEDULED" ? <Hint>We check your stock, your code and each person's choice again just before it goes out. If something has closed, we hold it and tell you.</Hint> : null}
         {results ? (
           <>
-            <Heading>What happened</Heading>
+            <Heading>See what brought buyers back</Heading>
             <Row icon="paper-plane-outline" title="Sent" right={String(results.sent)} lines={[`${results.byApp} in the app, ${results.byEmail} by email`, results.byEmail ? `${results.emailsDelivered} of ${results.byEmail} emails confirmed as delivered` : null, results.failed ? `${results.failed} couldn't be sent` : null]} />
             <Row icon="eye-outline" title="Opened your link" right={String(results.opened)} />
             <Row
@@ -150,7 +150,7 @@ function CampaignForm({ params }: { params: Params }) {
           <AskFirst question={`Send to ${people(preview.reach)} now?`} body="You can't take a message back once it's sent." yes="Send now" busy={busy} onYes={() => void send(null)} onNo={() => setAsking(null)} />
         ) : planning ? (
           <>
-            <Heading>When should it go out?</Heading>
+            <Heading>Send at the right time</Heading>
             <MonthGrid month={month} onMonth={setMonth} selected={day} onSelect={(next) => (next <= options.lastDay ? (setDay(next), setError("")) : setError("Choose a date in the next 60 days."))} today={options.today} />
             <TimeStepper label="Time" value={time} onChange={setTime} />
             <KitchenButton title="Plan message" busy={busy} disabled={!day} onPress={() => void send({ sendOn: day!, sendTime: time })} />

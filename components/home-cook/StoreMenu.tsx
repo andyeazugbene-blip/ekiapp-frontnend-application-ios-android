@@ -86,7 +86,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
                   waiting[meal.id] === "on"
                     ? <Text style={styles.waiting}>We'll email you once when it's back</Text>
                     : <TouchableOpacity accessibilityRole="button" disabled={waiting[meal.id] === "busy"} onPress={() => void tellMe(meal.id)} style={styles.tell}>
-                        <Text style={styles.tellText}>{waiting[meal.id] === "busy" ? "One moment..." : "Tell me when it's back"}</Text>
+                        <Text style={styles.tellText}>{waiting[meal.id] === "busy" ? "One moment..." : "Join waitlist"}</Text>
                       </TouchableOpacity>
                 ) : null}
               </View>

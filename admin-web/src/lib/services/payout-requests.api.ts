@@ -16,6 +16,7 @@ function normalizePayoutRequest(raw: any): AdminPayoutRequest {
     holdReason: raw.holdReason ?? null,
     payoutMethodId: raw.payoutMethodId ?? "",
     amount: centsToUnit(raw.amount),
+    netAmount: typeof raw.netAmount === "number" ? centsToUnit(raw.netAmount) : null,
     currency: (raw.currency ?? "GBP").toUpperCase(),
     status: raw.status ?? "PENDING",
     notes: raw.notes ?? null,
@@ -48,6 +49,17 @@ export const payoutRequestsAPI = {
     const suffix = query.toString() ? `?${query.toString()}` : "";
     const res = await apiClient.get<any>(`/admin/payout-requests${suffix}`);
     return (res.payoutRequests ?? res.items ?? []).map(normalizePayoutRequest);
+  },
+
+  /** Where to send a manual payout, line by line, as the seller typed it. */
+  async getPayTo(payoutRequestId: string): Promise<string[]> {
+    const res = await apiClient.get<any>(`/admin/payout-requests/${payoutRequestId}`);
+    const details = (res.payoutRequest ?? res).payoutMethod?.details ?? {};
+    const lines: [string, unknown][] = [
+      ["Name", details.accountHolder], ["Bank", details.bankName], ["Account", details.accountNumber],
+      ["Sort code / routing", details.routingNumber], ["Email", details.email], ["Country", details.country],
+    ];
+    return lines.filter(([, value]) => typeof value === "string" && value.trim()).map(([label, value]) => `${label}: ${value}`);
   },
 
   async approvePayoutRequest(payoutRequestId: string, reason: string, twoFactorCode?: string): Promise<AdminPayoutRequest> {

@@ -3,8 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, Touc
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { DatePickerField } from "../../components/shared/DatePickerField";
 import {
   ErrorState,
@@ -34,7 +33,6 @@ function formatDate(value?: string | null): string {
 export default function CommunityBuySupplierProposalScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [proposals, setProposals] = useState<SupplierProposal[]>([]);
@@ -166,7 +164,7 @@ export default function CommunityBuySupplierProposalScreen() {
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 8 }}>
             <Text style={styles.section}>Current terms</Text>
-            <View style={styles.row}><Text style={styles.label}>Wholesale amount</Text><Text style={styles.value}>{campaign.wholesaleAmountMinor != null ? formatDisplayMoney(campaign.wholesaleAmountMinor / 100, campaign.currency, selectedCurrency) : "Not set"}</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Wholesale amount</Text><Text style={styles.value}>{campaign.wholesaleAmountMinor != null ? formatMoney(campaign.wholesaleAmountMinor / 100, campaign.currency) : "Not set"}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Maximum shares</Text><Text style={styles.value}>{campaign.maximumShares ?? "—"}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Confirmed so far</Text><Text style={styles.value}>{campaign.confirmedShares}</Text></View>
             <View style={styles.row}><Text style={styles.label}>Ready-by date agreed</Text><Text style={styles.value}>{formatDate(campaign.agreedReadyByDate)}</Text></View>
@@ -181,7 +179,7 @@ export default function CommunityBuySupplierProposalScreen() {
                     <StatusPill label={SUPPLIER_PROPOSAL_STATUS_LABELS[p.status]} tone={SUPPLIER_PROPOSAL_STATUS_TONE[p.status]} />
                     <Text style={styles.metaText}>{formatDate(p.createdAt)}</Text>
                   </View>
-                  {p.proposedWholesaleAmountMinor != null ? <Text style={styles.metaText}>Wholesale: {formatDisplayMoney(p.proposedWholesaleAmountMinor / 100, campaign.currency, selectedCurrency)}</Text> : null}
+                  {p.proposedWholesaleAmountMinor != null ? <Text style={styles.metaText}>Wholesale: {formatMoney(p.proposedWholesaleAmountMinor / 100, campaign.currency)}</Text> : null}
                   {p.proposedMaximumShares != null ? <Text style={styles.metaText}>Maximum shares: {p.proposedMaximumShares}</Text> : null}
                   {p.proposedReadyByDate ? <Text style={styles.metaText}>Ready by: {formatDate(p.proposedReadyByDate)}</Text> : null}
                   <Text style={styles.metaText}>Message: {p.message}</Text>

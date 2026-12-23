@@ -20,13 +20,9 @@ import {
   type DeliveryCountryCode,
 } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { CURRENCY_SYMBOLS } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "£",
-  USD: "$",
-  CAD: "C$",
-  EUR: "€",
-};
+const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
 function flagFor(zone: DeliveryZone) {
   const code = (zone.countryCode ?? "").toUpperCase();

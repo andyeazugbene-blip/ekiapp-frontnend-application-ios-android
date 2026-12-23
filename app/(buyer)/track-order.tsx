@@ -43,8 +43,7 @@ const DISPUTE_OPTIONS: { id: string; label: string; type: DisputeType }[] = [
   { id: "other", label: "Other", type: "OTHER" },
 ];
 
-import { useCurrencyStore } from "../../stores/currencyStore";
-import { formatDisplayMoney } from "../../utils/currency";
+import { formatMoney } from "../../utils/currency";
 
 function paymentProviderLabel(order?: Order | null): string {
   const provider = (order?.paymentProvider ?? "").toLowerCase();
@@ -64,13 +63,12 @@ function supportCopy(order?: Order | null): string {
 }
 
 export default function TrackOrderScreen() {
-  const { selectedCurrency } = useCurrencyStore();
 
-  const formatMoney = (orderOrCurrency: any, amount?: number): string => {
+  const orderMoney = (orderOrCurrency: any, amount?: number): string => {
     const sourceCurrency = typeof orderOrCurrency === "string"
       ? orderOrCurrency
       : (orderOrCurrency?.currency ?? "GBP");
-    return formatDisplayMoney(amount ?? 0, sourceCurrency, selectedCurrency);
+    return formatMoney(amount ?? 0, sourceCurrency);
   };
 
   const router = useRouter();
@@ -132,6 +130,7 @@ export default function TrackOrderScreen() {
   );
 
   const escrowStatus = useMemo(() => deriveEscrowStatus(order), [order]);
+  const ekiOffer = order ? order.total - (order.paidAmount ?? order.total) : 0;
   const timeline = useMemo(() => getEscrowTimeline(order), [order]);
   const confirmDeliveryEnabled = canBuyerConfirmDelivery(order);
   const disputeEnabled = canBuyerOpenDispute(order);
@@ -279,8 +278,9 @@ export default function TrackOrderScreen() {
 
           <View style={styles.summaryGrid}>
             <InfoTile label="Payment provider" value={paymentProviderLabel(order)} />
-            <InfoTile label="Total" value={formatMoney(order, order.total)} />
-            {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={formatMoney(order, order.giftCardPaid)} /> : null}
+            <InfoTile label={ekiOffer > 0 ? "You paid" : "Total"} value={orderMoney(order, order.paidAmount ?? order.total)} />
+            {ekiOffer > 0 ? <InfoTile label="Eki offer" value={`−${orderMoney(order, ekiOffer)} off ${orderMoney(order, order.total)}`} /> : null}
+            {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={orderMoney(order, order.giftCardPaid)} /> : null}
             <InfoTile label="Payment status" value={(order.food && order.status === "cancelled" && order.paymentStatus === "paid" ? "refunded" : order.paymentStatus).replace(/\b\w/g, (char) => char.toUpperCase())} />
             <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country || "Unavailable"} />
           </View>

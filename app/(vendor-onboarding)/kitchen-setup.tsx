@@ -132,6 +132,7 @@ export default function KitchenSetupScreen() {
         </Notice>
       ) : null}
       {status === "APPROVED" && ready.length > 0 ? <Notice tone="good" title="You can take orders">{ready.map((entry) => METHOD_COPY[entry.method].title).join(", ")}</Notice> : null}
+      {status === "APPROVED" && ready.length > 0 && state.store ? <Notice tone="info" title="Let buyers know you're open" action="Share my store" onAction={() => router.push("/(vendor)/promo-link" as never)}>Post your store to WhatsApp status today, so the people who already know your cooking can order.</Notice> : null}
       {status === "APPROVED" && ready.length === 0 && place.ordersOpen && !availableFrom ? (
         <Notice tone="bad" title="You can't take orders yet">{state.methods?.[0]?.blockers[0]?.message ?? "Open your setup requirements to see what's needed."}</Notice>
       ) : null}

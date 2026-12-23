@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -284,12 +284,8 @@ function buildFallbackAnalytics(input: {
   );
   const completedOrders = countCompletedOrders(filteredOrders);
   const orderRevenue = paidOrders.reduce((sum, order) => sum + toBaseGbp(order.total, order.currency), 0);
-  const pendingBalance = paidOrders
-    .filter((order) => order.status !== "delivered" && order.status !== "cancelled" && order.status !== "refunded")
-    .reduce((sum, order) => sum + toBaseGbp(order.vendorEarnings ?? order.total - (order.platformFee ?? 0), order.currency), 0);
-  const availableForPayout = paidOrders
-    .filter((order) => order.status === "delivered")
-    .reduce((sum, order) => sum + toBaseGbp(order.vendorEarnings ?? order.total - (order.platformFee ?? 0), order.currency), 0);
+  // Only the wallet knows what can be paid out: adding up orders would count money already withdrawn.
+  const walletAmount = (value?: number) => toBaseGbp(value ?? 0, input.dashboard?.earnings.currency);
   const productCosts = paidOrders.flatMap((order) =>
     order.items.map((item) => ({
       revenue: toBaseGbp((item.product.price ?? 0) * item.quantity, item.product.currency),
@@ -330,8 +326,8 @@ function buildFallbackAnalytics(input: {
       totalRevenue: orderRevenue || toBaseGbp(input.publicAnalytics.totalRevenue, "GBP"),
       estimatedProfit,
       estimatedProfitAvailable: hasProductCosts,
-      availableForPayout: availableForPayout || input.dashboard?.earnings.availableBalance || 0,
-      pendingBalance: pendingBalance || input.dashboard?.earnings.pendingPayout || toBaseGbp(input.publicAnalytics.pendingRevenue, "GBP"),
+      availableForPayout: walletAmount(input.dashboard?.earnings.availableBalance),
+      pendingBalance: walletAmount(input.dashboard?.earnings.pendingPayout),
     },
     salesFunnel: {
       storeVisits,
@@ -354,35 +350,13 @@ function buildFallbackAnalytics(input: {
   return analytics;
 }
 
+/** The server's figures are the real ones, zeros included. The figures worked out here are only for when it gives none. */
 function mergeAnalytics(server: VendorAnalyticsData | null, fallback: VendorAnalyticsData): VendorAnalyticsData {
   if (!server) return fallback;
-  const pick = (serverValue: number, fallbackValue: number) => (serverValue > 0 ? serverValue : fallbackValue);
-
   return {
+    ...server,
     range: fallback.range,
-    summary: {
-      currency: normalizeCurrencyCode(server.summary.currency || fallback.summary.currency),
-      totalRevenue: pick(server.summary.totalRevenue, fallback.summary.totalRevenue),
-      estimatedProfit: pick(server.summary.estimatedProfit, fallback.summary.estimatedProfit),
-      estimatedProfitAvailable:
-        server.summary.estimatedProfitAvailable || fallback.summary.estimatedProfitAvailable,
-      availableForPayout: pick(server.summary.availableForPayout, fallback.summary.availableForPayout),
-      pendingBalance: pick(server.summary.pendingBalance, fallback.summary.pendingBalance),
-    },
-    salesFunnel: {
-      storeVisits: pick(server.salesFunnel.storeVisits, fallback.salesFunnel.storeVisits),
-      checkoutStarted: pick(server.salesFunnel.checkoutStarted, fallback.salesFunnel.checkoutStarted),
-      ordersCompleted: pick(server.salesFunnel.ordersCompleted, fallback.salesFunnel.ordersCompleted),
-      conversionRate: pick(server.salesFunnel.conversionRate, fallback.salesFunnel.conversionRate),
-      repeatOrders: pick(server.salesFunnel.repeatOrders, fallback.salesFunnel.repeatOrders),
-      storeSaves: pick(server.salesFunnel.storeSaves, fallback.salesFunnel.storeSaves),
-    },
-    customerInsights: {
-      newBuyers: pick(server.customerInsights.newBuyers, fallback.customerInsights.newBuyers),
-      repeatBuyers: pick(server.customerInsights.repeatBuyers, fallback.customerInsights.repeatBuyers),
-      inactiveBuyers30d: pick(server.customerInsights.inactiveBuyers30d, fallback.customerInsights.inactiveBuyers30d),
-    },
-    topProducts: server.topProducts.length > 0 ? server.topProducts : fallback.topProducts,
+    summary: { ...server.summary, currency: normalizeCurrencyCode(server.summary.currency) },
     insights: server.insights.length > 0 ? server.insights : fallback.insights,
   };
 }
@@ -442,7 +416,8 @@ function InsightAction({
 export default function VendorAnalyticsScreen() {
   const router = useRouter();
   const kitchen = useKitchen();
-  const { selectedCurrency } = useCurrencyStore();
+  const selectedCurrency = useCurrencyStore((state) => state.selectedCurrency);
+  const ensureCurrency = useCurrencyStore((state) => state.ensureCurrency);
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
   // account (e.g. an admin demo account) stays role="buyer".
   const { vendor } = useVendorProfile();
@@ -452,6 +427,10 @@ export default function VendorAnalyticsScreen() {
   const [analytics, setAnalytics] = useState<VendorAnalyticsData>(emptyVendorAnalytics("month"));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    void ensureCurrency(vendor?.currency);
+  }, [ensureCurrency, vendor?.currency]);
 
   const formatCurrency = useCallback(
     (value: number, sourceCurrency = analytics.summary.currency) =>
@@ -705,7 +684,7 @@ export default function VendorAnalyticsScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.productName}>{product.name}</Text>
                     <Text style={styles.productMeta}>
-                      {product.orders} orders - {product.unitsSold} units - {formatCurrency(product.revenue, "GBP")}
+                      {product.orders} orders - {product.unitsSold} units - {formatCurrency(product.revenue)}
                     </Text>
                     <View style={styles.productBarTrack}>
                       <View
@@ -720,7 +699,7 @@ export default function VendorAnalyticsScreen() {
                     <Text style={styles.productProfitLabel}>Profit</Text>
                     <Text style={styles.productProfitValue}>
                       {product.hasCost && product.estimatedProfit !== undefined
-                        ? formatCurrency(product.estimatedProfit, "GBP")
+                        ? formatCurrency(product.estimatedProfit)
                         : "Add cost"}
                     </Text>
                   </View>

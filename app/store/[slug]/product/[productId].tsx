@@ -8,14 +8,9 @@ import { publicStoreService } from "../../../../services/publicStoreService";
 import { usePublicStoreCartStore } from "../../../../stores/publicStoreCartStore";
 import type { Product } from "../../../../types/product";
 import type { VendorSummary } from "../../../../types/vendor";
+import { CURRENCY_SYMBOLS } from "../../../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "\u00A3",
-  USD: "$",
-  EUR: "\u20AC",
-  NGN: "\u20A6",
-  CAD: "C$",
-};
+const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
 function formatMoney(value: number, currency = "GBP"): string {
   const symbol = CURRENCY_SYMBOL[currency] ?? "\u00A3";

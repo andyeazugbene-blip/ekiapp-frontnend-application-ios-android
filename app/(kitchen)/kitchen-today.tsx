@@ -63,6 +63,7 @@ export default function KitchenTodayScreen() {
       {toAccept > 0 ? <Row icon="checkmark-circle-outline" title={plural(toAccept, "order to accept", "orders to accept")} onPress={() => router.push("/(vendor)/orders" as never)} /> : null}
       {toQuote > 0 ? <Row icon="chatbubbles-outline" title={plural(toQuote, "quote to send", "quotes to send")} onPress={() => router.push("/(kitchen)/kitchen-bookings" as never)} /> : null}
       {balances > 0 ? <Row icon="card-outline" title={plural(balances, "booking with a balance to come", "bookings with a balance to come")} onPress={() => router.push("/(kitchen)/kitchen-bookings" as never)} /> : null}
+      {data.shortStock ? <Notice tone="wait" title="Check your ingredients" action="View shopping list" onAction={() => router.push("/(kitchen)/kitchen-shopping" as never)}>{data.shortStock}</Notice> : null}
       {filters.length > 1 ? <Chips label="Show" options={[{ value: "ALL", label: "All" }, ...filters]} selected={[chosen ?? "ALL"]} onToggle={(value) => setFilter(value === "ALL" ? null : (value as Filter))} /> : null}
       {data.items.length === 0 ? <Notice tone="good" title="Nothing due today" action="Create a cooking day" onAction={() => router.push("/(kitchen)/kitchen-day" as never)}>Plan your next cooking day? New orders appear here in time order.</Notice> : null}
       {waiting.length > 0 ? <Heading>Waiting from earlier</Heading> : null}

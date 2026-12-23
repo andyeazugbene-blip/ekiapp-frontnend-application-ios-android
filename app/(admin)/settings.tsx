@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import { Avatar } from "../../components/ui/Avatar";
 import { Badge } from "../../components/ui/Badge";
 import { useAuthStore } from "../../stores/authStore";
+import { goToStart } from "../../utils/startScreen";
 import { formatDate, capitalize } from "../../utils/formatters";
 import { AdminProfile } from "../../types/auth";
 
@@ -67,7 +68,7 @@ export default function AdminSettingsScreen() {
         onPress: async () => {
           setSigningOut(true);
           await logout();
-          router.replace("/(auth)/role-select");
+          goToStart(router);
         },
       },
     ]);

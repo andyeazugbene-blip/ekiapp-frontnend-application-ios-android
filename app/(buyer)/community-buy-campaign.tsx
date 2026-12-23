@@ -4,8 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { HOLD_PAYMENT_LINE, changeHoldCard, finishHoldBankCheck } from "../../utils/communityBuyHold";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { CountryRequiredCard, isCountryRequiredError } from "../../components/shared/CountryRequiredCard";
 import {
   ErrorState,
@@ -49,7 +48,6 @@ function formatDeadline(value: string): string {
 export default function CommunityBuyCampaignScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [fulfilment, setFulfilment] = useState<CampaignFulfilment | null>(null);
@@ -246,7 +244,7 @@ export default function CommunityBuyCampaignScreen() {
             {campaign.description ? <Text style={styles.description}>{campaign.description}</Text> : null}
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Price per share</Text>
-              <Text style={styles.infoValue}>{formatDisplayMoney(campaign.pricePerShareMinor! / 100, campaign.currency!, selectedCurrency)}</Text>
+              <Text style={styles.infoValue}>{formatMoney(campaign.pricePerShareMinor! / 100, campaign.currency!)}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Organiser</Text>
@@ -352,7 +350,7 @@ export default function CommunityBuyCampaignScreen() {
                       <Text style={styles.outcomeText}>Your refund</Text>
                       <StatusPill label={CONTRIBUTION_STATUS_LABELS[contribution.refund.status as keyof typeof CONTRIBUTION_STATUS_LABELS] ?? contribution.refund.status} tone={CONTRIBUTION_STATUS_TONE[contribution.refund.status as keyof typeof CONTRIBUTION_STATUS_TONE] ?? "warning"} />
                     </View>
-                    <Text style={styles.outcomeText}>{formatDisplayMoney(contribution.refund.amount / 100, contribution.currency, selectedCurrency)} {contribution.refund.status === "REFUNDED" ? "was returned through your original payment route. If you cannot see the refund after the stated processing period, contact your payment provider." : contribution.refund.status === "REFUND_FAILED" ? "is still owed to you. Your campaign refund remains open until this is resolved." : `is being returned through your original payment route. Refunds may take ${refundTimeframe} to appear, depending on your payment method.`}</Text>
+                    <Text style={styles.outcomeText}>{formatMoney(contribution.refund.amount / 100, contribution.currency)} {contribution.refund.status === "REFUNDED" ? "was returned through your original payment route. If you cannot see the refund after the stated processing period, contact your payment provider." : contribution.refund.status === "REFUND_FAILED" ? "is still owed to you. Your campaign refund remains open until this is resolved." : `is being returned through your original payment route. Refunds may take ${refundTimeframe} to appear, depending on your payment method.`}</Text>
                   </View>
                 ) : (
                   <Text style={styles.outcomeText}>Your refund is being processed — this appears here as soon as it's created.</Text>
@@ -374,7 +372,7 @@ export default function CommunityBuyCampaignScreen() {
                       <Text style={styles.outcomeText}>This campaign was ended. Your refund</Text>
                       <StatusPill label={CONTRIBUTION_STATUS_LABELS[contribution.refund.status as keyof typeof CONTRIBUTION_STATUS_LABELS] ?? contribution.refund.status} tone={CONTRIBUTION_STATUS_TONE[contribution.refund.status as keyof typeof CONTRIBUTION_STATUS_TONE] ?? "warning"} />
                     </View>
-                    <Text style={styles.outcomeText}>{formatDisplayMoney(contribution.refund.amount / 100, contribution.currency, selectedCurrency)} {contribution.refund.status === "REFUNDED" ? "was returned through your original payment route. If you cannot see the refund after the stated processing period, contact your payment provider." : contribution.refund.status === "REFUND_FAILED" ? "is still owed to you. Your campaign refund remains open until this is resolved." : `is being returned through your original payment route. Refunds may take ${refundTimeframe} to appear, depending on your payment method.`}</Text>
+                    <Text style={styles.outcomeText}>{formatMoney(contribution.refund.amount / 100, contribution.currency)} {contribution.refund.status === "REFUNDED" ? "was returned through your original payment route. If you cannot see the refund after the stated processing period, contact your payment provider." : contribution.refund.status === "REFUND_FAILED" ? "is still owed to you. Your campaign refund remains open until this is resolved." : `is being returned through your original payment route. Refunds may take ${refundTimeframe} to appear, depending on your payment method.`}</Text>
                   </View>
                 ) : (
                   <Text style={styles.outcomeText}>This campaign was ended. Your pledge was cancelled — you were never charged, so there is nothing to refund.</Text>
@@ -408,7 +406,7 @@ export default function CommunityBuyCampaignScreen() {
                 <FloatingCard style={styles.outcomeCard}>
                   <Ionicons name="checkmark-circle-outline" size={20} color="#076B51" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.outcomeText}>Payment confirmed — this campaign succeeded, and your saved card was charged {formatDisplayMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency, selectedCurrency)} (including Eki's service fee{campaign.deliveryPreference === "DELIVERY" ? " and delivery fee" : ""}) for {contribution.quantity} share{contribution.quantity === 1 ? "" : "s"}.</Text>
+                    <Text style={styles.outcomeText}>Payment confirmed — this campaign succeeded, and your saved card was charged {formatMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency)} (including Eki's service fee{campaign.deliveryPreference === "DELIVERY" ? " and delivery fee" : ""}) for {contribution.quantity} share{contribution.quantity === 1 ? "" : "s"}.</Text>
                     <TouchableOpacity
                       onPress={() => setShowReceipt((v) => !v)}
                       activeOpacity={0.85}
@@ -422,13 +420,13 @@ export default function CommunityBuyCampaignScreen() {
                       <View style={styles.receiptCard}>
                         <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Campaign</Text><Text style={styles.receiptValue} numberOfLines={1}>{campaign.title}</Text></View>
                         <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Shares</Text><Text style={styles.receiptValue}>{contribution.quantity}</Text></View>
-                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Price per share</Text><Text style={styles.receiptValue}>{formatDisplayMoney(campaign.pricePerShareMinor! / 100, campaign.currency!, selectedCurrency)}</Text></View>
-                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Product subtotal</Text><Text style={styles.receiptValue}>{formatDisplayMoney(contribution.amount / 100, contribution.currency, selectedCurrency)}</Text></View>
-                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Eki service fee</Text><Text style={styles.receiptValue}>{formatDisplayMoney((contribution.buyerServiceFeeAmount ?? 0) / 100, contribution.currency, selectedCurrency)}</Text></View>
+                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Price per share</Text><Text style={styles.receiptValue}>{formatMoney(campaign.pricePerShareMinor! / 100, campaign.currency!)}</Text></View>
+                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Product subtotal</Text><Text style={styles.receiptValue}>{formatMoney(contribution.amount / 100, contribution.currency)}</Text></View>
+                        <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Eki service fee</Text><Text style={styles.receiptValue}>{formatMoney((contribution.buyerServiceFeeAmount ?? 0) / 100, contribution.currency)}</Text></View>
                         {campaign.deliveryPreference === "DELIVERY" ? (
-                          <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Delivery fee</Text><Text style={styles.receiptValue}>{formatDisplayMoney((contribution.deliveryFeeAmountMinor ?? 0) / 100, contribution.currency, selectedCurrency)}</Text></View>
+                          <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Delivery fee</Text><Text style={styles.receiptValue}>{formatMoney((contribution.deliveryFeeAmountMinor ?? 0) / 100, contribution.currency)}</Text></View>
                         ) : null}
-                        <View style={[styles.receiptRow, styles.receiptTotalRow]}><Text style={styles.receiptTotalLabel}>Total charged</Text><Text style={styles.receiptTotalValue}>{formatDisplayMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency, selectedCurrency)}</Text></View>
+                        <View style={[styles.receiptRow, styles.receiptTotalRow]}><Text style={styles.receiptTotalLabel}>Total charged</Text><Text style={styles.receiptTotalValue}>{formatMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency)}</Text></View>
                         <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Date</Text><Text style={styles.receiptValue}>{formatDateTime(contribution.createdAt)}</Text></View>
                         <View style={styles.receiptRow}><Text style={styles.receiptLabel}>Reference</Text><Text style={styles.receiptValue} numberOfLines={1}>{contribution.id}</Text></View>
                       </View>
@@ -467,7 +465,7 @@ export default function CommunityBuyCampaignScreen() {
               ) : contribution?.status === "PLEDGED" ? (
                 <FloatingCard style={styles.outcomeCard}>
                   <Ionicons name="bookmark-outline" size={20} color="#076B51" />
-                  <Text style={styles.outcomeText}>Pledge recorded — payment method saved for {contribution.quantity} share{contribution.quantity === 1 ? "" : "s"} ({formatDisplayMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency, selectedCurrency)}, including Eki's service fee{campaign.deliveryPreference === "DELIVERY" ? " and delivery fee" : ""}). You will only be charged if this campaign succeeds. Awaiting campaign outcome.</Text>
+                  <Text style={styles.outcomeText}>Pledge recorded — payment method saved for {contribution.quantity} share{contribution.quantity === 1 ? "" : "s"} ({formatMoney((contribution.amount + (contribution.buyerServiceFeeAmount ?? 0) + (contribution.deliveryFeeAmountMinor ?? 0)) / 100, contribution.currency)}, including Eki's service fee{campaign.deliveryPreference === "DELIVERY" ? " and delivery fee" : ""}). You will only be charged if this campaign succeeds. Awaiting campaign outcome.</Text>
                 </FloatingCard>
               ) : contribution?.status === "PAYMENT_PROCESSING" ? (
                 <FloatingCard style={styles.outcomeCard}>

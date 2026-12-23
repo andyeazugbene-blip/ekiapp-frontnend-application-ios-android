@@ -17,13 +17,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { deliveryService, type DeliveryZone } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { CURRENCY_SYMBOLS } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "£",
-  USD: "$",
-  CAD: "C$",
-  EUR: "€",
-};
+const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
 export default function DeliveryZoneScreen() {
   const router = useRouter();

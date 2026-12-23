@@ -116,7 +116,7 @@ export default function KitchenChefScreen() {
       <TextField label="Experience (optional)" value={experience} onChange={setExperience} multiline placeholder="Ten years in restaurant kitchens" maxLength={1000} />
       <TextField label="Languages (optional)" value={languages} onChange={setLanguages} placeholder="English, Yoruba" maxLength={200} />
 
-      <Heading>Where and when</Heading>
+      <Heading>When can you cook for guests?</Heading>
       <TextField label="Where you travel to cook" value={area} onChange={setArea} placeholder="Leeds and York" maxLength={200} />
       <TextField label={`Travel fee (${moneySign(loaded.currency)}, optional)`} value={travel} onChange={setTravel} keyboardType="decimal-pad" placeholder="No travel fee" hint="Added to every quote." maxLength={8} />
       <FieldTitle>Days you cook for guests</FieldTitle>

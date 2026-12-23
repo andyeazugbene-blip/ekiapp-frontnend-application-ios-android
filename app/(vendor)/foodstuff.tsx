@@ -9,6 +9,7 @@ import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { useInventoryStore } from "../../stores/inventoryStore";
 import { Product, ProductStatus } from "../../types/product";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { getCurrencySymbol } from "../../utils/currency";
 
 type TabKey = "All" | "Active" | "Low Stock" | "Pending" | "Draft";
 
@@ -22,13 +23,6 @@ const STATUS_LABEL: Record<ProductStatus, string> = {
   pending_activation: "Awaiting activation",
   paused: "Paused",
   rejected: "Unpublished",
-};
-
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "£",
-  USD: "$",
-  EUR: "€",
-  NGN: "₦",
 };
 
 const FOODSTUFF_TOOLS = [
@@ -183,7 +177,7 @@ export default function FoodstuffScreen() {
 
         {/* Product list */}
         {!loading && filtered.map((product) => {
-          const symbol = CURRENCY_SYMBOL[product.currency] ?? "£";
+          const symbol = getCurrencySymbol(product.currency);
           const status = product.status === "active" && product.stock <= 5 ? "low_stock" : product.status;
           const hasMissingInfo = !product.weight || product.weight <= 0;
 

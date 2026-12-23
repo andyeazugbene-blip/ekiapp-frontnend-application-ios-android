@@ -4,8 +4,7 @@ import { useRouter } from "expo-router";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   ErrorState,
   FloatingCard,
@@ -100,7 +99,6 @@ function formatDeadline(value: string | null | undefined): string {
 
 function VendorCommunityBuySupplierScreenInner() {
   const router = useRouter();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [account, setAccount] = useState<SupplierAccount | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -731,7 +729,7 @@ function VendorCommunityBuySupplierScreenInner() {
                       </Text>
                       <Text style={styles.cardMeta}>
                         {c.pricePerShareMinor != null && c.currency
-                          ? `${formatDisplayMoney(c.pricePerShareMinor / 100, c.currency, selectedCurrency)} per share`
+                          ? `${formatMoney(c.pricePerShareMinor / 100, c.currency)} per share`
                           : "Price not yet set by the organiser"}
                       </Text>
 
@@ -743,15 +741,15 @@ function VendorCommunityBuySupplierScreenInner() {
                             <Text style={styles.wholesaleTitle}>Your settlement for this campaign</Text>
                             <View style={styles.previewRow}>
                               <Text style={styles.fieldHint}>Agreed wholesale amount</Text>
-                              <Text style={styles.previewValue}>{formatDisplayMoney(c.wholesaleAmountMinor / 100, c.currency, selectedCurrency)}</Text>
+                              <Text style={styles.previewValue}>{formatMoney(c.wholesaleAmountMinor / 100, c.currency)}</Text>
                             </View>
                             <View style={styles.previewRow}>
-                              <Text style={styles.fieldHint}>Eki supplier commission ({(feeBps / 100).toFixed(0)}%)</Text>
-                              <Text style={styles.previewValue}>-{formatDisplayMoney(commissionAmount / 100, c.currency, selectedCurrency)}</Text>
+                              <Text style={styles.fieldHint}>Eki supplier commission ({feeBps / 100}%)</Text>
+                              <Text style={styles.previewValue}>-{formatMoney(commissionAmount / 100, c.currency)}</Text>
                             </View>
                             <View style={[styles.previewRow, styles.wholesaleTotalRow]}>
                               <Text style={styles.wholesaleTotalLabel}>You receive</Text>
-                              <Text style={styles.wholesaleTotalValue}>{formatDisplayMoney(netPayable / 100, c.currency, selectedCurrency)}</Text>
+                              <Text style={styles.wholesaleTotalValue}>{formatMoney(netPayable / 100, c.currency)}</Text>
                             </View>
                           </FloatingCard>
                         );

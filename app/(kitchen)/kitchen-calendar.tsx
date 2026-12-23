@@ -15,7 +15,7 @@ const OPEN_COLOR = "#076B51";
 const DRAFT_COLOR = "#D9A400";
 const BOOKED_COLOR = "#2F5FA8";
 const isBooked = (entry: CalendarDate) => (entry.bookings?.length ?? 0) + (entry.events?.length ?? 0) > 0;
-const TITLE = "Your calendar";
+const TITLE = "Your cooking and bookings calendar";
 const SUBTITLE = "Cooking days, made-to-order dates, bookings and experiences in one place.";
 
 /** S05 and D02: every day at a glance, with bookings, days off and limits. */

@@ -8,6 +8,7 @@ import { Button } from "../../components/ui/Button";
 import { SocialAuthButtons } from "../../components/auth/SocialAuthButtons";
 import { useAuthStore } from "../../stores/authStore";
 import { goBackOrReplace } from "../../utils/navigation";
+import { START_SCREEN } from "../../utils/startScreen";
 import type { OAuthOutcome } from "../../types/auth";
 import { routeAfterSignIn } from "../../utils/entryContext";
 
@@ -19,10 +20,10 @@ const ROLE_LABELS: Record<string, string> = {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { role, redirect } = useLocalSearchParams<{ role?: string; redirect?: string }>();
+  const { role, redirect, email: knownEmail } = useLocalSearchParams<{ role?: string; redirect?: string; email?: string }>();
   const { login, isLoading, error, isAuthenticated, user, clearError, beginFreshAuthFlow, setLastDestination } = useAuthStore();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(knownEmail ?? "");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -132,7 +133,7 @@ export default function LoginScreen() {
       useAuthStore.getState().finalizeOAuthSession(outcome.user, outcome.token);
       const loggedInUser = outcome.user;
       if (loggedInUser.role === "admin") { router.replace("/(admin)"); return; }
-      if (loggedInUser.role === "vendor" && !loggedInUser.hasVendor) { router.replace("/(vendor-onboarding)/setup-store" as any); return; }
+      if ((loggedInUser.role === "vendor" || resolvedRole === "vendor") && !loggedInUser.hasVendor) { router.replace("/(vendor-onboarding)/setup-store" as any); return; }
       if (redirect) { router.replace(redirect as any); return; }
       void routeAfterSignIn(router);
       return;
@@ -221,7 +222,7 @@ export default function LoginScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.heroSafe}>
         <View style={styles.hero}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.backButton}>
+          <TouchableOpacity onPress={() => goBackOrReplace(router, START_SCREEN as any)} activeOpacity={0.86} style={styles.backButton}>
             <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
           </TouchableOpacity>
 
