@@ -190,7 +190,7 @@ export default function KitchenShoppingListScreen() {
 
       {tab === "BUY" ? (
         <>
-          {buying.length === 0 ? <Notice tone="good" title="You have everything">Nothing to buy for this day.</Notice> : <Heading>{`Buy by ${shortDay(list.neededBy)}`}</Heading>}
+          {buying.length === 0 ? <Notice tone="good" title="You have everything">Nothing to buy for this day.</Notice> : <><Heading>Buy your ingredients</Heading><Hint>{`Buy by ${shortDay(list.neededBy)}`}</Hint></>}
           {basket && basket.added > 0 ? <Notice tone="good" title={`${basket.added} ${basket.added === 1 ? "item" : "items"} from ${basket.name} in your basket`} action="Open basket" onAction={() => router.push("/(buyer)/cart" as never)}>Nothing is ordered until you pay.</Notice> : null}
           {basket?.problems.map((problem) => <Notice key={problem} tone="wait" title={problem} />)}
           {list.step !== "DONE" ? list.suppliers.map((group) => <SupplierCard key={group.supplierId} group={group} day={list.dates.map((date) => shortDay(date)).join(", ")} currency={list.currency} busy={busy} onAdd={() => addToBasket(group)} onOpen={() => router.push(`/(kitchen)/kitchen-supplier?id=${encodeURIComponent(group.supplierId)}` as never)} />) : null}
@@ -234,7 +234,7 @@ export default function KitchenShoppingListScreen() {
 
       {tab === "COST" ? (
         <>
-          <Heading>What did this day cost?</Heading>
+          <Heading>What did this cooking day cost?</Heading>
           <Card>
             <Line label="Ingredients you bought" value={cash(list.costs.ingredientsMinor)} />
             <Line label="Packaging you bought" value={cash(list.costs.packagingMinor)} />

@@ -157,7 +157,7 @@ function FoodSafety() {
   const selected = useSearchParams().get("report");
   return (
     <div className="space-y-6">
-      <PageHeader title="Food safety" subtitle="Reports from cooks and buyers. The meal stays off sale until you close its report." />
+      <PageHeader title="Incident centre" subtitle="Reports from cooks and buyers. The meal stays off sale until you close its report." />
       {selected ? <ReportView id={selected} onBack={() => router.push("/food-safety")} /> : <ReportList onOpen={(id) => router.push(`/food-safety?report=${encodeURIComponent(id)}`)} />}
     </div>
   );

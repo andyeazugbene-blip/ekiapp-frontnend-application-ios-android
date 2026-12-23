@@ -101,7 +101,7 @@ export default function KitchenDemandScreen() {
       {seen.requests.open + seen.requests.unmet > 0 ? <Row icon="mail-outline" title="Booking requests" lines={[`${seen.requests.open} waiting on you or the buyer.`, `${seen.requests.unmet} ended without a booking ${last}.`]} onPress={() => router.push("/(kitchen)/kitchen-bookings" as never)} /> : null}
       {seen.buyers.total + seen.followers.total > 0 ? <KitchenButton title="Message your buyers" line onPress={() => router.push(`/(vendor)/campaign?fresh=${Date.now()}` as never)} /> : null}
 
-      <Heading>Waiting for a meal</Heading>
+      <Heading>{data.demand.waitlist.length === 1 ? "Buyers waiting for this meal" : "Buyers waiting for a meal"}</Heading>
       {data.demand.waitlist.length === 0
         ? <Hint>When a meal sells out, buyers can ask for one email when it's back. You'll see how many are waiting here.</Hint>
         : data.demand.waitlist.map((entry) => (

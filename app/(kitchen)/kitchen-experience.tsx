@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { Share } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
@@ -14,6 +15,7 @@ import { reasonOf } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { DATE_LOOK } from "./kitchen-events";
 import { DIETARY_OPTIONS } from "../../utils/dietary";
+import { withSharePlace } from "../../utils/shareLinks";
 
 const LENGTHS = [90, 120, 150, 180, 240].map((value) => ({ value: String(value), label: value % 60 ? `${Math.floor(value / 60)}½ hours` : `${value / 60} hours` }));
 
@@ -71,7 +73,7 @@ export default function KitchenExperienceScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
   useEffect(() => setError(null), [photo, title, kind, description, menu, length, language, ageRule, accessibility, arrival, dietary, allergens, checked]);
 
-  const heading = saved?.title ?? "Create an experience";
+  const heading = saved?.title ?? "What will your guests experience?";
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-events" as never));
   const unsaved = useUnsaved([photo, title, kind, description, menu, length, language, ageRule, accessibility, arrival, dietary, allergens, checked]);
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
@@ -108,10 +110,13 @@ export default function KitchenExperienceScreen() {
     }
   };
   allowance.again.current = () => void save(true);
+  const shareLink = () => {
+    if (saved?.bookingUrl) void Share.share({ message: `Join me for ${saved.title}. See the dates and book your seats: ${withSharePlace(saved.bookingUrl, "more")}` }).catch(() => undefined);
+  };
   const toggle = (list: string[], set: (next: string[]) => void) => (value: string) => set(list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]);
 
   return (
-    <SetupScreen title={heading} subtitle="Dining event" onBack={back} action={saved?.status === "LIVE" ? "Save" : "Save and go live"} onAction={() => void save(true)} busy={busy} error={error}>
+    <SetupScreen title={heading} subtitle={saved ? "Dining event" : "Description, menu, how long it lasts and dietary details"} onBack={back} action={saved?.status === "LIVE" ? "Save" : "Save and go live"} onAction={() => void save(true)} busy={busy} error={error}>
       {unsaved.prompt}
       {allowance.prompt}
       {allowance.drafted ? <Notice tone="wait" title="Saved as a draft">It isn't live. Publish it when you have room in your free allowance, or with membership.</Notice> : null}
@@ -156,7 +161,7 @@ export default function KitchenExperienceScreen() {
       <Tick label="I've checked every allergen in this menu" on={checked} onChange={setChecked} />
 
       {!saved || saved.status === "DRAFT" ? <KitchenButton title="Save without going live" line busy={busy} onPress={() => void save(false)} /> : null}
-      {saved?.status === "LIVE" ? <Notice tone="info" title="Live">Guests can book any open date from your store page.</Notice> : null}
+      {saved?.status === "LIVE" ? <Notice tone="good" title="Your experience is ready to share" action={saved.bookingUrl ? "Share booking link" : undefined} onAction={shareLink}>Guests can book any open date from your store page.</Notice> : null}
     </SetupScreen>
   );
 }

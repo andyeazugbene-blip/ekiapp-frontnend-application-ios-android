@@ -97,7 +97,7 @@ function PaymentsInner() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Payments"
+        title="Payments and reconciliation"
         subtitle="Payment truth comes from the provider (Stripe webhooks). A payment that did not succeed collected no funds and created no vendor earnings."
         actions={<Button variant="ghost" onClick={() => downloadCsv("payments.csv", rows.map((p) => ({
           order: p.order?.orderNumber ?? "", buyer: p.order?.buyer?.email ?? "", vendor: p.vendorName ?? "", amount: p.amount / 100,

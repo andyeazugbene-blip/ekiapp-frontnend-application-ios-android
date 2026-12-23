@@ -12,7 +12,7 @@ import { reasonOf } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { flip } from "../../utils/mealDraft";
 
-const TITLE = "Send meals by courier";
+const TITLE = "Send your meals further";
 const PACKAGING = [
   { value: "INSULATED_BOX", label: "Insulated box" },
   { value: "ICE_PACKS", label: "Ice packs" },

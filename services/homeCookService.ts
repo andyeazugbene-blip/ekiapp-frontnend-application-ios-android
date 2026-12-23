@@ -110,6 +110,10 @@ export interface HomeCookState {
   payoutReady?: boolean;
   checklist?: { key: string; title: string; minutes: number; done: boolean }[];
   missingForReview?: string[];
+  /** Missing from servers older than this app. */
+  hasOffering?: boolean;
+  hasHandover?: boolean | null;
+  signUps?: number;
 }
 
 export interface KitchenInput {

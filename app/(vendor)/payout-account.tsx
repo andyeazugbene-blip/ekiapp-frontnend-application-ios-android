@@ -117,7 +117,7 @@ export default function PayoutAccountScreen() {
       ) : (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
-            <Text style={styles.intro}>Confirm your identity before you withdraw, and set up a payout account so Stripe can pay your bank. Eki never asks for your online banking password.</Text>
+            <Text style={styles.intro}>Confirm your identity before you withdraw, and set up a payout account so Stripe can pay your bank. Available ways to receive your earnings depend on your business location. Eki never asks for your online banking password.</Text>
             {openError ? <Text style={styles.error} accessibilityRole="alert">{openError}</Text> : null}
             <StepCard icon="person-outline" title="1. Confirm your identity" view={identityView(identity)} busy={opening === "identity"} disabled={opening !== null} onPress={() => void open("identity")} />
             <StepCard icon="card-outline" title="2. How would you like to get paid?" view={payoutView(account)} busy={opening === "payout"} disabled={opening !== null} onPress={() => void open("payout")} />

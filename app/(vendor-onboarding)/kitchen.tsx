@@ -237,6 +237,7 @@ export default function KitchenScreen() {
       busy={busy}
       error={error}
     >
+      <FieldTitle>What should buyers know about your business?</FieldTitle>
       {existingStore ? (
         <Notice tone="info" title={name}>Your store name, buyers and earnings stay the same.</Notice>
       ) : (

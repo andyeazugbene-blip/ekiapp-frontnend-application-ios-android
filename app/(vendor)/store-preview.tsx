@@ -87,7 +87,7 @@ export default function StorePreviewScreen() {
             ) : null}
 
             {data.products.length === 0 ? (
-              <Text style={styles.emptyText}>No listings yet. Add your first foodstuff to see it here.</Text>
+              <Text style={styles.emptyText}>No listings yet. Add your first one to see it here.</Text>
             ) : null}
 
             {data.products.map((product) => {

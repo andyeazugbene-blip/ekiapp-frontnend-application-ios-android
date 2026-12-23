@@ -180,7 +180,10 @@ export default function CreateDiscountScreen() {
               <View style={styles.modalIconWrap}>
                 <Ionicons name="pricetag-outline" size={20} color="#076B51" />
               </View>
-              <Text style={styles.modalTitle}>Create Discount</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.modalTitle, { flex: 0 }]}>Create Discount</Text>
+                <Text style={styles.modalReason}>Give buyers a reason to order</Text>
+              </View>
               <TouchableOpacity
                 onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
                 activeOpacity={0.85}
@@ -443,6 +446,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#F4F4F4",
     alignItems: "center",
     justifyContent: "center",
+  },
+  modalReason: {
+    marginTop: 2,
+    fontSize: 13,
+    fontFamily: "Manrope-Regular",
+    color: "#5F6F67",
   },
   modalTitle: {
     flex: 1,

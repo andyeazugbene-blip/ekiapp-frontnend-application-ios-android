@@ -8,7 +8,7 @@ import { bookingsService, EXPERIENCE_KINDS, type EventDate, type Experience, typ
 import { money, shortDay } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "Dining experiences";
+const TITLE = "Host your own dining experience";
 export const VENUE_LOOK: Record<Venue["status"], { text: string; tone: PillTone }> = {
   NOT_STARTED: { text: "Not sent", tone: "plain" },
   SUBMITTED: { text: "Eki is checking", tone: "wait" },

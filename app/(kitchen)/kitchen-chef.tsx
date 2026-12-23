@@ -10,7 +10,7 @@ import { WEEKDAYS, fromCents, money, moneySign, toCents } from "../../services/k
 import { reasonOf } from "../../services/kitchenToolsService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 
-const TITLE = "Offer private chef services";
+const TITLE = "Set up your chef profile";
 const GAPS = [0, 30, 60, 90, 120, 180, 240].map((minutes) => ({ value: String(minutes), label: minutes === 0 ? "None" : minutes < 60 ? `${minutes} min` : `${minutes / 60} h`.replace(".5 h", "½ h") }));
 const LOOK = { DRAFT: { text: "Not live", tone: "plain" }, LIVE: { text: "Live", tone: "good" }, PAUSED: { text: "Paused", tone: "wait" } } as const;
 
@@ -92,7 +92,7 @@ export default function KitchenChefScreen() {
   const toggleDay = (value: string) => setWeekdays((all) => (all.includes(value) ? all.filter((entry) => entry !== value) : [...all, value]));
 
   return (
-    <SetupScreen title={TITLE} subtitle="Set your packages, travel area and when you're free" onBack={back} action="Save profile" onAction={() => void save()} busy={busy} error={error}>
+    <SetupScreen title={TITLE} subtitle="Tell buyers what you cook, add photos and your service area." onBack={back} action="Save profile" onAction={() => void save()} busy={busy} error={error}>
       {saved ? <Notice tone="good" title="Saved">Buyers see this on your store page.</Notice> : null}
       {!loaded.profile ? <Notice tone="info" title="Start with your profile">Buyers read it before they book. Then add a package with a set menu and price.</Notice> : null}
 

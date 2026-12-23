@@ -87,7 +87,7 @@ export default function KitchenEventDateScreen() {
   useFocusEffect(useCallback(() => void load(), [load]));
   useEffect(() => setError(null), [venueId, date, fromTime, toTime, capacity, minGuests, maxPerOrder, price, closes, terms, inviteOnly, code, reason, message, repeat, times, ask]);
 
-  const heading = saved ? `${shortDay(saved.date)}, ${saved.fromTime}` : "New date";
+  const heading = saved ? `${shortDay(saved.date)}, ${saved.fromTime}` : "Set the date and seats";
   const back = () => (router.canGoBack() ? router.back() : router.replace(`/(kitchen)/kitchen-experience?id=${encodeURIComponent(params.experienceId)}` as never));
   if (failure) return <SetupScreen title={heading} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!venues || (params.id && !saved)) return <SetupScreen title={heading} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
@@ -290,6 +290,7 @@ export default function KitchenEventDateScreen() {
 
           {saved?.inviteLink ? <KitchenButton title="Share the invite link" line onPress={invite} /> : null}
           {saved && saved.status === "DRAFT" ? <KitchenButton title="Save without opening" line busy={busy} onPress={() => save(false)} /> : null}
+          {saved && saved.status !== "DRAFT" && ask !== "MOVE" ? <Heading>Change or cancel this experience</Heading> : null}
           {saved && sold && ask !== "MOVE" ? <KitchenButton title="Move to another date" line onPress={() => setAsk("MOVE")} /> : null}
           {ask === "MOVE" ? <Hint>Moving needs at least two days' notice. Every guest is told and can cancel for a full refund.</Hint> : null}
           {ask === "MOVE" ? <KitchenButton title="Don't move it" line onPress={() => { if (saved) show(saved); setAsk(null); }} /> : null}

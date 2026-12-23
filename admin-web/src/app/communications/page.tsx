@@ -80,7 +80,7 @@ function CommunicationsInner() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Communications"
+        title="Communication centre"
         subtitle="Audience, channel, compose, test, confirm, deliver, measure. One governed flow for every broadcast."
         actions={isSuper && status ? (
           <>

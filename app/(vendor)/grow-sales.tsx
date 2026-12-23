@@ -115,8 +115,21 @@ const GRID_TOOLS = [
     tone: "success",
   },
 ] as const;
+/** M01: what a cook does first, in the handbook's order. The other tools follow. */
+const COOK_TOOLS = [
+  { icon: "megaphone-outline", title: "Tell buyers you're cooking", subtitle: "One message to your buyers", route: "/(vendor)/campaign", tone: "success" },
+  { icon: "share-social-outline", title: "Share your cooking day", subtitle: "Pick a day, get a card and link", route: "/(kitchen)/kitchen-calendar", tone: "success" },
+  { icon: "help-circle-outline", title: "Ask buyers what to cook", subtitle: "A quick vote on your dishes", route: "/(kitchen)/kitchen-demand", tone: "info" },
+  { icon: "people-outline", title: "Bring back your buyers", subtitle: "Buyers, followers, quiet buyers", route: "/(vendor)/campaigns", tone: "success" },
+  { icon: "pricetag-outline", title: "Create an offer", subtitle: "Give buyers a reason to order", route: "/(vendor)/create-discount", tone: "success", planFeature: "discounts" },
+  { icon: "time-outline", title: "Buyers waiting", subtitle: "Who wants a sold-out meal", route: "/(kitchen)/kitchen-demand", tone: "info" },
+  { icon: "bar-chart-outline", title: "Your results", subtitle: "Views, orders and sales", route: "/(vendor)/analytics", tone: "info" },
+] as const;
+const COOK_ROUTES: readonly string[] = [...COOK_TOOLS.map((tool) => tool.route), "/(vendor)/share-store-link"];
 /** Shown only to sellers of foodstuffs, once Home Cook is open. */
 const COOKS_TOOL = { icon: "restaurant-outline", title: "Cooks who buy from you", subtitle: "Trade prices and your link", route: "/(vendor)/cook-customers", tone: "info" } as const;
+
+type Tool = (typeof GRID_TOOLS)[number] | (typeof COOK_TOOLS)[number] | typeof COOKS_TOOL;
 
 const MANAGE_LINKS = [
   { icon: "pricetag-outline", title: "Coupons", route: "/(vendor)/coupon-history" },
@@ -166,6 +179,32 @@ export default function GrowSalesScreen() {
     homeCookService.state().then((state) => setSellsToCooks(state.enabled && Boolean(state.categories?.foodstuffs))).catch(() => undefined);
   }, []);
 
+  const card = (tool: Tool) => {
+    // Only lock on a real answer: while limits load the server still decides.
+    const locked = "planFeature" in tool && limits != null && !limits[tool.planFeature];
+    return (
+      <TouchableOpacity
+        key={tool.title}
+        onPress={() => router.push((locked ? "/(vendor)/upgrade-prompt" : tool.route === "/(vendor)/campaign" ? `${tool.route}?fresh=${Date.now()}` : tool.route) as any)}
+        activeOpacity={0.85}
+        style={styles.gridItem}
+        accessibilityRole="button"
+        accessibilityLabel={locked ? `${tool.title}. Upgrade to unlock` : tool.title}
+      >
+        <FloatingCard style={styles.gridCard}>
+          {locked ? (
+            <View style={styles.lockBadge}>
+              <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
+            </View>
+          ) : null}
+          <IconAvatar icon={tool.icon as any} tone={tool.tone} size={48} />
+          <Text style={styles.gridLabel}>{tool.title}</Text>
+          <Text style={styles.gridSubtitle}>{locked ? "Upgrade to unlock" : tool.subtitle}</Text>
+        </FloatingCard>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader
@@ -176,34 +215,22 @@ export default function GrowSalesScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 48 }]} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
+          {tab ? (
+            <>
+              <View style={styles.grid}>{COOK_TOOLS.map(card)}</View>
+              <FloatingCard style={styles.linkCard}>
+                <Text style={styles.linkText}>Share your store link to start building your buyer list.</Text>
+                <TouchableOpacity onPress={() => router.push("/(vendor)/share-store-link" as any)} activeOpacity={0.88} style={styles.sendOfferButton} accessibilityRole="button">
+                  <Text style={styles.sendOfferText}>Share my store</Text>
+                </TouchableOpacity>
+              </FloatingCard>
+            </>
+          ) : null}
+
           <Text style={styles.sectionTitle}>Marketing campaigns</Text>
 
           <View style={styles.grid}>
-            {[...GRID_TOOLS, ...(sellsToCooks ? [COOKS_TOOL] : [])].map((tool) => {
-              // Only lock on a real answer: while limits load the server still decides.
-              const locked = "planFeature" in tool && limits != null && !limits[tool.planFeature];
-              return (
-                <TouchableOpacity
-                  key={tool.title}
-                  onPress={() => router.push((locked ? "/(vendor)/upgrade-prompt" : tool.route) as any)}
-                  activeOpacity={0.85}
-                  style={styles.gridItem}
-                  accessibilityRole="button"
-                  accessibilityLabel={locked ? `${tool.title}. Upgrade to unlock` : tool.title}
-                >
-                  <FloatingCard style={styles.gridCard}>
-                    {locked ? (
-                      <View style={styles.lockBadge}>
-                        <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
-                      </View>
-                    ) : null}
-                    <IconAvatar icon={tool.icon as any} tone={tool.tone} size={48} />
-                    <Text style={styles.gridLabel}>{tool.title}</Text>
-                    <Text style={styles.gridSubtitle}>{locked ? "Upgrade to unlock" : tool.subtitle}</Text>
-                  </FloatingCard>
-                </TouchableOpacity>
-              );
-            })}
+            {[...GRID_TOOLS, ...(sellsToCooks ? [COOKS_TOOL] : [])].filter((tool) => !tab || !COOK_ROUTES.includes(tool.route)).map(card)}
           </View>
 
           <TouchableOpacity onPress={() => router.push("/(vendor)/send-offer" as any)} activeOpacity={0.88} style={styles.sendOfferButton}>
@@ -279,6 +306,8 @@ const styles = StyleSheet.create({
   gridSubtitle: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center" },
   sendOfferButton: { minHeight: 54, borderRadius: 16, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   sendOfferText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  linkCard: { gap: 12 },
+  linkText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#4B5157", lineHeight: 20 },
   tipCard: { borderRadius: 24, padding: 20 },
   tipTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginBottom: 6 },
   tipBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.75)", lineHeight: 19 },

@@ -125,7 +125,7 @@ function Overview() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Overview"
+        title="Platform overview"
         subtitle="What needs attention across Eki right now. Counts are computed on the server, not sampled."
         actions={
           <>

@@ -83,7 +83,7 @@ export default function KitchenMethodsScreen() {
           onPress={() => setMethods((current) => toggle(current, method))}
         />
       ))}
-      {blocked ? <Hint>Local rules don't allow some of these from a home kitchen. You can cook in a shared or commercial kitchen instead: change it under "Your kitchen".</Hint> : null}
+      {blocked ? <Hint>{`Home-cooked meals need a local permit where you live. You can still sell from a licensed kitchen, sell foodstuffs, or cook at your buyers' homes. Your menu is saved. To use a shared or commercial kitchen, change it under "Your kitchen".`}</Hint> : null}
       <FieldTitle>Where do your buyers find you now?</FieldTitle>
       <Chips label="Where buyers find you" options={options.buyerChannels.map((value) => ({ value, label: CHANNEL_COPY[value] ?? value }))} selected={channels} onToggle={pickChannel} />
       <Hint>We'll tailor your sharing tools.</Hint>

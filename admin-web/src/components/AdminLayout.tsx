@@ -36,7 +36,7 @@ interface NavModule {
 }
 
 export const NAV_MODULES: NavModule[] = [
-  { label: "OVERVIEW", items: [{ name: "Overview", href: "/dashboard" }] },
+  { label: "OVERVIEW", items: [{ name: "Platform overview", href: "/dashboard" }] },
   {
     label: "PEOPLE",
     items: [
@@ -49,7 +49,7 @@ export const NAV_MODULES: NavModule[] = [
   {
     label: "COMMERCE",
     items: [
-      { name: "Orders", href: "/orders", perm: ["orders.read"] },
+      { name: "Orders & bookings", href: "/orders", perm: ["orders.read"] },
       {
         name: "Payments & Payouts", href: "/payments", perm: ["orders.read"], badge: "payments", also: ["/wallet-transactions"],
         children: [
@@ -74,11 +74,11 @@ export const NAV_MODULES: NavModule[] = [
   {
     label: "HOME COOK",
     items: [
-      { name: "Kitchens", href: "/kitchens", perm: ["verification.read"] },
-      { name: "Food safety", href: "/food-safety", perm: ["verification.read"] },
+      { name: "Eligibility review", href: "/kitchens", perm: ["verification.read"] },
+      { name: "Incident centre", href: "/food-safety", perm: ["verification.read"] },
       { name: "Bookings and events", href: "/home-cook-bookings", perm: ["verification.read"] },
-      { name: "Activation and sales", href: "/kitchen-numbers", perm: ["analytics.read"] },
-      { name: "Memberships", href: "/memberships", perm: ["subscriptions.read"] },
+      { name: "Vendor activation", href: "/kitchen-numbers", perm: ["analytics.read"] },
+      { name: "Memberships and usage", href: "/memberships", perm: ["subscriptions.read"] },
       { name: "Both sides and kits", href: "/both-sides", perm: ["verification.read"] },
       { name: "Food rules", href: "/food-rules", perm: ["settings.read"] },
     ],
@@ -109,7 +109,7 @@ export const NAV_MODULES: NavModule[] = [
     label: "GROWTH & COMMS",
     items: [
       { name: "Automations", href: "/automation", perm: ["automation.read"] },
-      { name: "Communications", href: "/communications", perm: ["communications.read", "communications.send"], also: ["/communication"] },
+      { name: "Communication centre", href: "/communications", perm: ["communications.read", "communications.send"], also: ["/communication"] },
       { name: "Conversations", href: "/support-messages", perm: ["support.read"], badge: "conversations" },
       { name: "Content Review", href: "/content-review", perm: ["content.read", "reports.read", "verification.read"], also: ["/uploads", "/content-reports"] },
       { name: "Send Offer", href: "/send-offer", perm: ["communications.send"] },
@@ -124,7 +124,7 @@ export const NAV_MODULES: NavModule[] = [
     label: "ADMIN",
     items: [
       { name: "Settings", href: "/settings", perm: ["settings.read"] },
-      { name: "Audit log", href: "/activity-logs", perm: ["audit.read"] },
+      { name: "Audit trail", href: "/activity-logs", perm: ["audit.read"] },
       { name: "Approvals", href: "/review-queue", perm: ["community_buy.read"] },
       { name: "Two-person approvals", href: "/approvals", perm: ["approvals.read"] },
       { name: "Seller plans", href: "/subscription-plans", perm: ["subscriptions.read"] },
