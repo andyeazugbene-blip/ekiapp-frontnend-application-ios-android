@@ -4,11 +4,13 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, EkiMark, Icon } from "@/components/AdminUI";
 import { useAuth } from "@/contexts/AuthContext";
-import { APIError } from "@/lib/api";
+import { API2FARequiredError, APIError } from "@/lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("admin@eki.com");
   const [password, setPassword] = useState("");
+  // Null until the server asks for the authenticator code.
+  const [code, setCode] = useState<string | null>(null);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,11 +23,14 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(email, password);
+      await login(email, password, code?.trim() || undefined);
       router.push("/dashboard");
     } catch (err) {
-      if (err instanceof APIError) {
-        setError(err.status === 403 ? "Access denied. Admin role required." : err.message);
+      if (err instanceof API2FARequiredError) {
+        setCode("");
+      } else if (err instanceof APIError) {
+        if (err.code === "2FA_INVALID") setCode("");
+        setError(err.status === 403 && !err.code ? "Access denied. Admin role required." : err.message);
       } else {
         setError("Login failed. Please check your credentials.");
       }
@@ -100,6 +105,22 @@ export default function LoginPage() {
                   placeholder="Enter your password"
                 />
               </Field>
+
+              {code !== null ? (
+                <Field label="Authentication code" icon="verification">
+                  <input
+                    id="code"
+                    inputMode="text"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    required
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    className="w-full bg-transparent text-lg font-medium text-slate-700 outline-none"
+                    placeholder="6-digit code or a backup code"
+                  />
+                </Field>
+              ) : null}
 
               <div className="flex items-center justify-between gap-4">
                 <label className="flex items-center gap-3 text-base text-slate-700">

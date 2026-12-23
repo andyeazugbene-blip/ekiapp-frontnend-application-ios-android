@@ -263,11 +263,11 @@ class APIClient {
     return this.request<T>(endpoint, { ...options, method: "DELETE" });
   }
 
-  async login(email: string, password: string): Promise<{ token: string; user: any }> {
+  async login(email: string, password: string, code?: string): Promise<{ token: string; user: any }> {
     const response = await this.post<{ token: string; user: any }>("/auth/login", {
       email,
       password,
-    });
+    }, { twoFactorCode: code });
     this.setToken(response.token);
     return response;
   }

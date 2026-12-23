@@ -88,6 +88,8 @@ export interface AuthState {
 export interface LoginCredentials {
   email: string;
   password: string;
+  /** Admins with two-factor on: the authenticator or backup code. */
+  code?: string;
 }
 
 export interface RegisterPayload {
