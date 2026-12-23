@@ -15,6 +15,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../stores/authStore";
+import { goBackOrReplace } from "../../utils/navigation";
+import { START_SCREEN } from "../../utils/startScreen";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
 import { UserRole } from "../../types/auth";
@@ -291,7 +293,7 @@ export default function RegisterScreen() {
                 setOtpCode("");
                 setBuyerStep("account");
               } else {
-                router.back();
+                goBackOrReplace(router, START_SCREEN as any);
               }
             }}
             activeOpacity={0.8}

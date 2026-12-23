@@ -47,14 +47,14 @@ export default function OnboardingScreen() {
                   <Ionicons name="gift-outline" size={22} color="#FFFFFF" />
                 </View>
                 <View>
-                  <Text style={styles.weekCardLabel}>Earn Rewards</Text>
-                  <Text style={styles.weekCardValue}>Cashback</Text>
-                  <Text style={styles.weekCardSub}>on every order</Text>
+                  <Text style={styles.weekCardLabel}>Earn</Text>
+                  <Text style={styles.weekCardValue}>Rewards</Text>
+                  <Text style={styles.weekCardNote}>on your orders</Text>
                 </View>
               </View>
 
               {/* Center floating benefits card */}
-              <View style={styles.tasksCard}>
+              <View style={[styles.tasksCard, styles.benefitsCard]}>
                 <TaskRow
                   iconName="lock-closed-outline"
                   iconBg="rgba(7,107,81,0.10)"
@@ -259,6 +259,7 @@ const styles = StyleSheet.create({
   },
   weekCardLabel: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Outfit-Regular" },
   weekCardValue: { color: "#FFFFFF", fontSize: 22, fontFamily: "Manrope-Bold", marginTop: 2 },
+  weekCardNote: { color: "rgba(255,255,255,0.75)", fontSize: 12, fontFamily: "Outfit-Regular" },
   weekCardSub: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Outfit-Regular", textDecorationLine: "line-through" },
 
   // Center tasks card (white)
@@ -278,6 +279,8 @@ const styles = StyleSheet.create({
     shadowRadius: 18,
     elevation: 6,
   },
+  // Clear of the rewards card above, so its last line can be read.
+  benefitsCard: { top: 200 },
   taskRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -6,9 +6,9 @@ import { useRouter } from "expo-router";
 
 import { ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/authStore";
+import { goToStart } from "../utils/startScreen";
 
 const PRIVACY_URL = "https://www.culinarytales.app/account-deletion";
-const ROLE_SELECT_ROUTE = "/(auth)/role-select";
 
 export default function AccountDeletionScreen() {
   const router = useRouter();
@@ -57,7 +57,7 @@ export default function AccountDeletionScreen() {
       Alert.alert("Account deleted", message, [
         {
           text: "OK",
-          onPress: () => router.replace(ROLE_SELECT_ROUTE as any),
+          onPress: () => goToStart(router),
         },
       ]);
     } catch (error: unknown) {

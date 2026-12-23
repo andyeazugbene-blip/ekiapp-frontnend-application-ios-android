@@ -6,14 +6,28 @@ import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
+type Tile = { icon: keyof typeof Ionicons.glyphMap; label: string };
+type Tiles = { round: keyof typeof Ionicons.glyphMap; dark: Tile; black: Tile; mid: Tile };
+const SELLER_TILES: Tiles = {
+  round: "pricetag-outline",
+  dark: { icon: "cube-outline", label: "Create bundle" },
+  black: { icon: "flash-outline", label: "Flash sale" },
+  mid: { icon: "share-social-outline", label: "Share store" },
+};
+const BUYER_TILES: Tiles = {
+  round: "basket-outline",
+  dark: { icon: "storefront-outline", label: "Shop stores" },
+  black: { icon: "flash-outline", label: "Deals" },
+  mid: { icon: "people-outline", label: "Buy together" },
+};
+
 /**
  * Welcome screen — pixel-matched to the provided screenshot.
  *
  * Layout (top → bottom):
  *  • Top half: light-green gradient with a tilted 2×2 grid of marketing
- *    tiles (Create discount circle, Create bundle, Flash sale dark,
- *    Share store) and a floating white "Sales this month" card with a
- *    small green arc decoration on its left edge.
+ *    tiles and a floating white card. Sellers see their tools and sales,
+ *    buyers see what they can do.
  *  • Bottom half: "Welcome to Eki" headline + body + Create Account
  *    (filled green) + Login (outline) + Change role link.
  */
@@ -33,12 +47,14 @@ export default function WelcomeScreen() {
   const resolvedRole = currentRole;
   const alternateRole = resolvedRole === "buyer" ? "vendor" : "buyer";
   const otherRoleLabel = resolvedRole === "vendor" ? "Buyer" : "Vendor";
+  const isBuyer = resolvedRole === "buyer";
+  const tiles = isBuyer ? BUYER_TILES : SELLER_TILES;
   const sharedParams = typeof ref === "string" && ref.trim() ? { ref } : {};
 
   const goCreate = () =>
     router.push({ pathname: "/(auth)/register", params: { role: resolvedRole, ...sharedParams } });
   const goLogin = () =>
-    router.push({ pathname: "/(auth)/login", params: { role: resolvedRole, ...sharedParams } });
+    router.push({ pathname: "/(auth)/login", params: { role: resolvedRole, redirect: isBuyer ? "/(buyer)" : "/(vendor)", ...sharedParams } });
   const goSwitch = () => setCurrentRole(alternateRole);
 
   return (
@@ -59,49 +75,58 @@ export default function WelcomeScreen() {
               {/* Round discount tile (left) */}
               <View style={[styles.tile, styles.discountTile]}>
                 <View style={styles.discountInner}>
-                  <Ionicons name="pricetag-outline" size={34} color="rgba(7,107,81,0.62)" />
+                  <Ionicons name={tiles.round} size={34} color="rgba(7,107,81,0.62)" />
                 </View>
               </View>
               {/* Create bundle (right, dark green) */}
               <View style={[styles.tile, styles.tileDark]}>
                 <View style={styles.tileCenterIcon}>
-                  <Ionicons name="cube-outline" size={38} color="rgba(255,255,255,0.78)" />
+                  <Ionicons name={tiles.dark.icon} size={38} color="rgba(255,255,255,0.78)" />
                 </View>
-                <Text style={styles.tileLabelDark}>Create bundle</Text>
+                <Text style={styles.tileLabelDark}>{tiles.dark.label}</Text>
               </View>
             </View>
             <View style={styles.tilesRow}>
               {/* Flash sale (left, near-black) */}
               <View style={[styles.tile, styles.tileBlack]}>
                 <View style={styles.tileCenterIcon}>
-                  <Ionicons name="flash-outline" size={38} color="rgba(255,255,255,0.78)" />
+                  <Ionicons name={tiles.black.icon} size={38} color="rgba(255,255,255,0.78)" />
                 </View>
-                <Text style={styles.tileLabelDark}>Flash sale</Text>
+                <Text style={styles.tileLabelDark}>{tiles.black.label}</Text>
               </View>
               {/* Share store (right, mid green) */}
               <View style={[styles.tile, styles.tileMid]}>
                 <View style={styles.tileCenterIcon}>
-                  <Ionicons name="share-social-outline" size={38} color="rgba(255,255,255,0.78)" />
+                  <Ionicons name={tiles.mid.icon} size={38} color="rgba(255,255,255,0.78)" />
                 </View>
-                <Text style={styles.tileLabelDark}>Share store</Text>
+                <Text style={styles.tileLabelDark}>{tiles.mid.label}</Text>
               </View>
             </View>
           </View>
 
-          {/* Floating "Sales this month" card */}
+          {/* Floating card */}
           <View style={styles.salesCard}>
             <View style={styles.salesIconWrap}>
               {/* Decorative quarter-arc on the upper-left of the icon */}
               <View style={styles.salesArc} />
               <View style={styles.salesIconCircle}>
-                <Ionicons name="calendar-outline" size={20} color="#076B51" />
+                <Ionicons name={isBuyer ? "bag-check-outline" : "calendar-outline"} size={20} color="#076B51" />
               </View>
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.salesLabel}>Sales this month</Text>
-              <Text style={styles.salesValue}>$2,160</Text>
-              <Text style={styles.salesSub}>≈ ₦3,240,000</Text>
+              {isBuyer ? (
+                <>
+                  <Text style={styles.salesLabel}>Food from home</Text>
+                  <Text style={styles.buyerLine}>Order, pay and follow your delivery in one app</Text>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.salesLabel}>Sales this month</Text>
+                  <Text style={styles.salesValue}>$2,160</Text>
+                  <Text style={styles.salesSub}>≈ ₦3,240,000</Text>
+                </>
+              )}
             </View>
           </View>
         </SafeAreaView>
@@ -280,6 +305,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: "center",
   },
+
+  buyerLine: { color: "#5F6B66", fontSize: 14, fontFamily: "Outfit-Regular", lineHeight: 20, marginTop: 4, textAlign: "center" },
 
   // ── Bottom area ──────────────────────────────────────────────────────
   bottomWrap: {

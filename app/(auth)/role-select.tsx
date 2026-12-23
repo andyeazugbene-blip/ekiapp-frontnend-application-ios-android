@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 
 // Client correction: Eki is four independent entry points, not a
 // vendor/buyer binary — "community_buy" and "supplier" are real product
@@ -14,7 +15,8 @@ import { useAuthStore } from "../../stores/authStore";
 type Role = "vendor" | "buyer" | "community_buy" | "supplier";
 
 /**
- * "What do you want to do on Eki?" — Hero / role-selection screen.
+ * "What do you want to do on Eki?" — the first screen for anyone who isn't
+ * signed in: when the app opens and after signing out.
  * Four selectable cards using the same names as the post-login launcher:
  * Sell Foodstuffs, Shop Foodstuffs, Community Buy, Wholesale Supply.
  */
@@ -25,6 +27,9 @@ export default function RoleSelectScreen() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
   const hasSeenOnboarding = useAuthStore((s) => s.hasSeenOnboarding);
+  const homeCook = useFeatureStore((s) => s.homeCook);
+  const loadFeatures = useFeatureStore((s) => s.load);
+  useEffect(() => void loadFeatures(), [loadFeatures]);
   const refParams = typeof ref === "string" && ref.trim() ? { ref } : {};
 
   const handleContinue = () => {
@@ -111,8 +116,8 @@ export default function RoleSelectScreen() {
 
           <RoleCard
             iconName="home-outline"
-            title="Sell Foodstuffs"
-            subtitle={"Start selling to buyers in UK, US,\nCanada and Europe"}
+            title={homeCook ? "Sell on Eki" : "Sell Foodstuffs"}
+            subtitle={homeCook ? "Foodstuffs, home-cooked food,\nor both" : "Start selling to buyers in UK, US,\nCanada and Europe"}
             selected={selected === "vendor"}
             onPress={() => setSelected("vendor")}
           />
@@ -146,6 +151,16 @@ export default function RoleSelectScreen() {
           <TouchableOpacity activeOpacity={0.86} onPress={handleContinue} style={styles.cta}>
             <Text style={styles.ctaText}>Continue</Text>
           </TouchableOpacity>
+          {isAuthenticated ? null : (
+            <View style={styles.links}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => router.push("/(auth)/login" as any)} style={styles.link}>
+                <Text style={styles.linkText}>Log in</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => router.push("/(buyer)" as any)} style={styles.link}>
+                <Text style={styles.linkText}>Look around first</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </SafeAreaView>
     </View>
@@ -202,7 +217,7 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-ExtraBold",
     color: "#1A1A1A",
     lineHeight: 34,
-    marginBottom: 36,
+    marginBottom: 24,
   },
 
   card: {
@@ -283,4 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ctaText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-SemiBold" },
+  links: { flexDirection: "row", justifyContent: "center", gap: 28, marginTop: 6 },
+  link: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
+  linkText: { color: "#076B51", fontSize: 15, fontFamily: "Manrope-SemiBold" },
 });

@@ -8,6 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useAuthStore } from "../../stores/authStore";
+import { goToStart } from "../../utils/startScreen";
 import { uploadService } from "../../services/uploadService";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
 import { useFeatureStore } from "../../stores/featureStore";
@@ -64,7 +65,7 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/(buyer)" as any);
+    goToStart(router);
   };
 
   const handleCopyEmail = async () => {

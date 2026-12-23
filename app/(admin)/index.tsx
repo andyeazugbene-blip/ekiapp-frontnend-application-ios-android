@@ -8,6 +8,7 @@ import { vendorService } from "../../services/vendorService";
 import { type AdminDashboardData } from "../../types/vendor";
 import { RevenueChart, type RevenueDataPoint } from "../../components/vendor/RevenueChart";
 import { useAuthStore } from "../../stores/authStore";
+import { goToStart } from "../../utils/startScreen";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney, getCurrencySymbol } from "../../utils/currency";
@@ -80,7 +81,7 @@ export default function AdminDashboardScreen() {
           setSigningOut(true);
           try {
             await logout();
-            router.replace("/(auth)/role-select");
+            goToStart(router);
           } finally {
             setSigningOut(false);
           }

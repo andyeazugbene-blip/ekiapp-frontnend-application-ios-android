@@ -7,6 +7,7 @@ import { Row } from "../../components/home-cook/KitchenRows";
 import { Heading, LinkButton, SetupScreen } from "../../components/home-cook/SetupUI";
 import { BreakNotice } from "../../components/vendor/StoreOptions";
 import { useAuth } from "../../hooks/useAuth";
+import { goToStart } from "../../utils/startScreen";
 import { useAuthStore } from "../../stores/authStore";
 
 type Item = { icon: React.ComponentProps<typeof Row>["icon"]; title: string; body: string; route: string };
@@ -70,7 +71,7 @@ export default function MoreScreen() {
         </View>
       ))}
       <LinkButton title="Switch to buying" onPress={() => { useAuthStore.getState().setLastDestination("buy"); router.replace("/(buyer)" as never); }} />
-      <LinkButton title={leaving ? "Signing out..." : "Sign out"} onPress={() => { if (leaving) return; setLeaving(true); void logout().finally(() => { setLeaving(false); router.replace("/(buyer)" as never); }); }} />
+      <LinkButton title={leaving ? "Signing out..." : "Sign out"} onPress={() => { if (leaving) return; setLeaving(true); void logout().finally(() => { setLeaving(false); goToStart(router); }); }} />
     </SetupScreen>
   );
 }
