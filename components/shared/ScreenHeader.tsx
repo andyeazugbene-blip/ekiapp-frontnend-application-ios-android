@@ -43,7 +43,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
             </TouchableOpacity>
           )}
           <View className="flex-1">
-            <Text className="text-white" style={styles.title} numberOfLines={1}>
+            <Text className="text-white" style={styles.title} numberOfLines={2}>
               {title}
             </Text>
             {subtitle && (

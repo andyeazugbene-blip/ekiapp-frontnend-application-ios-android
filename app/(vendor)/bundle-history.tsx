@@ -17,11 +17,11 @@ import { marketingService, type Bundle } from "../../services/marketingService";
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { goBackOrReplace } from "../../utils/navigation";
+import { getCurrencySymbol } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€" };
 
 function formatMinor(minor: number, currency: string): string {
-  const symbol = CURRENCY_SYMBOL[currency.toUpperCase()] ?? "";
+  const symbol = getCurrencySymbol(currency);
   return `${symbol}${(minor / 100).toFixed(2)}`;
 }
 

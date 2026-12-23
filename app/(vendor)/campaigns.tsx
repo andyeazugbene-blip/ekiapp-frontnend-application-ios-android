@@ -35,7 +35,7 @@ export default function CampaignsScreen() {
   if (!data) return <SetupScreen title={TITLE} onBack={back}><LoadingState label="Loading your messages…" /></SetupScreen>;
 
   return (
-    <SetupScreen title={TITLE} subtitle="Tell your buyers what's cooking" onBack={back} action="Write a message" onAction={() => router.push(`/(vendor)/campaign?fresh=${Date.now()}` as never)} actionDisabled={!data.platformOn}>
+    <SetupScreen title={TITLE} subtitle="Only buyers who agreed to hear from you get a message" onBack={back} action="Write a message" onAction={() => router.push(`/(vendor)/campaign?fresh=${Date.now()}` as never)} actionDisabled={!data.platformOn}>
       {!data.platformOn ? <Notice tone="wait" title="Not switched on yet">Eki hasn't switched on messages to groups of buyers yet.</Notice> : null}
       <Hint>{`Free to send. ${data.quota.used} of ${data.quota.limit} used in the last 30 days. Only people who said yes to messages get them, between ${String(data.hours.from).padStart(2, "0")}:00 and ${data.hours.until}:00.`}</Hint>
       {data.items.length === 0 ? (

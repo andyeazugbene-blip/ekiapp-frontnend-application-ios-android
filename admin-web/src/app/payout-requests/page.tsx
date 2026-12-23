@@ -130,7 +130,7 @@ function PayoutRequestsInner() {
       title: "Approve this payout?",
       tone: "primary",
       confirmLabel: "Approve payout",
-      description: `Approving ${formatMajor(item.amount, item.currency)} for ${item.vendorName ?? "this vendor"} does not send money by itself - Mark paid triggers the actual provider transfer.`,
+      description: `Approving ${toSend(item)} for ${item.vendorName ?? "this vendor"} does not send money by itself - Mark paid triggers the actual provider transfer.`,
       reasonLabel: "Reason / what you checked (recorded in the audit log)",
     },
     async (reason) => {
@@ -156,24 +156,40 @@ function PayoutRequestsInner() {
     },
   );
 
-  const askMarkPaid = (item: AdminPayoutRequest, retry = false) => confirm.ask(
+  // A manual payout is sent by hand, so the account to pay is fetched and shown before anything is recorded.
+  const askMarkPaid = async (item: AdminPayoutRequest, retry = false) => {
+    let payTo: string[] = [];
+    if (!isStripeMethod(item)) {
+      try {
+        payTo = await payoutRequestsAPI.getPayTo(item.id);
+      } catch (err) {
+        setError(err instanceof APIError ? err.message : "Couldn't load where to send this payout. Try again.");
+        return;
+      }
+      if (payTo.length === 0) {
+        setError("This seller's payout method has no account details. Reject the payout and ask them to add it again.");
+        return;
+      }
+    }
+    confirm.ask(
     {
-      title: retry ? "Retry the transfer?" : "Send this payout?",
+      title: retry ? "Retry the transfer?" : isStripeMethod(item) ? "Send this payout?" : "Have you sent this payout?",
       tone: "primary",
-      confirmLabel: retry ? "Retry transfer" : "Send payout",
+      confirmLabel: retry ? "Retry transfer" : isStripeMethod(item) ? "Send payout" : "Yes, record as paid",
       description: retry
         ? "A duplicate transfer cannot be created - the same provider request is safely replayed."
         : isStripeMethod(item)
-          ? `This vendor is on Stripe — clicking Send payout triggers a real, automatic Stripe transfer of ${formatMajor(item.amount, item.currency)}. No further action needed from you; it only shows Paid once Stripe confirms.`
-          : `This is a manual method (${item.payoutMethod?.label || item.payoutMethod?.type?.replace(/_/g, " ").toLowerCase() || "not provided"}) — nothing is sent automatically. Only click this AFTER you've already transferred ${formatMajor(item.amount, item.currency)} to ${item.vendorName ?? "the vendor"} yourself; this just records it as paid.`,
+          ? `This vendor is on Stripe — clicking Send payout triggers a real, automatic Stripe transfer of ${toSend(item)}. No further action needed from you; it only shows Paid once Stripe confirms.`
+          : `This is a manual method (${item.payoutMethod?.label || item.payoutMethod?.type?.replace(/_/g, " ").toLowerCase() || "not provided"}) — nothing is sent automatically. Only click this AFTER you've already transferred ${toSend(item)} to ${item.vendorName ?? "the vendor"} yourself; this just records it as paid. Pay to: ${payTo.join("; ")}.`,
       reasonLabel: "Reason / reference (recorded in the audit log)",
     },
     async (reason) => {
       await payoutRequestsAPI.markPayoutRequestPaid(item.id, reason);
-      setNotice("Transfer requested. The status below updates once the provider confirms.");
+      setNotice(isStripeMethod(item) ? "Transfer requested. The status below updates once the provider confirms." : "Recorded as paid. The seller has been told.");
       await loadData();
     },
-  );
+    );
+  };
 
   const tabs = [
     { key: "pending", label: "Pending", count: stats.pending.length },
@@ -223,7 +239,7 @@ function PayoutRequestsInner() {
                 <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th className="px-4 py-3.5">Reference</th>
                   <th className="px-4 py-3.5">Vendor</th>
-                  <th className="px-4 py-3.5">Amount</th>
+                  <th className="px-4 py-3.5">To send</th>
                   <th className="px-4 py-3.5">Method</th>
                   <th className="px-4 py-3.5">Requested</th>
                   <th className="px-4 py-3.5">Status</th>
@@ -243,7 +259,10 @@ function PayoutRequestsInner() {
                         <p className="mt-0.5 max-w-[240px] text-[11px] text-slate-500" title={item.rejectionReason}>Reason: {item.rejectionReason}</p>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3.5 text-[12px] font-bold text-slate-800">{formatMajor(item.amount, item.currency)}</td>
+                    <td className="px-4 py-3.5 text-[12px] font-bold text-slate-800">
+                      {toSend(item)}
+                      {item.netAmount != null && item.netAmount !== item.amount ? <p className="mt-0.5 text-[11px] font-normal text-slate-500">{formatMajor(item.amount, item.currency)} less the withdrawal fee</p> : null}
+                    </td>
                     <td className="px-4 py-3.5 text-[12px] text-slate-600"><PayoutMethodLabel item={item} /></td>
                     <td className="px-4 py-3.5 text-[12px] text-slate-500">{formatDateTime(item.createdAt)}</td>
                     <td className="px-4 py-3.5"><PayoutStatusBadge status={item.status} /></td>
@@ -257,10 +276,13 @@ function PayoutRequestsInner() {
                             </>
                           )}
                           {item.status === "APPROVED" && (
-                            <button onClick={() => askMarkPaid(item)} className="rounded-lg bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 transition hover:bg-blue-100">Mark paid</button>
+                            <>
+                              <button onClick={() => void askMarkPaid(item)} className="rounded-lg bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-600 transition hover:bg-blue-100">Mark paid</button>
+                              <button onClick={() => handleReject(item)} className="rounded-lg bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-500 transition hover:bg-red-100" title="Nothing has been sent or taken from the balance yet">Reject</button>
+                            </>
                           )}
                           {(item.status === "ON_HOLD" || item.status === "PROCESSING") && (
-                            <button onClick={() => askMarkPaid(item, true)} className="rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-600 transition hover:bg-amber-100">Retry transfer</button>
+                            <button onClick={() => void askMarkPaid(item, true)} className="rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-600 transition hover:bg-amber-100">Retry transfer</button>
                           )}
                           {item.status === "ON_HOLD" && (
                             <button onClick={() => handleReject(item)} className="rounded-lg bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-500 transition hover:bg-red-100" title="Reverses the held debit back to the vendor's available balance, so they can be switched to a different payout method">Reject &amp; refund balance</button>
@@ -285,6 +307,8 @@ function PayoutRequestsInner() {
     </div>
   );
 }
+
+const toSend = (item: AdminPayoutRequest) => formatMajor(item.netAmount ?? item.amount, item.currency);
 
 export default function PayoutRequestsPage() {
   return (

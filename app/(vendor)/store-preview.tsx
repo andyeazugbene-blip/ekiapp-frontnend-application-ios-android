@@ -6,8 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { vendorService } from "../../services/vendorService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { getCurrencySymbol } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€", NGN: "₦" };
 
 /**
  * Vendor-activation spec: "Vendors should be able to preview their complete
@@ -91,7 +91,7 @@ export default function StorePreviewScreen() {
             ) : null}
 
             {data.products.map((product) => {
-              const symbol = CURRENCY_SYMBOL[product.currency?.toUpperCase()] ?? "£";
+              const symbol = getCurrencySymbol(product.currency);
               return (
                 <View key={product.id} style={styles.productCard}>
                   <View style={styles.productImage}>

@@ -3,8 +3,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, Touc
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { isPaymentSheetAvailable, presentSetupIntent } from "../../services/stripePayment";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
@@ -65,7 +64,6 @@ function formatDate(iso: string): string {
 export default function RegularDeliveryOfferScreen() {
   const router = useRouter();
   const { id, items: requestedItems } = useLocalSearchParams<{ id: string; items?: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [offer, setOffer] = useState<SubscriptionOffer | null>(null);
   const [loading, setLoading] = useState(true);
@@ -324,7 +322,7 @@ export default function RegularDeliveryOfferScreen() {
                     <View style={styles.productCopy}>
                       <Text style={styles.productTitle} numberOfLines={1}>{p.product.title}</Text>
                       <Text style={styles.productPrice}>
-                        {available ? formatDisplayMoney(p.product.priceInCents / 100, p.product.currency, selectedCurrency) : "Currently unavailable"}
+                        {available ? formatMoney(p.product.priceInCents / 100, p.product.currency) : "Currently unavailable"}
                       </Text>
                     </View>
                     {selected ? (
@@ -344,7 +342,7 @@ export default function RegularDeliveryOfferScreen() {
             </View>
             <FloatingCard style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>Estimated basket</Text>
-              <Text style={styles.summaryValue}>{formatDisplayMoney(estimateMajor, currencyCode, selectedCurrency)}</Text>
+              <Text style={styles.summaryValue}>{formatMoney(estimateMajor, currencyCode)}</Text>
             </FloatingCard>
             {offer.discountPercent ? <Text style={styles.detailNote}>Includes your {offer.discountPercent}% Foodstuff Subscription discount.</Text> : null}
             <Text style={styles.stepNote}>Prices may change before a future renewal. You will be notified when approval is required.</Text>
@@ -468,7 +466,7 @@ export default function RegularDeliveryOfferScreen() {
               <ReviewRow label="Delivery method" value={FULFILMENT_METHOD_LABELS[offer.fulfilmentMethod]} />
               <ReviewRow label="Delivery address" value={selectedAddress ? `${selectedAddress.line1}, ${selectedAddress.city}` : ""} />
               <ReviewRow label="Payment method" value={selectedMethod ? paymentMethodLabel(selectedMethod) : ""} />
-              <ReviewRow label="Estimated first payment" value={formatDisplayMoney(estimateMajor, currencyCode, selectedCurrency)} />
+              <ReviewRow label="Estimated first payment" value={formatMoney(estimateMajor, currencyCode)} />
             </FloatingCard>
             <Text style={styles.stepNote}>Prices and availability can change. You will be notified before material changes or when your approval is required.</Text>
             <Text style={styles.stepNote}>By confirming, you authorise eligible repeat payments according to the Foodstuff Subscription terms.</Text>

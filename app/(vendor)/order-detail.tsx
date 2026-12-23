@@ -23,8 +23,7 @@ import { CookHandover } from "../../components/home-cook/CookHandover";
 import { SellerGiftNote } from "../../components/home-cook/GiftCard";
 import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
-import { useCurrencyStore } from "../../stores/currencyStore";
-import { formatDisplayMoney } from "../../utils/currency";
+import { formatMoney } from "../../utils/currency";
 
 function timelineIcon(key: string): React.ComponentProps<typeof Ionicons>["name"] {
   if (key === "paid" || key === "placed") return "calendar-outline";
@@ -48,17 +47,16 @@ function deriveDeliveryLabel(order: Order, shipment: Shipment | null): string {
   if (order.status === "dispatched" || order.status === "in_transit") {
     return "In transit";
   }
-  return order.deliveryDetails.estimatedDays || "2-4 days";
+  return order.deliveryDetails.estimatedDays || "Not set";
 }
 
 export default function OrderDetailScreen() {
-  const { selectedCurrency } = useCurrencyStore();
 
-  const formatMoney = (orderOrCurrency: any, amount?: number) => {
+  const orderMoney = (orderOrCurrency: any, amount?: number) => {
     const sourceCurrency = typeof orderOrCurrency === "string"
       ? orderOrCurrency
       : (orderOrCurrency?.currency ?? "GBP");
-    return formatDisplayMoney(amount ?? 0, sourceCurrency, selectedCurrency);
+    return formatMoney(amount ?? 0, sourceCurrency);
   };
 
   const router = useRouter();
@@ -262,11 +260,11 @@ export default function OrderDetailScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineItemName}>{item.product.name}</Text>
-                <Text style={styles.lineItemMeta}>{item.quantity} x {formatMoney(order, item.product.price)}</Text>
+                <Text style={styles.lineItemMeta}>{item.quantity} x {orderMoney(order, item.product.price)}</Text>
                 {item.meal ? <MealLineNotes meal={item.meal} /> : null}
                 {item.kit ? <KitLineNotes kit={item.kit} quantity={item.quantity} /> : null}
               </View>
-              <Text style={styles.lineItemTotal}>{formatMoney(order, item.product.price * item.quantity)}</Text>
+              <Text style={styles.lineItemTotal}>{orderMoney(order, item.product.price * item.quantity)}</Text>
             </View>
           ))}
 
@@ -274,15 +272,15 @@ export default function OrderDetailScreen() {
             {order.businessBuyer ? <SummaryRow label="Bought for" value={order.businessBuyer} /> : null}
             <SummaryRow label="Total items" value={String(order.items?.length ?? 0).padStart(2, "0")} />
             {order.sellerDiscount ? (
-              <SummaryRow label={`${order.sellerDiscount.label}, paid by you`} value={`−${formatMoney(order, order.sellerDiscount.amount)}`} />
+              <SummaryRow label={`${order.sellerDiscount.label}, paid by you`} value={`−${orderMoney(order, order.sellerDiscount.amount)}`} />
             ) : null}
-            <SummaryRow label="Subtotal" value={formatMoney(order, order.subtotal)} />
-            <SummaryRow label={order.handover?.place ? "Collection point fee" : order.handover ? "Delivery fee" : "Logistics fee"} value={formatMoney(order, order.deliveryCost)} />
+            <SummaryRow label="Subtotal" value={orderMoney(order, order.subtotal)} />
+            <SummaryRow label={order.handover?.place ? "Collection point fee" : order.handover ? "Delivery fee" : "Logistics fee"} value={orderMoney(order, order.deliveryCost)} />
           </View>
 
           <View style={styles.totalBar}>
             <Text style={styles.totalBarLabel}>Order Total</Text>
-            <Text style={styles.totalBarValue}>{formatMoney(order, order.total)}</Text>
+            <Text style={styles.totalBarValue}>{orderMoney(order, order.total)}</Text>
           </View>
         </View>
 
@@ -291,7 +289,7 @@ export default function OrderDetailScreen() {
           <View style={styles.tileGrid}>
             <InfoTile label="Total Weight" value={`${order.deliveryDetails.totalWeight || 0}kg`} icon="barbell-outline" />
             <InfoTile label="Delivery Country" value={order.deliveryDetails.country || "Not set"} icon="globe-outline" />
-            <InfoTile label="Delivery Cost" value={formatMoney(order, order.deliveryDetails.deliveryCost || order.deliveryCost)} icon="wallet-outline" />
+            <InfoTile label="Delivery Cost" value={orderMoney(order, order.deliveryDetails.deliveryCost || order.deliveryCost)} icon="wallet-outline" />
             <InfoTile label="Estimated Delivery" value={deriveDeliveryLabel(order, shipment)} icon="car-outline" dark />
           </View>
         </View>}

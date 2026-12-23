@@ -18,13 +18,9 @@ import {
   OutlineButton,
   PrimaryButton,
 } from "../../components/onboarding/FigmaNativeUI";
+import { CURRENCY_SYMBOLS } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "£",
-  USD: "$",
-  CAD: "C$",
-  EUR: "€",
-};
+const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
 // Country flag emoji map (no external assets required)
 const FLAG: Record<string, string> = {

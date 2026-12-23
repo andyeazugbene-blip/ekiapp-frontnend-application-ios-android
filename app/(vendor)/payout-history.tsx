@@ -33,6 +33,7 @@ export default function PayoutHistoryScreen() {
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const selectedCurrency = useCurrencyStore((state) => state.selectedCurrency);
   const setSelectedCurrency = useCurrencyStore((state) => state.setSelectedCurrency);
+  const ensureCurrency = useCurrencyStore((state) => state.ensureCurrency);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,7 +42,9 @@ export default function PayoutHistoryScreen() {
       setError("");
       payoutService.getPayoutHistory()
         .then((data) => {
-          if (!cancelled) setPayouts(data);
+          if (cancelled) return;
+          setPayouts(data);
+          void ensureCurrency(data[0]?.currency);
         })
         .catch((err) => {
           if (!cancelled) setError(err instanceof Error ? err.message : "Could not load payout history.");

@@ -3,8 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOp
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { isPaymentSheetAvailable, presentSetupIntent } from "../../services/stripePayment";
 import { ErrorState, FloatingCard, LoadingBlock, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { communityBuyService, type Campaign } from "../../services/communityBuyService";
@@ -17,7 +16,6 @@ import { isDemoPaymentMethod, paymentMethodLabel, regularDeliveriesService, type
 export default function CommunityBuyPaymentScreen() {
   const router = useRouter();
   const { id, quantity: quantityParam } = useLocalSearchParams<{ id: string; quantity: string }>();
-  const { selectedCurrency } = useCurrencyStore();
   const quantity = Math.max(1, Math.round(Number(quantityParam)) || 1);
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
@@ -230,23 +228,23 @@ export default function CommunityBuyPaymentScreen() {
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.section}>Payment breakdown</Text>
             <View style={styles.previewRow}>
-              <Text style={styles.fieldHint}>Product subtotal ({quantity} × {formatDisplayMoney(campaign.pricePerShareMinor! / 100, campaign.currency, selectedCurrency)})</Text>
-              <Text style={styles.previewValue}>{formatDisplayMoney(amount / 100, campaign.currency, selectedCurrency)}</Text>
+              <Text style={styles.fieldHint}>Product subtotal ({quantity} × {formatMoney(campaign.pricePerShareMinor! / 100, campaign.currency)})</Text>
+              <Text style={styles.previewValue}>{formatMoney(amount / 100, campaign.currency)}</Text>
             </View>
             <View style={styles.previewRow}>
-              <Text style={styles.fieldHint}>Eki service fee (5%, min {formatDisplayMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, campaign.currency, selectedCurrency)}, max {formatDisplayMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, campaign.currency, selectedCurrency)})</Text>
-              <Text style={styles.previewValue}>{formatDisplayMoney(serviceFee / 100, campaign.currency, selectedCurrency)}</Text>
+              <Text style={styles.fieldHint}>Eki service fee (5%, min {formatMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, campaign.currency)}, max {formatMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, campaign.currency)})</Text>
+              <Text style={styles.previewValue}>{formatMoney(serviceFee / 100, campaign.currency)}</Text>
             </View>
             <View style={styles.previewRow}>
               <Text style={styles.fieldHint}>{isDelivery ? "Delivery fee" : "Fulfilment"}</Text>
-              <Text style={styles.previewValue}>{isDelivery ? (deliveryFee > 0 ? formatDisplayMoney(deliveryFee / 100, campaign.currency, selectedCurrency) : "Free") : "Collection only — delivery not available"}</Text>
+              <Text style={styles.previewValue}>{isDelivery ? (deliveryFee > 0 ? formatMoney(deliveryFee / 100, campaign.currency) : "Free") : "Collection only — delivery not available"}</Text>
             </View>
             {!isDelivery ? (
               <Text style={styles.disclosureText}>Your collection code will be available here once payment succeeds.</Text>
             ) : null}
             <View style={[styles.previewRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total if campaign succeeds</Text>
-              <Text style={styles.totalValue}>{formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)}</Text>
+              <Text style={styles.totalValue}>{formatMoney(maxTotal / 100, campaign.currency)}</Text>
             </View>
             <Text style={styles.disclosureText}>
               Organiser: {campaign.organiserDisplayName ?? "—"}{campaign.supplier?.vendor?.storeName || campaign.supplierAccount?.user?.name ? ` · Supplier: ${campaign.supplier?.vendor?.storeName ?? campaign.supplierAccount?.user?.name}` : ""}
@@ -284,7 +282,7 @@ export default function CommunityBuyPaymentScreen() {
               <Text style={styles.section}>Your card</Text>
               <Text style={styles.disclosureText}>{HOLD_PAYMENT_LINE}</Text>
               <Text style={styles.disclosureText}>
-                If it goes ahead, you'll be charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}). If it doesn't, the hold is released and you pay nothing.
+                If it goes ahead, you'll be charged {formatMoney(maxTotal / 100, campaign.currency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}). If it doesn't, the hold is released and you pay nothing.
               </Text>
             </FloatingCard>
           ) : (
@@ -325,7 +323,7 @@ export default function CommunityBuyPaymentScreen() {
               <Text style={styles.disclosureText}>This is a demo account, so it uses demo payment. Nothing is ever charged.</Text>
             ) : (
               <Text style={styles.disclosureText}>
-                Your card will not be charged now. It will only be charged {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum or goal. If the campaign doesn't succeed, you are never charged.
+                Your card will not be charged now. It will only be charged {formatMoney(maxTotal / 100, campaign.currency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}) if this campaign reaches its minimum or goal. If the campaign doesn't succeed, you are never charged.
               </Text>
             )}
           </FloatingCard>

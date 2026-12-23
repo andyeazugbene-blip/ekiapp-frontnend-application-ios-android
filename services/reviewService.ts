@@ -29,6 +29,8 @@ export interface OrderReview {
   review: { id: string; rating: number; comment: string | null; status: "PENDING" | "APPROVED" | "HIDDEN" | "REJECTED"; shareOk: boolean; photos?: string[] } | null;
   /** What was in the order. Missing on an older server, which has no photos either. */
   dishes?: { id: string; name: string }[];
+  /** True when the order was cooked food. */
+  meal?: boolean;
   sharing: boolean;
   wording: string;
 }

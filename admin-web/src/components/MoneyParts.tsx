@@ -48,7 +48,7 @@ export function MoneyBreakdown({
         {row("Subtotal", subtotal != null ? formatMinor(subtotal, currency) : "Not recorded")}
         {row("Delivery", delivery != null ? formatMinor(delivery, currency) : "Not recorded")}
         {row("Tax / discount", <span className="text-slate-400">Not recorded</span>)}
-        {row("Buyer total", formatMinor(total, currency), true)}
+        {row("Order total", formatMinor(total, currency), true)}
         {row(
           commissionBps ? `Eki fee (${(commissionBps / 100).toFixed(2).replace(/\.00$/, "")}%)` : "Eki fee",
           collected ? (platformFee ? formatMinor(platformFee, currency) : "Subscription model - no commission") : notCollected,

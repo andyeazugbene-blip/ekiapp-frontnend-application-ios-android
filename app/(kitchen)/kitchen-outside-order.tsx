@@ -101,7 +101,7 @@ export default function KitchenOutsideOrderScreen() {
       {live && !asking ? (
         <View style={styles.stack}>
           {order.state === "UNPAID" || order.state === "PAID_OUTSIDE" ? <KitchenButton title="Handed over" busy={busy} onPress={() => void act({ action: "DONE" })} /> : null}
-          {order.state === "UNPAID" || order.state === "LINK_EXPIRED" ? <KitchenButton line={order.state === "UNPAID"} title={order.state === "UNPAID" ? "Send a payment link" : "Make a new link"} busy={busy} onPress={() => void act({ action: "NEW_LINK" })} /> : null}
+          {order.state === "UNPAID" || order.state === "LINK_EXPIRED" ? <KitchenButton line={order.state === "UNPAID"} title={order.state === "UNPAID" ? "Create payment link" : "Make a new link"} busy={busy} onPress={() => void act({ action: "NEW_LINK" })} /> : null}
           {order.state !== "PAID_OUTSIDE" ? <KitchenButton line title="They paid me another way" disabled={busy} onPress={() => setAsking("PAID")} /> : null}
           <LinkButton title="Cancel this order" onPress={() => setAsking("CANCEL")} />
         </View>

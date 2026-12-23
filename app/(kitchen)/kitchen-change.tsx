@@ -56,7 +56,7 @@ export default function KitchenChangeScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(kitchen)/kitchen-prep" as never));
   const someOrders = Boolean(params.orderId || params.orderIds);
-  const title = params.orderIds ? "Change these orders" : params.orderId ? "Can't make this order" : "Can't cook on this day";
+  const title = params.orderIds ? "Change these orders" : params.orderId ? "Can't make this order" : "Can't cook today?";
   if (failure) return <SetupScreen title={title} onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!preview) return <SetupScreen title={title} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
 

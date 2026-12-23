@@ -4,8 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { startCommunityBuy } from "../../utils/startCommunityBuy";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import {
   EmptyState,
@@ -86,7 +85,6 @@ const DRAFT_STATUSES = new Set(["DRAFT", "CHANGES_REQUIRED"]);
 
 export default function CommunityBuyDiscoveryScreen() {
   const router = useRouter();
-  const { selectedCurrency } = useCurrencyStore();
   // `?tab=` lets another screen land here on a specific tab (e.g. right after
   // deleting a draft from inside the campaign form → back on Drafts).
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
@@ -412,7 +410,7 @@ export default function CommunityBuyDiscoveryScreen() {
                     {c.pricePerShareMinor != null ? (
                       <Text style={styles.cardMetaText}>
                         {c.quantityPerOrder && c.unit ? `${c.quantityPerOrder} ${c.unit} per slot · ` : ""}
-                        {formatDisplayMoney(c.pricePerShareMinor / 100, c.currency, selectedCurrency)} per slot
+                        {formatMoney(c.pricePerShareMinor / 100, c.currency)} per slot
                       </Text>
                     ) : null}
                     <RangeProgressBar value={c.confirmedShares} min={c.minimumShares!} goal={c.goalShares!} max={c.maximumShares!} />
@@ -476,10 +474,10 @@ export default function CommunityBuyDiscoveryScreen() {
                     <View style={styles.cardMetaRow}>
                       <Text style={styles.cardMetaText}>
                         {item.totalPaid > 0
-                          ? `${item.totalQuantity} share${item.totalQuantity === 1 ? "" : "s"} · ${formatDisplayMoney(paidTotal / 100, item.campaign.currency, selectedCurrency)} charged (incl. Eki fee)`
+                          ? `${item.totalQuantity} share${item.totalQuantity === 1 ? "" : "s"} · ${formatMoney(paidTotal / 100, item.campaign.currency)} charged (incl. Eki fee)`
                           : !item.refundStatus
                             ? CONTRIBUTION_STATUS_LABELS[item.latestContribution.status]
-                            : `${formatDisplayMoney(pledgedTotal / 100, item.campaign.currency, selectedCurrency)} pledged — not charged`}
+                            : `${formatMoney(pledgedTotal / 100, item.campaign.currency)} pledged — not charged`}
                       </Text>
                       <Text style={styles.cardMetaText}>{formatDate(item.campaign.deadline)}</Text>
                     </View>
@@ -562,7 +560,7 @@ export default function CommunityBuyDiscoveryScreen() {
                 // value the organiser hasn't entered yet.
                 const productBits = [
                   c.country ? countryDisplayName(c.country) : null,
-                  c.pricePerShareMinor ? `${formatDisplayMoney(c.pricePerShareMinor / 100, c.currency, selectedCurrency)} / share` : null,
+                  c.pricePerShareMinor ? `${formatMoney(c.pricePerShareMinor / 100, c.currency)} / share` : null,
                   c.unit ? `per ${c.unit}` : null,
                 ].filter(Boolean);
                 return (

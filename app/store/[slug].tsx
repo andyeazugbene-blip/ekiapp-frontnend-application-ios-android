@@ -42,14 +42,9 @@ import { FollowButton } from "../../components/buyer/FollowButton";
 import { StoreMenu } from "../../components/home-cook/StoreMenu";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { WebStripeCheckoutForm } from "../../components/publicStore/WebStripeCheckoutForm";
+import { CURRENCY_SYMBOLS } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  GBP: "\u00A3",
-  USD: "$",
-  EUR: "\u20AC",
-  NGN: "\u20A6",
-  CAD: "C$",
-};
+const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
 type PanelMode = "cart" | "checkout" | "confirmed" | "find" | "verify" | "orders" | "tracking" | "syncing";
 

@@ -11,8 +11,8 @@ type ScreenState = "idle" | "loading" | "success" | "error";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
-  const { role } = useLocalSearchParams<{ role?: string }>();
-  const [email, setEmail] = useState("");
+  const { role, email: knownEmail } = useLocalSearchParams<{ role?: string; email?: string }>();
+  const [email, setEmail] = useState(knownEmail ?? "");
   const [emailError, setEmailError] = useState("");
   const [screenState, setScreenState] = useState<ScreenState>("idle");
   const [apiError, setApiError] = useState("");

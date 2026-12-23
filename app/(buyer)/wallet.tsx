@@ -178,7 +178,7 @@ export default function WalletScreen() {
               <TextInput
                 value={topUpAmount}
                 onChangeText={setTopUpAmount}
-                placeholder={`Enter amount (${selectedCurrency})`}
+                placeholder={`Enter amount (${currency})`}
                 placeholderTextColor="#9AA3A0"
                 keyboardType="decimal-pad"
                 style={styles.topUpInput}

@@ -10,8 +10,7 @@ import { Order } from "../../types/order";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
 import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
-import { useCurrencyStore } from "../../stores/currencyStore";
-import { formatDisplayMoney } from "../../utils/currency";
+import { formatMoney } from "../../utils/currency";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "#858585",
@@ -47,7 +46,6 @@ export default function OrdersScreen() {
   const router = useRouter();
   // In the bottom bar once Home Cook is open, so there is nothing to go back to.
   const tab = useFeatureStore((state) => state.homeCook);
-  const { selectedCurrency } = useCurrencyStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -125,7 +123,7 @@ export default function OrdersScreen() {
                     <Text style={styles.orderMeta}>
                       {order.items.length} item{order.items.length !== 1 ? "s" : ""} • {formatDate(order.createdAt)}
                     </Text>
-                    <Text style={styles.orderAmount}>{formatDisplayMoney(order.total, order.currency, selectedCurrency)}</Text>
+                    <Text style={styles.orderAmount}>{formatMoney(order.paidAmount ?? order.total, order.currency)}</Text>
                   </View>
                   {isEscrowOrder ? <Text style={styles.escrowHint}>Vendor paid after delivery</Text> : null}
                   {order.status === "disputed" || order.dispute ? (

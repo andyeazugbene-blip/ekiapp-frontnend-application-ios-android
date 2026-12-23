@@ -1,4 +1,4 @@
-export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD";
+export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD" | "AUD" | "ZAR";
 
 export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   "GBP",
@@ -8,6 +8,8 @@ export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   "GHS",
   "KES",
   "CAD",
+  "AUD",
+  "ZAR",
 ];
 
 export const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
@@ -18,6 +20,8 @@ export const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
   GHS: "GH\u20B5",
   KES: "KSh",
   CAD: "C$",
+  AUD: "A$",
+  ZAR: "R",
 };
 
 export const CURRENCY_LABELS: Record<SupportedCurrency, string> = {
@@ -28,6 +32,8 @@ export const CURRENCY_LABELS: Record<SupportedCurrency, string> = {
   GHS: "Ghanaian Cedi",
   KES: "Kenyan Shilling",
   CAD: "Canadian Dollar",
+  AUD: "Australian Dollar",
+  ZAR: "South African Rand",
 };
 
 /**
@@ -43,6 +49,8 @@ const GBP_BASE_RATES: Record<SupportedCurrency, number> = {
   GHS: 16.45,
   KES: 166,
   CAD: 1.74,
+  AUD: 1.97,
+  ZAR: 22.84,
 };
 
 export function normalizeCurrencyCode(value?: string | null): SupportedCurrency {

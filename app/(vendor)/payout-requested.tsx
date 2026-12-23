@@ -3,13 +3,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { goBackOrReplace } from "../../utils/navigation";
+import { formatMoney } from "../../utils/currency";
 
 export default function PayoutRequestedScreen() {
   const router = useRouter();
   const { id, amount, currency } = useLocalSearchParams<{ id?: string; amount?: string; currency?: string }>();
 
-  const symbolMap: Record<string, string> = { GBP: "£", USD: "$", EUR: "€" };
-  const symbol = symbolMap[currency ?? "GBP"] ?? "£";
   const parsedAmount = amount ? Number(amount) : null;
 
   return (
@@ -27,7 +26,7 @@ export default function PayoutRequestedScreen() {
         <View style={styles.summaryBlock}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Amount</Text>
-            <Text style={styles.summaryValue}>{symbol}{parsedAmount.toFixed(2)}</Text>
+            <Text style={styles.summaryValue}>{formatMoney(parsedAmount, currency)}</Text>
           </View>
           {id ? (
             <View style={[styles.summaryRow, { borderTopWidth: 1, borderTopColor: "#F4F4F4", paddingTop: 8, marginTop: 8 }]}>

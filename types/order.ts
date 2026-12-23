@@ -132,6 +132,8 @@ export interface Order {
   businessBuyer?: string | null;
   /** The part of the total a gift card paid. */
   giftCardPaid?: number;
+  /** What the buyer paid. Less than the total when an Eki offer covered part of it. */
+  paidAmount?: number;
   sellerDiscount?: { amount: number; label: string } | null;
   vendorEarnings?: number;
   deliveryDetails: DeliveryDetails;

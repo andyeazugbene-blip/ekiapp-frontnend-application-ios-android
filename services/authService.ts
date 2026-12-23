@@ -128,7 +128,7 @@ export const authService = {
   },
 
   async verifyOtp(contact: string, code: string, purpose = "vendor_onboarding_email") {
-    return apiClient.post<{ verified: boolean }>(
+    return apiClient.post<{ verified: boolean; hasAccount?: boolean }>(
       "/api/auth/verify-otp",
       { contact, code, purpose },
       { skipAuth: true }

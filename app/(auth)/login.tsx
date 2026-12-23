@@ -19,10 +19,10 @@ const ROLE_LABELS: Record<string, string> = {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { role, redirect } = useLocalSearchParams<{ role?: string; redirect?: string }>();
+  const { role, redirect, email: knownEmail } = useLocalSearchParams<{ role?: string; redirect?: string; email?: string }>();
   const { login, isLoading, error, isAuthenticated, user, clearError, beginFreshAuthFlow, setLastDestination } = useAuthStore();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(knownEmail ?? "");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");

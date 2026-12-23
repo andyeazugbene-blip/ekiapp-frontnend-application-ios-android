@@ -7,8 +7,8 @@ import { payoutService } from "../../services/payoutService";
 import { payoutMethodService, type PayoutMethod } from "../../services/payoutMethodService";
 import { VendorEarnings } from "../../types/order";
 import { goBackOrReplace } from "../../utils/navigation";
+import { getCurrencySymbol } from "../../utils/currency";
 
-const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€" };
 const MIN_WITHDRAWAL = 50;
 
 export default function WithdrawPayoutScreen() {
@@ -44,7 +44,7 @@ export default function WithdrawPayoutScreen() {
     return () => { cancelled = true; };
   }, []);
 
-  const symbol = CURRENCY_SYMBOL[earnings?.currency ?? "GBP"] ?? "£";
+  const symbol = getCurrencySymbol(earnings?.currency);
   const available = earnings?.availableBalance ?? 0;
   const selectedMethod = useMemo(
     () => methods.find((m) => m.id === selectedMethodId) ?? null,
@@ -75,7 +75,7 @@ export default function WithdrawPayoutScreen() {
     setSubmitting(true);
     try {
       const request = await payoutService.requestPayout(parsed, selectedMethod.id);
-      router.push({ pathname: "/(vendor)/payout-requested", params: { id: request.id, amount: String(parsed) } } as any);
+      router.push({ pathname: "/(vendor)/payout-requested", params: { id: request.id, amount: String(parsed), currency: earnings?.currency ?? "" } } as any);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not request payout.");
     } finally {

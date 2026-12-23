@@ -3,8 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { HOLD_PAYMENT_LINE, usesHold } from "../../utils/communityBuyHold";
 import { ErrorState, FloatingCard, LoadingBlock, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import {
@@ -18,7 +17,6 @@ import { BUYER_SERVICE_FEE_MAX_MINOR, BUYER_SERVICE_FEE_MIN_MINOR, calculateBuye
 export default function CommunityBuyQuantityScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [fulfilment, setFulfilment] = useState<CampaignFulfilment | null>(null);
@@ -108,7 +106,7 @@ export default function CommunityBuyQuantityScreen() {
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.fieldLabel}>Price per share</Text>
-            <Text style={styles.priceValue}>{formatDisplayMoney(campaign.pricePerShareMinor! / 100, campaign.currency!, selectedCurrency)}</Text>
+            <Text style={styles.priceValue}>{formatMoney(campaign.pricePerShareMinor! / 100, campaign.currency!)}</Text>
 
             <View style={styles.quantityRow}>
               <TouchableOpacity
@@ -153,15 +151,15 @@ export default function CommunityBuyQuantityScreen() {
             <FloatingCard style={{ gap: 8 }}>
               <View style={styles.amountRow}>
                 <Text style={styles.fieldLabel}>Product subtotal</Text>
-                <Text style={styles.previewValue}>{formatDisplayMoney(subtotal / 100, campaign.currency, selectedCurrency)}</Text>
+                <Text style={styles.previewValue}>{formatMoney(subtotal / 100, campaign.currency)}</Text>
               </View>
               <View style={styles.amountRow}>
-                <Text style={styles.fieldLabel}>Eki service fee (5%, min {formatDisplayMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, campaign.currency, selectedCurrency)}, max {formatDisplayMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, campaign.currency, selectedCurrency)})</Text>
-                <Text style={styles.previewValue}>{formatDisplayMoney(serviceFee / 100, campaign.currency, selectedCurrency)}</Text>
+                <Text style={styles.fieldLabel}>Eki service fee (5%, min {formatMoney(BUYER_SERVICE_FEE_MIN_MINOR / 100, campaign.currency)}, max {formatMoney(BUYER_SERVICE_FEE_MAX_MINOR / 100, campaign.currency)})</Text>
+                <Text style={styles.previewValue}>{formatMoney(serviceFee / 100, campaign.currency)}</Text>
               </View>
               <View style={[styles.amountRow, styles.totalRow]}>
                 <Text style={styles.fieldLabel}>Total if campaign succeeds</Text>
-                <Text style={styles.amountValue}>{formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)}</Text>
+                <Text style={styles.amountValue}>{formatMoney(maxTotal / 100, campaign.currency)}</Text>
               </View>
             </FloatingCard>
           </View>
@@ -170,7 +168,7 @@ export default function CommunityBuyQuantityScreen() {
             <Text style={styles.sectionTitle}>Financial disclosure</Text>
             <FloatingCard style={{ gap: 8 }}>
               <Text style={styles.disclosureText}>
-                You pay exactly {formatDisplayMoney(maxTotal / 100, campaign.currency, selectedCurrency)} for {parsedQuantity || 0} share{parsedQuantity === 1 ? "" : "s"} — nothing more.
+                You pay exactly {formatMoney(maxTotal / 100, campaign.currency)} for {parsedQuantity || 0} share{parsedQuantity === 1 ? "" : "s"} — nothing more.
               </Text>
               <Text style={styles.disclosureText}>
                 {usesHold(campaign) ? HOLD_PAYMENT_LINE : "Your card is not charged now. It will only be charged if this campaign reaches its minimum required quantity."}

@@ -156,7 +156,7 @@ export default function KitchenBookingScreen() {
       busy={busy}
       error={editing ? error : null}
     >
-      {booking.status === "REQUESTED" ? <Notice tone="wait" title="Send a quote">{booking.replyBy ? `Reply by ${new Date(booking.replyBy).toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" })}, or the request closes.` : "The buyer is waiting for your price."}</Notice> : null}
+      {booking.status === "REQUESTED" ? <Notice tone="wait" title={booking.kind === "PARTY_ORDER" ? "Create a quotation" : "Send your quote"}>{booking.replyBy ? `Reply by ${new Date(booking.replyBy).toLocaleString(undefined, { weekday: "long", hour: "2-digit", minute: "2-digit" })}, or the request closes.` : "The buyer is waiting for your price."}</Notice> : null}
       {booking.status === "QUOTED" ? <Notice tone="info" title="Waiting for the buyer">{booking.payingNow ? "The buyer is paying right now." : "They book by paying from the link in their email."}</Notice> : null}
       {booked && booking.balanceLate ? <Notice tone="bad" title="The balance is late">{`${money(booking.balanceInCents, currency)} was due ${booking.quote?.balanceDueWords ?? ""}. You can wait, message the buyer, or cancel and keep what your terms allow.`}</Notice> : null}
       {booked && !booking.balanceLate ? <Notice tone="good" title="Booked">{booking.balanceInCents > 0 ? `${money(booking.paidInCents, currency)} paid. ${money(booking.balanceInCents, currency)} still to come.` : "Paid in full."}</Notice> : null}

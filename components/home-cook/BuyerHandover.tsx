@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 
 import { kitchenToolsService, reasonOf, type BuyerAction, type FoodProblem } from "../../services/kitchenToolsService";
 import type { Order } from "../../types/order";
@@ -29,6 +29,7 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
   const { handover, dateChange } = order;
   if (!handover) return null;
 
+  const directions = handover.kind === "COLLECTION" && handover.address && !handover.done ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(handover.address)}` : null;
   const send = async (input: BuyerAction, done: string) => {
     setBusy(true);
     setError(null);
@@ -88,6 +89,7 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
             <>
               {handover.canArrive ? <KitchenButton title="I'm outside" busy={busy} onPress={() => void send({ action: "ARRIVED" }, "We told the cook you're outside.")} /> : null}
               {handover.canReceive ? <KitchenButton line title="I've got my food" disabled={busy} onPress={() => { setAsking("RECEIVED"); setError(null); }} /> : null}
+              {directions ? <LinkButton title="Get directions" onPress={() => void Linking.openURL(directions).catch(() => setError("We couldn't open your map. Copy the address instead."))} /> : null}
             </>
           )}
         </Card>

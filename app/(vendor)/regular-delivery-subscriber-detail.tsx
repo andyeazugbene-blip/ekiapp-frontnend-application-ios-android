@@ -2,8 +2,7 @@ import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   EmptyState,
   ErrorState,
@@ -31,7 +30,6 @@ function formatDate(value?: string | null): string {
 export default function VendorSubscriberDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
   const [subscription, setSubscription] = useState<BuyerSubscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -81,7 +79,7 @@ export default function VendorSubscriberDetailScreen() {
                 <View key={item.id} style={[styles.itemRow, index > 0 && styles.itemRowBorder]}>
                   <Text style={styles.itemName} numberOfLines={1}>{item.product.title}</Text>
                   <Text style={styles.itemMeta}>
-                    x{item.quantity} · {formatDisplayMoney(item.product.priceInCents / 100, item.product.currency, selectedCurrency)}
+                    x{item.quantity} · {formatMoney(item.product.priceInCents / 100, item.product.currency)}
                   </Text>
                 </View>
               ))}
@@ -97,7 +95,7 @@ export default function VendorSubscriberDetailScreen() {
                     <View style={styles.renewalTop}>
                       <Text style={styles.renewalDate}>{formatDate(r.cycleDate)}</Text>
                       {r.subtotalAmount ? (
-                        <Text style={styles.renewalAmount}>{formatDisplayMoney(r.subtotalAmount / 100, r.currency, selectedCurrency)}</Text>
+                        <Text style={styles.renewalAmount}>{formatMoney(r.subtotalAmount / 100, r.currency)}</Text>
                       ) : null}
                     </View>
                     <StatusPill

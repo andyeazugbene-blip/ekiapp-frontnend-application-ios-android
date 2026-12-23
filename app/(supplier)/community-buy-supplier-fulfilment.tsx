@@ -5,8 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { uploadService } from "../../services/uploadService";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   ErrorState,
   FloatingCard,
@@ -113,7 +112,6 @@ const EXCEPTION_KINDS = [
 function CommunityBuySupplierFulfilmentScreenInner() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { selectedCurrency } = useCurrencyStore();
 
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [fulfilment, setFulfilment] = useState<CampaignFulfilment | null>(null);
@@ -272,7 +270,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
             <Text style={styles.summaryLabel}>Confirmed quantity</Text>
             <Text style={styles.summaryValue}>{campaign.confirmedShares} share{campaign.confirmedShares === 1 ? "" : "s"}</Text>
             <Text style={styles.summaryLabel}>Order value</Text>
-            <Text style={styles.summaryValue}>{formatDisplayMoney((campaign.confirmedShares * (campaign.pricePerShareMinor ?? 0)) / 100, campaign.currency, selectedCurrency)}</Text>
+            <Text style={styles.summaryValue}>{formatMoney((campaign.confirmedShares * (campaign.pricePerShareMinor ?? 0)) / 100, campaign.currency)}</Text>
           </FloatingCard>
 
           <View>
@@ -564,20 +562,20 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                     <Text style={styles.paymentLabel}>Status</Text>
                     <StatusPill label={PAYOUT_LABEL[payout.status]} tone={PAYOUT_TONE[payout.status]} />
                   </View>
-                  <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Captured gross amount</Text><Text style={styles.paymentValue}>{formatDisplayMoney(payout.capturedGrossAmount / 100, payout.currency, selectedCurrency)}</Text></View>
-                  <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Eki fee</Text><Text style={styles.paymentValue}>-{formatDisplayMoney(payout.ekiFeeAmount / 100, payout.currency, selectedCurrency)}</Text></View>
+                  <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Captured gross amount</Text><Text style={styles.paymentValue}>{formatMoney(payout.capturedGrossAmount / 100, payout.currency)}</Text></View>
+                  <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Eki fee</Text><Text style={styles.paymentValue}>-{formatMoney(payout.ekiFeeAmount / 100, payout.currency)}</Text></View>
                   {payout.refundDeductionAmount > 0 ? (
-                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Refund deductions</Text><Text style={styles.paymentValue}>-{formatDisplayMoney(payout.refundDeductionAmount / 100, payout.currency, selectedCurrency)}</Text></View>
+                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Refund deductions</Text><Text style={styles.paymentValue}>-{formatMoney(payout.refundDeductionAmount / 100, payout.currency)}</Text></View>
                   ) : null}
                   {payout.disputeDeductionAmount > 0 ? (
-                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Dispute deductions</Text><Text style={styles.paymentValue}>-{formatDisplayMoney(payout.disputeDeductionAmount / 100, payout.currency, selectedCurrency)}</Text></View>
+                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Dispute deductions</Text><Text style={styles.paymentValue}>-{formatMoney(payout.disputeDeductionAmount / 100, payout.currency)}</Text></View>
                   ) : null}
                   {payout.reserveAmount > 0 ? (
-                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Reserve</Text><Text style={styles.paymentValue}>-{formatDisplayMoney(payout.reserveAmount / 100, payout.currency, selectedCurrency)}</Text></View>
+                    <View style={styles.paymentRow}><Text style={styles.paymentLabel}>Reserve</Text><Text style={styles.paymentValue}>-{formatMoney(payout.reserveAmount / 100, payout.currency)}</Text></View>
                   ) : null}
                   <View style={[styles.paymentRow, styles.payoutTotalRow]}>
                     <Text style={styles.payoutTotalLabel}>Net payout</Text>
-                    <Text style={styles.payoutTotalValue}>{formatDisplayMoney(payout.netPayoutAmount / 100, payout.currency, selectedCurrency)}</Text>
+                    <Text style={styles.payoutTotalValue}>{formatMoney(payout.netPayoutAmount / 100, payout.currency)}</Text>
                   </View>
                   {/* Direct Charge — the captured amount already sits in this
                       supplier's own connected Stripe balance; this status is
@@ -624,15 +622,15 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                   </View>
                   <View style={styles.paymentRow}>
                     <Text style={styles.paymentLabel}>{payment.wholesaleAmount != null ? "Agreed wholesale amount" : "Amount"}</Text>
-                    <Text style={styles.paymentValue}>{formatDisplayMoney(base / 100, payment.currency, selectedCurrency)}</Text>
+                    <Text style={styles.paymentValue}>{formatMoney(base / 100, payment.currency)}</Text>
                   </View>
                   <View style={styles.paymentRow}>
-                    <Text style={styles.paymentLabel}>Eki supplier commission ({(feeBps / 100).toFixed(0)}%)</Text>
-                    <Text style={styles.paymentValue}>-{formatDisplayMoney(commissionAmount / 100, payment.currency, selectedCurrency)}</Text>
+                    <Text style={styles.paymentLabel}>Eki supplier commission ({feeBps / 100}%)</Text>
+                    <Text style={styles.paymentValue}>-{formatMoney(commissionAmount / 100, payment.currency)}</Text>
                   </View>
                   <View style={[styles.paymentRow, styles.payoutTotalRow]}>
                     <Text style={styles.payoutTotalLabel}>Net payout</Text>
-                    <Text style={styles.payoutTotalValue}>{formatDisplayMoney(netAmount / 100, payment.currency, selectedCurrency)}</Text>
+                    <Text style={styles.payoutTotalValue}>{formatMoney(netAmount / 100, payment.currency)}</Text>
                   </View>
                   {payment.holdReason ? <Text style={styles.holdReason}>{payment.holdReason}</Text> : null}
                   {payment.stripeTransferId ? (

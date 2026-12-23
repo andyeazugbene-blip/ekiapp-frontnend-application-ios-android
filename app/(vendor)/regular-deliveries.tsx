@@ -4,8 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   EmptyState,
   ErrorState,
@@ -82,7 +81,6 @@ const RENEWAL_NOTICE: Partial<Record<Renewal["status"], string>> = {
 
 export default function VendorRegularDeliveriesScreen() {
   const router = useRouter();
-  const { selectedCurrency } = useCurrencyStore();
   const [tab, setTab] = useState<Tab>("offers");
   const [customerSearch, setCustomerSearch] = useState("");
   const [subscriberFilter, setSubscriberFilter] = useState<SubscriberFilter>("Active");
@@ -213,7 +211,7 @@ export default function VendorRegularDeliveriesScreen() {
   };
 
   const attentionCount = renewals.filter((r) => ATTENTION_STATUSES.includes(r.status)).length;
-  const money = (minor: number, currency: string) => formatDisplayMoney(minor / 100, currency, selectedCurrency);
+  const money = (minor: number, currency: string) => formatMoney(minor / 100, currency);
 
   const activeSubscribers = subscribers.filter((s) => s.status === "ACTIVE");
   const openRenewals = renewals.filter((r) => OPEN_STATUSES.includes(r.status));

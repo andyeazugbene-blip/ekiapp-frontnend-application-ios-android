@@ -49,7 +49,9 @@ export default function OrderDetailPage() {
   if (error || !o) return <ProtectedRoute><AdminLayout><ErrorPanel message={error || "Order not found"} onRetry={() => void load()} /></AdminLayout></ProtectedRoute>;
 
   const cur = o.currency;
-  const remaining = Math.max(o.totalAmount - refundedMinor, 0);
+  // An Eki offer or a wallet can cover part of an order. Only what the buyer paid can go back.
+  const buyerPaid = o.paid?.paidMinor ?? o.totalAmount;
+  const remaining = Math.max(buyerPaid - refundedMinor, 0);
   const paid = o.payment?.status === "SUCCEEDED";
   const canRefund = has("payments.mutate") && paid && remaining > 0 && !["REFUNDED", "CANCELLED"].includes(o.status.toUpperCase());
   const canRepair = has("orders.mutate") && o.payment?.status === "PENDING" && o.payment.provider === "stripe" && Boolean(o.payment.stripePaymentIntentId);
@@ -132,7 +134,7 @@ export default function OrderDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={orderStatusTone(o.status)}>Order: {orderStatusLabel(o.status)}</Badge>
             {o.payment ? <Badge tone={paymentStatusTone(o.payment.status)}>Payment: {o.payment.status.toLowerCase()}</Badge> : null}
-            {o.refunds.length > 0 ? <Badge tone={refundedMinor >= o.totalAmount ? "gray" : "amber"}>Refunded {formatMinor(refundedMinor, cur)} of {formatMinor(o.totalAmount, cur)}</Badge> : <Badge tone="gray">No refund</Badge>}
+            {o.refunds.length > 0 ? <Badge tone={refundedMinor >= buyerPaid ? "gray" : "amber"}>Refunded {formatMinor(refundedMinor, cur)} of {formatMinor(buyerPaid, cur)}</Badge> : <Badge tone="gray">No refund</Badge>}
             {o.dispute ? <Badge tone="red">Dispute: {o.dispute.status.toLowerCase().replace(/_/g, " ")}</Badge> : null}
           </div>
 
@@ -156,6 +158,18 @@ export default function OrderDetailPage() {
               platformFee={o.payment?.platformFeeAmount ?? null} vendorEarnings={o.payment?.vendorEarningsAmount ?? null}
               collected={Boolean(o.payment?.moneyCollected)} commissionBps={o.payment?.commissionBps} refundedMinor={refundedMinor}
             />
+            {o.paid && (o.paid.ekiDiscountMinor > 0 || o.paid.walletMinor > 0) ? (
+              <Card>
+                <h3 className="mb-3 text-lg font-black text-[#101820]">What the buyer paid</h3>
+                <KeyValue items={[
+                  ...(o.paid.ekiDiscountMinor > 0 ? [{ label: "Eki offer, paid by Eki", value: `−${formatMinor(o.paid.ekiDiscountMinor, cur)}` }] : []),
+                  ...(o.paid.walletMinor > 0 ? [{ label: "From their Eki wallet", value: formatMinor(o.paid.walletMinor, cur) }] : []),
+                  { label: "By card", value: formatMinor(buyerPaid - o.paid.walletMinor, cur) },
+                  { label: "Paid in all", value: formatMinor(buyerPaid, cur) },
+                ]} />
+                <p className="mt-3 text-xs text-slate-400">A refund goes to the card first, then to the wallet.</p>
+              </Card>
+            ) : null}
           </div>
 
           <Card>

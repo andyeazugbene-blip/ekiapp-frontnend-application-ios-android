@@ -44,6 +44,7 @@ export function resolveAutomationLink(
       case "home_cook": {
         if (data?.screen === "checks") return "/(vendor-onboarding)/kitchen-checks";
         if (data?.screen === "setup") return "/(vendor)";
+        if (data?.screen === "shopping") return "/(kitchen)/kitchen-shopping";
         const venueId = text("venueId");
         if (venueId) return `/(kitchen)/kitchen-venue?id=${venueId}`;
         const cookingDayId = text("cookingDayId");
@@ -94,6 +95,7 @@ export function resolveAutomationLink(
       const campaignId = text("campaignId");
       return campaignId ? `/(buyer)/community-buy-campaign?id=${campaignId}` : "/(buyer)/community-buy";
     }
+    case "automation_new_follower_welcome":
     case "automation_buyer_win_back": {
       const slug = text("storeSlug");
       return slug ? `/store/${slug}` : "/(buyer)";

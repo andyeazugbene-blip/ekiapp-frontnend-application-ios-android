@@ -4,8 +4,7 @@ import { useRouter } from "expo-router";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import {
   EmptyState,
   ErrorState,
@@ -51,7 +50,6 @@ function formatRefundReference(refundId: string): string {
 
 function MyCommunityBuysScreenInner() {
   const router = useRouter();
-  const { selectedCurrency } = useCurrencyStore();
   const [items, setItems] = useState<MyCommunityBuy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -159,10 +157,10 @@ function MyCommunityBuysScreenInner() {
                   <View style={styles.cardMetaRow}>
                     <Text style={styles.cardMetaText}>
                       {item.totalPaid > 0
-                        ? `${item.totalQuantity} share${item.totalQuantity === 1 ? "" : "s"} · ${formatDisplayMoney(paidTotal / 100, item.campaign.currency, selectedCurrency)} charged (incl. Eki fee)`
+                        ? `${item.totalQuantity} share${item.totalQuantity === 1 ? "" : "s"} · ${formatMoney(paidTotal / 100, item.campaign.currency)} charged (incl. Eki fee)`
                         : !item.refundStatus
                           ? CONTRIBUTION_STATUS_LABELS[item.latestContribution.status]
-                          : `${formatDisplayMoney(pledgedTotal / 100, item.campaign.currency, selectedCurrency)} pledged — not charged`}
+                          : `${formatMoney(pledgedTotal / 100, item.campaign.currency)} pledged — not charged`}
                     </Text>
                     <Text style={styles.cardMetaText}>{formatDate(item.campaign.deadline)}</Text>
                   </View>

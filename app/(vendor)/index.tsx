@@ -102,7 +102,7 @@ interface AggregatedDashboard {
  * No hardcoded numbers. Missing values render as `0` / `—` / empty state.
  */
 export default function VendorDashboardScreen() {
-  const { selectedCurrency } = useCurrencyStore();
+  const { selectedCurrency, ensureCurrency } = useCurrencyStore();
   const formatCurrency = (n: number, currencyCode = "GBP") => {
     return formatDisplayMoney(n, currencyCode, selectedCurrency);
   };
@@ -240,6 +240,10 @@ export default function VendorDashboardScreen() {
     asText(profile?.storeName).trim() || asText(data?.storeName).trim() || asText(user?.name, "your store") || "your store";
 
   const earnings = data?.earnings;
+  // Until the seller picks a currency, their money shows in the one they are paid in.
+  useEffect(() => {
+    void ensureCurrency(earnings?.currency);
+  }, [earnings?.currency, ensureCurrency]);
   const insights = data?.insights;
   const subscriptionPlan = subscription?.slug ?? "free";
   const subscriptionStatus = subscription?.status === "active" ? "Active" : "Inactive";

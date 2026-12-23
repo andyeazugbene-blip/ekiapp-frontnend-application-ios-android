@@ -90,10 +90,21 @@ export default function RegisterScreen() {
   }, []);
 
   useEffect(() => {
-    if (error) {
-      Alert.alert("Registration failed", error);
-    }
+    if (!error) return;
+    if (/already has an Eki account/.test(error)) offerSignIn();
+    else Alert.alert("Couldn't create your account", error);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
+
+  // Buying on the website makes an account without a password, so signing up later needs a way into it.
+  const offerSignIn = () => {
+    const params = { role: resolvedRole, redirect: redirect ?? "", email: email.trim().toLowerCase() };
+    Alert.alert("You already have an account", "This email already has an Eki account. Anything you bought on our website is in it. Sign in, or choose a password if you've never had one.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Choose a password", onPress: () => router.push({ pathname: "/(auth)/forgot-password", params }) },
+      { text: "Sign in", onPress: () => router.push({ pathname: "/(auth)/login", params }) },
+    ]);
+  };
 
   useEffect(() => {
     clearError();
@@ -172,6 +183,10 @@ export default function RegisterScreen() {
       const result = await verifyBuyerSignupOtp(email.trim().toLowerCase(), otpCode.trim());
       if (!result.verified) {
         Alert.alert("Invalid code", "The code could not be verified. Please check it and try again.");
+        return;
+      }
+      if (result.hasAccount) {
+        offerSignIn();
         return;
       }
       setBuyerStep("details");

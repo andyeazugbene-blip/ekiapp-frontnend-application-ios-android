@@ -3,8 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
-import { formatDisplayMoney } from "../../utils/currency";
-import { useCurrencyStore } from "../../stores/currencyStore";
+import { formatMoney } from "../../utils/currency";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import {
   EmptyState,
@@ -45,7 +44,6 @@ function estimatedTotalMinor(sub: BuyerSubscription): number {
 
 export default function RegularDeliveriesScreen() {
   const router = useRouter();
-  const { selectedCurrency } = useCurrencyStore();
   const [items, setItems] = useState<BuyerSubscription[]>([]);
   const [tab, setTab] = useState<TabName>("Active");
   const [suggestions, setSuggestions] = useState<ReorderSuggestion[]>([]);
@@ -121,7 +119,7 @@ export default function RegularDeliveriesScreen() {
                         <Text style={styles.suggestionTitle} numberOfLines={2}>{s.product.title}</Text>
                         <Text style={styles.suggestionMeta}>Bought {s.orderCount}x recently</Text>
                         <Text style={styles.suggestionVendor} numberOfLines={1}>{s.offer.vendorStoreName}</Text>
-                        <Text style={styles.suggestionPrice}>{formatDisplayMoney(s.product.priceInCents / 100, s.product.currency, selectedCurrency)}</Text>
+                        <Text style={styles.suggestionPrice}>{formatMoney(s.product.priceInCents / 100, s.product.currency)}</Text>
                       </FloatingCard>
                     </TouchableOpacity>
                   ))}
@@ -156,7 +154,7 @@ export default function RegularDeliveriesScreen() {
                       </View>
                       <View style={styles.rowDetail}>
                         <Text style={styles.cardVendor}>Estimated total</Text>
-                        <Text style={styles.rowValue}>{formatDisplayMoney(estimatedTotalMinor(sub) / 100, sub.items[0]?.product.currency ?? "GBP", selectedCurrency)}</Text>
+                        <Text style={styles.rowValue}>{formatMoney(estimatedTotalMinor(sub) / 100, sub.items[0]?.product.currency ?? "GBP")}</Text>
                       </View>
                       <View style={styles.cardMetaRow}>
                         <Ionicons name="repeat-outline" size={13} color="#6A7B72" />
