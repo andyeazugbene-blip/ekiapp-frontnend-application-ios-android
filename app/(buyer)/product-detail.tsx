@@ -11,6 +11,7 @@ import { deliveryService } from "../../services/deliveryService";
 import { matchesDeliveryZoneCountry } from "../../services/deliveryService";
 import { useCartStore } from "../../stores/cartStore";
 import { useAuthStore } from "../../stores/authStore";
+import { homeCurrency } from "../../utils/homeCurrency";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { useFavoritesStore } from "../../stores/favoritesStore";
 import { ReviewPhotoRow } from "../../components/home-cook/ReviewPhotos";
@@ -83,8 +84,8 @@ export default function ProductDetailScreen() {
   }, [buyerCountry, id]);
 
   useEffect(() => {
-    ensureCurrency(product?.currency).catch(() => undefined);
-  }, [ensureCurrency, product?.currency]);
+    ensureCurrency(homeCurrency({ country: buyerCountry }) ?? product?.currency).catch(() => undefined);
+  }, [buyerCountry, ensureCurrency, product?.currency]);
 
 
   const handleAddToCart = async () => {

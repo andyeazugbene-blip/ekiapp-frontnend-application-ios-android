@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
-  Dimensions,
+  useWindowDimensions,
   Image,
   RefreshControl,
   ScrollView,
@@ -44,7 +44,6 @@ import { formatDisplayMoney } from "../../utils/currency";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const SCREEN_WIDTH = Dimensions.get("window").width;
 
 function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
@@ -102,6 +101,7 @@ interface AggregatedDashboard {
  * No hardcoded numbers. Missing values render as `0` / `—` / empty state.
  */
 export default function VendorDashboardScreen() {
+  const { width: screenWidth } = useWindowDimensions();
   const { selectedCurrency, ensureCurrency } = useCurrencyStore();
   const formatCurrency = (n: number, currencyCode = "GBP") => {
     return formatDisplayMoney(n, currencyCode, selectedCurrency);
@@ -330,12 +330,13 @@ export default function VendorDashboardScreen() {
   const planWarning = planUsageRatio > 0 && planUsageRatio <= 0.25;
   const planCardBg = planDegraded ? "#991B1B" : planWarning ? "#92400E" : "#076B51";
 
+  // Read live, not once at start: folding phones, tablets and split screen change it.
   const dashboardSurfaceStyle = {
     transform: [
       {
         translateX: drawerProgress.interpolate({
           inputRange: [0, 1],
-          outputRange: [0, SCREEN_WIDTH * 0.62],
+          outputRange: [0, screenWidth * 0.62],
         }),
       },
       {
@@ -1255,7 +1256,7 @@ const styles = StyleSheet.create({
 
   // ── Sales tiles (2×2 grid) ───────────────────────────────────────────
   salesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginBottom: 18 },
-  salesTile: { width: (SCREEN_WIDTH - 16 * 2 - 12) / 2, backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: "#F0F0F0", elevation: 2, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10 },
+  salesTile: { width: "48.3%", backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: "#F0F0F0", elevation: 2, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10 },
   salesTileIconContainer: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   tileDark: { backgroundColor: "#076B51", borderColor: "#0A8A66" },
   tileLight: { backgroundColor: "#FFFFFF", borderColor: "#F0F0F0" },
@@ -1323,7 +1324,7 @@ const styles = StyleSheet.create({
 
   // ── Grow grid ────────────────────────────────────────────────────────
   growGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10, marginBottom: 8 },
-  growCard: { width: (SCREEN_WIDTH - 16 * 2 - 10) / 2, minHeight: 114, borderRadius: 20, padding: 14, justifyContent: "space-between" },
+  growCard: { width: "48.5%", minHeight: 114, borderRadius: 20, padding: 14, justifyContent: "space-between" },
   growDark: { backgroundColor: "#076B51" },
   growLight: { backgroundColor: "#FFFFFF" },
   growBlack: { backgroundColor: "#282828" },

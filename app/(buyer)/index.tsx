@@ -29,6 +29,7 @@ import { YourKitchens, YourKitchensHome } from "../../components/home-cook/YourK
 import { useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
+import { homeCurrency } from "../../utils/homeCurrency";
 import { useAuthStore } from "../../stores/authStore";
 import { type Product } from "../../types/product";
 import { type VendorSummary } from "../../types/vendor";
@@ -214,8 +215,8 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
       : undefined;
 
   React.useEffect(() => {
-    ensureCurrency(activeProducts[0]?.currency ?? userCurrency).catch(() => undefined);
-  }, [activeProducts, ensureCurrency, userCurrency]);
+    ensureCurrency(homeCurrency(user) ?? activeProducts[0]?.currency ?? userCurrency).catch(() => undefined);
+  }, [activeProducts, ensureCurrency, user, userCurrency]);
 
   const categoryItems = useMemo(() => {
     const seen = new Set<string>();
@@ -979,7 +980,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   vendorCard: {
-    width: (SCREEN_WIDTH - 44) / 2,
+    width: "47.5%",
     backgroundColor: "#FFFFFF",
     borderRadius: 22,
     padding: 12,

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
-  Dimensions,
+  useWindowDimensions,
   Image,
   Pressable,
   ScrollView,
@@ -83,7 +83,7 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
   const { user, logout } = useAuthStore();
   const vendor = user as VendorProfile | null;
   const insets = useSafeAreaInsets();
-  const screenWidth = Dimensions.get("window").width;
+  const screenWidth = useWindowDimensions().width;
   const drawerWidth = screenWidth * 0.72;
 
   const [mounted, setMounted] = useState(visible);
