@@ -26,6 +26,7 @@ const CHANNELS: { value: CampaignChannel; label: string }[] = [
   { value: "APP", label: "App only" },
   { value: "EMAIL", label: "Email only" },
 ];
+const WHATSAPP: { value: CampaignChannel; label: string } = { value: "WHATSAPP", label: "WhatsApp only" };
 const EMPTY: CampaignInput = { audience: "all_buyers", productId: null, channel: "BEST", title: "", message: "", linkKind: "STORE", linkId: null, promoCodeId: null };
 const people = (count: number) => `${count} ${count === 1 ? "person" : "people"}`;
 const textOf = (problem: unknown) => (problem instanceof Error && problem.message ? problem.message : "Something went wrong. Please try again.");
@@ -110,7 +111,7 @@ function CampaignForm({ params }: { params: Params }) {
         {results ? (
           <>
             <Heading>See what brought buyers back</Heading>
-            <Row icon="paper-plane-outline" title="Sent" right={String(results.sent)} lines={[`${results.byApp} in the app, ${results.byEmail} by email`, results.byEmail ? `${results.emailsDelivered} of ${results.byEmail} emails confirmed as delivered` : null, results.failed ? `${results.failed} couldn't be sent` : null]} />
+            <Row icon="paper-plane-outline" title="Sent" right={String(results.sent)} lines={[results.byWhatsApp ? `${results.byWhatsApp} by WhatsApp, ${results.whatsAppDelivered ?? 0} known to have arrived` : `${results.byApp} in the app, ${results.byEmail} by email`, results.byEmail ? `${results.emailsDelivered} of ${results.byEmail} emails confirmed as delivered` : null, results.failed ? `${results.failed} couldn't be sent` : null]} />
             <Row icon="eye-outline" title="Opened your link" right={String(results.opened)} />
             <Row
               icon="bag-check-outline"
@@ -141,7 +142,7 @@ function CampaignForm({ params }: { params: Params }) {
     return (
       <SetupScreen title={title} onBack={back} error={error}>
         {preview.problem ? <Notice tone="bad" title="Fix this first">{preview.problem}</Notice> : null}
-        <Row icon="people-outline" title={`Reaches ${people(preview.reach)}`} right="Free" lines={[`${preview.byApp} in the app, ${preview.byEmail} by email. One message each.`, preview.matched > preview.reach ? `Out of ${preview.matched} in this group.` : null, ...left]} />
+        <Row icon="people-outline" title={`Reaches ${people(preview.reach)}`} right="Free" lines={[preview.whatsApp ? `By WhatsApp, one message each. You have ${preview.whatsApp.left} left of ${preview.whatsApp.limit} in 30 days.` : `${preview.byApp} in the app, ${preview.byEmail} by email. One message each.`, preview.matched > preview.reach ? `Out of ${preview.matched} in this group.` : null, ...left]} />
         {preview.reach === 0 && !preview.problem ? <Notice tone="wait" title="Nobody to reach yet">{preview.matched === 0 ? "This group is empty. Choose another group." : "Nobody in this group can get messages from you right now. Choose another group, or share your store link instead."}</Notice> : null}
         <Heading>What they'll see</Heading>
         <MessageCard {...preview.sample} />
@@ -201,7 +202,8 @@ function CampaignForm({ params }: { params: Params }) {
         </>
       ) : null}
       <FieldTitle>How it's sent</FieldTitle>
-      <Chips label="How it's sent" options={CHANNELS} selected={[draft.channel]} onToggle={(value) => set({ channel: value as CampaignChannel })} />
+      <Chips label="How it's sent" options={options.whatsApp ? [...CHANNELS, WHATSAPP] : CHANNELS} selected={[draft.channel]} onToggle={(value) => set({ channel: value as CampaignChannel })} />
+      {draft.channel === "WHATSAPP" && options.whatsApp ? <Hint>{`Goes only to buyers who ticked WhatsApp for your store. ${options.whatsApp.left} of ${options.whatsApp.limit} messages left in 30 days.`}</Hint> : null}
       {busy ? null : error ? <ErrorText>{error}</ErrorText> : null}
     </SetupScreen>
   );

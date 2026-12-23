@@ -14,6 +14,8 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ExpoReactHostFactory
 
+import com.stripeterminalreactnative.TapToPay
+
 class MainApplication : Application(), ReactApplication {
 
   // SDK 57: expo.modules.ReactNativeHostWrapper (and the ReactNativeHost/
@@ -37,6 +39,8 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // Reading a tapped card runs in a process of its own, which must not start the app.
+    if (TapToPay.isInTapToPayProcess()) { return }
     DefaultNewArchitectureEntryPoint.releaseLevel = try {
       ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
     } catch (e: IllegalArgumentException) {

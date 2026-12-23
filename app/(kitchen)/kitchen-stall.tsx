@@ -180,7 +180,7 @@ export default function KitchenStallScreen() {
           title={sale.items.join(", ")}
           lines={[`${clock(sale.soldAt)}${sale.paidHow ? `, ${sale.paidHow.toLowerCase()}` : ""}`, sale.reference]}
           right={cash(sale.totalInCents)}
-          pill={sale.state === "LINK_WAITING" ? { text: "Waiting for payment", tone: "wait" } : sale.state === "LINK_EXPIRED" ? { text: "Link ended, not paid", tone: "bad" } : undefined}
+          pill={sale.state === "LINK_WAITING" || sale.state === "TAP_WAITING" ? { text: "Waiting for payment", tone: "wait" } : sale.state === "LINK_EXPIRED" ? { text: "Link ended, not paid", tone: "bad" } : undefined}
           onPress={sale.payUrl ? () => go(`kitchen-stall-sale?id=${at}&saleId=${encodeURIComponent(sale.id)}`) : () => setAsking({ kind: "SALE", sale })}
         />
       ))}

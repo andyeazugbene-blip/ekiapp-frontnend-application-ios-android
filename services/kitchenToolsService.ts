@@ -44,7 +44,7 @@ export interface Prep {
   sheetsUrl: string;
 }
 
-export type OutsideState = "PAID_OUTSIDE" | "UNPAID" | "LINK_WAITING" | "LINK_EXPIRED" | "PAID_ON_EKI" | "DONE" | "CANCELLED";
+export type OutsideState = "PAID_OUTSIDE" | "UNPAID" | "LINK_WAITING" | "TAP_WAITING" | "LINK_EXPIRED" | "PAID_ON_EKI" | "DONE" | "CANCELLED";
 export interface OutsideOrder {
   id: string;
   reference: string;

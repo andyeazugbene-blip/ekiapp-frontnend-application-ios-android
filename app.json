@@ -28,7 +28,7 @@
       ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Eki uses your camera for product photos, identity verification, and chat image sharing.",
+        "NSCameraUsageDescription": "Eki uses your camera for product photos, identity verification, chat image sharing, and scanning event tickets.",
         "NSPhotoLibraryUsageDescription": "Eki uses your photo library so you can upload product photos, verification documents, and chat images."
       }
     },
@@ -141,8 +141,26 @@
         "expo-image-picker",
         {
           "photosPermission": "Eki uses your photo library so you can upload product photos, verification documents, and chat images.",
-          "cameraPermission": "Eki uses your camera for product photos, identity verification, and chat image sharing.",
+          "cameraPermission": "Eki uses your camera for product photos, identity verification, chat image sharing, and scanning event tickets.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Eki uses your camera for product photos, identity verification, chat image sharing, and scanning event tickets.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "tapToPayCheck": true,
+          "locationWhenInUsePermission": "Eki uses your location only when you take a card payment by tapping a card on your phone, to keep the payment safe.",
+          "bluetoothAlwaysUsagePermission": "Eki uses Bluetooth only to connect to a card reader when you take a payment.",
+          "bluetoothPeripheralPermission": "Eki uses Bluetooth only to connect to a card reader when you take a payment.",
+          "localNetworkUsagePermission": "Eki uses your local network only to connect to a card reader when you take a payment."
         }
       ],
       "expo-notifications",

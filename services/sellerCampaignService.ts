@@ -4,7 +4,7 @@ import { apiClient } from "./api/client";
 export type CampaignAudience =
   | "all_buyers" | "recent_buyers" | "repeat_buyers" | "first_time_buyers"
   | "lapsed_30" | "lapsed_60" | "lapsed_90" | "bought_item" | "followers" | "waiting" | "event_guests";
-export type CampaignChannel = "BEST" | "APP" | "EMAIL";
+export type CampaignChannel = "BEST" | "APP" | "EMAIL" | "WHATSAPP";
 export type CampaignLink = "STORE" | "ITEM" | "COOKING_DAY" | "SEASON";
 export type CampaignStatus = "DRAFT" | "SCHEDULED" | "SENDING" | "SENT" | "HELD" | "CANCELLED";
 
@@ -24,6 +24,8 @@ export interface CampaignResults {
   byApp: number;
   byEmail: number;
   emailsDelivered: number;
+  byWhatsApp?: number;
+  whatsAppDelivered?: number;
   opened: number;
   orders: number;
   sales: { currency: string; amount: number; afterFoodCost: number | null }[];
@@ -46,7 +48,10 @@ export interface CampaignList {
   windowDays: number;
   items: Campaign[];
 }
+export interface WhatsAppAllowance { limit: number; left: number }
 export interface CampaignOptions {
+  /** Missing or null: WhatsApp isn't open for this store. */
+  whatsApp?: WhatsAppAllowance | null;
   today: string;
   lastDay: string;
   items: { id: string; title: string; meal: boolean }[];
@@ -59,6 +64,8 @@ export interface CampaignPreview {
   reach: number;
   byApp: number;
   byEmail: number;
+  byWhatsApp?: number;
+  whatsApp?: WhatsAppAllowance | null;
   leftOut: Record<string, number>;
   gapDays: number;
   quota: { used: number; limit: number };
