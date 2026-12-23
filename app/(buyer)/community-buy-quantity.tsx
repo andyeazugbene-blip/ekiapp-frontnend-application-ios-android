@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   priceValue: { fontSize: 20, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
   quantityRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 },
   stepperBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
-  quantityInput: { flex: 1, backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B", textAlign: "center" },
+  quantityInput: { flex: 1, minWidth: 0, backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B", textAlign: "center" },
   helperText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
   errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" },
   amountRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },

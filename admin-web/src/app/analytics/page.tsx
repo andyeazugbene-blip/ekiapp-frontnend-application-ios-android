@@ -319,7 +319,7 @@ export default function AnalyticsPage() {
                       <div className="space-y-2 max-h-[240px] overflow-y-auto">
                         {buyerData.buyerLocations.map((loc) => (
                           <div key={loc.country} className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
-                            <span className="font-medium text-slate-700">{loc.country}</span>
+                            <span className="min-w-0 break-words font-medium text-slate-700">{loc.country}</span>
                             <span className="text-sm font-bold text-blue-700">{loc.count}</span>
                           </div>
                         ))}
@@ -431,7 +431,7 @@ export default function AnalyticsPage() {
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {vendorData.vendorLocations.map((loc, i) => (
                         <div key={i} className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
-                          <span className="font-medium text-slate-700">
+                          <span className="min-w-0 break-words font-medium text-slate-700">
                             {loc.country}{loc.city ? `, ${loc.city}` : ""}
                           </span>
                           <span className="text-sm font-bold text-purple-700">{loc.count}</span>
@@ -729,7 +729,7 @@ export default function AnalyticsPage() {
                       <div className="space-y-2 max-h-[280px] overflow-y-auto">
                         {geoData.buyerLocations.map((loc, i) => (
                           <div key={i} className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
-                            <span className="font-medium text-slate-700">
+                            <span className="min-w-0 break-words font-medium text-slate-700">
                               {loc.country}{loc.city ? `, ${loc.city}` : ""}
                             </span>
                             <span className="text-sm font-bold text-blue-700">{loc.count} buyers</span>
@@ -749,7 +749,7 @@ export default function AnalyticsPage() {
                       <div className="space-y-2 max-h-[280px] overflow-y-auto">
                         {geoData.vendorLocations.map((loc, i) => (
                           <div key={i} className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
-                            <span className="font-medium text-slate-700">
+                            <span className="min-w-0 break-words font-medium text-slate-700">
                               {loc.country}{loc.city ? `, ${loc.city}` : ""}
                             </span>
                             <span className="text-sm font-bold text-purple-700">{loc.count} vendors</span>

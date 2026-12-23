@@ -156,7 +156,7 @@ export default function CommunityDataAccessPage() {
                 <div className="mt-6 space-y-3">
                   {filtered.map((log) => (
                     <div key={log.id} className="rounded-xl border border-slate-200 p-4">
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
                             <Badge tone={actionTone(log.action)}>{log.action.replace(/_/g, " ")}</Badge>

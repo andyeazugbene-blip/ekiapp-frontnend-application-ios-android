@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   giveButtonText: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 16 },
   giveHint: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, marginTop: 4 },
   redeemRow: { flexDirection: "row", gap: 10, alignItems: "center", marginTop: 8 },
-  redeemInput: { flex: 1, height: 48, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, fontFamily: "Manrope-Bold", color: "#2B2B2B", borderWidth: 1, borderColor: "#E6E1D6" },
+  redeemInput: { flex: 1, minWidth: 0, height: 48, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, fontFamily: "Manrope-Bold", color: "#2B2B2B", borderWidth: 1, borderColor: "#E6E1D6" },
   redeemButton: { height: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   redeemButtonText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
   container: { flex: 1, backgroundColor: "#F7F5F0" },

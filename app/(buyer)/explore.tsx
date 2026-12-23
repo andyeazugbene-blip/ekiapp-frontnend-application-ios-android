@@ -367,7 +367,7 @@ export default function ExploreScreen() {
                           activeOpacity={0.85}
                           style={styles.supportChip}
                         >
-                          <Text style={styles.supportChipText}>{i + 1}. {v.storeName}</Text>
+                          <Text style={styles.supportChipText} numberOfLines={1}>{i + 1}. {v.storeName}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -601,8 +601,8 @@ const styles = StyleSheet.create({
   supportHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
   supportTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   supportSub: { fontSize: 11, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.6)", marginTop: 3 },
-  supportChips: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  supportChip: { backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  supportChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  supportChip: { maxWidth: "100%", backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
   supportChipText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
   supportBtn: { height: 36, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" },
   supportBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },

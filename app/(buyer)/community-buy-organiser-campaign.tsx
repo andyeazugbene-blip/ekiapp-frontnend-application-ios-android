@@ -1086,7 +1086,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
         }
       />
       {showTabs ? (
-        <View style={styles.tabBar}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabBar} contentContainerStyle={styles.tabBarRow}>
           {DASHBOARD_TABS.map((tab) => (
             <TouchableOpacity
               key={tab.key}
@@ -1100,7 +1100,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
               <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]}>{tab.label}</Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       ) : null}
 
       {loading ? (
@@ -2212,7 +2212,8 @@ function CommunityBuyOrganiserCampaignScreenInner() {
 
 const styles = StyleSheet.create({
   headerIconBtn: { width: 38, height: 38, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
-  tabBar: { flexDirection: "row", paddingHorizontal: 16, gap: 4, borderBottomWidth: 1, borderBottomColor: "#EEF2EF", backgroundColor: "#FFFFFF" },
+  tabBar: { flexGrow: 0, borderBottomWidth: 1, borderBottomColor: "#EEF2EF", backgroundColor: "#FFFFFF" },
+  tabBarRow: { flexDirection: "row", paddingHorizontal: 16, gap: 4 },
   tabItem: { paddingVertical: 12, paddingHorizontal: 10, borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabItemActive: { borderBottomColor: "#076B51" },
   tabLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#8AA194" },

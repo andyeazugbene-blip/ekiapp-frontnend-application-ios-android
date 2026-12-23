@@ -145,7 +145,7 @@ function ProductsInner() {
       />
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       <Card className="space-y-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <SearchInput value={q} onChange={(v) => setParams({ q: v })} placeholder="Search product, product code or vendor" />
           <FilterSelect label="Category" value={category} onChange={(v) => setParams({ category: v })} options={categoryOptions} />
           <FilterSelect label="Product type" value={productType} onChange={(v) => setParams({ productType: v })} options={TYPE_OPTIONS} />

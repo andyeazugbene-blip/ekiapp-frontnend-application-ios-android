@@ -99,7 +99,7 @@ function Growth() {
             {referrals.credits.length === 0 ? <p className="py-3 text-slate-500">No qualified referrals yet.</p> : null}
             {referrals.credits.map((c) => (
               <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
+                <div className="min-w-0 break-words">
                   <p className="font-bold">{c.referrer} invited {c.referred}{c.isTest ? " (demo)" : ""}</p>
                   <p className="text-xs text-slate-500">{c.qualifiedAt ? `Qualified ${formatDateTime(c.qualifiedAt)}` : c.reversalReason ? `Not credited: ${c.reversalReason.replace(/_/g, " ")}` : ""}</p>
                 </div>
@@ -130,7 +130,7 @@ function Growth() {
             {referrals.cookInvites.length === 0 ? <p className="py-3 text-slate-500">No invited kitchen has opened yet.</p> : null}
             {referrals.cookInvites.map((row) => (
               <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
+                <div className="min-w-0 break-words">
                   <p className="font-bold">{row.store}</p>
                   <p className="text-xs text-slate-500">{row.side === "INVITER" ? "Invited a cook" : "Joined through an invite"} · {formatDateTime(row.createdAt)}{row.reason ? ` · ${row.reason.replace(/_/g, " ")}` : ""}</p>
                 </div>
@@ -159,7 +159,7 @@ function Growth() {
           {!loading && campaigns.length === 0 ? <p className="py-3 text-slate-500">No campaigns have started yet.</p> : null}
           {campaigns.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
+              <div className="min-w-0 break-words">
                 <p className="font-bold">{c.store}{c.isTest ? " (demo)" : ""}</p>
                 <p className="text-xs text-slate-500">
                   {c.startedAt ? `Started ${formatDateTime(c.startedAt)}. ` : ""}{c.buyersMessaged} buyers told.{c.escalatedAt ? " Checkouts aren't completing: needs a look." : ""}

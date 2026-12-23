@@ -129,7 +129,7 @@ export default function RefundsPage() {
               <StatCard label="Rejected" value={counts.rejected} color="text-red-500" />
             </div>
 
-            <div className="flex items-center gap-6 border-b border-slate-100">
+            <div className="flex items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-slate-100">
               {tabs.map((tab) => (
                 <button key={tab.key} onClick={() => { setActiveTab(tab.key); setPage(1); }} className={`relative pb-3 text-[13px] font-semibold transition ${activeTab === tab.key ? "text-[#096B4A]" : "text-slate-400 hover:text-slate-600"}`}>
                   {tab.label} ({tab.count})
