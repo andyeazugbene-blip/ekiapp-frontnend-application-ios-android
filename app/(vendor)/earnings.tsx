@@ -25,7 +25,7 @@ const STATES: Record<EarningOrder["state"], { text: string; tone: PillTone }> = 
   REFUNDED: { text: "Refunded to the buyer", tone: "plain" },
 };
 const dayOf = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-const kindOf = (order: EarningOrder) => `${order.typeName}${order.part === "DEPOSIT" ? " deposit" : order.part === "BALANCE" ? " balance" : ""}`;
+const kindOf = (order: EarningOrder) => `${order.typeName}${order.part === "DEPOSIT" ? " deposit" : order.part === "BALANCE" ? " balance" : order.part === "TIP" ? " tip" : ""}`;
 
 export default function EarningsScreen() {
   const router = useRouter();

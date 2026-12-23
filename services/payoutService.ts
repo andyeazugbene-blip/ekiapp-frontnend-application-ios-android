@@ -52,7 +52,7 @@ export interface EarningOrder {
   orderNumber: string;
   type: EarningType;
   typeName: string;
-  part: "DEPOSIT" | "BALANCE" | null;
+  part: "DEPOSIT" | "BALANCE" | "TIP" | null;
   paidAt: string;
   totalInCents: number;
   feeInCents: number;
