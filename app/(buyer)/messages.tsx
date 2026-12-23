@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { useFeatureStore } from "../../stores/featureStore";
+import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 
 type Tab = "enquiry" | "order" | "support";
@@ -19,8 +19,8 @@ const tabOf = (conversation: Conversation): Tab => (conversation.participantRole
 
 export default function BuyerMessagesScreen() {
   const router = useRouter();
-  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
-  const tab = useFeatureStore((state) => state.homeCook);
+  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
+  const tab = useFeatureStore(onlyKitchens);
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations: rawConversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
   const conversations = rawConversations ?? [];

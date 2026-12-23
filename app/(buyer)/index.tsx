@@ -25,8 +25,8 @@ import { formatMoney } from "../../utils/currency";
 import { communityBuyService } from "../../services/communityBuyService";
 import { FloatingCard } from "../../components/shared/PremiumBlocks";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { YourKitchens, YourKitchensHome } from "../../components/home-cook/YourKitchens";
-import { useFeatureStore } from "../../stores/featureStore";
+import { KitchenFeed, YourKitchensHome } from "../../components/home-cook/YourKitchens";
+import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { homeCurrency } from "../../utils/homeCurrency";
@@ -108,11 +108,11 @@ function rankVendors(vendors: VendorSummary[], products: Product[]): VendorSumma
 
 export default function BuyerHomeScreen() {
   const homeCook = useFeatureStore((s) => s.homeCook);
-  const suggestions = useFeatureStore((s) => s.sellerSuggestions);
-  return homeCook && !suggestions ? <YourKitchensHome /> : <ShopHome kitchens={homeCook} />;
+  const kitchensOnly = useFeatureStore(onlyKitchens);
+  return kitchensOnly ? <YourKitchensHome /> : <ShopHome kitchens={homeCook} />;
 }
 
-/** Home with deals and new sellers. `kitchens` puts the buyer's own kitchens first. */
+/** Home with deals, foodstuff and stores. `kitchens` adds the buyer's own kitchens and orders, when they have any. */
 function ShopHome({ kitchens }: { kitchens: boolean }) {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
@@ -131,6 +131,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   const [campaignsError, setCampaignsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [feedTurn, setFeedTurn] = useState(0);
   const [activeDealIndex, setActiveDealIndex] = useState(0);
   const [vendorDeals, setVendorDeals] = useState<PublicDeals>({ bundles: [], flashSales: [] });
   const [communityBuyEnabled, setCommunityBuyEnabled] = useState(false);
@@ -196,6 +197,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
+    setFeedTurn((turn) => turn + 1);
     await loadData();
     setRefreshing(false);
   }, [loadData]);
@@ -325,7 +327,6 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
-        {kitchens ? <YourKitchens /> : (
         <View style={styles.headerWrap}>
           <LinearGradient colors={["#0B7658", "#0A6C52"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.headerCard}>
             <View style={styles.headerTop}>
@@ -377,8 +378,6 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
             </View>
           </LinearGradient>
         </View>
-
-        )}
 
         {/* ─── Hot Deals Section ─── */}
 
@@ -454,6 +453,8 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
             </View>
           ) : null}
         </View>
+
+        {kitchens ? <KitchenFeed key={feedTurn} /> : null}
 
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
@@ -938,9 +939,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     marginTop: 14,
+    paddingHorizontal: 16,
   },
   dot: {
     width: 28,
+    flexShrink: 1,
     height: 6,
     borderRadius: 3,
     backgroundColor: "#E3E3E3",

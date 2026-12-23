@@ -8,7 +8,7 @@ import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { useFeatureStore } from "../../stores/featureStore";
+import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { formatMoney } from "../../utils/currency";
 
@@ -44,8 +44,8 @@ function statusLabel(status: string): string {
 
 export default function OrdersScreen() {
   const router = useRouter();
-  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
-  const tab = useFeatureStore((state) => state.homeCook);
+  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
+  const tab = useFeatureStore(onlyKitchens);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

@@ -6,15 +6,18 @@ import { apiClient } from "../services/api";
 const KEY = "eki_features";
 
 interface Features {
-  /** Home Cook is open to buyers: home becomes "Your kitchens". */
+  /** Home Cook is open to buyers. */
   homeCook: boolean;
-  /** Deals, popular foodstuff and new sellers may show on home. */
+  /** The full buyer home and bottom bar: deals, popular foodstuff, Community Buy, stores, Cart and Wallet. */
   sellerSuggestions: boolean;
   /** The account whose store has a kitchen, so its bottom bar has a calendar. */
   cookFor: string | null;
   load: () => Promise<void>;
   setCook: (userId: string, cooks: boolean) => void;
 }
+
+/** Only the buyer's own kitchens: Admin turned the full buyer home off. */
+export const onlyKitchens = (state: Pick<Features, "homeCook" | "sellerSuggestions">): boolean => state.homeCook && !state.sellerSuggestions;
 
 /** What is switched on. Remembered on the phone so the bottom bar doesn't change shape while the app opens. */
 export const useFeatureStore = create<Features>((set, get) => {

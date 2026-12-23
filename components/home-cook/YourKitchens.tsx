@@ -20,20 +20,12 @@ import { RemoteImage } from "../ui/RemoteImage";
 const OVER = new Set(["pending", "completed", "cancelled", "refunded", "delivered"]);
 const ICON = { COOKING_DAY: "restaurant-outline", STALL: "storefront-outline", EVENT: "wine-outline", TOGETHER: "people-outline" } as const;
 
-/** Handbook 6a and Figma G01: a buyer's own kitchens, what they do next, orders on the way, and a way in by name or link. */
-export function YourKitchens() {
-  const router = useRouter();
+/** What the signed-in buyer follows, what is on the way and what they can order again. */
+function useKitchens() {
   const userId = useAuthStore((s) => (s.isAuthenticated ? s.user?.id : undefined));
-  const inCart = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
   const [data, setData] = useState<Kitchens | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [failed, setFailed] = useState(false);
-  const [text, setText] = useState("");
-  const [found, setFound] = useState<VendorSummary[] | null>(null);
-  const [scanHelp, setScanHelp] = useState(false);
-  const [error, setError] = useState("");
-  const asked = useRef("");
-
   const load = useCallback(async () => {
     if (!userId) { setData(null); setOrders([]); return; }
     const [kitchens, mine] = await Promise.allSettled([getYourKitchens(), orderService.getBuyerOrders()]);
@@ -42,6 +34,33 @@ export function YourKitchens() {
     if (mine.status === "fulfilled") setOrders((mine.value ?? []).filter((order) => !OVER.has(order.status)).slice(0, 3));
   }, [userId]);
   useFocusEffect(useCallback(() => void load(), [load]));
+  return { userId, data, orders, failed, retry: () => { setFailed(false); void load(); } };
+}
+
+/** The part of the full buyer home that is about this buyer. Shows nothing until there is something to show. */
+export function KitchenFeed() {
+  const { data, orders } = useKitchens();
+  const [error, setError] = useState("");
+  const open = (path: string) => { setError(""); openEkiPage(path).catch(() => setError("We couldn't open this. Please try again.")); };
+  if (!data?.upcoming.length && !data?.again.length && orders.length === 0) return null;
+  return (
+    <View style={styles.feed}>
+      {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+      <Sections data={data} orders={orders} open={open} />
+    </View>
+  );
+}
+
+/** Handbook 6a and Figma G01: a buyer's own kitchens, what they do next, orders on the way, and a way in by name or link. */
+export function YourKitchens() {
+  const router = useRouter();
+  const { userId, data, orders, failed, retry } = useKitchens();
+  const inCart = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
+  const [text, setText] = useState("");
+  const [found, setFound] = useState<VendorSummary[] | null>(null);
+  const [scanHelp, setScanHelp] = useState(false);
+  const [error, setError] = useState("");
+  const asked = useRef("");
 
   const open = (path: string) => { setError(""); openEkiPage(path).catch(() => setError("We couldn't open this. Please try again.")); };
   const openLink = (path: string) => {
@@ -72,7 +91,6 @@ export function YourKitchens() {
     else if (found?.length === 1) router.push({ pathname: "/(buyer)/vendor-detail", params: { id: found[0].id } } as never);
   };
 
-  const quiet = data && data.following === 0;
   return (
     <View>
       <View style={styles.header}>
@@ -117,42 +135,53 @@ export function YourKitchens() {
         {failed && !data ? (
           <View style={styles.card}>
             <Text style={styles.title}>We couldn't load your kitchens</Text>
-            <Pill text="Try again" onPress={() => { setFailed(false); void load(); }} />
+            <Pill text="Try again" onPress={retry} />
           </View>
         ) : null}
 
-        {data && data.following > 0 ? <Text style={styles.section} accessibilityRole="header">Upcoming from kitchens you follow</Text> : null}
-        {data && data.following > 0 ? (
-          <View style={styles.card}>
-            {data.upcoming.length === 0 ? <Text style={styles.plain}>Nothing planned yet. New cooking days show here.</Text> : data.upcoming.map((item) => (
-              <Line key={item.key} image={item.image} icon={ICON[item.kind]} title={item.storeName} body={[item.title, shortDay(item.date)].join(" · ")} note={item.note} onPress={() => open(item.path)} />
-            ))}
-          </View>
-        ) : null}
-        {quiet ? (
-          <View style={styles.card}>
-            <Text style={styles.title}>No kitchens followed yet</Text>
-            <Text style={styles.plain}>Follow a kitchen to see when they cook. Open a seller's link or scan their QR code to start.</Text>
-          </View>
-        ) : null}
-
-        {orders.length > 0 ? <Text style={styles.section} accessibilityRole="header">Your active orders</Text> : null}
-        {orders.length > 0 ? (
-          <View style={styles.card}>
-            {orders.map((order) => (
-              <Line key={order.id} image={null} icon="bag-handle-outline" title={`Order ${order.orderNumber}`} body={foodStatusText(order) ?? order.status.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase())} note={order.vendorName} onPress={() => router.push({ pathname: "/(buyer)/track-order", params: { orderId: order.id } } as never)} />
-            ))}
-          </View>
-        ) : null}
-
-        {data && data.again.length > 0 ? <Text style={styles.section} accessibilityRole="header">Order again</Text> : null}
-        {data && data.again.length > 0 ? (
-          <View style={styles.card}>
-            {data.again.map((meal) => <Line key={meal.mealId} image={meal.image} icon="restaurant-outline" title={meal.title} body={meal.storeName} onPress={() => open(meal.path)} />)}
-          </View>
-        ) : null}
+        <Sections data={data} orders={orders} open={open} quiet />
       </View>
     </View>
+  );
+}
+
+/** Upcoming from kitchens the buyer follows, orders on the way, and meals to order again. `quiet` also says when there is nothing. */
+function Sections({ data, orders, open, quiet = false }: { data: Kitchens | null; orders: Order[]; open: (path: string) => void; quiet?: boolean }) {
+  const router = useRouter();
+  const showUpcoming = data !== null && (quiet ? data.following > 0 : data.upcoming.length > 0);
+  return (
+    <>
+      {showUpcoming ? <Text style={styles.section} accessibilityRole="header">Upcoming from kitchens you follow</Text> : null}
+      {showUpcoming ? (
+        <View style={styles.card}>
+          {data.upcoming.length === 0 ? <Text style={styles.plain}>Nothing planned yet. New cooking days show here.</Text> : data.upcoming.map((item) => (
+            <Line key={item.key} image={item.image} icon={ICON[item.kind]} title={item.storeName} body={[item.title, shortDay(item.date)].join(" · ")} note={item.note} onPress={() => open(item.path)} />
+          ))}
+        </View>
+      ) : null}
+      {quiet && data?.following === 0 ? (
+        <View style={styles.card}>
+          <Text style={styles.title}>No kitchens followed yet</Text>
+          <Text style={styles.plain}>Follow a kitchen to see when they cook. Open a seller's link or scan their QR code to start.</Text>
+        </View>
+      ) : null}
+
+      {orders.length > 0 ? <Text style={styles.section} accessibilityRole="header">Your active orders</Text> : null}
+      {orders.length > 0 ? (
+        <View style={styles.card}>
+          {orders.map((order) => (
+            <Line key={order.id} image={null} icon="bag-handle-outline" title={`Order ${order.orderNumber}`} body={foodStatusText(order) ?? order.status.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase())} note={order.vendorName} onPress={() => router.push({ pathname: "/(buyer)/track-order", params: { orderId: order.id } } as never)} />
+          ))}
+        </View>
+      ) : null}
+
+      {data && data.again.length > 0 ? <Text style={styles.section} accessibilityRole="header">Order again</Text> : null}
+      {data && data.again.length > 0 ? (
+        <View style={styles.card}>
+          {data.again.map((meal) => <Line key={meal.mealId} image={meal.image} icon="restaurant-outline" title={meal.title} body={meal.storeName} onPress={() => open(meal.path)} />)}
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -198,6 +227,7 @@ const styles = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "#FFFFFF" },
   input: { flex: 1, minHeight: 48, color: "#282828", fontFamily: "Outfit-Regular", fontSize: 15 },
   body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
+  feed: { paddingHorizontal: 16, marginBottom: 20, gap: 12 },
   error: { color: "#B42318", fontFamily: "Outfit-Regular", fontSize: 14 },
   scan: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: "#EAF6F2", borderWidth: 1, borderColor: "#BFE0D4" },
   scanText: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14 },

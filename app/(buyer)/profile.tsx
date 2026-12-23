@@ -11,7 +11,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import { uploadService } from "../../services/uploadService";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { useFeatureStore } from "../../stores/featureStore";
+import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
@@ -45,8 +45,8 @@ function showAppVersionDetails() {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
-  const tab = useFeatureStore((state) => state.homeCook);
+  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
+  const tab = useFeatureStore(onlyKitchens);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
