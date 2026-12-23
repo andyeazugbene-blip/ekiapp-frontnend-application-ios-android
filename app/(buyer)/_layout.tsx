@@ -4,7 +4,7 @@ import { Redirect, Tabs, useSegments } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCartStore } from "../../stores/cartStore";
-import { useFeatureStore } from "../../stores/featureStore";
+import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
 import { TAB_BAR_HEIGHT, TAB_BAR_GAP } from "../../components/layout/tabBarConstants";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
@@ -21,7 +21,7 @@ const SHOP_TABS: TabItem[] = [
   { name: "cart", title: "Cart", icon: "cart-outline" },
   { name: "wallet", title: "Wallet", icon: "wallet-outline" },
 ];
-/** Handbook 6a: the buyer's bar once Home Cook is open. */
+/** Handbook 6a: the buyer's bar when home shows only their own kitchens. */
 const KITCHEN_TABS: TabItem[] = [
   { name: "index", title: "Home", icon: "home-outline" },
   { name: "orders", title: "Orders", icon: "receipt-outline" },
@@ -51,7 +51,7 @@ export default function BuyerLayout() {
   const role = useAuthStore((s) => s.user?.role);
   const accountId = useAuthStore((s) => s.user?.id) ?? "guest";
   const segments = useSegments() as string[];
-  const homeCook = useFeatureStore((s) => s.homeCook);
+  const kitchensOnly = useFeatureStore(onlyKitchens);
   const loadFeatures = useFeatureStore((s) => s.load);
   useEffect(() => void loadFeatures(), [loadFeatures]);
   const screen = segments[1] ?? "index";
@@ -72,7 +72,7 @@ export default function BuyerLayout() {
 
 
   return (
-    <EdgeSwipeBack tabScreens={homeCook ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
+    <EdgeSwipeBack tabScreens={kitchensOnly ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
     <Tabs
       // A different account (or signing out) starts every tab fresh, so no screen keeps the last person's data.
       key={accountId}
@@ -109,7 +109,7 @@ export default function BuyerLayout() {
         },
       }}
     >
-      {(homeCook ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
+      {(kitchensOnly ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
         <Tabs.Screen
           key={tab.name}
           name={tab.name}
@@ -126,7 +126,7 @@ export default function BuyerLayout() {
         />
       ))}
       {/* Still one tap away from home or the account page, and still with the bottom bar. */}
-      {homeCook
+      {kitchensOnly
         ? ["community-buy", "cart", "wallet"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)
         : ["orders", "following", "profile"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null, tabBarStyle: { display: "none" } }} />)}
       <Tabs.Screen name="explore" options={{ href: null, tabBarStyle: { display: "none" } }} />
