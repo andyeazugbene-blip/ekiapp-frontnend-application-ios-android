@@ -1,7 +1,8 @@
 import React from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Product } from "../../types/product";
+import { SmallImage } from "../ui/SmallImage";
 
 interface ProductCardProps {
   product: Product;
@@ -62,8 +63,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 function Media({ product, size, radius, fill = false }: { product: Product; size: number; radius: number; fill?: boolean }) {
   if (product.images[0]) {
     return (
-      <Image
-        source={{ uri: product.images[0] }}
+      <SmallImage
+        uri={product.images[0]}
         style={fill ? styles.imageFill : { width: size, height: size, borderRadius: radius }}
         resizeMode="cover"
       />

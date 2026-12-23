@@ -180,7 +180,7 @@ export default function ProductDetailScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <RemoteImage uri={product.images?.[0]} style={styles.heroImage} borderRadius={0} fallbackIcon="cube-outline" />
+          <RemoteImage uri={product.images?.[0]} size="full" style={styles.heroImage} borderRadius={0} fallbackIcon="cube-outline" />
           <LinearGradient
             colors={["transparent", "rgba(0,0,0,0.55)"]}
             style={styles.heroGradient}

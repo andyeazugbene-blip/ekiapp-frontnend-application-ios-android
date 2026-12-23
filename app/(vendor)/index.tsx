@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Animated,
   useWindowDimensions,
-  Image,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -41,6 +40,7 @@ import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants"
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { pushTokenService } from "../../services/notificationService";
 import { formatDisplayMoney } from "../../utils/currency";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1061,7 +1061,7 @@ function BuyerCard({ name, uri, label }: { name: string; uri?: string; label: st
     <View style={styles.buyerCard}>
       <View style={styles.buyerCardAvatar}>
         {uri ? (
-          <Image source={{ uri }} style={{ width: "100%", height: "100%" }} />
+          <SmallImage uri={uri} style={{ width: "100%", height: "100%" }} />
         ) : (
           <Text style={styles.buyerCardInitial}>{initial}</Text>
         )}

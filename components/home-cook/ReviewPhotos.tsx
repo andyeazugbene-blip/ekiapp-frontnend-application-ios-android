@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } fr
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { uploadService } from "../../services/uploadService";
+import { SmallImage } from "../ui/SmallImage";
 
 export const MAX_REVIEW_PHOTOS = 4;
 export interface ReviewPhoto { id: string; uri: string }
@@ -12,7 +13,7 @@ export function ReviewPhotoRow({ uris }: { uris?: string[] }) {
   if (!uris?.length) return null;
   return (
     <View style={styles.row}>
-      {uris.map((uri, at) => <Image key={uri} source={{ uri }} style={styles.small} accessibilityLabel={`Photo ${at + 1} from this buyer`} />)}
+      {uris.map((uri, at) => <SmallImage key={uri} uri={uri} style={styles.small} accessibilityLabel={`Photo ${at + 1} from this buyer`} />)}
     </View>
   );
 }

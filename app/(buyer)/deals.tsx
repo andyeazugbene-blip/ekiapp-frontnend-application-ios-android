@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +10,7 @@ import { cartService } from "../../services/cartService";
 import { useCartStore } from "../../stores/cartStore";
 import { formatMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const money = (minor: number, currency?: string) => formatMoney(minor / 100, currency);
 
@@ -156,7 +157,7 @@ export default function DealsScreen() {
                   <TouchableOpacity key={sale.id} activeOpacity={0.9} onPress={() => openStore(sale.vendorId)} accessibilityRole="button" accessibilityLabel={`${sale.productTitle ?? "Flash sale"} at ${sale.storeName}`}>
                     <LinearGradient colors={["#E14B4B", "#B3211F"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dealCard}>
                       <View style={styles.dealTop}>
-                        {sale.image ? <Image source={{ uri: sale.image }} style={styles.thumb} /> : <View style={styles.iconBubble}><Ionicons name="flash" size={22} color="#FFFFFF" /></View>}
+                        {sale.image ? <SmallImage uri={sale.image} style={styles.thumb} /> : <View style={styles.iconBubble}><Ionicons name="flash" size={22} color="#FFFFFF" /></View>}
                         <View style={{ flex: 1 }}>
                           <Text style={styles.dealTitle} numberOfLines={2}>{sale.productTitle ?? discountLabel(sale.type, sale.value, sale.currency)}</Text>
                           <Text style={styles.dealSub}>{sale.storeName}</Text>

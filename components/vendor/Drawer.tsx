@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   useWindowDimensions,
-  Image,
+  
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +18,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import { LastDestination, VendorProfile } from "../../types/auth";
 import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
+import { SmallImage } from "../ui/SmallImage";
 
 interface MenuEntry {
   icon: React.ComponentProps<typeof Ionicons>["name"];
@@ -177,7 +178,7 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
             <View style={styles.profileRow}>
               <View style={styles.avatar}>
                 {vendor?.avatar ? (
-                  <Image source={{ uri: vendor.avatar }} style={styles.avatarImage} />
+                  <SmallImage uri={vendor.avatar} style={styles.avatarImage} />
                 ) : (
                   <View style={styles.avatarFallback}>
                     <Text style={styles.avatarInitial}>{firstName.charAt(0).toUpperCase()}</Text>

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,6 +8,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const FILTERS: { key: BuyerFilter | null; label: string; empty: string }[] = [
   { key: null, label: "All", empty: "Your buyers will appear here after their first order." },
@@ -134,7 +135,7 @@ export default function BuyersScreen() {
             <View key={buyer.id} style={styles.buyerCard}>
               <View style={styles.buyerTop}>
                 {buyer.avatar ? (
-                  <Image source={{ uri: buyer.avatar }} style={styles.buyerAvatarImage} />
+                  <SmallImage uri={buyer.avatar} style={styles.buyerAvatarImage} />
                 ) : (
                   <View style={styles.buyerAvatar}>
                     <Ionicons name="person" size={24} color="#858585" />

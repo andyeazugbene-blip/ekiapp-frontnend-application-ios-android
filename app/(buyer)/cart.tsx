@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { RegularDeliveryEntry } from "../../components/buyer/RegularDeliveryEntry";
@@ -11,6 +11,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 export default function CartScreen() {
   const router = useRouter();
@@ -150,7 +151,7 @@ export default function CartScreen() {
                 {group.items.map((item) => (
                   <View key={item.product.id} style={styles.cartItem}>
                     {item.product.images?.[0] ? (
-                      <Image source={{ uri: item.product.images[0] }} style={styles.itemImage} resizeMode="cover" />
+                      <SmallImage uri={item.product.images[0]} style={styles.itemImage} resizeMode="cover" />
                     ) : (
                       <View style={styles.itemImage} />
                     )}

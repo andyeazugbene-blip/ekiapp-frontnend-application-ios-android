@@ -274,7 +274,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
         scrollEventThrottle={16}
       >
         <View style={styles.photoCard}>
-          <RemoteImage uri={product.images?.[0]} style={styles.photo} />
+          <RemoteImage uri={product.images?.[0]} size="full" style={styles.photo} />
         </View>
 
         {product.productCode ? (

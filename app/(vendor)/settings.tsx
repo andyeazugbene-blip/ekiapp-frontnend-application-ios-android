@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
+  
   ScrollView,
   StyleSheet,
   Text,
@@ -19,6 +19,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 // How a vendor (or we, debugging a "is this live yet" question) confirms
 // which OTA update is actually running on this device — no guesswork.
@@ -153,7 +154,7 @@ export default function VendorSettingsScreen() {
             <View style={styles.avatar}>
               <View style={styles.avatarCircle}>
                 {vendor?.avatar ? (
-                  <Image source={{ uri: vendor.avatar }} style={styles.avatarImage} />
+                  <SmallImage uri={vendor.avatar} style={styles.avatarImage} />
                 ) : (
                   <Text style={styles.avatarText}>{(vendor?.storeName || vendor?.name || "S").charAt(0).toUpperCase()}</Text>
                 )}

@@ -3,8 +3,10 @@
  * Use for product images, vendor avatars, user avatars.
  */
 import React, { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { StyleSheet, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import type { PhotoSize } from "../../utils/smallPhoto";
+import { SmallImage } from "./SmallImage";
 
 interface RemoteImageProps {
   uri?: string | null;
@@ -13,6 +15,8 @@ interface RemoteImageProps {
   fallbackColor?: string;
   fallbackBg?: string;
   borderRadius?: number;
+  /** "full" for a photo as wide as the screen. */
+  size?: PhotoSize;
   /** A store or person without a photo shows their initials instead of an empty picture. */
   fallbackName?: string;
 }
@@ -24,6 +28,7 @@ export function RemoteImage({
   fallbackColor = "#B0B0B0",
   fallbackBg = "#F0E6D4",
   borderRadius = 12,
+  size,
   fallbackName,
 }: RemoteImageProps) {
   const [failed, setFailed] = useState(false);
@@ -51,8 +56,9 @@ export function RemoteImage({
   }
 
   return (
-    <Image
-      source={{ uri }}
+    <SmallImage
+      uri={uri}
+      size={size}
       style={[{ borderRadius, width: "100%", height: "100%" }, style] as any}
       resizeMode="cover"
       onError={() => setFailed(true)}
