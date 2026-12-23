@@ -192,7 +192,7 @@ export function SelectBox({
 }) {
   const [open, setOpen] = useState(false);
 
-  const display = value ?? label ?? placeholder ?? "Select";
+  const display = value || label || placeholder || "Select";
   const isPlaceholder = !value && !label;
 
   const handlePress = () => {

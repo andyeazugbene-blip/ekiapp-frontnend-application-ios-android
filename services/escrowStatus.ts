@@ -73,7 +73,8 @@ export function deriveEscrowStatus(order?: Partial<Order> | null): EscrowStatus 
   }
 
   if (statuses.has("REFUNDED")) return "REFUNDED";
-  if (statuses.has("PAID") || paymentStatus === "PAID") return "RELEASED";
+  // Paid, and Eki still holds the money until the order is delivered.
+  if (statuses.has("PAID") || paymentStatus === "PAID") return "PAID_HELD";
   if (statuses.has("PENDING") || paymentStatus === "PENDING") return "PENDING_PAYMENT";
 
   return "UNKNOWN";
@@ -147,6 +148,25 @@ function stepIndex(status: EscrowStatus): number {
   }
 }
 
+/** Where a food order stands, in food words. Null for everything else. */
+export function foodStatusText(order?: Partial<Order> | null): string | null {
+  if (!order?.food) return null;
+  const collecting = order.food.kind === "COLLECTION";
+  switch (order.status) {
+    case "pending": return "Not paid";
+    case "paid": return "New";
+    case "confirmed":
+    case "processing": return "Accepted";
+    case "dispatched":
+    case "in_transit": return collecting ? "Ready to collect" : "On its way";
+    case "delivered":
+    case "completed": return collecting ? "Collected" : "Delivered";
+    case "disputed": return "Problem reported";
+    case "refunded": return "Refunded";
+    default: return "Cancelled";
+  }
+}
+
 export function getEscrowTimeline(order?: Partial<Order> | null): EscrowTimelineStep[] {
   if (!order) return [];
   const s = upper(order.status);
@@ -173,6 +193,30 @@ export function getEscrowTimeline(order?: Partial<Order> | null): EscrowTimeline
       { key: "released", label: has("REFUNDED") ? "Refunded" : "Released", caption: rc },
     ];
     return sts.map((st, i) => ({ ...st, done: i < ci, current: i === ci }));
+  }
+
+  // Food is handed over in person, so it has its own five steps.
+  if (order.handover) {
+    const { handover } = order;
+    const collecting = handover.kind === "COLLECTION";
+    const over = has("REFUNDED") || has("CANCELLED");
+    if (over) {
+      return [
+        { key: "paid", label: "Paid", caption: formatMoment(order.createdAt), done: true, current: false },
+        { key: "released", label: ps === "PENDING" ? "Cancelled" : "Cancelled and refunded", caption: "", done: true, current: false },
+      ];
+    }
+    if (handover.done || order.deliveredAt) ci = 5;
+    else if (handover.ready || has("DISPUTED")) ci = 3;
+    else if (has("CONFIRMED") || has("PROCESSING")) ci = 2;
+    else if (has("PAID") || ps === "SUCCEEDED") ci = 1;
+    return [
+      { key: "paid", label: "Paid", caption: formatMoment(order.createdAt) },
+      { key: "accepted", label: "Accepted by the cook", caption: order.vendorConfirmedAt ? formatMoment(order.vendorConfirmedAt) : "Waiting for the cook" },
+      { key: "processing", label: handover.kind === "COURIER" ? "Packing" : "Cooking", caption: handover.kind === "COURIER" ? handover.when : `For ${handover.when}` },
+      { key: "shipped", label: collecting ? "Ready to collect" : "On its way", caption: handover.parcel ? [handover.parcel.carrier, handover.parcel.tracking].filter(Boolean).join(", ") : handover.address ?? "" },
+      { key: "delivered", label: collecting ? "Collected" : "Delivered", caption: order.deliveredAt ? formatMoment(order.deliveredAt) : "" },
+    ].map((st, i) => ({ ...st, done: i < ci, current: i === ci }));
   }
 
   // STANDARD: 7 steps

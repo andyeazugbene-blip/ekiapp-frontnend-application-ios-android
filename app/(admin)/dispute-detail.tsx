@@ -91,7 +91,7 @@ export default function DisputeDetailScreen() {
         refundAmount: parsedRefundAmount,
         twoFactorCode: twoFactorCode.trim() || undefined,
       });
-      Alert.alert("Dispute resolved", `Backend response: ${result.status.replace(/_/g, " ")}`);
+      Alert.alert("Dispute resolved", `New status: ${result.status.replace(/_/g, " ")}`);
       await load();
     } catch (err) {
       if (err instanceof ApiRequestError && err.code === "2FA_REQUIRED") {
@@ -179,7 +179,7 @@ export default function DisputeDetailScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Order Items</Text>
           {(dispute.order?.items ?? []).length === 0 ? (
-            <Text style={styles.emptyCopy}>No order items were returned by the backend.</Text>
+            <Text style={styles.emptyCopy}>This order has no items to show.</Text>
           ) : (
             dispute.order?.items?.map((item, index) => (
               <View key={`${item.productTitle}-${index}`} style={[styles.itemRow, index > 0 && styles.itemBorder]}>
@@ -222,7 +222,7 @@ export default function DisputeDetailScreen() {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Admin 2FA code (only if backend requests it)</Text>
+              <Text style={styles.fieldLabel}>Admin 2FA code (only if Eki asks for it)</Text>
               <View style={styles.singleLineInputWrap}>
                 <TextInput
                   style={styles.singleLineInput}
@@ -250,7 +250,7 @@ export default function DisputeDetailScreen() {
         ) : (
           <View style={styles.resolvedCard}>
             <Ionicons name="checkmark-circle" size={24} color="#076B51" />
-            <Text style={styles.resolvedText}>Dispute already resolved on the backend.</Text>
+            <Text style={styles.resolvedText}>This dispute is already resolved.</Text>
           </View>
         )}
       </ScrollView>

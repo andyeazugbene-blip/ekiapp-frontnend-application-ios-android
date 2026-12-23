@@ -51,9 +51,7 @@ export default function StorePreviewScreen() {
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Preview your store</Text>
           <Text style={styles.headerSubtitle}>
-            {data?.verificationStatus === "VERIFIED"
-              ? "This is exactly what buyers see."
-              : "This includes listings buyers can't see yet — verify your account to make them live."}
+            {pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."}
           </Text>
         </View>
       </SafeAreaView>

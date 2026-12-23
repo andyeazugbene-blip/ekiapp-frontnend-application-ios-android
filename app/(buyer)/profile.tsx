@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import * as ImagePicker from "expo-image-picker";
@@ -9,16 +9,20 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useAuthStore } from "../../stores/authStore";
 import { uploadService } from "../../services/uploadService";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
+import { mealBoxService } from "../../services/mealBoxService";
+import { myBookingsService } from "../../services/bookingsService";
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  action: "navigate" | "copy" | "external" | "alert";
+  action: "navigate" | "alert";
   target?: string;
 }
 
-const HELP_URL = "https://culinarytales.app/support";
+const SELLING = "Go to your store";
 
 // Same helper as (vendor)/settings.tsx — lets anyone confirm on-device
 // whether a given OTA update actually landed, instead of inferring it
@@ -40,6 +44,8 @@ function showAppVersionDetails() {
 
 export default function ProfileScreen() {
   const router = useRouter();
+  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
+  const tab = useFeatureStore((state) => state.homeCook);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -48,6 +54,13 @@ export default function ProfileScreen() {
   const [editingName, setEditingName] = useState(false);
   const [nameValue, setNameValue] = useState(user?.name ?? "");
   const [savingName, setSavingName] = useState(false);
+  // Shown only to buyers who have asked a cook for a party or a private chef.
+  const [hasBookings, setHasBookings] = useState(false);
+  const [hasMealBoxes, setHasMealBoxes] = useState(false);
+  useFocusEffect(useCallback(() => {
+    myBookingsService.list().then((result) => setHasBookings(result.items.length > 0)).catch(() => setHasBookings(false));
+    mealBoxService.mine().then((result) => setHasMealBoxes(result.items.length > 0)).catch(() => setHasMealBoxes(false));
+  }, []));
 
   const handleLogout = async () => {
     await logout();
@@ -107,33 +120,67 @@ export default function ProfileScreen() {
     }
   };
 
-  const items: MenuItem[] = [
-    { icon: "receipt-outline", label: "My Orders", action: "navigate", target: "/(buyer)/orders" },
-    { icon: "repeat-outline", label: "Foodstuff Subscription", action: "navigate", target: "/(buyer)/regular-deliveries" },
-    { icon: "people-circle-outline", label: "Community Buy", action: "navigate", target: "/(buyer)/community-buy" },
-    { icon: "notifications-outline", label: "Notifications", action: "navigate", target: "/(buyer)/notifications" },
-    { icon: "wallet-outline", label: "Wallet & Rewards", action: "navigate", target: "/(buyer)/wallet" },
-    { icon: "heart-outline", label: "Favorites", action: "navigate", target: "/(buyer)/favorites" },
-    { icon: "chatbubble-ellipses-outline", label: "Messages", action: "navigate", target: "/(buyer)/messages" },
-    { icon: "people-outline", label: "Refer a Friend", action: "navigate", target: "/(buyer)/referral-program" },
-    { icon: "apps-outline", label: "Sell, supply or organise", action: "navigate", target: "/launcher" },
-    ...(user?.hasVendor ? [{ icon: "storefront-outline", label: "Switch to Vendor", action: "navigate", target: "/(vendor)" } as MenuItem] : []),
-    { icon: "warning-outline", label: "Report an issue", action: "navigate", target: "/(buyer)/report-issue" },
-    // Client decision (2026-09-22): in-app messaging replaces email as the
-    // primary support entry point here, so support doesn't have to work
-    // out of an inbox — a real, threaded conversation the buyer can keep
-    // reading replies to inside the app.
-    { icon: "chatbubble-ellipses-outline", label: "Message support", action: "navigate", target: "/(buyer)/contact-support" },
-    { icon: "help-circle-outline", label: "How Eki Works", action: "navigate", target: "/how-eki-works" },
-    { icon: "shield-checkmark-outline", label: "Privacy Policy", action: "navigate", target: "/privacy" },
-    { icon: "document-text-outline", label: "Terms & Conditions", action: "navigate", target: "/terms" },
-    { icon: "card-outline", label: "Refund & Cancellation", action: "navigate", target: "/refund-policy" },
-    { icon: "receipt-outline", label: "Billing & Services", action: "navigate", target: "/subscription-policy" },
-    { icon: "finger-print-outline", label: "Cookie Policy", action: "navigate", target: "/cookie-policy" },
-    { icon: "checkmark-circle-outline", label: "Acceptable Use", action: "navigate", target: "/acceptable-use" },
-    { icon: "chatbox-ellipses-outline", label: "Help & Support", action: "navigate", target: "/support" },
-    { icon: "information-circle-outline", label: "App version", action: "alert" },
-    { icon: "trash-outline", label: "Delete Account", action: "navigate", target: "/account-deletion" },
+  const go = (icon: MenuItem["icon"], label: string, target: string): MenuItem => ({ icon, label, action: "navigate", target });
+  const groups: { title: string; items: MenuItem[] }[] = [
+    {
+      title: "Orders",
+      items: [
+        go("receipt-outline", "My orders", "/(buyer)/orders"),
+        ...(hasBookings ? [go("calendar-outline", "My bookings", "/(buyer)/my-bookings")] : []),
+        ...(hasMealBoxes ? [go("cube-outline", "Your regular meals", "/(buyer)/my-meal-boxes")] : []),
+        go("repeat-outline", "Foodstuff Subscription", "/(buyer)/regular-deliveries"),
+        go("people-circle-outline", "Community Buy", "/(buyer)/community-buy"),
+      ],
+    },
+    {
+      title: "Stores and rewards",
+      items: [
+        go("storefront-outline", "Following", "/(buyer)/following"),
+        go("heart-outline", "Favorites", "/(buyer)/favorites"),
+        go("ribbon-outline", "Stamp cards", "/(buyer)/rewards"),
+        go("wallet-outline", "Wallet and rewards", "/(buyer)/wallet"),
+        go("people-outline", "Refer a friend", "/(buyer)/referral-program"),
+      ],
+    },
+    {
+      title: "Your details",
+      items: [
+        go("location-outline", "Saved addresses", "/(buyer)/saved-addresses"),
+        go("card-outline", "Payment methods", "/(buyer)/payment-methods"),
+        go("notifications-outline", "Notifications and contact", "/(buyer)/notifications"),
+        go("chatbubble-ellipses-outline", "Messages", "/(buyer)/messages"),
+      ],
+    },
+    {
+      title: "My business",
+      items: [
+        ...(user?.hasVendor ? [go("storefront-outline", SELLING, "/(vendor)")] : []),
+        go("apps-outline", user?.hasVendor ? "Supply or organise" : "Start selling", "/launcher"),
+      ],
+    },
+    {
+      // Client decision (2026-09-22): in-app messaging replaces email as the primary way to reach support.
+      title: "Help",
+      items: [
+        go("chatbubble-ellipses-outline", "Message support", "/(buyer)/contact-support"),
+        go("warning-outline", "Report an issue", "/(buyer)/report-issue"),
+        go("help-circle-outline", "How Eki works", "/how-eki-works"),
+        go("chatbox-ellipses-outline", "Help and support", "/support"),
+        { icon: "information-circle-outline", label: "App version", action: "alert" },
+      ],
+    },
+    {
+      title: "Terms and privacy",
+      items: [
+        go("shield-checkmark-outline", "Privacy Policy", "/privacy"),
+        go("document-text-outline", "Terms & Conditions", "/terms"),
+        go("card-outline", "Refund & Cancellation", "/refund-policy"),
+        go("receipt-outline", "Billing & Services", "/subscription-policy"),
+        go("finger-print-outline", "Cookie Policy", "/cookie-policy"),
+        go("checkmark-circle-outline", "Acceptable Use", "/acceptable-use"),
+        go("trash-outline", "Delete account", "/account-deletion"),
+      ],
+    },
   ];
 
   const handleItemPress = async (item: MenuItem) => {
@@ -142,7 +189,7 @@ export default function ProfileScreen() {
       return;
     }
     if (item.action === "navigate" && item.target) {
-      if (item.label === "Switch to Vendor") {
+      if (item.label === SELLING) {
         // Community Buy Workstream 9 (universal account): Vendor access is
         // gated purely on hasVendor (see (vendor)/_layout.tsx) — this item
         // only shows when hasVendor is already true, so this is a pure
@@ -154,12 +201,6 @@ export default function ProfileScreen() {
       router.push(item.target as any);
       return;
     }
-    if (item.action === "external" && item.target) {
-      const can = await Linking.canOpenURL(item.target).catch(() => false);
-      if (can) Linking.openURL(item.target).catch(() => {});
-      else Alert.alert("Cannot open link", item.target);
-      return;
-    }
   };
 
   const initials = user?.name
@@ -169,9 +210,11 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#076B51" />
-        </TouchableOpacity>
+        {tab ? null : (
+          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={22} color="#076B51" />
+          </TouchableOpacity>
+        )}
         <View style={styles.profileRow}>
           <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatar}>
             {user?.avatar ? (
@@ -242,30 +285,36 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          {items.map((item, index) => (
-            <TouchableOpacity
-              key={item.label}
-              onPress={() => handleItemPress(item)}
-              activeOpacity={0.85}
-              style={[styles.menuItem, index < items.length - 1 && styles.menuBorder]}
-            >
-              <View style={styles.menuIcon}>
-                <Ionicons name={item.icon} size={20} color="#076B51" />
-              </View>
-              <Text style={styles.menuLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={18} color="#858585" />
-            </TouchableOpacity>
-          ))}
-        </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false}>
+        {groups.map((group) => (
+          <View key={group.title}>
+            <Text accessibilityRole="header" style={styles.groupTitle}>{group.title}</Text>
+            <View style={styles.card}>
+              {group.items.map((item, index) => (
+                <TouchableOpacity
+                  key={item.label}
+                  accessibilityRole="button"
+                  onPress={() => void handleItemPress(item)}
+                  activeOpacity={0.85}
+                  style={[styles.menuItem, index < group.items.length - 1 && styles.menuBorder]}
+                >
+                  <View style={styles.menuIcon}>
+                    <Ionicons name={item.icon} size={20} color="#076B51" />
+                  </View>
+                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Ionicons name="chevron-forward" size={18} color="#858585" />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ))}
 
         <TouchableOpacity onPress={handleLogout} activeOpacity={0.85} style={styles.logoutButton}>
           <Ionicons name="log-out-outline" size={20} color="#FB6363" />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>Eki Marketplace · v1.0.1</Text>
+        <Text style={styles.versionText}>{`Eki Marketplace · v${Constants.expoConfig?.version ?? "dev"}`}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -337,6 +386,7 @@ const styles = StyleSheet.create({
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.7)" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
+  groupTitle: { marginLeft: 8, marginBottom: 8, color: "#4B5157", fontFamily: "Manrope-Bold", fontSize: 14 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 8, marginBottom: 16 },
   menuItem: { flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 12 },
   menuBorder: { borderBottomWidth: 1, borderBottomColor: "#F4F4F4" },

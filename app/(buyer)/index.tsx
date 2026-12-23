@@ -25,6 +25,8 @@ import { formatMoney } from "../../utils/currency";
 import { communityBuyService } from "../../services/communityBuyService";
 import { FloatingCard } from "../../components/shared/PremiumBlocks";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
+import { YourKitchens, YourKitchensHome } from "../../components/home-cook/YourKitchens";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { useAuthStore } from "../../stores/authStore";
@@ -104,6 +106,13 @@ function rankVendors(vendors: VendorSummary[], products: Product[]): VendorSumma
 }
 
 export default function BuyerHomeScreen() {
+  const homeCook = useFeatureStore((s) => s.homeCook);
+  const suggestions = useFeatureStore((s) => s.sellerSuggestions);
+  return homeCook && !suggestions ? <YourKitchensHome /> : <ShopHome kitchens={homeCook} />;
+}
+
+/** Home with deals and new sellers. `kitchens` puts the buyer's own kitchens first. */
+function ShopHome({ kitchens }: { kitchens: boolean }) {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
@@ -315,6 +324,7 @@ export default function BuyerHomeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
+        {kitchens ? <YourKitchens /> : (
         <View style={styles.headerWrap}>
           <LinearGradient colors={["#0B7658", "#0A6C52"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.headerCard}>
             <View style={styles.headerTop}>
@@ -367,7 +377,10 @@ export default function BuyerHomeScreen() {
           </LinearGradient>
         </View>
 
+        )}
+
         {/* ─── Hot Deals Section ─── */}
+
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitleInline}>Hot Deals</Text>
@@ -544,7 +557,7 @@ export default function BuyerHomeScreen() {
                   </View>
                   <Text style={styles.vendorName}>{vendor.storeName}</Text>
                   <Text style={styles.vendorMeta} numberOfLines={1}>
-                    {vendor.description || `${vendor.city || vendor.country} foodstuff`}
+                    {vendor.description || [vendor.city, vendor.country].filter(Boolean).join(", ")}
                   </Text>
                   <View style={styles.vendorCta}>
                     <Text style={styles.vendorCtaText}>View Details</Text>

@@ -49,6 +49,52 @@ export interface OrderDisputeSummary {
   resolvedAt?: string;
 }
 
+/** When and where a meal order changes hands. Foodstuff orders have none. */
+export interface OrderHandover {
+  kind: "COLLECTION" | "LOCAL_DELIVERY" | "COURIER";
+  label: string;
+  date: string;
+  when: string;
+  address: string | null;
+  /** The name of a collection point away from the kitchen. */
+  place?: string | null;
+  /** "Ada's group order", when people ordered together. */
+  group?: string | null;
+  note: string | null;
+  ready: boolean;
+  done: boolean;
+  arrivedAt: string | null;
+  missedAt: string | null;
+  paidAfter: string | null;
+  /** The latest parcel of an order sent by courier. */
+  parcel?: { carrier: string; tracking: string | null; sentAt: string; problem: string | null; outcome: "WAIT" | "SEND_AGAIN" | "REPLACED" | "REFUND" | null; sent: number } | null;
+  /** The courier this kitchen usually uses. */
+  carrier?: string | null;
+  /** Only the buyer gets these. */
+  code?: string | null;
+  canArrive?: boolean;
+  canReceive?: boolean;
+}
+
+/** A new date the cook offered and the buyer still has to answer. */
+export interface OrderDateChange { newWhen: string; answerBy: string; message: string | null }
+
+/** The food is for someone else. The buyer gets `url`, a page to send them. The seller gets `recipientPhone` until it's handed over. */
+export interface OrderGift { recipientName: string; fromName: string; note: string | null; url?: string; recipientPhone?: string | null }
+
+/** What was agreed for one meal on the day it was ordered. */
+export interface MealLineDetail {
+  note: string | null;
+  allergens: string[];
+  mayContain: string[];
+}
+
+export interface OrderLine extends CartItem {
+  meal?: MealLineDetail;
+  /** What was in an ingredient kit when it was ordered, for one kit. */
+  kit?: { title: string; quantity: number; size: string | null }[];
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -58,7 +104,14 @@ export interface Order {
   renewal?: { id: string; cycleDate: string; status: string; stockConfirmedAt?: string | null } | null;
   vendorId: string;
   vendorName: string;
-  items: CartItem[];
+  items: OrderLine[];
+  /** Set on food orders: how and when the buyer gets it. Lists have this without the full `handover`. */
+  food?: { kind: "COLLECTION" | "LOCAL_DELIVERY"; day: string | null; from: string | null; to: string | null } | null;
+  /** What was bought: foodstuffs, a meal, a quoted party or chef visit, or seats at an event. */
+  side?: "FOODSTUFF" | "MEAL" | "BOOKING" | "EVENT";
+  handover?: OrderHandover | null;
+  dateChange?: OrderDateChange | null;
+  gift?: OrderGift | null;
   subtotal: number;
   deliveryCost: number;
   total: number;
@@ -74,6 +127,12 @@ export interface Order {
   disputedAt?: string;
   autoReleasedAt?: string;
   platformFee?: number;
+  /** A discount the seller paid for, such as the app welcome offer. Already taken off subtotal. */
+  /** The kitchen a cook bought this for. */
+  businessBuyer?: string | null;
+  /** The part of the total a gift card paid. */
+  giftCardPaid?: number;
+  sellerDiscount?: { amount: number; label: string } | null;
   vendorEarnings?: number;
   deliveryDetails: DeliveryDetails;
   deliveryAddress?: string;

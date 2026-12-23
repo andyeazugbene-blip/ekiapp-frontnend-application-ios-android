@@ -10,12 +10,14 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { walletService, type Wallet } from "../../services/walletService";
 import { campaignService, type Campaign } from "../../services/campaignService";
 import { promoService } from "../../services/promoService";
+import { loyaltyService, storeDiscountOff, type StoreDiscount } from "../../services/webOrderService";
 import { ApiRequestError } from "../../services/api/client";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
 import { orderService } from "../../services/orderService";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
 
@@ -86,6 +88,10 @@ export default function CheckoutScreen() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [createdOrderIds, setCreatedOrderIds] = useState<string[]>([]);
   const [appliedCampaign, setAppliedCampaign] = useState<{ title: string; discount: number } | null>(null);
+  const [welcomeOffers, setWelcomeOffers] = useState<StoreDiscount[]>([]);
+  const [giftsOn, setGiftsOn] = useState(false);
+  const [giftDraft, setGiftDraft] = useState<GiftDraft | null>(null);
+  const [offersCheck, setOffersCheck] = useState(0);
   const [eligibleDeal, setEligibleDeal] = useState<Campaign | null>(null);
   const [promoQuote, setPromoQuote] = useState<PromoQuote>({ status: "idle" });
   // Pre-filled from a shared store link's ?promo= param (see store/[slug].tsx)
@@ -126,13 +132,32 @@ export default function CheckoutScreen() {
   // the code (to that store's items) and skips the campaign, so the summary
   // must do the same or the buyer sees one total and is charged another.
   const codeEntered = promoCode.trim().length > 0;
-  const campaignDiscount = !codeEntered && eligibleDeal && eligibleDeal.discountValue != null
+  const storeIds = [...new Set(items.map((item) => item.product.vendorId))].sort().join(",");
+  useEffect(() => {
+    if (!storeIds) { setWelcomeOffers([]); return; }
+    let cancelled = false;
+    loyaltyService.discounts(storeIds.split(",")).then((answer) => { if (!cancelled) { setWelcomeOffers(answer.items); setGiftsOn(answer.giftsOn === true); } }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [storeIds, offersCheck]);
+  // Handbook AD07, M06 and M15: a welcome offer, loyalty reward or first-order offer applies by itself, per
+  // store, and like a code it never stacks with a code or a Hot Deal. The server works it out again.
+  const storeDiscounts = codeEntered ? [] : welcomeOffers.flatMap((offer) => {
+    const storeItems = items.filter((item) => item.product.vendorId === offer.vendorId);
+    const nativeCurrency = storeItems[0]?.product.currency;
+    // A trade price is already the seller's lower price.
+    if (storeItems.some((item) => item.trade?.atTrade)) return [];
+    if (!nativeCurrency || nativeCurrency.toUpperCase() !== offer.terms.currency.toUpperCase()) return [];
+    const off = storeDiscountOff(offer, storeItems.map((item) => ({ productId: item.product.id, minor: Math.round(item.product.price * 100) * item.quantity })));
+    return off > 0 ? [{ vendorId: offer.vendorId, label: offer.label, amount: convertMoney(off / 100, nativeCurrency, checkoutCurrency) }] : [];
+  });
+  const welcomeDiscount = storeDiscounts.reduce((sum, entry) => sum + entry.amount, 0);
+  const campaignDiscount = !codeEntered && welcomeDiscount === 0 && eligibleDeal && eligibleDeal.discountValue != null
     ? eligibleDeal.discountType === "PERCENTAGE"
       ? grandTotal * eligibleDeal.discountValue / 100
       : Math.min(eligibleDeal.discountValue / 100, grandTotal)
     : 0;
   const codeDiscount = promoQuote.status === "valid" ? Math.min(promoQuote.discount, grandTotal) : 0;
-  const estimatedDiscount = codeEntered ? codeDiscount : campaignDiscount;
+  const estimatedDiscount = codeEntered ? codeDiscount : welcomeDiscount > 0 ? Math.min(welcomeDiscount, grandTotal) : campaignDiscount;
   const estimatedTotal = Math.max(0, grandTotal - estimatedDiscount);
 
   useEffect(() => {
@@ -152,6 +177,10 @@ export default function CheckoutScreen() {
       }
       let message = "This code isn't valid for the stores in your basket.";
       for (const [vendorId, vendorItems] of byVendor) {
+        if (vendorItems.some((item) => item.trade?.atTrade)) {
+          message = "Codes don't work with trade prices.";
+          continue;
+        }
         const lines = vendorItems.map((item) => ({
           productId: item.product.id,
           amount: Math.round(item.product.price * 100) * item.quantity,
@@ -303,6 +332,11 @@ export default function CheckoutScreen() {
       );
       return;
     }
+    const { gift, problem } = readGiftDraft(giftsOn ? giftDraft : null);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setError("");
 
     if (items.length === 0) {
@@ -326,7 +360,7 @@ export default function CheckoutScreen() {
     try {
       const walletCents = paymentMethod === "wallet" ? Math.round(walletBalance * 100) : undefined;
       const trimmedPromo = promoCode.trim() || undefined;
-      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo);
+      const intent = await createCheckout(address.trim(), walletCents, country.trim(), trimmedPromo, storeDiscounts.map((entry) => entry.vendorId), gift);
       setCreatedOrderIds(intent.orderIds);
       setAppliedCampaign(
         intent.campaignTitle && intent.campaignDiscount
@@ -346,7 +380,12 @@ export default function CheckoutScreen() {
       if (result.status === "succeeded") { await clearCart(); setShowSuccess(true); return; }
       if (result.status === "cancelled") { setError("Cancelled."); return; }
       setError(result.message);
-    } catch (err) { setError(err instanceof Error ? err.message : "Failed."); }
+    } catch (err) {
+      // The total on screen had a discount that has since ended: show the new total before they pay.
+      if (err instanceof ApiRequestError && err.code === "SELLER_DISCOUNT_GONE") setOffersCheck((count) => count + 1);
+      if (err instanceof ApiRequestError && err.code === "TRADE_PRICE_CHANGED") void syncWithServer().catch(() => {});
+      setError(err instanceof Error ? err.message : "Failed.");
+    }
     finally { setSubmitting(false); }
   };
 
@@ -487,6 +526,10 @@ export default function CheckoutScreen() {
           </View>
         ) : null}
 
+        {giftsOn && items.length > 0 ? (
+          <GiftForm draft={giftDraft} payerName={(user?.name ?? "").trim().split(/\s+/)[0] ?? ""} onChange={setGiftDraft} />
+        ) : null}
+
         <Text style={styles.fieldLabel}>Promo code</Text>
         <View style={styles.inputWrap}>
           <TextInput
@@ -579,10 +622,10 @@ export default function CheckoutScreen() {
             <Text style={styles.summaryLabel}>Shipping</Text>
             <Text style={styles.summaryValue}>{formatDisplayMoney(deliveryTotal, checkoutCurrency, checkoutCurrency)}</Text>
           </View>
-          {estimatedDiscount > 0 && (promoQuote.status === "valid" || eligibleDeal) ? (
+          {estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>
-                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : eligibleDeal?.title}
+                {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(storeDiscounts.map((entry) => entry.label))].join(" and ") : eligibleDeal?.title}
               </Text>
               <Text style={[styles.summaryValue, { color: "#D6552F" }]}>
                 −{formatDisplayMoney(estimatedDiscount, checkoutCurrency, checkoutCurrency)}
@@ -643,6 +686,7 @@ export default function CheckoutScreen() {
               {createdOrderIds.length > 1
                 ? `Your order has been split across ${createdOrderIds.length} sellers — each has been notified and will fulfil their part separately.`
                 : "Your order has been placed and the vendor has been notified."}
+              {giftsOn && giftDraft ? ` Open it to send ${giftDraft.recipientName.trim()} their gift page.` : ""}
             </Text>
             {appliedCampaign ? (
               <Text style={styles.modalDiscount}>

@@ -128,6 +128,7 @@ export function normalizeProduct(raw: Record<string, any>): Product {
         ? gramsToDisplayWeight(raw.weightGrams, raw.weightUnit)
         : raw.weight,
     unit: raw.weightUnit ?? raw.unit ?? "kg",
+    isKit: raw.isKit === true,
     createdAt: isoString(raw.createdAt),
     updatedAt: isoString(raw.updatedAt),
   };
@@ -144,7 +145,7 @@ export function normalizeProducts(items: Record<string, any>[]): Product[] {
  * weight (kg) → weightGrams (integer grams)
  */
 export function toBackendProductInput(
-  data: Partial<Product> & { priceAmount?: number }
+  data: Partial<Product> & { priceAmount?: number; asDraft?: boolean }
 ): Record<string, any> {
   const out: Record<string, any> = {};
 
@@ -164,6 +165,7 @@ export function toBackendProductInput(
   if (data.weight !== undefined)
     out.weightGrams = displayWeightToGrams(data.weight as number, data.unit);
   if (data.unit !== undefined) out.weightUnit = data.unit;
+  if (data.asDraft) out.asDraft = true;
 
   return out;
 }
@@ -234,7 +236,15 @@ export function normalizeOrder(raw: Record<string, any>): Order {
           createdAt: "",
           updatedAt: "",
         };
-    return { product, quantity: item.quantity ?? 1 };
+    const quantity = item.quantity ?? 1;
+    const snapshot = item.mealSnapshot;
+    if (!snapshot) return Array.isArray(item.kitParts) && item.kitParts.length > 0 ? { product, quantity, kit: item.kitParts } : { product, quantity };
+    // A meal is shown as it was ordered: its choices, its price and its allergens on that day.
+    return {
+      product: { ...product, name: item.productTitle ?? product.name, price: centsToUnit(item.unitAmount) },
+      quantity,
+      meal: { note: item.buyerNote ?? null, allergens: snapshot.allergens ?? [], mayContain: snapshot.mayContain ?? [] },
+    };
   });
 
   const providerFromPayment = typeof raw.payment?.provider === "string" ? raw.payment.provider : undefined;
@@ -268,6 +278,11 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     vendorId: raw.items?.[0]?.vendorId ?? raw.vendorId ?? "",
     vendorName: raw.vendorName ?? raw.vendor?.storeName ?? raw.items?.[0]?.vendor?.storeName ?? "",
     items,
+    food: raw.fulfilment ? { kind: raw.fulfilment, day: raw.fulfilOn ? String(raw.fulfilOn).slice(0, 10) : null, from: raw.fulfilFrom ?? null, to: raw.fulfilTo ?? null } : null,
+    side: raw.sessionId ? "EVENT" : raw.bookingId ? "BOOKING" : raw.mealMethod || raw.fulfilment ? "MEAL" : "FOODSTUFF",
+    handover: raw.handover ?? null,
+    dateChange: raw.dateChange ?? null,
+    gift: raw.gift ?? null,
     subtotal: centsToUnit(raw.subtotalAmount ?? raw.subtotal),
     deliveryCost: centsToUnit(raw.deliveryFeeAmount ?? raw.deliveryCost),
     total: centsToUnit(raw.totalAmount ?? raw.total),
@@ -283,6 +298,9 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     disputedAt: raw.disputedAt ? isoString(raw.disputedAt) : undefined,
     autoReleasedAt: raw.autoReleasedAt ? isoString(raw.autoReleasedAt) : undefined,
     platformFee: centsToUnit(raw.platformFeeAmount),
+    businessBuyer: raw.businessBuyerName ?? null,
+    giftCardPaid: centsToUnit(raw.giftCardPaid ?? 0),
+    sellerDiscount: raw.sellerDiscountAmount > 0 ? { amount: centsToUnit(raw.sellerDiscountAmount), label: raw.sellerDiscountLabel ?? "Discount" } : null,
     vendorEarnings: centsToUnit(raw.vendorEarnings),
     deliveryDetails: {
       recipientName: raw.buyer?.name ?? "",
@@ -365,6 +383,7 @@ const FOLDER_TO_CATEGORY: Record<string, string> = {
   verification: "verification",
   messages: "message",
   message: "message",
+  review: "review",
 };
 
 /**

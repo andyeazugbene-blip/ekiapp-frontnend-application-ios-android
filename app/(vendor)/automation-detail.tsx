@@ -78,6 +78,10 @@ export default function AutomationDetailScreen() {
   const [customConfigValue, setCustomConfigValue] = useState("");
   const [customConfigError, setCustomConfigError] = useState("");
 
+  const [words, setWords] = useState("");
+  const [savingWords, setSavingWords] = useState(false);
+  const [wordsNote, setWordsNote] = useState<{ good: boolean; text: string } | null>(null);
+
   const load = useCallback(async () => {
     // A missing/invalid route param is a navigation problem, not a network
     // one — say so explicitly instead of falling through to "automation"
@@ -96,6 +100,7 @@ export default function AutomationDetailScreen() {
       const found = list.find((a) => a.type === automationType);
       if (!found) throw new Error(`This automation isn't available for your account yet. Go back to Automation Center and try again.`);
       setAutomation(found);
+      setWords(found.message ?? "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load this automation. Check your connection and try again.");
     } finally {
@@ -168,6 +173,21 @@ export default function AutomationDetailScreen() {
     setCustomConfigValue("");
   };
 
+  const saveWords = async () => {
+    if (!automation) return;
+    setSavingWords(true);
+    setWordsNote(null);
+    try {
+      await automationService.setVendorAutomation(automation.type, automation.enabled ?? false, undefined, words.trim());
+      setAutomation({ ...automation, message: words.trim() || null });
+      setWordsNote({ good: true, text: words.trim() ? "Saved. Buyers get your words from now on." : "Saved. Buyers get Eki's words from now on." });
+    } catch (err) {
+      setWordsNote({ good: false, text: err instanceof Error ? err.message : "We couldn't save that. Try again." });
+    } finally {
+      setSavingWords(false);
+    }
+  };
+
   const preset = automationType ? CONFIG_PRESETS[automationType] : undefined;
   const isConfigurable = automationType ? CONFIGURABLE_AUTOMATION_TYPES.includes(automationType) && preset : false;
   const isManaged = automationType ? MANAGED_BY_EKI_TYPES.includes(automationType) : false;
@@ -210,6 +230,8 @@ export default function AutomationDetailScreen() {
                   <Text style={styles.eligibilityText}>{getAutomationEligibilityDetail(automationType, automation.config)}</Text>
                 </View>
               ) : null}
+
+              {typeof automation.sentLast30Days === "number" ? <Text style={styles.explainer}>{`Sent ${automation.sentLast30Days} ${automation.sentLast30Days === 1 ? "time" : "times"} in the last 30 days.`}</Text> : null}
 
               {isManaged ? (
                 <Text style={styles.managedNote}>
@@ -289,6 +311,37 @@ export default function AutomationDetailScreen() {
               </View>
             ) : null}
 
+            {automation.message !== undefined && !isManaged ? (
+              <View>
+                <Text style={styles.sectionTitle}>Your words, optional</Text>
+                <FloatingCard style={{ gap: 12 }}>
+                  <TextInput
+                    style={styles.wordsInput}
+                    value={words}
+                    onChangeText={(text) => { setWords(text); setWordsNote(null); }}
+                    placeholder="Leave empty to use Eki's message"
+                    placeholderTextColor="#6A7B72"
+                    multiline
+                    maxLength={160}
+                    editable={!savingWords}
+                    accessibilityLabel="Your message for this reminder"
+                  />
+                  <Text style={styles.eligibilityText}>{`${words.length} of 160. Sent under your store's name. No web addresses; Eki adds the link.`}</Text>
+                  {wordsNote ? <Text style={wordsNote.good ? styles.wordsSaved : styles.customConfigErrorText}>{wordsNote.text}</Text> : null}
+                  <TouchableOpacity
+                    onPress={() => void saveWords()}
+                    disabled={savingWords || words.trim() === (automation.message ?? "")}
+                    activeOpacity={0.85}
+                    style={[styles.customConfigBtn, { height: 44, borderRadius: 14 }, (savingWords || words.trim() === (automation.message ?? "")) && styles.customConfigBtnDisabled]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save your message"
+                  >
+                    {savingWords ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.customConfigBtnText}>Save message</Text>}
+                  </TouchableOpacity>
+                </FloatingCard>
+              </View>
+            ) : null}
+
             <TouchableOpacity
               onPress={() => router.push({ pathname: "/(vendor)/automation-activity", params: { type: automationType } } as any)}
               activeOpacity={0.85}
@@ -325,6 +378,8 @@ const styles = StyleSheet.create({
   configChipActive: { backgroundColor: "#076B51" },
   configChipText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#6A7B72" },
   configChipTextActive: { color: "#FFFFFF" },
+  wordsInput: { minHeight: 88, borderRadius: 16, backgroundColor: "#F0F3F1", paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#151E1B", textAlignVertical: "top" },
+  wordsSaved: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
   customConfigRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 12 },
   customConfigInput: { flex: 1, height: 38, borderRadius: 19, backgroundColor: "#F0F3F1", paddingHorizontal: 16, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
   customConfigBtn: { paddingHorizontal: 16, height: 38, borderRadius: 19, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },

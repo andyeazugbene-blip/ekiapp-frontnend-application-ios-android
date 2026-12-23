@@ -14,6 +14,7 @@ import { useTwoFactorAction } from "@/lib/hooks/useTwoFactorAction";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { moneyAPI, orderStatusLabel, orderStatusTone, paymentStatusTone, type OrderDetail } from "@/lib/services/money.api";
 import RevealContact from "@/components/RevealContact";
+import { NotesCard } from "@/components/NotesTimeline";
 
 type Item = OrderDetail["items"][number];
 
@@ -142,8 +143,9 @@ export default function OrderDetailPage() {
                 { label: "Placed", value: formatDateTime(o.createdAt) },
                 { label: "Buyer", value: o.buyer ? <TextLink href={`/users/${o.buyer.id}`}>{o.buyer.name || o.buyer.email} →</TextLink> : "Not provided" },
                 { label: "Buyer email", value: o.buyer?.email ?? "Not provided" },
-                ...(o.buyer ? [{ label: "Buyer contact details", value: <RevealContact kind="user" id={o.buyer.id} /> }] : []),
+                ...(o.buyer ? [{ label: "Contact buyer", value: <RevealContact kind="user" id={o.buyer.id} /> }] : []),
                 { label: "Vendor", value: o.vendorId ? <TextLink href={`/vendors/${o.vendorId}`}>{o.vendorName ?? "Open vendor"} →</TextLink> : "Not provided" },
+                ...(o.vendorId ? [{ label: "Contact vendor", value: <RevealContact kind="vendor" id={o.vendorId} /> }] : []),
                 { label: "Delivery address", value: o.deliveryAddress ?? "Not provided" },
                 { label: "Delivery zone", value: o.deliveryZone ? `${o.deliveryZone.name} (${o.deliveryZone.country})` : "Not provided" },
               ]} />
@@ -208,6 +210,8 @@ export default function OrderDetailPage() {
               <p className="mt-3 text-xs text-slate-400">Only recorded events are shown. Vendor accept / dispatch times are not stored per step.</p>
             </Card>
           </div>
+
+          <NotesCard kind="orders" id={o.id} />
 
           <Card>
             <h3 className="mb-3 text-lg font-black text-[#101820]">Refunds</h3>

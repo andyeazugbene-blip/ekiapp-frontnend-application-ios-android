@@ -1,10 +1,14 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { FloatingCard, IconAvatar, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
+import { homeCookService } from "../../services/homeCookService";
 import { marketingService } from "../../services/marketingService";
 import { usePlanLimits } from "../../hooks/usePlanLimits";
 
@@ -34,9 +38,23 @@ const GRID_TOOLS = [
     planFeature: "flashSales",
   },
   {
+    icon: "megaphone-outline",
+    title: "Message a group",
+    subtitle: "Buyers, followers, quiet buyers",
+    route: "/(vendor)/campaigns",
+    tone: "success",
+  },
+  {
+    icon: "notifications-outline",
+    title: "Automatic reminders",
+    subtitle: "Win-back, reorder, unfinished baskets",
+    route: "/(vendor)/automation-center",
+    tone: "info",
+  },
+  {
     icon: "chatbubble-ellipses-outline",
-    title: "Message buyers",
-    subtitle: "Send a private offer",
+    title: "Private offer",
+    subtitle: "Send one deal in chat",
     route: "/(vendor)/send-offer",
     tone: "success",
   },
@@ -54,7 +72,51 @@ const GRID_TOOLS = [
     route: "/(vendor)/share-store-link",
     tone: "success",
   },
+  {
+    icon: "phone-portrait-outline",
+    title: "App welcome offer",
+    subtitle: "Bring web buyers to the app",
+    route: "/(vendor)/app-welcome-offer",
+    tone: "info",
+  },
+  {
+    icon: "ribbon-outline",
+    title: "Reward regulars",
+    subtitle: "A stamp card for repeat buyers",
+    route: "/(vendor)/loyalty",
+    tone: "success",
+  },
+  {
+    icon: "flash-outline",
+    title: "Early access",
+    subtitle: "Followers order first",
+    route: "/(vendor)/early-access",
+    tone: "info",
+  },
+  {
+    icon: "gift-outline",
+    title: "First-order offer",
+    subtitle: "Win new buyers, within a budget",
+    route: "/(vendor)/first-order-offer",
+    tone: "success",
+  },
+  {
+    icon: "calendar-outline",
+    title: "Plan a seasonal menu",
+    subtitle: "Christmas, Eid, Easter pre-orders",
+    route: "/(vendor)/seasons",
+    tone: "info",
+  },
+  {
+    icon: "chatbubble-ellipses-outline",
+    title: "Review cards",
+    subtitle: "Share what buyers said",
+    route: "/(vendor)/review-cards",
+    tone: "success",
+  },
 ] as const;
+/** Shown only to sellers of foodstuffs, once Home Cook is open. */
+const COOKS_TOOL = { icon: "restaurant-outline", title: "Cooks who buy from you", subtitle: "Trade prices and your link", route: "/(vendor)/cook-customers", tone: "info" } as const;
 
 const MANAGE_LINKS = [
   { icon: "pricetag-outline", title: "Coupons", route: "/(vendor)/coupon-history" },
@@ -98,21 +160,26 @@ export default function GrowSalesScreen() {
   }, []);
 
   useFocusEffect(loadActivity);
+  const tab = useFeatureStore((s) => s.cookFor !== null && s.cookFor === useAuthStore.getState().user?.id);
+  const [sellsToCooks, setSellsToCooks] = useState(false);
+  useEffect(() => {
+    homeCookService.state().then((state) => setSellsToCooks(state.enabled && Boolean(state.categories?.foodstuffs))).catch(() => undefined);
+  }, []);
 
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader
         title="Grow your sales"
         subtitle="Bring back past buyers and get more orders"
-        onBack={() => goBackOrReplace(router, "/(vendor)" as any)}
+        onBack={tab ? undefined : () => goBackOrReplace(router, "/(vendor)" as any)}
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 48 }]} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <Text style={styles.sectionTitle}>Marketing campaigns</Text>
 
           <View style={styles.grid}>
-            {GRID_TOOLS.map((tool) => {
+            {[...GRID_TOOLS, ...(sellsToCooks ? [COOKS_TOOL] : [])].map((tool) => {
               // Only lock on a real answer: while limits load the server still decides.
               const locked = "planFeature" in tool && limits != null && !limits[tool.planFeature];
               return (

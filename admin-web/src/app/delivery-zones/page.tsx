@@ -160,7 +160,7 @@ export default function DeliveryZonesPage() {
             {error ? <ErrorPanel message={error} onRetry={() => setError("")} /> : null}
             {!permLoading && !canMutate ? <Banner tone="info">Your role can view delivery zones but cannot change them.</Banner> : null}
 
-            <div className={canMutate ? "grid gap-8 lg:grid-cols-[420px,1fr]" : "grid gap-8"}>
+            <div className={canMutate ? "grid gap-8 lg:grid-cols-[420px,minmax(0,1fr)]" : "grid gap-8"}>
               {canMutate ? <Card>
                 <h2 className="text-xl font-black">{editingId ? "Edit zone" : "Add zone"}</h2>
                 <div className="mt-6 space-y-4">
@@ -206,7 +206,7 @@ export default function DeliveryZonesPage() {
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {zones.map((zone) => (
-                      <div key={zone.id} className="flex items-center gap-6 p-6">
+                      <div key={zone.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 p-6">
                         <div className="flex-1">
                           <div className="flex items-center gap-3">
                             {zone.flag ? <span>{zone.flag}</span> : null}

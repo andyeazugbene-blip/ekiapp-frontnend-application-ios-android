@@ -1,7 +1,10 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { FollowButton } from "../../components/buyer/FollowButton";
+import { ReviewPhotoRow } from "../../components/home-cook/ReviewPhotos";
+import { StoreMenu } from "../../components/home-cook/StoreMenu";
 import { RegularDeliveryEntry } from "../../components/buyer/RegularDeliveryEntry";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
@@ -17,6 +20,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { ReportModal } from "../../components/ui/ReportModal";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
+import { getPublicStoreUrl, withSharePlace } from "../../utils/shareLinks";
 import { countryDisplayName } from "../../utils/countries";
 
 export default function VendorDetailScreen() {
@@ -27,6 +31,8 @@ export default function VendorDetailScreen() {
 
   const [vendor, setVendor] = useState<VendorSummary | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [mealCount, setMealCount] = useState(0);
+  const mealsOnly = mealCount > 0 && products.length === 0;
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewStats, setReviewStats] = useState<{ averageRating: number; totalReviews: number }>({ averageRating: 0, totalReviews: 0 });
   const [zones, setZones] = useState<DeliveryZone[]>([]);
@@ -100,6 +106,11 @@ export default function VendorDetailScreen() {
     });
   };
 
+  const shareStore = () => {
+    const link = withSharePlace(getPublicStoreUrl({ storeSlug: vendor.storeSlug, storeName: vendor.storeName }), "more");
+    void Share.share({ message: `${vendor.storeName} on Eki: ${link}` }).catch(() => undefined);
+  };
+
   const handleMessageVendor = () => {
     const participantId =
       vendor.userId ??
@@ -138,7 +149,7 @@ export default function VendorDetailScreen() {
           <View style={styles.ratingRow}>
             <Text style={styles.ratingText}>
             {reviewStats.averageRating > 0
-              ? `${reviewStats.averageRating.toFixed(1)} (${reviewStats.totalReviews} reviews)`
+              ? `${reviewStats.averageRating.toFixed(1)} (${reviewStats.totalReviews} ${reviewStats.totalReviews === 1 ? "review" : "reviews"})`
               : vendor.rating > 0
                 ? `${vendor.rating.toFixed(1)} (${vendor.totalReviews ?? 0} reviews)`
                 : "No reviews yet"}
@@ -152,8 +163,20 @@ export default function VendorDetailScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Store info</Text>
           <Text style={styles.storeDesc}>
-            {vendor.description?.trim() || `Authentic African foodstuff from ${vendor.city}, ${countryDisplayName(vendor.country)}.`}
+            {vendor.description?.trim() || [vendor.city, countryDisplayName(vendor.country)].filter(Boolean).join(", ")}
           </Text>
+
+          <View style={styles.followRow}>
+            <FollowButton vendorId={vendor.id} vendorUserId={vendor.userId} returnTo={`/(buyer)/vendor-detail?id=${encodeURIComponent(vendor.id)}`} />
+            <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={shareStore} style={styles.pill}>
+              <Ionicons name="share-social-outline" size={16} color="#076B51" />
+              <Text style={styles.pillText}>Share</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} onPress={handleMessageVendor} style={styles.pill}>
+              <Ionicons name="chatbubble-ellipses-outline" size={16} color="#076B51" />
+              <Text style={styles.pillText}>Message</Text>
+            </TouchableOpacity>
+          </View>
 
           {vendor.verificationStatus === "verified" ? (
             <View style={styles.infoStrip}>
@@ -165,47 +188,56 @@ export default function VendorDetailScreen() {
             </View>
           ) : null}
 
+          {vendor.awayText ? <Text style={styles.away} accessibilityRole="alert">{vendor.awayText}</Text> : null}
+
           <RegularDeliveryEntry vendorId={vendor.id} mode="store" />
 
-          <Text style={styles.sectionTitle}>Available foodstuff</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productsScroll}>
-            {products.map((product) => {
-              return (
-                <TouchableOpacity
-                  key={product.id}
-                  onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
-                  activeOpacity={0.86}
-                  style={styles.productCard}
-                >
-                  <View style={{ position: "relative" }}>
-                    <RemoteImage uri={product.images?.[0]} style={styles.productImage} borderRadius={18} fallbackIcon="cube-outline" />
-                    <View style={styles.heartBadge}>
-                      <Ionicons name="heart-outline" size={16} color="#076B51" />
-                    </View>
-                  </View>
-                  <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
-                  <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
-                  <TouchableOpacity onPress={() => handleAddToCart(product)} activeOpacity={0.86} style={styles.addButton}>
-                    <Text style={styles.addButtonText}>Add to cart</Text>
-                    <Ionicons name="cart-outline" size={14} color="#FFFFFF" />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+          {vendor.storeSlug ? <StoreMenu storeSlug={vendor.storeSlug} onLoad={setMealCount} /> : null}
 
-          <Text style={styles.sectionTitle}>Delivery countries</Text>
-          <View style={styles.countryRow}>
-            {deliveryCountries.length > 0 ? (
-              deliveryCountries.map((country) => (
-                <View key={country} style={styles.countryChip}>
-                  <Text style={styles.countryText}>{country}</Text>
-                </View>
-              ))
-            ) : (
-              <Text style={styles.emptyText}>Delivery zones are not published yet.</Text>
-            )}
-          </View>
+          {mealsOnly ? null : (
+            <>
+              <Text style={styles.sectionTitle}>Available foodstuff</Text>
+              {products.length === 0 ? <Text style={styles.emptyText}>Nothing for sale right now. Follow to hear when that changes.</Text> : null}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.productsScroll}>
+                {products.map((product) => {
+                  return (
+                    <TouchableOpacity
+                      key={product.id}
+                      onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
+                      activeOpacity={0.86}
+                      style={styles.productCard}
+                    >
+                      <View style={{ position: "relative" }}>
+                        <RemoteImage uri={product.images?.[0]} style={styles.productImage} borderRadius={18} fallbackIcon="cube-outline" />
+                        <View style={styles.heartBadge}>
+                          <Ionicons name="heart-outline" size={16} color="#076B51" />
+                        </View>
+                      </View>
+                      <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
+                      <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
+                      <TouchableOpacity onPress={() => handleAddToCart(product)} activeOpacity={0.86} style={styles.addButton}>
+                        <Text style={styles.addButtonText}>Add to cart</Text>
+                        <Ionicons name="cart-outline" size={14} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
+              <Text style={styles.sectionTitle}>Delivery countries</Text>
+              <View style={styles.countryRow}>
+                {deliveryCountries.length > 0 ? (
+                  deliveryCountries.map((country) => (
+                    <View key={country} style={styles.countryChip}>
+                      <Text style={styles.countryText}>{country}</Text>
+                    </View>
+                  ))
+                ) : (
+                  <Text style={styles.emptyText}>Delivery zones are not published yet.</Text>
+                )}
+              </View>
+            </>
+          )}
 
           <Text style={styles.sectionTitle}>Reviews</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.reviewsScroll}>
@@ -217,6 +249,7 @@ export default function VendorDetailScreen() {
               reviews.slice(0, 5).map((review) => (
                 <View key={review.id} style={styles.reviewCard}>
                   <Text style={styles.reviewText} numberOfLines={4}>{review.comment}</Text>
+                  <ReviewPhotoRow uris={review.photos} />
                   <View style={styles.reviewStars}>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Ionicons key={star} name="star" size={14} color={star <= review.rating ? "#F4B400" : "#E0E0E0"} />
@@ -241,7 +274,7 @@ export default function VendorDetailScreen() {
           </ScrollView>
 
           <TouchableOpacity onPress={handleMessageVendor} activeOpacity={0.86} style={styles.messageButton}>
-            <Text style={styles.messageButtonText}>Message Vendor</Text>
+            <Text style={styles.messageButtonText} numberOfLines={1}>{`Message ${vendor.storeName}`}</Text>
             <Ionicons name="chatbubble-ellipses-outline" size={18} color="#FFFFFF" />
           </TouchableOpacity>
 
@@ -289,6 +322,7 @@ const styles = StyleSheet.create({
   heroSafe: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 8 },
   heroButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   heroCopy: { position: "absolute", left: 24, right: 24, bottom: 26 },
+  away: { marginBottom: 14, padding: 14, borderRadius: 14, backgroundColor: "#FFF6D6", color: "#6B5200", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Medium", overflow: "hidden" },
   storeName: { color: "#FFFFFF", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-ExtraBold" },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
   ratingText: { color: "rgba(255,255,255,0.88)", fontSize: 15, fontFamily: "Outfit-Regular" },
@@ -296,6 +330,9 @@ const styles = StyleSheet.create({
   card: { marginTop: -18, marginHorizontal: 16, borderRadius: 32, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingTop: 22, paddingBottom: 24 },
   sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 18, marginBottom: 12 },
   storeDesc: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#687076" },
+  followRow: { marginTop: 14, flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 8 },
+  pill: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: "#076B51", backgroundColor: "#FFFFFF" },
+  pillText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   infoStrip: { borderRadius: 20, backgroundColor: "#F4F8F6", padding: 14, marginTop: 16 },
   infoBadge: { flexDirection: "row", alignItems: "center", gap: 6 },
   infoBadgeText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },

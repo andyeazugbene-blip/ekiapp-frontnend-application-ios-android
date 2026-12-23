@@ -104,6 +104,7 @@ export default function FoodstuffScreen() {
     });
 
   const handleOpen = (product: Product) => {
+    if (product.isKit) return router.push(`/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` as never);
     setSelectedProduct(product);
     router.push({ pathname: "/(vendor)/foodstuff-detail", params: { id: product.id } } as any);
   };
@@ -246,6 +247,7 @@ export default function FoodstuffScreen() {
                   <TouchableOpacity
                     onPress={() => {
                       setSelectedProduct(product);
+                      if (product.isKit) return router.push(`/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` as never);
                       router.push({ pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } } as any);
                     }}
                     activeOpacity={0.8}

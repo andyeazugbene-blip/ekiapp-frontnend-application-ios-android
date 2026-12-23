@@ -89,6 +89,20 @@ async function findAdminOrderById(id: string): Promise<Order> {
 }
 
 export const orderService = {
+  /** Orders placed on the website with this account's email that still need a code. */
+  async countWebOrdersWaiting(): Promise<number> {
+    const response = await apiClient.get<{ waiting?: number }>("/api/orders/guest");
+    return response.waiting ?? 0;
+  },
+
+  async sendWebOrdersCode(): Promise<void> {
+    await apiClient.post("/api/orders/guest/send-code");
+  },
+
+  async confirmWebOrders(code: string): Promise<void> {
+    await apiClient.post("/api/orders/guest/confirm", { code });
+  },
+
   async getBuyerOrders(_buyerId?: string): Promise<Order[]> {
     const response = await apiClient.get<OrderListResponse>("/api/orders/me");
     return normalizeOrders(orderItems(response));

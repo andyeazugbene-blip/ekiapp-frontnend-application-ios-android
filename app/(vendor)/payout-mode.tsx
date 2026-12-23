@@ -91,7 +91,7 @@ export default function PayoutModeScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Payout releases</Text>
           <Text style={styles.sectionSubtitle}>
-            Released funds follow the live payout approval rules from the backend. This screen manages where approved withdrawals are sent.
+            Eki checks each payout you ask for, then sends it to the account you choose here.
           </Text>
         </View>
 
@@ -99,7 +99,7 @@ export default function PayoutModeScreen() {
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>Payout methods</Text>
-              <Text style={styles.sectionSubtitle}>Add the destination account that receives your withdrawals.</Text>
+              <Text style={styles.sectionSubtitle}>The account that receives your payouts.</Text>
             </View>
             <TouchableOpacity onPress={() => router.push("/(vendor)/payment-details" as any)} activeOpacity={0.85} style={styles.addMethodButton}>
               <Ionicons name="add" size={18} color="#076B51" />

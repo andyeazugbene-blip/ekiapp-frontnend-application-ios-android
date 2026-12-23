@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  foodStatusText,
   canVendorConfirmEscrowOrder,
   canVendorMarkShipped,
   deriveEscrowStatus,
@@ -18,6 +19,9 @@ import { openConversationThread } from "../../utils/messaging";
 import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { CookHandover } from "../../components/home-cook/CookHandover";
+import { SellerGiftNote } from "../../components/home-cook/GiftCard";
+import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
@@ -66,14 +70,15 @@ export default function OrderDetailScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
+  /** `quiet` keeps the screen up while it refreshes, so a message just shown stays readable. */
+  const load = useCallback(async (quiet = false) => {
     if (!id) {
       setError("Missing order id.");
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError("");
     try {
       const [nextOrder, nextShipment, nextEarnings] = await Promise.all([
@@ -103,7 +108,7 @@ export default function OrderDetailScreen() {
   const canConfirmEscrow = canVendorConfirmEscrowOrder(order);
   const canShip = canVendorMarkShipped(order);
   const standardOrderStatus = (order?.status ?? "").replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
-  const displayStatusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : standardOrderStatus;
+  const displayStatusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? standardOrderStatus;
   const actionEnabled = isEscrowOrder ? canConfirmEscrow : order?.status === "pending" || order?.status === "paid";
   const actionDeadlineText = actionEnabled
     ? "You have 24 hours to accept this order before it expires. Please review the items and shipping details."
@@ -200,8 +205,15 @@ export default function OrderDetailScreen() {
           </View>
         ) : null}
 
+        {order.handover ? (
+          <View style={styles.cookPanel}>
+            <CookHandover order={order} onAccept={async () => void (await orderService.acceptEscrowOrStandardOrder(order))} onChanged={() => load(true)} />
+          </View>
+        ) : null}
+
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Buyer Information</Text>
+          {order.gift ? <SellerGiftNote gift={order.gift} /> : null}
           <View style={styles.buyerRow}>
             <View style={styles.avatar}>
               {order.buyerAvatar ? (
@@ -212,17 +224,20 @@ export default function OrderDetailScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.buyerName}>{order.buyerName || "Buyer"}</Text>
-              <Text style={styles.buyerMeta}>Top rated buyer</Text>
             </View>
           </View>
 
-          <View style={styles.infoRow}>
-            <Ionicons name="location-outline" size={18} color="#0A6C52" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.infoTitle}>Delivery Address</Text>
-              <Text style={styles.infoValue}>{order.deliveryAddress || order.deliveryDetails.address || "Address unavailable"}</Text>
+          {order.handover ? (
+            <View style={styles.cookWhen}><HandoverCard handover={order.handover} /></View>
+          ) : (
+            <View style={styles.infoRow}>
+              <Ionicons name="location-outline" size={18} color="#0A6C52" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.infoTitle}>Delivery Address</Text>
+                <Text style={styles.infoValue}>{order.deliveryAddress || order.deliveryDetails.address || "Address unavailable"}</Text>
+              </View>
             </View>
-          </View>
+          )}
 
           <TouchableOpacity onPress={handleMessageBuyer} activeOpacity={0.86} style={styles.primaryAction}>
             <Text style={styles.primaryActionText}>Message Buyer</Text>
@@ -235,7 +250,7 @@ export default function OrderDetailScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Foodstuff Ordered</Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Meals ordered" : "Foodstuff Ordered"}</Text>
           {(order.items ?? []).map((item, index) => (
             <View key={`${item.product.id}-${index}`} style={[styles.lineItem, index > 0 && styles.lineItemBorder]}>
               <View style={styles.lineItemThumb}>
@@ -248,15 +263,21 @@ export default function OrderDetailScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineItemName}>{item.product.name}</Text>
                 <Text style={styles.lineItemMeta}>{item.quantity} x {formatMoney(order, item.product.price)}</Text>
+                {item.meal ? <MealLineNotes meal={item.meal} /> : null}
+                {item.kit ? <KitLineNotes kit={item.kit} quantity={item.quantity} /> : null}
               </View>
               <Text style={styles.lineItemTotal}>{formatMoney(order, item.product.price * item.quantity)}</Text>
             </View>
           ))}
 
           <View style={styles.summaryRows}>
+            {order.businessBuyer ? <SummaryRow label="Bought for" value={order.businessBuyer} /> : null}
             <SummaryRow label="Total items" value={String(order.items?.length ?? 0).padStart(2, "0")} />
+            {order.sellerDiscount ? (
+              <SummaryRow label={`${order.sellerDiscount.label}, paid by you`} value={`−${formatMoney(order, order.sellerDiscount.amount)}`} />
+            ) : null}
             <SummaryRow label="Subtotal" value={formatMoney(order, order.subtotal)} />
-            <SummaryRow label="Logistics fee" value={formatMoney(order, order.deliveryCost)} />
+            <SummaryRow label={order.handover?.place ? "Collection point fee" : order.handover ? "Delivery fee" : "Logistics fee"} value={formatMoney(order, order.deliveryCost)} />
           </View>
 
           <View style={styles.totalBar}>
@@ -265,7 +286,7 @@ export default function OrderDetailScreen() {
           </View>
         </View>
 
-        <View style={styles.card}>
+        {order.handover ? null : <View style={styles.card}>
           <Text style={styles.sectionTitle}>Delivery Details</Text>
           <View style={styles.tileGrid}>
             <InfoTile label="Total Weight" value={`${order.deliveryDetails.totalWeight || 0}kg`} icon="barbell-outline" />
@@ -273,7 +294,7 @@ export default function OrderDetailScreen() {
             <InfoTile label="Delivery Cost" value={formatMoney(order, order.deliveryDetails.deliveryCost || order.deliveryCost)} icon="wallet-outline" />
             <InfoTile label="Estimated Delivery" value={deriveDeliveryLabel(order, shipment)} icon="car-outline" dark />
           </View>
-        </View>
+        </View>}
 
         <LinearGradient colors={["#151515", "#2A2A2A"]} style={styles.paymentCard}>
           <View style={styles.paymentTop}>
@@ -289,7 +310,7 @@ export default function OrderDetailScreen() {
           </View>
           <View style={styles.paymentNotice}>
             <Text style={styles.paymentNoticeText}>
-              Note: Payment will be released after delivery confirmation.
+              {order.handover?.kind === "COURIER" ? "You're paid when the buyer has their food, or 3 days after it should arrive." : order.handover ? "You're paid when you hand over the food and enter the buyer's code." : "Note: Payment will be released after delivery confirmation."}
             </Text>
           </View>
         </LinearGradient>
@@ -339,7 +360,7 @@ export default function OrderDetailScreen() {
           ))}
         </View>
 
-        <LinearGradient colors={["#173D33", "#0D5B46"]} style={styles.actionCard}>
+        {order.handover && order.status !== "disputed" && !order.dispute ? null : <LinearGradient colors={["#173D33", "#0D5B46"]} style={styles.actionCard}>
           <View style={styles.actionHeader}>
             <Text style={styles.actionTitle}>Action Required</Text>
             <View style={styles.actionTimer}>
@@ -348,13 +369,13 @@ export default function OrderDetailScreen() {
           </View>
           <Text style={styles.actionBody}>{actionDeadlineText}</Text>
 
-          {actionEnabled ? (
+          {actionEnabled && !order.handover ? (
             <TouchableOpacity onPress={handleAccept} activeOpacity={0.86} disabled={submitting} style={[styles.acceptButton, submitting && styles.buttonDisabled]}>
               <Text style={styles.acceptButtonText}>{submitting ? "Updating..." : "Accept Order"}</Text>
             </TouchableOpacity>
           ) : null}
 
-          {canShip ? (
+          {canShip && !order.handover ? (
             <TouchableOpacity
               onPress={() => router.push({ pathname: "/(vendor)/mark-shipped", params: { id: order.id } } as any)}
               activeOpacity={0.86}
@@ -364,7 +385,7 @@ export default function OrderDetailScreen() {
             </TouchableOpacity>
           ) : null}
 
-          {canAddDeliveryProof(order.status) ? (
+          {canAddDeliveryProof(order.status) && !order.handover ? (
             <TouchableOpacity
               onPress={() => router.push({ pathname: "/(vendor)/delivery-proof", params: { id: order.id } } as any)}
               activeOpacity={0.86}
@@ -386,7 +407,7 @@ export default function OrderDetailScreen() {
             </TouchableOpacity>
           ) : null}
 
-          {order.status === "pending" || order.status === "paid" ? (
+          {(order.status === "pending" || order.status === "paid") && !order.handover ? (
             <TouchableOpacity
               onPress={() => {
                 Alert.alert("Cancel order?", "Are you sure you want to cancel this order?", [
@@ -412,7 +433,7 @@ export default function OrderDetailScreen() {
               <Text style={[styles.secondaryActionText, { color: "#e55353" }]}>{submitting ? "Cancelling..." : "Cancel Order"}</Text>
             </TouchableOpacity>
           ) : null}
-        </LinearGradient>
+        </LinearGradient>}
 
         {error ? <Text style={styles.footerError}>{error}</Text> : null}
       </ScrollView>
@@ -487,6 +508,8 @@ const styles = StyleSheet.create({
   lineItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#DADADA" },
   lineItemThumb: { width: 50, height: 50, borderRadius: 16, backgroundColor: "#EEF7F3", alignItems: "center", justifyContent: "center" },
   lineItemName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  cookPanel: { marginBottom: 16 },
+  cookWhen: { marginTop: 14 },
   lineItemMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
   lineItemTotal: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
   summaryRows: { marginTop: 8 },

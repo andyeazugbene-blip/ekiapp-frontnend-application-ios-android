@@ -57,7 +57,7 @@ export default function AdminLayout() {
           elevation: 10,
         },
         tabBarItemStyle: {
-          paddingVertical: 4,
+          paddingVertical: 0,
         },
         tabBarLabelStyle: {
           fontSize: 11,

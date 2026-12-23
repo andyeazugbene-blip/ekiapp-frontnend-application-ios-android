@@ -158,6 +158,7 @@ export default function CartScreen() {
                       <Text style={styles.itemName}>{item.product.name}</Text>
                       <Text style={styles.itemCategory}>{item.product.category || group.vendorName}</Text>
                       <Text style={styles.itemPrice}>{formatDisplayMoney(item.product.price, item.product.currency, selectedCurrency)}</Text>
+                      {item.trade ? <Text style={styles.itemTrade}>{item.trade.atTrade ? "Your trade price" : `Trade price ${formatDisplayMoney(item.trade.tradeMinor / 100, item.product.currency, selectedCurrency)} when you buy ${item.trade.minQuantity} or more`}</Text> : null}
                     </View>
                     <View style={styles.qtyControl}>
                       <TouchableOpacity
@@ -288,6 +289,7 @@ const styles = StyleSheet.create({
   itemInfo: { flex: 1 },
   itemName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
   itemCategory: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  itemTrade: { marginTop: 2, fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
   itemPrice: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 6 },
   qtyControl: { flexDirection: "row", alignItems: "center", gap: 10 },
   qtyBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },

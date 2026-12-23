@@ -32,6 +32,8 @@ export interface Product {
   status: ProductStatus;
   weight?: number;
   unit?: string;
+  /** An ingredient kit. Its stock comes from the foodstuffs in it. */
+  isKit?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -43,9 +45,13 @@ export interface ProductCategory {
   count?: number;
 }
 
+/** A supplier's price for a cook they approved, in the product's own currency. */
+export interface CartTrade { shopMinor: number; tradeMinor: number; minQuantity: number; atTrade: boolean }
+
 export interface CartItem {
   product: Product;
   quantity: number;
+  trade?: CartTrade;
 }
 
 export interface Review {
@@ -57,6 +63,7 @@ export interface Review {
   vendorId?: string;
   rating: number;
   comment: string;
+  photos?: string[];
   createdAt: string;
 }
 

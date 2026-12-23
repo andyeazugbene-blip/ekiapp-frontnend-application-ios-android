@@ -34,6 +34,9 @@ export const AUDIENCE_LABEL: Record<string, string> = {
   buyers: "All buyers",
   active_vendors: "Active vendors",
   new_vendors: "New vendors (last 7 days)",
+  home_cooks: "Home cooks",
+  private_chefs: "Private chefs",
+  event_hosts: "Dining event hosts",
   individual_vendor: "Individual vendor",
   individual_buyer: "Individual buyer",
   individual_user: "Individual person",
@@ -54,6 +57,9 @@ export const ROLE_GROUPS: Array<{ id: BroadcastAudience; title: string; hint: st
 
 export const SEGMENTS: Array<{ id: BroadcastAudience; title: string; hint: string }> = [
   { id: "new_vendors", title: "New vendors", hint: "Joined in the last 7 days" },
+  { id: "home_cooks", title: "Home cooks", hint: "Every approved kitchen" },
+  { id: "private_chefs", title: "Private chefs", hint: "Approved kitchens that cook at people's homes" },
+  { id: "event_hosts", title: "Event hosts", hint: "Approved kitchens that host dining events" },
   { id: "last_30_days_buyers", title: "Recent buyers", hint: "Ordered in the last 30 days" },
   { id: "repeat_buyers", title: "Repeat buyers", hint: "Two or more orders" },
   { id: "first_time_buyers", title: "First-time buyers", hint: "Exactly one order" },

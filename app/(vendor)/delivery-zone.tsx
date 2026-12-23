@@ -226,7 +226,7 @@ export default function DeliveryZoneScreen() {
             <View style={styles.liveNotice}>
               <Ionicons name="checkmark-circle-outline" size={18} color="#076B51" />
               <Text style={styles.liveNoticeText}>
-                These settings are saved to the live backend and used immediately at checkout.
+                Buyers see these settings at checkout as soon as you save.
               </Text>
             </View>
           </View>

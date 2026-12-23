@@ -11,7 +11,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { StripeProvider } from "../components/providers/StripeProvider";
 import { useAuthStore } from "../stores/authStore";
 import { resolveBroadcastLink } from "../utils/broadcastLink";
-import { resolveAutomationLink } from "../utils/automationLink";
+import { homeCookAlert, resolveAutomationLink } from "../utils/automationLink";
 import { pushTokenService } from "../services/notificationService";
 import { initMonitoring, wrapRootComponent } from "../services/monitoring";
 import "../global.css";
@@ -213,7 +213,9 @@ function RootLayout() {
         const router = require("expo-router").router;
         const type = data.type as string | undefined;
 
-        if (
+        if (type === "trade_prices") {
+          router.push(data.side === "supplier" ? "/(vendor)/cook-customers" : `/(kitchen)/kitchen-supplier?id=${encodeURIComponent(String(data.supplierId ?? ""))}`);
+        } else if (
           type === "order_status" || type === "new_order" ||
           // P0 fix: these previously had no frontend branch at all (dead
           // taps) — buyer_order_shipped/delivered and vendor_first_order
@@ -358,6 +360,8 @@ function RootLayout() {
           } else {
             router.push(`/(buyer)/community-buy-campaign?id=${campaignId}`);
           }
+        } else if (homeCookAlert(data)) {
+          router.push(resolveAutomationLink(homeCookAlert(data)!, data as Record<string, unknown>, useAuthStore.getState().user?.role) as any);
         } else if (typeof type === "string" && type.startsWith("automation_")) {
           router.push(resolveAutomationLink(type, data as Record<string, unknown>, useAuthStore.getState().user?.role) as any);
         } else if (type === "regular_delivery_frequency_changed") {
@@ -454,6 +458,7 @@ function RootLayout() {
             <Stack.Screen name="acceptable-use" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="vendor-agreement" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="vendor/subscription" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="(kitchen)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="(vendor-onboarding)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="(vendor-verification)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="store/[slug]" options={{ animation: "slide_from_right" }} />
@@ -461,6 +466,7 @@ function RootLayout() {
             <Stack.Screen name="order/[id]" />
             <Stack.Screen name="chat/[id]" />
             <Stack.Screen name="invite/[code]" />
+            <Stack.Screen name="supplier-invite" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="supplier-invitation/[token]" options={{ animation: "slide_from_right" }} />
           </Stack>
         </StripeProvider>

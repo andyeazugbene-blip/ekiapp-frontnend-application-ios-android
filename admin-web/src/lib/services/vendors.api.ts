@@ -42,6 +42,11 @@ function toAdminVendorStatus(status?: VendorStatus | string): string | undefined
   return String(status).toUpperCase();
 }
 
+export interface VendorMembership {
+  trial: { startedAt: string; endsAt: string; endedAt: string | null; source: string; extendedDays: number; pausedCount: number; keepChosenAt: string | null } | null;
+  pausedListings: number;
+}
+
 export const vendorsAPI = {
   async getVendors(params?: { status?: VendorStatus; search?: string; limit?: number }): Promise<Vendor[]> {
     const query = new URLSearchParams();
@@ -98,6 +103,14 @@ export const vendorsAPI = {
 
   async unsuspendVendor(vendorId: string, twoFactorCode?: string): Promise<void> {
     await apiClient.patch(`/admin/vendors/${vendorId}/unsuspend`, {}, { twoFactorCode });
+  },
+
+  async membership(vendorId: string): Promise<VendorMembership> {
+    return apiClient.get<VendorMembership>(`/admin/vendors/${vendorId}/membership`);
+  },
+
+  async extendTrial(vendorId: string, days: number, reason: string, twoFactorCode?: string): Promise<VendorMembership> {
+    return apiClient.post<VendorMembership>(`/admin/vendors/${vendorId}/membership/trial`, { days, reason }, { twoFactorCode });
   },
 
   async assignSellerPlan(vendorId: string, plan: string, reason: string): Promise<void> {

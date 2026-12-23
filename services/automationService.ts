@@ -25,6 +25,9 @@ export interface VendorAutomation {
   enabled?: boolean;
   description: string;
   config: Record<string, number> | null;
+  /** The seller's own words. Only on reminders that can carry them. */
+  message?: string | null;
+  sentLast30Days?: number;
 }
 
 // Types the vendor can tune beyond a plain on/off toggle, and the shape of
@@ -218,8 +221,8 @@ export const automationService = {
     return res.items ?? [];
   },
 
-  async setVendorAutomation(type: AutomationType, enabled: boolean, config?: Record<string, number>): Promise<void> {
-    await apiClient.patch(`/api/vendor/automations/${type}`, config ? { enabled, config } : { enabled });
+  async setVendorAutomation(type: AutomationType, enabled: boolean, config?: Record<string, number>, message?: string): Promise<void> {
+    await apiClient.patch(`/api/vendor/automations/${type}`, { enabled, ...(config ? { config } : {}), ...(message !== undefined ? { message } : {}) });
   },
 
   async listVendorActivity(limit = 50): Promise<AutomationRun[]> {

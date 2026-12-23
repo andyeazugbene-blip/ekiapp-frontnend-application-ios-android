@@ -13,6 +13,7 @@ import { useCartStore } from "../../stores/cartStore";
 import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { useFavoritesStore } from "../../stores/favoritesStore";
+import { ReviewPhotoRow } from "../../components/home-cook/ReviewPhotos";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { type Product, type Review } from "../../types/product";
 import type { ReviewsWithStats } from "../../services/reviewService";
@@ -235,6 +236,7 @@ export default function ProductDetailScreen() {
               {reviews.map((review) => (
                 <View key={review.id} style={styles.reviewCard}>
                   <Text style={styles.reviewComment} numberOfLines={4}>{review.comment}</Text>
+                  <ReviewPhotoRow uris={review.photos} />
                   <View style={styles.starsRow}>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Ionicons key={star} name="star" size={16} color={star <= review.rating ? "#F4B400" : "#E0E0E0"} />

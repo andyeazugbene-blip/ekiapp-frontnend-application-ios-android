@@ -68,7 +68,7 @@ export function partyLabel(role: DisputeParty | string, yourRole: DisputeParty, 
   return "Participant";
 }
 
-export type FailureKind = "offline" | "not_found" | "forbidden" | "auth" | "conflict" | "other";
+export type FailureKind = "offline" | "not_found" | "forbidden" | "auth" | "conflict" | "kitchen" | "server" | "other";
 
 export interface ClassifiedFailure {
   kind: FailureKind;
@@ -82,12 +82,14 @@ export function classifyFailure(err: unknown, notFoundMessage = "We could not fi
   const status = (err as { status?: number } | null)?.status;
   const message = err instanceof Error ? err.message : "Something went wrong. Please try again.";
   if (name === "NetworkError") {
-    return { kind: "offline", message: "You appear to be offline or the server could not be reached. Check your connection and try again." };
+    return { kind: "offline", message: "Check your connection, then try again." };
   }
   if (name === "ApiRequestError") {
     if (status === 404) return { kind: "not_found", message: notFoundMessage, status };
     if (status === 403) return { kind: "forbidden", message: "You do not have access to this.", status };
-    if (status === 401) return { kind: "auth", message, status };
+    if (status === 401) return { kind: "auth", message: "You've been away for a while.", status };
+    if (status && status >= 500) return { kind: "server", message: "It isn't anything you did. Try again in a minute.", status };
+    if ((err as { code?: string }).code === "HOME_COOK_KITCHEN_NEEDED") return { kind: "kitchen", message: "This opens once you've told us what you cook and where.", status };
     if (status === 409) return { kind: "conflict", message, status };
   }
   return { kind: "other", message, status };

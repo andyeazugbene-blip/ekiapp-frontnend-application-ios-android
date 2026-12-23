@@ -19,6 +19,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { PRODUCT_CATEGORIES, Product } from "../../types/product";
 import { useInventoryStore } from "../../stores/inventoryStore";
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
@@ -67,6 +68,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const allowance = useAllowancePrompt();
   const [hasDelivery, setHasDelivery] = useState(false);
 
   // "Published"/"Available for sale" previously fed a client-computed
@@ -186,7 +188,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = async (asDraft = false) => {
     if (!product) return;
     setError("");
     if (!name.trim()) {
@@ -208,10 +210,15 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
         unit,
         images: imageRemoteUrl ? [imageRemoteUrl] : product.images,
       };
-      const updated = await productService.updateProduct(product.id, patch);
+      const updated = await productService.updateProduct(product.id, { ...patch, asDraft });
       setSelectedProduct(updated);
       router.replace("/(vendor)/foodstuff" as any);
     } catch (err) {
+      if (allowance.caught(err)) {
+        allowance.again.current = () => void handleSave();
+        allowance.keepDraft.current = () => void handleSave(true);
+        return;
+      }
       setError(err instanceof Error ? err.message : "Could not save changes.");
     } finally {
       setSubmitting(false);
@@ -509,10 +516,11 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
             </View>
           </View>
 
+          {allowance.prompt}
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <TouchableOpacity
-            onPress={handleSave}
+            onPress={() => void handleSave()}
             style={[styles.primaryButton, (uploading || submitting || deleting) && { opacity: 0.6 }]}
             disabled={uploading || submitting || deleting}
           >

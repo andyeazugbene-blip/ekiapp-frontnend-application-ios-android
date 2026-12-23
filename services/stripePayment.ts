@@ -100,11 +100,17 @@ export async function presentPayment(params: {
     }
     return {
       status: "failed",
-      message: presentError.message ?? "Payment failed.",
+      message: declinedMessage(presentError) ?? presentError.message ?? "Payment failed.",
     };
   }
 
   return { status: "succeeded" };
+}
+
+/** The bank said no. Null for any other problem, where Stripe's own words say more. */
+function declinedMessage(error: { type?: string; declineCode?: string | null; stripeErrorCode?: string | null }): string | null {
+  const declined = Boolean(error.declineCode) || error.stripeErrorCode === "card_declined" || error.type === "card_error";
+  return declined ? "Your card was declined. You haven't been charged. Try another card." : null;
 }
 
 /**
@@ -152,7 +158,7 @@ export async function presentSetupIntent(params: {
     if (presentError.code === "Canceled") {
       return { status: "cancelled", message: "Card setup cancelled." };
     }
-    return { status: "failed", message: presentError.message ?? "Could not save card." };
+    return { status: "failed", message: declinedMessage(presentError) ?? presentError.message ?? "Could not save card." };
   }
 
   return { status: "succeeded" };

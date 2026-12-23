@@ -3,11 +3,20 @@ import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, Touc
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { buyerService, type VendorBuyerSummary } from "../../services/buyerService";
+import { buyerService, type BuyerFilter, type VendorBuyerSummary } from "../../services/buyerService";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+
+const FILTERS: { key: BuyerFilter | null; label: string; empty: string }[] = [
+  { key: null, label: "All", empty: "Your buyers will appear here after their first order." },
+  { key: "regulars", label: "Regulars", empty: "Nobody has ordered twice yet." },
+  { key: "new", label: "New", empty: "No first-time buyers right now." },
+  { key: "quiet", label: "Hasn't ordered in 30 days", empty: "Everyone ordered in the last 30 days." },
+  { key: "following", label: "Following", empty: "None of your buyers follow your store yet." },
+  { key: "waitlist", label: "Waitlist", empty: "None of your buyers are waiting for a meal." },
+];
 
 function formatLastOrder(value: string | null): string {
   if (!value) return "No orders yet";
@@ -21,6 +30,8 @@ function formatLastOrder(value: string | null): string {
 export default function BuyersScreen() {
   const router = useRouter();
   const [buyers, setBuyers] = useState<VendorBuyerSummary[]>([]);
+  const [filter, setFilter] = useState<BuyerFilter | null>(null);
+  const [counts, setCounts] = useState<{ followers: number | null; waiting: number | null }>({ followers: null, waiting: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -33,14 +44,15 @@ export default function BuyersScreen() {
     setLoading(true);
     setError("");
     try {
-      const list = await buyerService.listMyBuyers();
-      setBuyers(list ?? []);
+      const list = await buyerService.listBuyers(filter ?? undefined);
+      setBuyers(list.buyers);
+      setCounts({ followers: list.followers, waiting: list.waiting });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load your buyers.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filter]);
 
   useFocusEffect(
     useCallback(() => {
@@ -91,6 +103,16 @@ export default function BuyersScreen() {
           />
         </View>
 
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+          {FILTERS.map((entry) => (
+            <TouchableOpacity key={entry.label} accessibilityRole="button" accessibilityState={{ selected: filter === entry.key }} activeOpacity={0.85} onPress={() => setFilter(entry.key)} style={[styles.filter, filter === entry.key && styles.filterOn]}>
+              <Text style={[styles.filterText, filter === entry.key && styles.filterTextOn]}>{entry.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        {filter === "following" && counts.followers !== null ? <Text style={styles.count}>{counts.followers === 1 ? "1 person follows your store. You see their name here once they buy." : `${counts.followers} people follow your store. You see their names here once they buy.`}</Text> : null}
+        {filter === "waitlist" && counts.waiting !== null ? <Text style={styles.count}>{counts.waiting === 1 ? "1 person is waiting for a sold-out meal. You see their name here once they buy." : `${counts.waiting} people are waiting for a sold-out meal. You see their names here once they buy.`}</Text> : null}
+
         {loading && (
           <View style={styles.placeholder}>
             <ActivityIndicator color="#076B51" />
@@ -102,7 +124,7 @@ export default function BuyersScreen() {
         {!loading && !error && filtered.length === 0 ? (
           <Text style={styles.emptyText}>
             {buyers.length === 0
-              ? "No buyers yet. Once orders come in, your buyers will appear here."
+              ? FILTERS.find((entry) => entry.key === filter)?.empty
               : "No buyers match this search."}
           </Text>
         ) : null}
@@ -182,6 +204,12 @@ const styles = StyleSheet.create({
   searchBar: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 48, paddingHorizontal: 14, gap: 10, marginBottom: 16, borderWidth: 1, borderColor: "#E8E8E8" },
   searchInput: { flex: 1, fontSize: 14, color: "#282828" },
   placeholder: { paddingVertical: 30, alignItems: "center" },
+  filters: { gap: 8, paddingBottom: 14 },
+  filter: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC" },
+  filterOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
+  filterText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#4B5157" },
+  filterTextOn: { color: "#FFFFFF" },
+  count: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#4B5157", paddingBottom: 12 },
   emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 30 },
   errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
   buyerCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, marginBottom: 14, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },

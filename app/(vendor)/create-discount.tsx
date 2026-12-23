@@ -279,7 +279,6 @@ export default function CreateDiscountScreen() {
                     ))}
                   </ScrollView>
                 )}
-                <Ionicons name="time-outline" size={16} color="#858585" style={styles.inputIcon} />
               </View>
             </View>
 
@@ -479,6 +478,7 @@ const styles = StyleSheet.create({
   },
   input: { 
     flex: 1, 
+    minWidth: 0,
     height: "100%", 
     fontSize: 14, 
     fontFamily: "Outfit-Regular", 
@@ -495,8 +495,7 @@ const styles = StyleSheet.create({
   dropdownRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingRight: 24
+    gap: 8
   },
   dropdownChip: {
     paddingHorizontal: 13,

@@ -18,7 +18,7 @@ interface CompletedUploadResponse {
   privateReadUrl?: string;
 }
 
-export type PrivateUploadCategory = "dispute_evidence" | "delivery_proof";
+export type PrivateUploadCategory = "dispute_evidence" | "delivery_proof" | "verification";
 
 export class UploadError extends Error {
   constructor(message: string) {
@@ -71,6 +71,16 @@ export const uploadService = {
       throw new Error("Upload completed but no public URL was returned. Please try again.");
     }
     return url;
+  },
+
+  /** A photo for a review. The review keeps the upload's id, so Eki can take the photo down later. */
+  async uploadReviewPhoto(fileUri: string, fileName: string, contentType: string): Promise<{ assetId: string }> {
+    const { assetId, uploadUrl, key } = await this.requestUploadUrl(fileName, contentType, "review");
+    const upload = await this.uploadFile(uploadUrl, fileUri, contentType);
+    if (!upload.ok) throw new UploadError("The photo didn't upload. Please try again.");
+    if (upload.sizeBytes > 5 * 1024 * 1024) throw new UploadError("This photo is too large. Choose a smaller one.");
+    await apiClient.post<CompletedUploadResponse>("/api/uploads/complete", { assetId, key, sizeBytes: upload.sizeBytes });
+    return { assetId };
   },
 
   /**

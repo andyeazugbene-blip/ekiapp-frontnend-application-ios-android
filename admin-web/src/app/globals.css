@@ -13,6 +13,26 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
+@layer base {
+  main {
+    overflow-wrap: break-word;
+  }
+
+  /* A one-column grid would otherwise grow as wide as its widest table or long word. */
+  main .grid {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  /* Hidden table labels are placed absolutely, so the scroll box must hold them. */
+  main .overflow-x-auto {
+    position: relative;
+  }
+
+  main select {
+    max-width: 100%;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

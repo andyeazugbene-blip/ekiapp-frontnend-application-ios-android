@@ -72,6 +72,18 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
   {
+    label: "HOME COOK",
+    items: [
+      { name: "Kitchens", href: "/kitchens", perm: ["verification.read"] },
+      { name: "Food safety", href: "/food-safety", perm: ["verification.read"] },
+      { name: "Bookings and events", href: "/home-cook-bookings", perm: ["verification.read"] },
+      { name: "Activation and sales", href: "/kitchen-numbers", perm: ["analytics.read"] },
+      { name: "Memberships", href: "/memberships", perm: ["subscriptions.read"] },
+      { name: "Both sides and kits", href: "/both-sides", perm: ["verification.read"] },
+      { name: "Food rules", href: "/food-rules", perm: ["settings.read"] },
+    ],
+  },
+  {
     label: "COMMUNITY BUY",
     items: [
       {

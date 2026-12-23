@@ -92,7 +92,15 @@ function aggregateBuyersFromOrders(rawOrders: any[]): VendorBuyerSummary[] {
   });
 }
 
+export type BuyerFilter = "regulars" | "new" | "quiet" | "following" | "waitlist";
+
 export const buyerService = {
+  /** D04. Filtered on the server, over every buyer. `followers` and `waiting` also count people who never bought. */
+  async listBuyers(filter?: BuyerFilter): Promise<{ buyers: VendorBuyerSummary[]; followers: number | null; waiting: number | null }> {
+    const res = await apiClient.get<VendorBuyerListResponse & { followers?: number; waiting?: number }>(`/api/vendors/me/buyers?limit=100${filter ? `&filter=${filter}` : ""}`);
+    return { buyers: (res.buyers ?? res.items ?? []).map(normalizeBuyer), followers: res.followers ?? null, waiting: res.waiting ?? null };
+  },
+
   async listMyBuyers(search?: string): Promise<VendorBuyerSummary[]> {
     const query = search ? `?search=${encodeURIComponent(search)}` : "";
     try {

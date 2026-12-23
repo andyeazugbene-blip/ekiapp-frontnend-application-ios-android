@@ -46,10 +46,37 @@ function buildEarnings(raw: any): VendorEarnings {
   };
 }
 
+export type EarningType = "FOODSTUFF" | "MEALS" | "PARTY" | "CHEF" | "EXPERIENCES" | "MEAL_BOXES";
+export interface EarningOrder {
+  orderId: string;
+  orderNumber: string;
+  type: EarningType;
+  typeName: string;
+  part: "DEPOSIT" | "BALANCE" | "TIP" | null;
+  paidAt: string;
+  totalInCents: number;
+  feeInCents: number;
+  earnedInCents: number;
+  currency: string;
+  state: "PENDING" | "RELEASED" | "ON_HOLD" | "REFUNDED";
+}
+export interface EarningOrders {
+  items: EarningOrder[];
+  nextPage: number | null;
+  onItsWayInCents: number;
+  paidInCents: number;
+  statementUrl: string;
+}
+
 export const payoutService = {
   async getEarnings(): Promise<VendorEarnings> {
     const raw = await apiClient.get<any>("/api/vendors/me/earnings");
     return buildEarnings(raw);
+  },
+
+  /** What each order earned, newest first. Amounts are in minor units. */
+  async getEarningOrders(type: EarningType | null, page = 1): Promise<EarningOrders> {
+    return apiClient.get<EarningOrders>(`/api/vendors/me/earnings/orders?page=${page}${type ? `&type=${type}` : ""}`);
   },
 
   async requestPayout(amount: number, method: string): Promise<PayoutRequest> {

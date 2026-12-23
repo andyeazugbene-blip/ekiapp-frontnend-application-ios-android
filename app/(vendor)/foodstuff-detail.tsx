@@ -15,6 +15,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { formatCurrency } from "../../utils/formatters";
 import { useInventoryStore } from "../../stores/inventoryStore";
 import { Product, ProductStatus } from "../../types/product";
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -44,6 +45,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
   const [savingFlag, setSavingFlag] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const allowance = useAllowancePrompt();
 
   useEffect(() => {
     if (selectedProduct || !id) return;
@@ -85,6 +87,12 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
       setProduct(merged);
       setSelectedProduct(merged);
     } catch (err) {
+      if (value && allowance.caught(err)) {
+        allowance.again.current = () => void togglePublished(true);
+        // It is already saved and paused, so there is nothing more to do.
+        allowance.keepDraft.current = () => undefined;
+        return;
+      }
       setError(err instanceof Error ? err.message : "Could not update.");
     } finally {
       setSavingFlag(false);
@@ -250,7 +258,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
           </Animated.View>
           <Animated.View style={{ transform: [{ translateY: editTranslateY }], opacity: headerMetaOpacity }}>
             <TouchableOpacity
-              onPress={() => router.push({ pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } } as any)}
+              onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)}
               style={styles.editButton}
             >
               <Text style={styles.editButtonText}>Edit</Text>
@@ -360,6 +368,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
           </View>
         </View>
 
+        {allowance.prompt}
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <TouchableOpacity onPress={handleDelete} style={[styles.deleteButton, deleting && styles.disabled]} disabled={deleting}>

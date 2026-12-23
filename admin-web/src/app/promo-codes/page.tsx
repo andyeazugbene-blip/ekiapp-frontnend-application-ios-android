@@ -169,7 +169,7 @@ export default function PromoCodesPage() {
           ) : null}
           {!permLoading && !canMutate ? <Banner tone="info">Your role can view promo codes but cannot create or change them.</Banner> : null}
 
-          <div className="grid gap-6 lg:grid-cols-[420px,1fr]">
+          <div className="grid gap-6 lg:grid-cols-[420px,minmax(0,1fr)]">
             {canMutate ? <section className="rounded-lg bg-white p-6 shadow">
               <h2 className="text-lg font-semibold text-gray-900">Create promo code</h2>
               <div className="mt-4 space-y-4">

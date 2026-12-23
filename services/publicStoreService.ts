@@ -380,6 +380,13 @@ function normalizePublicProduct(raw: unknown): Product {
   };
 }
 
+export interface ShareResults {
+  on: boolean;
+  days: number;
+  currency: string;
+  places: { place: string; label: string; visits: number; orders: number; salesInCents: number }[];
+}
+
 export const publicStoreService = {
   async getStore(storeSlug: string): Promise<VendorSummary> {
     const response = await apiClient.get<PublicStoreResponse>(
@@ -435,6 +442,10 @@ export const publicStoreService = {
       `/api/vendors/me/public-store-analytics?storeSlug=${encodeURIComponent(storeSlug)}`,
     );
     return normalizeDetailedAnalytics(response.analytics, storeSlug);
+  },
+
+  async getShareResults(days: 7 | 30 | 90): Promise<ShareResults> {
+    return apiClient.get<ShareResults>(`/api/vendors/me/share-results?days=${days}`);
   },
 
   async requestLookupCode(storeSlug: string, email: string): Promise<void> {

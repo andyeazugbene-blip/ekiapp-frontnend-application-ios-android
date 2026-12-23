@@ -18,6 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { PRODUCT_CATEGORIES, Product } from "../../types/product";
+import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
@@ -68,6 +69,7 @@ export default function FoodstuffAddScreen() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const allowance = useAllowancePrompt();
   const [hasDelivery, setHasDelivery] = useState(false);
   // Default to the vendor's own configured market currency (never a fixed
   // literal) — still freely overridable via the picker below, same as before.
@@ -117,7 +119,7 @@ export default function FoodstuffAddScreen() {
     }
   };
 
-  const handleSave = async (publish: boolean) => {
+  const handleSave = async (publish: boolean, asDraft = !publish && !isPublished) => {
     setError("");
     if (!name.trim()) {
       setError("Product name is required.");
@@ -147,12 +149,12 @@ export default function FoodstuffAddScreen() {
         vendorName: vendor.storeName,
         vendorCity: vendor.city ?? "",
         stock: parsedStock,
-        status: publish || isPublished ? "active" : "draft",
+        status: asDraft ? "draft" : "active",
         weight: parsedWeight,
         unit,
       };
 
-      const created = await productService.createProduct(payload);
+      const created = await productService.createProduct({ ...payload, asDraft });
       // Never assume success from a 2xx response — the backend decides the
       // real status server-side (completeness + verification), regardless
       // of what this screen asked for. Message must match what actually
@@ -169,6 +171,7 @@ export default function FoodstuffAddScreen() {
           : `"${payload.name}" has been ${title === "Published" ? "published" : "saved as a draft"}.`;
       Alert.alert(title, body, [{ text: "OK", onPress: () => goBackOrReplace(router, "/(vendor)/foodstuff" as any) }]);
     } catch (err) {
+      if (allowance.caught(err)) return;
       setError(err instanceof Error ? err.message : "Could not save product. Please try again.");
     } finally {
       setSubmitting(false);
@@ -201,7 +204,8 @@ export default function FoodstuffAddScreen() {
     } as any);
   };
 
-  // Last-resort save-as-draft if backend rejected the publish.
+  allowance.again.current = () => void handleSave(true, false);
+  allowance.keepDraft.current = () => void handleSave(false, true);
   return (
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
@@ -439,6 +443,7 @@ export default function FoodstuffAddScreen() {
             </View>
           </View>
 
+          {allowance.prompt}
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           <View style={styles.actionRow}>

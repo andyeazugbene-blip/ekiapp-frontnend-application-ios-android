@@ -2,8 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { Ionicons } from "@expo/vector-icons";
+import { deriveEscrowStatus, foodStatusText, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { shortDay } from "../../services/kitchenService";
 import { orderService } from "../../services/orderService";
+import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { Order } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
@@ -11,6 +15,8 @@ import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 type TabKey = "New" | "Accepted" | "Shipped" | "Completed" | "Disputed" | "Cancelled";
 
+const SIDES = [["FOODSTUFF", "Foodstuffs"], ["MEAL", "Meals"], ["BOOKING", "Party and chef"], ["EVENT", "Experiences"]] as const;
+type Side = (typeof SIDES)[number][0];
 const TABS: TabKey[] = ["New", "Accepted", "Shipped", "Completed", "Disputed", "Cancelled"];
 
 // "completed" (buyer confirmed receipt, or the escrow auto-release timeout —
@@ -52,6 +58,8 @@ export default function OrdersScreen() {
   const { vendor } = useVendorProfile();
 
   const [activeTab, setActiveTab] = useState<TabKey>("New");
+  const [side, setSide] = useState<Side | null>(null);
+  const cooks = useFeatureStore((state) => state.cookFor !== null && state.cookFor === useAuthStore.getState().user?.id);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -95,9 +103,13 @@ export default function OrdersScreen() {
     setRefreshing(false);
   }, [load]);
 
+  // Only what this seller has orders for, and only when there is a choice.
+  const sides = useMemo(() => SIDES.filter(([key]) => orders.some((order) => (order.side ?? "FOODSTUFF") === key)), [orders]);
+  const chosen = sides.length > 1 && sides.some(([key]) => key === side) ? side : null;
   const filtered = useMemo(
-    () => (orders ?? []).filter((order) => TAB_TO_STATUSES[activeTab].includes(order.status)),
-    [activeTab, orders],
+    // A food order is finished once it's handed over; there's no parcel to wait for.
+    () => (orders ?? []).filter((order) => !chosen || (order.side ?? "FOODSTUFF") === chosen).filter((order) => TAB_TO_STATUSES[activeTab].includes(order.food && order.status === "delivered" ? "completed" : order.status)),
+    [activeTab, chosen, orders],
   );
 
   React.useEffect(() => {
@@ -107,14 +119,30 @@ export default function OrdersScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Orders</Text>
+        <Text style={styles.headerTitle}>{cooks ? "Orders & bookings" : "Orders"}</Text>
         <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
           <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
         </TouchableOpacity>
-        <Text style={styles.headerSubtitle}>Manage paid orders, shipment, and buyer updates.</Text>
+        <Text style={styles.headerSubtitle}>{cooks ? "Accept orders, hand them over and answer requests." : "Manage paid orders, shipment, and buyer updates."}</Text>
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
+        {cooks ? (
+          <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => router.push("/(kitchen)/kitchen-bookings" as any)} style={styles.bookings}>
+            <Ionicons name="calendar-outline" size={20} color="#076B51" />
+            <Text style={styles.bookingsText}>Requests, quotes and bookings</Text>
+            <Ionicons name="chevron-forward" size={18} color="#858585" />
+          </TouchableOpacity>
+        ) : null}
+        {sides.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+            {([[null, "All"], ...sides] as const).map(([key, label]) => (
+              <TouchableOpacity key={label} accessibilityRole="button" accessibilityState={{ selected: chosen === key }} activeOpacity={0.85} onPress={() => setSide(key)} style={[styles.side, chosen === key && styles.sideOn]}>
+                <Text style={[styles.sideText, chosen === key && styles.sideTextOn]}>{label}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        ) : null}
         <View style={styles.tabContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
             {TABS.map((tab) => (
@@ -124,7 +152,7 @@ export default function OrdersScreen() {
                 activeOpacity={0.85}
                 style={[styles.tab, activeTab === tab && styles.tabActive]}
               >
-                <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>{tab}</Text>
+                <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>{tab === "Shipped" && orders.some((order) => order.food) ? "Ready or sent" : tab}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -146,7 +174,7 @@ export default function OrdersScreen() {
             const escrowColor = getEscrowStatusColor(escrowStatus);
             const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
             const statusColor = isEscrowOrder ? escrowColor : STANDARD_STATUS_COLOR[order.status] ?? "#8A8F94";
-            const statusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : formatStandardStatus(order.status);
+            const statusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? formatStandardStatus(order.status);
             const canAccept = order.status === "pending" || order.status === "paid";
 
             return (
@@ -167,8 +195,8 @@ export default function OrdersScreen() {
                   <Text style={styles.orderValue} numberOfLines={1}>{order.buyerName || "Buyer"}</Text>
                 </View>
                 <View style={styles.orderRow}>
-                  <Text style={styles.orderLabel}>Country</Text>
-                  <Text style={styles.orderValue} numberOfLines={1}>{order.deliveryDetails?.country ?? "-"}</Text>
+                  <Text style={styles.orderLabel}>{order.food ? (order.food.kind === "COLLECTION" ? "Collection" : "Delivery") : "Country"}</Text>
+                  <Text style={styles.orderValue} numberOfLines={1}>{order.food?.day ? `${shortDay(order.food.day)}, ${order.food.from}` : order.deliveryDetails?.country ?? "-"}</Text>
                 </View>
                 <View style={styles.orderRow}>
                   <Text style={styles.orderLabel}>Total</Text>
@@ -220,6 +248,12 @@ const styles = StyleSheet.create({
   currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)", marginTop: 4 },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 100 },
+  bookings: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC", marginBottom: 12 },
+  bookingsText: { flex: 1, fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  side: { minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: 18, backgroundColor: "#EFEFEF" },
+  sideOn: { backgroundColor: "#D7EFE6" },
+  sideText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#4B5157" },
+  sideTextOn: { color: "#076B51", fontFamily: "Manrope-SemiBold" },
   tabContainer: { marginBottom: 16 },
   tabRow: { flexDirection: "row", gap: 8, paddingVertical: 4 },
   tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8E8E8" },

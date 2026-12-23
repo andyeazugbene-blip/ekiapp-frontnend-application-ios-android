@@ -21,6 +21,8 @@ import type {
   VendorDashboardData,
 } from "../../types/vendor";
 import { convertMoney, formatDisplayMoney, normalizeCurrencyCode } from "../../utils/currency";
+import { useKitchen } from "../../components/home-cook/KitchenEntry";
+import { Row } from "../../components/home-cook/KitchenRows";
 import { goBackOrReplace } from "../../utils/navigation";
 import { toCompactStoreSlug } from "../../utils/shareLinks";
 
@@ -439,6 +441,7 @@ function InsightAction({
 
 export default function VendorAnalyticsScreen() {
   const router = useRouter();
+  const kitchen = useKitchen();
   const { selectedCurrency } = useCurrencyStore();
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
   // account (e.g. an admin demo account) stays role="buyer".
@@ -582,6 +585,8 @@ export default function VendorAnalyticsScreen() {
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          {kitchen?.categories?.foodstuffs && kitchen.categories.homeCook?.status === "APPROVED" ? <View style={{ marginBottom: 14 }}><Row icon="stats-chart-outline" title="How each side is doing" lines={["Foodstuffs, Home Cook and both together"]} onPress={() => router.push("/(kitchen)/kitchen-sides" as never)} /></View> : null}
 
           <View style={styles.moneyGrid}>
             <StatCard

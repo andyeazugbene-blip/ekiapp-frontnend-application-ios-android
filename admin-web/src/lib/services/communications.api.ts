@@ -3,6 +3,7 @@ import { apiClient } from "../api";
 export type BroadcastAudience =
   | "all" | "vendors" | "buyers"
   | "active_vendors" | "new_vendors"
+  | "home_cooks" | "private_chefs" | "event_hosts"
   | "individual_vendor" | "individual_buyer" | "individual_user"
   | "last_30_days_buyers" | "repeat_buyers" | "inactive_buyers"
   | "first_time_buyers" | "top_customers"

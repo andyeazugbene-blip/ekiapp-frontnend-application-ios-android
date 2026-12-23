@@ -3,9 +3,12 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { deriveEscrowStatus, foodStatusText, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
+import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
+import { useFeatureStore } from "../../stores/featureStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
@@ -42,36 +45,40 @@ function statusLabel(status: string): string {
 
 export default function OrdersScreen() {
   const router = useRouter();
+  // In the bottom bar once Home Cook is open, so there is nothing to go back to.
+  const tab = useFeatureStore((state) => state.homeCook);
   const { selectedCurrency } = useCurrencyStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useFocusEffect(
-    useCallback(() => {
-      setLoading(true);
-      setError("");
-      orderService
-        .getBuyerOrders()
-        .then((data) => setOrders(data ?? []))
-        .catch((err) => setError(err instanceof Error ? err.message : "Could not load orders."))
-        .finally(() => setLoading(false));
-    }, []),
-  );
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    orderService
+      .getBuyerOrders()
+      .then((data) => setOrders(data ?? []))
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load orders."))
+      .finally(() => setLoading(false));
+  }, []);
+  useFocusEffect(load);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        {tab ? null : (
+          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
+            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>My Orders</Text>
           <Text style={styles.headerSubtitle}>Track your purchases</Text>
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <WebOrdersCard onLinked={load} />
         {loading ? (
           <View style={styles.stateBlock}>
             <ActivityIndicator color="#076B51" />
@@ -90,6 +97,9 @@ export default function OrdersScreen() {
             >
               <Text style={styles.browseButtonText}>Browse Foodstuff</Text>
             </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/web-order" as any)} activeOpacity={0.85} accessibilityRole="link">
+              <Text style={styles.emptyBody}>Ordered on the web? Find your order</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.card}>
@@ -97,7 +107,7 @@ export default function OrdersScreen() {
               const escrowStatus = deriveEscrowStatus(order);
               const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
               const color = isEscrowOrder ? getEscrowStatusColor(escrowStatus) : STATUS_COLOR[order.status] ?? "#858585";
-              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : statusLabel(order.status);
+              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? statusLabel(order.status);
 
               return (
                 <TouchableOpacity

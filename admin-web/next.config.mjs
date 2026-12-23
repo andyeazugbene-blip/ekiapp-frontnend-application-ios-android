@@ -9,14 +9,8 @@ const nextConfig = {
       },
     ];
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-  },
+  // The panel uses plain <img> tags, so Next's image service stays off.
+  images: { unoptimized: true },
   webpack: (config, { dev }) => {
     // The admin panel is showing intermittent Windows-only cache corruption
     // around `.next/server/vendor-chunks/@swc.js`. Disabling webpack's

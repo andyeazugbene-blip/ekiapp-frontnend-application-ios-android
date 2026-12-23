@@ -74,6 +74,12 @@ function normalizePurchased(raw: any): PurchasedGiftCard {
 }
 
 export const giftCardService = {
+  /** The cards on sale, and the web page that sells them when that is switched on. */
+  async getShop(): Promise<{ cards: GiftCard[]; shopUrl: string | null }> {
+    const res = await apiClient.get<{ giftCards?: any[]; shopUrl?: string | null }>("/api/gift-cards/active");
+    return { cards: (res.giftCards ?? []).map(normalize), shopUrl: typeof res.shopUrl === "string" ? res.shopUrl : null };
+  },
+
   async getActive(): Promise<GiftCard[]> {
     const res = await apiClient.get<{ giftCards?: any[]; data?: any[] } | any[]>("/api/gift-cards/active");
     const list = Array.isArray(res) ? res : (res as any).giftCards ?? (res as any).data ?? [];

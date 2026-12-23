@@ -15,7 +15,7 @@ export default function AdminRewardRulesScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Reward Rules</Text>
-          <Text style={styles.headerSubtitle}>This build only shows backend-managed reward state.</Text>
+          <Text style={styles.headerSubtitle}>Where rewards are managed</Text>
         </View>
       </View>
 
@@ -24,26 +24,17 @@ export default function AdminRewardRulesScreen() {
           <View style={styles.iconWrap}>
             <Ionicons name="shield-checkmark-outline" size={22} color="#076B51" />
           </View>
-          <Text style={styles.cardTitle}>Local reward editing removed</Text>
+          <Text style={styles.cardTitle}>Rules can't be changed here</Text>
           <Text style={styles.cardBody}>
-            Reward rules are no longer created or stored on-device. That prevents the app from showing fake admin
-            settings that are not backed by the API.
+            Change reward rules, referral credit and promo codes on the Eki Admin website.
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>What is live today</Text>
-          <Text style={styles.listItem}>• Referral codes and referral earnings come from the backend.</Text>
-          <Text style={styles.listItem}>• Wallet reward balances come from wallet transactions on the API.</Text>
-          <Text style={styles.listItem}>• Promo codes remain managed through the real promo-code backend routes.</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>What still needs backend work</Text>
-          <Text style={styles.cardBody}>
-            Editable reward-rule management needs dedicated backend endpoints and persistence before it should return to
-            the admin app.
-          </Text>
+          <Text style={styles.cardTitle}>What runs today</Text>
+          <Text style={styles.listItem}>• Referral codes and referral earnings</Text>
+          <Text style={styles.listItem}>• Wallet reward balances</Text>
+          <Text style={styles.listItem}>• Promo codes</Text>
         </View>
       </View>
     </SafeAreaView>

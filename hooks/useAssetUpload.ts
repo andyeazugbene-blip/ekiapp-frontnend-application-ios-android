@@ -10,6 +10,8 @@ export interface AssetUploadState {
   /** 0..1 */
   progress: number;
   previewUri: string | null;
+  /** Set for a PDF, which has no picture to show. */
+  fileName: string | null;
   assetId: string | null;
   error: string | null;
   /** Set when the OS permission was refused; the UI offers an "Open settings" shortcut. */
@@ -21,6 +23,7 @@ const INITIAL: AssetUploadState = {
   status: "idle",
   progress: 0,
   previewUri: null,
+  fileName: null,
   assetId: null,
   error: null,
   permissionDenied: null,
@@ -28,7 +31,7 @@ const INITIAL: AssetUploadState = {
 };
 
 /**
- * Pick (camera or library) and upload one photo to a private upload category.
+ * Pick (camera, library or a PDF) and upload one file to a private upload category.
  * Keeps the picked file so a failed upload can be retried without picking again.
  */
 export function useAssetUpload(category: PrivateUploadCategory, maxBytes: number) {
@@ -90,10 +93,26 @@ export function useAssetUpload(category: PrivateUploadCategory, maxBytes: number
     [run],
   );
 
+  const pickPdf = useCallback(async () => {
+    try {
+      // Loaded on use: an older installed app may not have the file picker.
+      const DocumentPicker: typeof import("expo-document-picker") = require("expo-document-picker");
+      const result = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true, multiple: false });
+      const file = result.canceled ? null : result.assets[0];
+      if (!file?.uri) return;
+      pending.current = { uri: file.uri, name: file.name || `document-${Date.now()}.pdf`, type: "application/pdf" };
+      setState({ ...INITIAL, previewUri: file.uri, fileName: pending.current.name });
+    } catch {
+      setState((s) => ({ ...s, error: "We couldn't open your files. Add a photo of the document instead." }));
+      return;
+    }
+    await run();
+  }, [run]);
+
   const reset = useCallback(() => {
     pending.current = null;
     setState(INITIAL);
   }, []);
 
-  return { state, pick, retry: run, reset };
+  return { state, pick, pickPdf, retry: run, reset };
 }

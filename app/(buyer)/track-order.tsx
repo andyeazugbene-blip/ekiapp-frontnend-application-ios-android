@@ -13,12 +13,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { RestockCard } from "../../components/buyer/RestockCard";
+import { BuyerHandover } from "../../components/home-cook/BuyerHandover";
+import { PayerGiftCard } from "../../components/home-cook/GiftCard";
+import { HandoverCard, MealLineNotes } from "../../components/home-cook/HandoverCard";
 import { Ionicons } from "@expo/vector-icons";
 import { ApiRequestError } from "../../services/api";
 import {
   canBuyerConfirmDelivery,
   canBuyerOpenDispute,
   deriveEscrowStatus,
+  foodStatusText,
   getEscrowStatusColor,
   getEscrowStatusLabel,
   getEscrowTimeline,
@@ -47,6 +51,7 @@ function paymentProviderLabel(order?: Order | null): string {
   if (provider === "paystack") return "Paystack";
   if (provider === "stripe") return "Stripe";
   if (provider === "wallet") return "Wallet";
+  if (provider === "gift_card") return "Gift card";
   if ((order?.escrowType ?? "").toLowerCase() === "domestic_africa") return "Paystack";
   return "Provider unavailable";
 }
@@ -87,14 +92,15 @@ export default function TrackOrderScreen() {
   const [proofItems, setProofItems] = useState<DeliveryProofItem[]>([]);
   const [proofError, setProofError] = useState("");
 
-  const load = useCallback(async () => {
+  /** `quiet` keeps the screen up while it refreshes, so a message just shown stays readable. */
+  const load = useCallback(async (quiet = false) => {
     if (!resolvedOrderId) {
       setError("Missing order id.");
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError("");
 
     try {
@@ -266,7 +272,7 @@ export default function TrackOrderScreen() {
             </View>
             <View style={[styles.statusBadge, { backgroundColor: `${getEscrowStatusColor(escrowStatus)}18` }]}>
               <Text style={[styles.statusBadgeText, { color: getEscrowStatusColor(escrowStatus) }]}>
-                {getEscrowStatusLabel(escrowStatus)}
+                {foodStatusText(order) ?? getEscrowStatusLabel(escrowStatus)}
               </Text>
             </View>
           </View>
@@ -274,8 +280,9 @@ export default function TrackOrderScreen() {
           <View style={styles.summaryGrid}>
             <InfoTile label="Payment provider" value={paymentProviderLabel(order)} />
             <InfoTile label="Total" value={formatMoney(order, order.total)} />
-            <InfoTile label="Payment status" value={order.paymentStatus.replace(/\b\w/g, (char) => char.toUpperCase())} />
-            <InfoTile label="Delivery country" value={order.deliveryDetails.country || "Unavailable"} />
+            {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={formatMoney(order, order.giftCardPaid)} /> : null}
+            <InfoTile label="Payment status" value={(order.food && order.status === "cancelled" && order.paymentStatus === "paid" ? "refunded" : order.paymentStatus).replace(/\b\w/g, (char) => char.toUpperCase())} />
+            <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country || "Unavailable"} />
           </View>
 
           {isEscrowOrder ? (
@@ -293,8 +300,11 @@ export default function TrackOrderScreen() {
           ) : null}
         </View>
 
+        {order.gift && order.status !== "cancelled" && order.status !== "refunded" && order.status !== "delivered" && order.status !== "completed" ? <PayerGiftCard gift={order.gift} /> : null}
+        {order.handover && order.status !== "cancelled" && order.status !== "refunded" ? <BuyerHandover order={order} onChanged={() => load(true)} /> : null}
+
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Payment timeline</Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Your order" : "Payment timeline"}</Text>
           {timeline.map((step, index) => (
             <View key={step.key} style={styles.timelineRow}>
               <View style={styles.timelineRail}>
@@ -327,7 +337,7 @@ export default function TrackOrderScreen() {
             <Text style={styles.sectionTitle}>Delivery OTP</Text>
             <Text style={styles.deliveryText}>
               When the vendor dispatches this order, Eki sends a 6-digit delivery OTP to your phone. Enter it here after
-              you receive the goods so the backend can confirm delivery and release payment safely.
+              you receive the goods. Then Eki confirms delivery and pays the vendor.
             </Text>
             {otpDeliveryHint ? <Text style={styles.otpHintText}>{otpDeliveryHint}</Text> : null}
             <TouchableOpacity
@@ -352,7 +362,7 @@ export default function TrackOrderScreen() {
           </View>
         ) : null}
 
-        {!isEscrowOrder && order && (order.status === "dispatched" || order.status === "in_transit") ? (
+        {!isEscrowOrder && order && !order.handover && (order.status === "dispatched" || order.status === "in_transit") ? (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Confirm delivery</Text>
             <Text style={styles.deliveryText}>
@@ -393,7 +403,7 @@ export default function TrackOrderScreen() {
           </View>
         ) : null}
 
-        {order && (order.status === "delivered" || order.status === "completed") && order.items.length > 0 ? <RestockCard order={order} /> : null}
+        {order && (order.status === "delivered" || order.status === "completed") && order.items.length > 0 && !order.handover ? <RestockCard order={order} /> : null}
 
         {proofItems.length > 0 ? (
           <View style={styles.sectionCard}>
@@ -411,10 +421,22 @@ export default function TrackOrderScreen() {
         ) : null}
 
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Delivery details</Text>
-          <Text style={styles.deliveryText}>
-            {order.deliveryAddress || order.deliveryDetails.address || "Delivery address unavailable."}
-          </Text>
+          <Text style={styles.sectionTitle}>{order.handover ? "Your meals" : "Delivery details"}</Text>
+          {order.handover ? (
+            <>
+              <HandoverCard handover={order.handover} />
+              {order.items.map((item, index) => (
+                <View key={`${item.product.id}-${index}`} style={{ marginTop: 14 }}>
+                  <Text style={styles.deliveryText}>{`${item.quantity} x ${item.product.name}`}</Text>
+                  {item.meal ? <MealLineNotes meal={item.meal} /> : null}
+                </View>
+              ))}
+            </>
+          ) : (
+            <Text style={styles.deliveryText}>
+              {order.deliveryAddress || order.deliveryDetails.address || "Delivery address unavailable."}
+            </Text>
+          )}
           {order.escrowExpiresAt ? (
             <Text style={styles.helperText}>
               Protection window ends {new Date(order.escrowExpiresAt).toLocaleString()}
@@ -435,7 +457,7 @@ export default function TrackOrderScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {!isEscrowOrder && (order?.status === "dispatched" || order?.status === "in_transit") ? (
+        {!isEscrowOrder && !order.handover && (order?.status === "dispatched" || order?.status === "in_transit") ? (
           <TouchableOpacity
             activeOpacity={0.86}
             onPress={() => {
@@ -463,14 +485,14 @@ export default function TrackOrderScreen() {
         ) : null}
 
         <TouchableOpacity activeOpacity={0.86} onPress={handleMessageVendor} style={styles.secondaryButton}>
-          <Text style={styles.secondaryButtonText}>Message Vendor</Text>
+          <Text style={styles.secondaryButtonText}>{order.handover ? "Message the cook" : "Message Vendor"}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity activeOpacity={0.86} onPress={handleDisputePress}>
+        {order.handover && !hasDispute ? null : <TouchableOpacity activeOpacity={0.86} onPress={handleDisputePress}>
           <Text style={[styles.disputeText, !disputeEnabled && styles.disputeTextMuted]}>
             {hasDispute ? "View dispute" : disputeEnabled ? "Open Dispute / Report Issue" : "Report Issue"}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
       </View>
 
       <Modal visible={confirmModalVisible} transparent animationType="fade" onRequestClose={() => setConfirmModalVisible(false)}>
@@ -478,7 +500,7 @@ export default function TrackOrderScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Confirm delivery</Text>
             <Text style={styles.modalBody}>
-              Enter the 6-digit OTP sent to your phone when the vendor dispatched the order. Payment is only released after the backend confirms this code.
+              Enter the 6-digit OTP sent to your phone when the vendor dispatched the order. The vendor is paid only after this code is confirmed.
             </Text>
             {otpDeliveryHint ? <Text style={styles.otpHintText}>{otpDeliveryHint}</Text> : null}
 
