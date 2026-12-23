@@ -229,9 +229,9 @@ export default function KitchenDayScreen() {
       ) : (
         <MonthGrid month={month} onMonth={setMonth} selected={date} onSelect={setDate} today={schedule.today} locale={dateLocale} />
       )}
-      <TextField label="Name (optional)" value={name} onChange={setName} placeholder="Jollof Saturday" maxLength={80} />
+      <TextField label="Cooking day name (optional)" value={name} onChange={setName} placeholder="Jollof Saturday" maxLength={80} />
 
-      <Heading>What are you cooking?</Heading>
+      <Heading>Meals and portions</Heading>
       {choices.length === 0 ? (
         <Notice tone="wait" title="No meals for cooking days yet" action="Open your menu" onAction={() => router.push("/(kitchen)/kitchen-menu" as never)}>Open a meal and turn on cooking days.</Notice>
       ) : null}
@@ -246,7 +246,7 @@ export default function KitchenDayScreen() {
       })}
       <TextField label="Most portions for the whole day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="No limit" maxLength={6} />
       {saved?.goAhead === false && saved.status === "CANCELLED" ? <Notice tone="bad" title="Not enough orders">This day didn't reach your minimum, so every buyer was refunded in full.</Notice> : saved?.goAhead ? <Notice tone="good" title="Going ahead">Enough orders came in. Cook as planned.</Notice> : (
-        <TextField label="Fewest portions worth cooking (optional)" value={minimum} onChange={setMinimum} keyboardType="number-pad" placeholder="No minimum" maxLength={6} />
+        <TextField label="Only cook if enough people order: minimum portions (optional)" value={minimum} onChange={setMinimum} keyboardType="number-pad" placeholder="No minimum" maxLength={6} />
       )}
       {saved?.goAhead == null ? (
         <ProfitCalculator
@@ -284,10 +284,10 @@ export default function KitchenDayScreen() {
       )}
 
       {status === "DRAFT" ? <LinkButton title="Save draft" onPress={() => save(false)} /> : null}
-      {status === "OPEN" ? <LinkButton title="Stop new orders" onPress={() => change("CLOSED")} /> : null}
+      {status === "OPEN" ? <LinkButton title="Close orders early" onPress={() => change("CLOSED")} /> : null}
       {saved && status !== "DRAFT" && kitchen.store ? (
         <LinkButton
-          title="Share your cooking day"
+          title="Share your next cooking day"
           onPress={shareCard}
         />
       ) : null}

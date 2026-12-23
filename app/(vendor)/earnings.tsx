@@ -137,7 +137,7 @@ export default function EarningsScreen() {
               ))}
             </View>
             <KitchenButton title="Request payout" disabled={!payoutEligible} onPress={() => router.push("/(vendor)/withdraw-payout" as any)} />
-            <Text style={styles.note}>Money from an order is released after it&apos;s completed. Deposits are released as set out in your terms.</Text>
+            <Text style={styles.note}>Earnings from an order are released after it&apos;s completed. Deposits are released as set out in your terms.</Text>
 
             <Text style={styles.sectionTitle}>Orders</Text>
             <Chips label="Show" options={TYPES} selected={[type ?? "ALL"]} onToggle={(value) => { setOrders(null); setType(value === "ALL" ? null : (value as EarningType)); }} />

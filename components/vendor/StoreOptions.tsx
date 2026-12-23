@@ -73,7 +73,7 @@ export function StoreOptionsCards() {
         <View style={styles.card}>
           <Text style={styles.title} accessibilityRole="header">Which section opens first?</Text>
           <Text style={styles.body}>For people who open your store link. Links to one meal or product always open that.</Text>
-          {([["meals", "Meals"], ["foodstuffs", "Foodstuffs"], [null, "Whichever I added to last"]] as const).map(([value, label]) => (
+          {([["meals", "Meals & experiences"], ["foodstuffs", "Shop Foodstuffs"], [null, "Whichever I added to last"]] as const).map(([value, label]) => (
             <KitchenButton key={label} title={options.firstSection === value ? `${label} ✓` : label} line={options.firstSection !== value} disabled={busy} onPress={() => void save({ firstSection: value })} />
           ))}
         </View>

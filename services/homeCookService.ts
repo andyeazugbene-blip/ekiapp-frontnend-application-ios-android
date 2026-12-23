@@ -164,7 +164,7 @@ export const CHANNEL_COPY: Record<string, string> = {
   INSTAGRAM: "Instagram",
   TIKTOK: "TikTok",
   MARKETS: "Markets",
-  NOT_SELLING_YET: "Not selling yet",
+  NOT_SELLING_YET: "I'm not selling yet",
 };
 
 /** Shows a calendar day ("2026-12-29") the way people write dates where the seller is. */

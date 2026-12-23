@@ -125,7 +125,7 @@ export default function FirstOrderOfferScreen() {
     <SetupScreen title={TITLE} subtitle="Give new buyers a reason to try your cooking" onBack={back} action="Start offer" onAction={start} busy={busy} actionDisabled={!view.platformOn} error={error}>
       {!view.platformOn ? <Notice tone="wait" title="Not switched on yet">Eki hasn't switched on first-order offers yet.</Notice> : null}
       {current ? <Notice tone="info" title={current.state === "USED_UP" ? "Your budget is used up" : "Your last offer has ended"}>{`${current.offer}. ${buyers(current.newBuyers)}, ${current.used} used. Start a new one below.`}</Notice> : null}
-      <Hint>For people who have never ordered from you. You pay for it: it comes off that order's payout. Each buyer can use it once.</Hint>
+      <Hint>For people who have never ordered from you. You fund this discount. It comes off your earnings for these orders. Each buyer can use it once.</Hint>
       <Heading>Discount</Heading>
       <ChoiceCard title="Percentage off" selected={kind === "PERCENT"} onPress={() => { setKind("PERCENT"); setError(""); }} />
       <ChoiceCard title="Fixed amount off" selected={kind === "FIXED"} onPress={() => { setKind("FIXED"); setError(""); }} />

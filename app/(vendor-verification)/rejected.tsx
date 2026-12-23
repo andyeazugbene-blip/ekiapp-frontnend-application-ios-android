@@ -54,7 +54,7 @@ export default function VerificationRejectedScreen() {
             <Ionicons name="information-circle-outline" size={30} color="#076B51" />
           </View>
 
-          <Text style={styles.title}>We Couldn't Complete{"\n"}Your Verification</Text>
+          <Text style={styles.title}>We need a little{"\n"}more information</Text>
           <Text style={styles.body}>
             {reason || "Please recheck your ID photo or try again"}
           </Text>
@@ -68,7 +68,7 @@ export default function VerificationRejectedScreen() {
             {retrying ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.primaryButtonText}>Try Again</Text>
+              <Text style={styles.primaryButtonText}>Continue securely</Text>
             )}
           </TouchableOpacity>
 
@@ -78,7 +78,7 @@ export default function VerificationRejectedScreen() {
             activeOpacity={0.8}
           >
             <Ionicons name="help-circle-outline" size={16} color="#076B51" style={{ marginRight: 6 }} />
-            <Text style={styles.secondaryButtonText}>Contact Support</Text>
+            <Text style={styles.secondaryButtonText}>Contact support</Text>
           </TouchableOpacity>
         </View>
 

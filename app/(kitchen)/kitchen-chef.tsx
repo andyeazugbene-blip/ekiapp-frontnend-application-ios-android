@@ -92,7 +92,7 @@ export default function KitchenChefScreen() {
   const toggleDay = (value: string) => setWeekdays((all) => (all.includes(value) ? all.filter((entry) => entry !== value) : [...all, value]));
 
   return (
-    <SetupScreen title={TITLE} subtitle="Your profile and packages" onBack={back} action="Save profile" onAction={() => void save()} busy={busy} error={error}>
+    <SetupScreen title={TITLE} subtitle="Set your packages, travel area and when you're free" onBack={back} action="Save profile" onAction={() => void save()} busy={busy} error={error}>
       {saved ? <Notice tone="good" title="Saved">Buyers see this on your store page.</Notice> : null}
       {!loaded.profile ? <Notice tone="info" title="Start with your profile">Buyers read it before they book. Then add a package with a set menu and price.</Notice> : null}
 
@@ -117,13 +117,13 @@ export default function KitchenChefScreen() {
       <TextField label="Languages (optional)" value={languages} onChange={setLanguages} placeholder="English, Yoruba" maxLength={200} />
 
       <Heading>When can you cook for guests?</Heading>
-      <TextField label="Where you travel to cook" value={area} onChange={setArea} placeholder="Leeds and York" maxLength={200} />
+      <TextField label="How far will you travel?" value={area} onChange={setArea} placeholder="Leeds and York" maxLength={200} />
       <TextField label={`Travel fee (${moneySign(loaded.currency)}, optional)`} value={travel} onChange={setTravel} keyboardType="decimal-pad" placeholder="No travel fee" hint="Added to every quote." maxLength={8} />
-      <FieldTitle>Days you cook for guests</FieldTitle>
-      <Chips label="Days you cook for guests" options={WEEKDAYS} selected={weekdays} onToggle={toggleDay} />
+      <FieldTitle>Available days</FieldTitle>
+      <Chips label="Available days" options={WEEKDAYS} selected={weekdays} onToggle={toggleDay} />
       <Card>
         <Stepper label="Days' notice you need" value={leadDays} min={1} max={90} onChange={setLeadDays} />
-        <Stepper label="Most bookings in one day" value={perDay} min={1} max={5} onChange={setPerDay} />
+        <Stepper label="Bookings per day" value={perDay} min={1} max={5} onChange={setPerDay} />
       </Card>
       <FieldTitle>Time to get there and set up</FieldTitle>
       <Chips label="Time to get there and set up" options={GAPS} selected={[String(before)]} onToggle={(value) => setBefore(Number(value))} />

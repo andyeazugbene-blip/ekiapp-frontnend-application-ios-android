@@ -282,7 +282,7 @@ export const bookingsService = {
   messageGuests: (id: string, message: string) => apiClient.post<{ sent: number }>(`${BASE}/me/sessions/${at(id)}/message`, { message }),
   cancelDate: (id: string, reason: string) => apiClient.post<unknown>(`${BASE}/me/sessions/${at(id)}/cancel`, { reason }),
   guests: (id: string) => apiClient.get<GuestList>(`${BASE}/me/sessions/${at(id)}/guests`),
-  checkIn: (id: string, input: { code?: string; ticketId?: string; undo?: boolean }) => apiClient.post<GuestList>(`${BASE}/me/sessions/${at(id)}/check-in`, input),
+  checkIn: (id: string, input: { code?: string; ticketId?: string; undo?: boolean }) => apiClient.post<GuestList & { already?: boolean }>(`${BASE}/me/sessions/${at(id)}/check-in`, input),
 };
 
 /** Bookings the signed-in buyer made. Each opens its private page on the web. */

@@ -241,7 +241,7 @@ export default function KitchenMealScreen() {
       if (readyMade && !storage) return setError("Choose how buyers should store it.");
       if (readyMade && !useBy) return setError("Add the use-by date.");
       if ((readyMade || prepacked) && !ingredients.trim()) return setError("Add the ingredients.");
-      if (!checked) return setError("Check the allergens, then tick the box to confirm.");
+      if (!checked) return setError("Check the allergens before you continue, then tick the box to confirm.");
     }
     void run(async () => {
       const meal = await save();
@@ -293,7 +293,7 @@ export default function KitchenMealScreen() {
           ) : null}
           <PhotoField uri={photo} onChange={setPhoto} onBusy={setUploading} />
           <TextField label="Meal name" value={title} onChange={setTitle} placeholder="Egusi soup" maxLength={80} autoCapitalize="sentences" />
-          <TextField label="Short description (optional)" value={description} onChange={setDescription} placeholder="What makes it special?" multiline maxLength={1000} />
+          <TextField label="Short description (optional)" value={description} onChange={setDescription} placeholder="What makes yours special? e.g. cooked with smoked fish and fresh ugu." multiline maxLength={1000} />
           <TextField label={`Price (${symbol})`} value={sizes[0].price} onChange={(price) => setSize(sizes[0].id, { price })} placeholder="12.50" keyboardType="decimal-pad" hint={sizes.length > 1 ? `This is the price for ${sizes[0].label}.` : "You can add more sizes next."} />
           {params.id && saved ? (
             <>
@@ -326,11 +326,11 @@ export default function KitchenMealScreen() {
           <Hint>Portions tell us how much of your cooking limit each one uses.</Hint>
 
           <Heading>Choices and extras</Heading>
-          {groups.length === 0 ? <Hint>No choices needed? Continue to the next step.</Hint> : null}
+          {groups.length === 0 ? <Hint>Set the choices buyers make, so nobody has to message you to ask. No choices needed? Continue to the next step.</Hint> : null}
           {groups.map((group) => (
             <ChoiceGroupCard key={group.id} group={group} sizes={sizes} allGroups={groups} symbol={symbol} allergenItems={allergenItems} onChange={(change) => setGroup(group.id, change)} onRemove={() => setGroups((all) => all.filter((entry) => entry.id !== group.id))} />
           ))}
-          <FieldTitle>Add a choice</FieldTitle>
+          <FieldTitle>Add a choice group</FieldTitle>
           <View style={styles.chips}>
             {[...GROUP_IDEAS.filter((idea) => !groups.some((group) => group.kind === idea.kind)), { kind: "OTHER" as const, name: "", one: true }].map((idea) => (
               <TouchableOpacity
@@ -359,7 +359,7 @@ export default function KitchenMealScreen() {
           ))}
           {readyMade ? (
             <Card>
-              <TextField label="How many are ready?" value={stock} onChange={setStock} keyboardType="number-pad" maxLength={6} placeholder="10" />
+              <TextField label="Portions available" value={stock} onChange={setStock} keyboardType="number-pad" maxLength={6} placeholder="10" />
               <FieldTitle>How should buyers store it?</FieldTitle>
               <Chips label="Storage" options={STORAGE} selected={storage ? [storage] : []} onToggle={(value) => setStorage(value as Storage)} />
               <DatePickerField label="Use-by date" value={useBy} onChange={setUseBy} minimumDate={new Date()} />
@@ -377,9 +377,9 @@ export default function KitchenMealScreen() {
           <FieldTitle>Suitable for (optional)</FieldTitle>
           <Chips label="Suitable for" options={DIETARY_OPTIONS} selected={dietary} onToggle={(value) => setDietary((all) => flip(all, value))} />
           <Hint>Choose only what is true for every size and choice of this meal. Buyers can filter your menu by it.</Hint>
-          <TextField label="Storage and reheating (optional)" value={careNote} onChange={setCareNote} multiline maxLength={300} placeholder="Keep in the fridge and eat within 2 days. Reheat until steaming hot." />
+          <TextField label="Storage and reheating (optional)" value={careNote} onChange={setCareNote} multiline maxLength={300} placeholder="Keep chilled. Reheat until piping hot." />
 
-          {readyMade ? null : <Tick label="I pack this food before it is ordered" on={prepacked} onChange={setPrepacked} />}
+          {readyMade ? null : <Tick label="This food is packed before it's ordered" on={prepacked} onChange={setPrepacked} />}
           {prepacked || readyMade ? <TextField label="Ingredients" value={ingredients} onChange={setIngredients} multiline maxLength={3000} placeholder="Rice, tomato, onion, celery..." hint="Prepacked food needs its full ingredients, with the allergens standing out." /> : null}
 
           {saved && !params.id ? <LinkButton title="Your private recipe and what a portion costs" onPress={() => router.push(`/(kitchen)/kitchen-recipe?id=${encodeURIComponent(saved.id)}` as never)} /> : null}

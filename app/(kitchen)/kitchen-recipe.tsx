@@ -189,7 +189,7 @@ export default function KitchenRecipeScreen() {
           <Text style={styles.small}>What one portion costs you</Text>
           <Text style={styles.big}>{data.cost.perPortionMinor === null ? "Add prices to see it" : `About ${money(data.cost.perPortionMinor, data.currency)}`}</Text>
           {data.cost.choices.map((choice) => <Text key={choice.label} style={styles.text}>{`With ${choice.label}: ${money(choice.minor, data.currency)} more`}</Text>)}
-          <Text style={styles.text}>{`You sell it from ${money(data.fromPriceMinor, data.currency)}. This is food and packaging only, not your time or gas.`}</Text>
+          <Text style={styles.text}>{`You sell it from ${money(data.fromPriceMinor, data.currency)}. Based on the costs you entered: food and packaging only, not your time or gas.`}</Text>
           {data.cost.missing.length > 0 && data.cost.perPortionMinor !== null ? <Text style={styles.warn}>{`Not counted, no price yet: ${data.cost.missing.join(", ")}`}</Text> : null}
         </Card>
       ) : <Notice tone="info" title="Save your recipe once">Then we work out your shopping for every cooking day. Buyers never see it.</Notice>}
@@ -198,7 +198,7 @@ export default function KitchenRecipeScreen() {
       <TextField label="How many portions does one batch make?" value={portions} onChange={setPortions} placeholder="5" keyboardType="number-pad" maxLength={4} />
       <Heading>Ingredients for one batch</Heading>
       {ingredients.map(row)}
-      {editor(false) ?? <AddButton title="Add an ingredient" onPress={() => open(newLine(false))} />}
+      {editor(false) ?? <AddButton title="Add ingredient" onPress={() => open(newLine(false))} />}
 
       <Heading>Packaging for one batch</Heading>
       {packaging.length === 0 && !draft?.packaging ? <Hint>Tubs, lids, bags and labels. Optional.</Hint> : null}

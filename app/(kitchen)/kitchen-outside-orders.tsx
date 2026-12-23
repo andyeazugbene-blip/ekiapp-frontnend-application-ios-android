@@ -33,7 +33,7 @@ export default function KitchenOutsideOrdersScreen() {
   return (
     <SetupScreen title={TITLE} onBack={back} action="Add an order" onAction={() => router.push("/(kitchen)/kitchen-order-add" as never)}>
       {month.orders > 0 ? <Notice tone="info" title={`${money(month.totalInCents, month.currency)} paid to you this month`}>{`From ${month.orders} ${month.orders === 1 ? "order" : "orders"} outside Eki. It isn't part of your Eki balance.`}</Notice> : null}
-      {data.items.length === 0 ? <Hint>Add orders from WhatsApp, calls or in person. They fill the same calendar, so you never cook for more people than you can.</Hint> : null}
+      {data.items.length === 0 ? <Hint>Got an order on WhatsApp or Instagram? Add it here so your prep list and calendar stay right, and you never cook for more people than you can.</Hint> : null}
       {data.items.map((order) => (
         <Row
           key={order.id}

@@ -33,7 +33,7 @@ function identityView(identity: VendorIdentityStatus): StepView {
     case "in_progress":
       return { pill: "Not finished", tone: "warning", body: "You started the identity check but haven't finished it.", action: "Continue identity check" };
     default:
-      return { pill: "Not started", tone: "neutral", body: "You'll need a valid ID and a quick face scan.", action: "Start identity check" };
+      return { pill: "Not started", tone: "neutral", body: "You may need a valid ID and a selfie, depending on the check. Our payment partner handles this securely.", action: "Start identity check" };
   }
 }
 

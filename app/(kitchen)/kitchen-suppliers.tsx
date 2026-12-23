@@ -44,8 +44,8 @@ export default function KitchenSuppliersScreen() {
   };
 
   return (
-    <SetupScreen title="Your suppliers" subtitle="Reorder from sellers you already buy from" onBack={back}>
-      {items.length === 0 ? <Notice tone="info" title="No suppliers saved yet">Save a seller you buy from, then use their foodstuffs in your recipes and reorder in one tap.</Notice> : null}
+    <SetupScreen title="Your suppliers" subtitle="Foodstuff sellers you buy from. Reorder in one tap." onBack={back}>
+      {items.length === 0 ? <Notice tone="info" title="No saved suppliers yet">Save a foodstuff seller to reorder quickly. You can use their foodstuffs in your recipes too.</Notice> : null}
       {items.map((item) => <Row key={item.supplierId} icon="storefront-outline" title={item.name} lines={[item.city]} pill={item.open ? PILL[item.status] : { text: "Store closed", tone: "bad" }} onPress={() => open(item.supplierId)} />)}
       <Heading>Add a supplier</Heading>
       <Card>

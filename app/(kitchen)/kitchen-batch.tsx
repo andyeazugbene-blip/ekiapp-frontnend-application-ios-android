@@ -74,7 +74,7 @@ export default function KitchenBatchScreen() {
       <Hint>Choose the date yourself, from how you cooked and stored it. We never guess it.</Hint>
       <FieldTitle>How to store it</FieldTitle>
       <Chips label="How to store it" options={STORAGE.map((text) => ({ value: text, label: text }))} selected={[storage]} onToggle={(text) => setStorage(text === storage ? "" : text)} />
-      <TextField label="How to heat it (optional)" value={heating} onChange={setHeating} placeholder="Heat until piping hot all through" maxLength={200} />
+      <TextField label="How to heat it (optional)" value={heating} onChange={setHeating} placeholder="Reheat until piping hot" maxLength={200} />
     </SetupScreen>
   );
 }

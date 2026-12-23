@@ -511,7 +511,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
 
         <View style={styles.sectionBlock}>
           <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/launcher" as any)} accessibilityRole="button" accessibilityLabel="Sell, supply or organise">
-            <FloatingCard style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+            <FloatingCard style={{ marginHorizontal: 16, flexDirection: "row", gap: 10, alignItems: "center" }}>
               <Ionicons name="apps-outline" size={20} color="#076B51" />
               <Text style={[styles.communityBuyCardVendor, { flex: 1 }]}>Sell, supply or organise</Text>
               <Ionicons name="chevron-forward" size={16} color="#C7D2CB" />

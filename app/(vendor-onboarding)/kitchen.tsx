@@ -247,7 +247,7 @@ export default function KitchenScreen() {
       <ChoiceCard icon="home-outline" title="At home" selected={premises === "HOME"} onPress={() => setPremises("HOME")} />
       <ChoiceCard icon="business-outline" title="Shared or commercial kitchen" body="A kitchen that already has its own permit." selected={premises === "PERMITTED_KITCHEN"} onPress={() => setPremises("PERMITTED_KITCHEN")} />
 
-      <FieldTitle>What do you cook? Choose up to three</FieldTitle>
+      <FieldTitle>What do you cook? Pick up to three</FieldTitle>
       <Chips
         label="Cuisines"
         options={options.cuisines.map((entry) => ({ value: entry, label: entry }))}
@@ -267,7 +267,7 @@ export default function KitchenScreen() {
 
       <FieldTitle>Business type (optional)</FieldTitle>
       <SelectBox value={businessForm} options={BUSINESS_FORMS} onChange={setBusinessForm} title="Business type" placeholder="Choose one" />
-      <TextField label="Region or style (optional)" value={style} onChange={setStyle} maxLength={80} placeholder="e.g. Yoruba home cooking" />
+      <TextField label="Region or style (optional)" value={style} onChange={setStyle} maxLength={80} placeholder="e.g. Yoruba, Igbo, Delta, Ashanti" />
       <TextField label="Service area (optional)" value={serviceArea} onChange={setServiceArea} maxLength={160} placeholder="e.g. Leeds and Bradford" />
       <TextField label="About your kitchen (optional)" value={description} onChange={setDescription} maxLength={1000} multiline placeholder="Tell buyers what you're known for" />
       {askNewReview ? (

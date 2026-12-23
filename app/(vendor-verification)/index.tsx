@@ -113,7 +113,7 @@ export default function VerificationIntroScreen() {
         {step === "identity" && (
           <View style={styles.card}>
             <Text style={styles.title}>Secure Identity Check</Text>
-            <Text style={styles.subtitle}>You'll need a valid ID and a quick face scan.</Text>
+            <Text style={styles.subtitle}>You may need a valid ID and a selfie, depending on the check. Our payment partner handles this securely.</Text>
 
             <TouchableOpacity
               style={[styles.primaryButton, checking && styles.primaryButtonDisabled]}

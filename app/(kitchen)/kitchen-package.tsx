@@ -174,7 +174,7 @@ export default function KitchenPackageScreen() {
       <Tick label="Ingredients are included in the price" on={ingredients} onChange={setIngredients} />
       <TextField label="Also included (optional)" value={includes} onChange={setIncludes} placeholder="Serving and washing up" maxLength={500} />
 
-      <Heading>Food needs</Heading>
+      <Heading>Allergens and dietary options you can cater for</Heading>
       <FieldTitle>Suitable for</FieldTitle>
       <Chips label="Suitable for" options={DIETARY_OPTIONS} selected={dietary} onToggle={toggle(dietary, setDietary)} />
       <FieldTitle>Contains</FieldTitle>
@@ -187,7 +187,7 @@ export default function KitchenPackageScreen() {
       <FieldTitle>Deposit to book</FieldTitle>
       <Chips label="Deposit to book" options={DEPOSITS} selected={[depositPercent]} onToggle={setDepositPercent} />
       <FieldTitle>Cancelling</FieldTitle>
-      <Chips label="Cancelling" options={TERMS_OPTIONS} selected={[terms]} onToggle={(value) => setTerms(value as Terms)} />
+      <Chips label="Cancellation terms" options={TERMS_OPTIONS} selected={[terms]} onToggle={(value) => setTerms(value as Terms)} />
       <Hint>{`${TERMS_OPTIONS.find((entry) => entry.value === terms)?.words} If you cancel, the buyer gets everything back.`}</Hint>
 
       {saved && saved.status !== "DRAFT" ? <KitchenButton title={saved.status === "LIVE" ? "Pause bookings" : "Turn bookings back on"} line busy={busy} onPress={() => void pause()} /> : null}

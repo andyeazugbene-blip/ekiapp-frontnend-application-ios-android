@@ -16,7 +16,7 @@ const TITLE = "Add an order";
 type Payment = OutsideOrderInput["payment"];
 const PAYMENTS: { value: Payment; title: string; body: string }[] = [
   { value: "LINK", title: "Create payment link", body: "The buyer pays by card on Eki. It then becomes a normal Eki order." },
-  { value: "PAID_OUTSIDE", title: "Record as already paid", body: "Cash or bank transfer. It never goes into your Eki balance." },
+  { value: "PAID_OUTSIDE", title: "Record as already paid", body: "Cash or bank transfer, recorded by you. This doesn't add to your Eki earnings." },
   { value: "UNPAID", title: "Save unpaid order", body: "We keep it apart from your paid orders." },
 ];
 

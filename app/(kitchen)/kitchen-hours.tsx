@@ -154,8 +154,8 @@ export default function KitchenHoursScreen() {
   return (
     <SetupScreen title={TITLE} onBack={back} action="Save" onAction={() => void save()} busy={busy} error={error}>
       <Heading>How will buyers get their food?</Heading>
-      <Hint>Choose one or both.</Hint>
-      <ChoiceCard multiple icon="storefront-outline" title={words.collection} body="Buyers come to you at a set time." selected={collection} onPress={() => setCollection(!collection)} />
+      <Hint>Choose what you offer.</Hint>
+      <ChoiceCard multiple icon="storefront-outline" title={words.collection} body="Buyers come to you. They see your area only. The exact address is shared after they pay." selected={collection} onPress={() => setCollection(!collection)} />
       {collection ? (
         <Card>
           <TextField label="Area buyers see before they order" value={area} onChange={setArea} placeholder="Leeds city centre" maxLength={80} />
@@ -198,7 +198,7 @@ export default function KitchenHoursScreen() {
       ) : null}
 
       {kitchen.kitchen?.methods.includes("READY_MADE") && kitchen.place.mealCourier && schedule.saved ? (
-        <Row icon="cube-outline" title="Send meals by courier" lines={["Chilled and frozen meals, to buyers further away"]} onPress={() => router.push("/(kitchen)/kitchen-courier" as never)} />
+        <Row icon="cube-outline" title="Courier for chilled or frozen meals" lines={["Send further than you deliver"]} onPress={() => router.push("/(kitchen)/kitchen-courier" as never)} />
       ) : null}
 
       {regular ? (
@@ -218,7 +218,7 @@ export default function KitchenHoursScreen() {
       )}
 
       <Heading>Your daily limit</Heading>
-      <TextField label="Most portions you can cook in a day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="No limit" maxLength={6} hint="Buyers can't order more than this, whichever way you sell." />
+      <TextField label="Most portions you can cook in a day" value={limit} onChange={setLimit} keyboardType="number-pad" placeholder="No limit" maxLength={6} hint="We stop orders when you reach this, whichever way you sell." />
     </SetupScreen>
   );
 }
