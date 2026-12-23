@@ -46,7 +46,6 @@ export default function WelcomeScreen() {
   const [currentRole, setCurrentRole] = useState(role ?? "vendor");
   const resolvedRole = currentRole;
   const alternateRole = resolvedRole === "buyer" ? "vendor" : "buyer";
-  const otherRoleLabel = resolvedRole === "vendor" ? "Buyer" : "Vendor";
   const isBuyer = resolvedRole === "buyer";
   const tiles = isBuyer ? BUYER_TILES : SELLER_TILES;
   const sharedParams = typeof ref === "string" && ref.trim() ? { ref } : {};
@@ -161,7 +160,7 @@ export default function WelcomeScreen() {
           onPress={goSwitch}
           style={styles.changeRoleBtn}
         >
-          <Text style={styles.changeRoleText}>Change role - ({otherRoleLabel})</Text>
+          <Text style={styles.changeRoleText}>{isBuyer ? "I want to sell instead" : "I want to shop instead"}</Text>
         </TouchableOpacity>
       </SafeAreaView>
     </View>
