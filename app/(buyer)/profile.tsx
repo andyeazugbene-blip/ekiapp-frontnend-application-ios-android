@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +16,7 @@ import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
 import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
@@ -224,7 +225,7 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
         <View style={styles.profileRow}>
           <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatar}>
             {user?.avatar ? (
-              <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
+              <SmallImage uri={user.avatar} style={styles.avatarImage} />
             ) : (
               <Text style={styles.avatarText}>{initials}</Text>
             )}

@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { demandService } from "../../services/demandService";
 import { kitchenService, money, shortDay, type PublicStall, type PublicTogether, type StoreMenuData } from "../../services/kitchenService";
 import { PUBLIC_DOMAIN } from "../../utils/shareLinks";
 import { webOrderService } from "../../services/webOrderService";
 import { useAuthStore } from "../../stores/authStore";
+import { SmallImage } from "../ui/SmallImage";
 
 const SHOWN = 4;
 
@@ -76,7 +77,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
           {!menu.paused && menu.earlyAccess ? <Text style={styles.note}>{`A new cooking day opens to everyone ${menu.earlyAccess.opensAtText}. Follow this kitchen to order now.`}</Text> : null}
           {menu.meals.slice(0, SHOWN).map((meal) => (
             <TouchableOpacity key={meal.id} accessibilityRole="link" activeOpacity={0.8} onPress={() => open(`/meal/${encodeURIComponent(meal.id)}`)} style={styles.row}>
-              {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={styles.photo} />}
+              {meal.images[0] ? <SmallImage uri={meal.images[0]} style={styles.photo} /> : <View style={styles.photo} />}
               <View style={styles.about}>
                 <Text style={styles.name} numberOfLines={2}>{meal.title}</Text>
                 {meal.soldOut && !menu.paused

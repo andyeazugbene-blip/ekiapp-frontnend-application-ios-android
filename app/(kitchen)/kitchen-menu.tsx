@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 
@@ -10,6 +10,7 @@ import { FailureState, LoadingState } from "../../components/shared/ScreenStates
 import { kitchenService, money, type Meal } from "../../services/kitchenService";
 import { membershipService, type MembershipStatus } from "../../services/membershipService";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const LOOK = {
   LIVE: { text: "On your menu", color: "#076B51", bg: "#E7F4EE" },
@@ -98,7 +99,7 @@ export default function KitchenMenuScreen() {
         return (
           <View key={meal.id} style={styles.card}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${meal.title}. ${look.text}. Edit`} activeOpacity={0.85} onPress={() => open(meal.id)} style={styles.top}>
-              {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={[styles.photo, styles.noPhoto]}><Ionicons name="image-outline" size={22} color="#5F6B66" /></View>}
+              {meal.images[0] ? <SmallImage uri={meal.images[0]} style={styles.photo} /> : <View style={[styles.photo, styles.noPhoto]}><Ionicons name="image-outline" size={22} color="#5F6B66" /></View>}
               <View style={styles.flex}>
                 <Text style={styles.title} numberOfLines={2}>{meal.title}</Text>
                 <Text style={styles.price}>{`${meal.sizes.length > 1 ? "From " : ""}${money(meal.fromPriceInCents, meal.currency)}${meal.stock !== null ? ` · ${meal.stock} ready` : ""}`}</Text>

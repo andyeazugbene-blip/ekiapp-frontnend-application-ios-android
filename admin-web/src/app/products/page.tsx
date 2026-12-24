@@ -11,6 +11,7 @@ import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { formatApproxMoney, useAdminDisplayCurrency } from "@/lib/displayCurrency";
 import { PRODUCT_TYPE_LABEL, REAL_STATUS_LABEL, productsAPI, type AdminProductList, type AdminProductRow, type RealProductStatus } from "@/lib/services/products.api";
+import { SmallPhoto } from "@/components/SmallPhoto";
 
 const TYPE_OPTIONS = [
   { value: "", label: "All product types" },
@@ -81,8 +82,7 @@ function ProductsInner() {
       render: (p) => (
         <div className="flex items-center gap-3">
           {p.image
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={p.image} alt="" className="h-12 w-12 rounded-xl border border-slate-200 object-cover" />
+            ? <SmallPhoto src={p.image} alt="" className="h-12 w-12 rounded-xl border border-slate-200 object-cover" />
             : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[10px] font-black uppercase text-slate-400" aria-label="No image">No image</span>}
           <div className="min-w-0">
             <p className="truncate font-black text-slate-900">{p.title}</p>

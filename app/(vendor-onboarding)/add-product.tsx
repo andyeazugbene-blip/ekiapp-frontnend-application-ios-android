@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -29,6 +28,7 @@ import {
   PrimaryButton,
   SelectBox,
 } from "../../components/onboarding/FigmaNativeUI";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const CATEGORY_OPTIONS: string[] = PRODUCT_CATEGORIES.map((c) => c.name);
 const STOCK_OPTIONS: string[] = ["1", "5", "10", "20", "50", "100", "250", "500"];
@@ -184,7 +184,7 @@ export default function AddProductScreen() {
             >
               {imageUri ? (
                 <>
-                  <Image source={{ uri: imageUri }} resizeMode="cover" style={styles.uploadedImage} />
+                  <SmallImage uri={imageUri} size="full" resizeMode="cover" style={styles.uploadedImage} />
                   {uploading ? (
                     <View style={styles.uploadOverlay}>
                       <ActivityIndicator color="#FFFFFF" />

@@ -12,6 +12,7 @@ import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { formatApproxMoney, useAdminDisplayCurrency } from "@/lib/displayCurrency";
 import { PRODUCT_TYPE_LABEL, REAL_STATUS_LABEL, productsAPI, type AdminProductDetail, type RealProductStatus } from "@/lib/services/products.api";
+import { SmallPhoto } from "@/components/SmallPhoto";
 
 // One badge, one source of truth — see the matching comment in the
 // products list page for why this used to be two badges that could
@@ -126,14 +127,12 @@ function ProductDetail() {
           </div>
           {product.images.length > 0 ? (
             <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={product.images[activeImage] ?? product.images[0]} alt={product.title} className="h-72 w-full rounded-2xl border border-slate-200 object-contain bg-slate-50" />
+              <SmallPhoto size="full" src={product.images[activeImage] ?? product.images[0]} alt={product.title} className="h-72 w-full rounded-2xl border border-slate-200 object-contain bg-slate-50" />
               {product.images.length > 1 ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {product.images.map((src, i) => (
                     <button key={src + i} onClick={() => setActiveImage(i)} aria-label={`Show image ${i + 1}`} className={`overflow-hidden rounded-xl border-2 ${i === activeImage ? "border-[#096B4A]" : "border-slate-200"}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" className="h-16 w-16 object-cover" />
+                      <SmallPhoto src={src} alt="" className="h-16 w-16 object-cover" />
                     </button>
                   ))}
                 </div>

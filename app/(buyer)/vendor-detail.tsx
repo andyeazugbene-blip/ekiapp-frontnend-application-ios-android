@@ -138,7 +138,7 @@ export default function VendorDetailScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
-        <RemoteImage uri={vendor.coverImage} style={styles.heroImage} borderRadius={0} fallbackIcon="storefront-outline" />
+        <RemoteImage uri={vendor.coverImage} size="full" style={styles.heroImage} borderRadius={0} fallbackIcon="storefront-outline" />
         <View style={styles.heroOverlay} />
         <SafeAreaView edges={["top"]} style={styles.heroSafe}>
           <BackButton fallback="/(buyer)" />

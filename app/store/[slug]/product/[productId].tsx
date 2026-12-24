@@ -156,6 +156,7 @@ export default function PublicStoreProductScreen() {
             </View>
             <RemoteImage
               uri={product.images?.[0]}
+              size="full"
               style={styles.productImage}
               borderRadius={0}
               fallbackIcon="storefront-outline"

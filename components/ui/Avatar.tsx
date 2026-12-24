@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Image, Text, ViewProps } from "react-native";
+import { View, Text, ViewProps } from "react-native";
+import { SmallImage } from "./SmallImage";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -54,8 +55,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   return (
     <View className="relative self-start" style={style} {...rest}>
       {uri ? (
-        <Image
-          source={{ uri }}
+        <SmallImage
+          uri={uri}
           className={[s.container, "rounded-full"].join(" ")}
         />
       ) : (

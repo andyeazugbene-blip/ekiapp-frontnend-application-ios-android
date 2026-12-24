@@ -1398,6 +1398,7 @@ export default function PublicStoreScreen() {
               <>
                 <RemoteImage
                   uri={selectedProduct.images?.[0]}
+                  size="full"
                   style={styles.productModalImage}
                   borderRadius={26}
                 />

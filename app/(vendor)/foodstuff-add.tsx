@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -26,6 +25,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { getCurrencySymbol } from "../../utils/currency";
 import { PageHeader } from "../../components/shared/PageHeader";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 
 
@@ -268,7 +268,7 @@ export default function FoodstuffAddScreen() {
             >
               {imageUri ? (
                 <>
-                  <Image source={{ uri: imageUri }} style={styles.uploadedImage} resizeMode="cover" />
+                  <SmallImage uri={imageUri} size="full" style={styles.uploadedImage} resizeMode="cover" />
                   {uploading ? (
                     <View style={styles.uploadOverlay}>
                       <ActivityIndicator color="#FFFFFF" />
