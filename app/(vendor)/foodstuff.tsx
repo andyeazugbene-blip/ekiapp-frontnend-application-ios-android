@@ -8,8 +8,7 @@ import { vendorService } from "../../services/vendorService";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { useInventoryStore } from "../../stores/inventoryStore";
 import { Product, ProductStatus } from "../../types/product";
-import { useAuthStore } from "../../stores/authStore";
-import { useFeatureStore } from "../../stores/featureStore";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
 import { PageHeader } from "../../components/shared/PageHeader";
@@ -41,8 +40,7 @@ export default function FoodstuffScreen() {
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
   // account (e.g. an admin demo account) stays role="buyer".
   const { vendor } = useVendorProfile();
-  const userId = useAuthStore((state) => state.user?.id);
-  const cooks = useFeatureStore((state) => Boolean(userId) && state.cookFor === userId);
+  const kitchenBar = useBusinessSide() !== "FOODSTUFFS";
   const setSelectedProduct = useInventoryStore((s) => s.setSelectedProduct);
 
   const [activeTab, setActiveTab] = useState<TabKey>("All");
@@ -112,7 +110,7 @@ export default function FoodstuffScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={[]}>
-      <PageHeader title="Your foodstuff" subtitle="Manage your inventory and listings." /* A cook's bar has no Foodstuffs tab, so this screen needs its own way back. */ back={cooks ? "/(vendor)" : undefined}>
+      <PageHeader title="Your foodstuff" subtitle="Manage your inventory and listings." /* The kitchen's bar has no Foodstuffs tab, so this screen needs its own way back. */ back={kitchenBar ? "/(vendor)" : undefined}>
         <TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
           <Text style={styles.addButtonText}>Add Foodstuff</Text>
           <Ionicons name="add-circle-outline" size={22} color="#076B51" />

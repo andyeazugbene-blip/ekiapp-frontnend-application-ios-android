@@ -17,18 +17,20 @@ interface Features {
   sellerSuggestions: boolean;
   /** The account whose store has a kitchen, so its bottom bar has a calendar. */
   cookFor: string | null;
+  /** That store sells foodstuffs too. */
+  foodstuffs: boolean;
   /** The side the seller last opened, or picked on the first screen. Null: whatever they sell. */
   side: BusinessView | null;
   load: () => Promise<void>;
-  setCook: (userId: string, cooks: boolean) => void;
+  setCook: (userId: string, cooks: boolean, foodstuffs: boolean) => void;
   setSide: (side: BusinessView | null) => void;
 }
 
 /** What is switched on. Remembered on the phone so the bottom bar doesn't change shape while the app opens. */
 export const useFeatureStore = create<Features>((set, get) => {
   const save = () => {
-    const { homeCook, sellerSuggestions, cookFor, side } = get();
-    void AsyncStorage.setItem(KEY, JSON.stringify({ homeCook, sellerSuggestions, cookFor, side })).catch(() => undefined);
+    const { homeCook, sellerSuggestions, cookFor, foodstuffs, side } = get();
+    void AsyncStorage.setItem(KEY, JSON.stringify({ homeCook, sellerSuggestions, cookFor, foodstuffs, side })).catch(() => undefined);
   };
   let remembered = false;
   let picked = false;
@@ -37,13 +39,14 @@ export const useFeatureStore = create<Features>((set, get) => {
     known: false,
     sellerSuggestions: true,
     cookFor: null,
+    foodstuffs: true,
     side: null,
     load: async () => {
       if (!remembered) {
         remembered = true;
         try {
           const saved = JSON.parse((await AsyncStorage.getItem(KEY)) ?? "{}") as Partial<Features>;
-          set({ homeCook: saved.homeCook === true, sellerSuggestions: saved.sellerSuggestions !== false, cookFor: get().cookFor ?? saved.cookFor ?? null, side: picked ? get().side : saved.side ?? null });
+          set({ homeCook: saved.homeCook === true, sellerSuggestions: saved.sellerSuggestions !== false, cookFor: get().cookFor ?? saved.cookFor ?? null, foodstuffs: get().cookFor ? get().foodstuffs : saved.foodstuffs !== false, side: picked ? get().side : saved.side ?? null });
         } catch {
           // Nothing saved yet.
         }
@@ -57,10 +60,10 @@ export const useFeatureStore = create<Features>((set, get) => {
         set({ known: true });
       }
     },
-    setCook: (userId, cooks) => {
+    setCook: (userId, cooks, foodstuffs) => {
       const next = cooks ? userId : null;
-      if (get().cookFor === next) return;
-      set({ cookFor: next });
+      if (get().cookFor === next && get().foodstuffs === foodstuffs) return;
+      set({ cookFor: next, foodstuffs });
       save();
     },
     setSide: (side) => {

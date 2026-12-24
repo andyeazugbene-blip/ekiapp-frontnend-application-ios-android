@@ -8,6 +8,7 @@ import { TAB_BAR_HEIGHT, TAB_BAR_GAP } from "../../components/layout/tabBarConst
 import { homeCookService } from "../../services/homeCookService";
 import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { CloseWhenLeft } from "../../components/shared/CloseWhenLeft";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
 
@@ -25,7 +26,7 @@ const SHOP_TABS: TabItem[] = [
   { name: "buyers", title: "Buyers", icon: "people", outline: "people-outline" },
   { name: "earnings", title: "Earnings", icon: "wallet", outline: "wallet-outline" },
 ];
-/** Handbook 6a. A seller with only foodstuffs keeps the bar above. */
+/** Handbook 6a, for Home Cook and All business. The Foodstuffs side keeps the bar above. */
 const KITCHEN_TABS: TabItem[] = [
   { name: "index", title: "Home", icon: "home", outline: "home-outline" },
   { name: "orders", title: "Orders & bookings", icon: "bag-handle", outline: "bag-handle-outline", twoLines: true },
@@ -42,14 +43,14 @@ export default function VendorLayout() {
   const role = useAuthStore((s) => s.user?.role);
   const hasVendor = useAuthStore((s) => s.user?.hasVendor === true);
   const userId = useAuthStore((s) => s.user?.id);
-  const cooks = useFeatureStore((s) => Boolean(userId) && s.cookFor === userId);
+  const kitchenBar = useBusinessSide() !== "FOODSTUFFS";
   const setCook = useFeatureStore((s) => s.setCook);
   const loadFeatures = useFeatureStore((s) => s.load);
   useEffect(() => {
     if (!userId || !hasVendor) return;
     void loadFeatures();
     // A store opened from a notification never passes the dashboard, so ask here too.
-    homeCookService.state().then((state) => setCook(userId, state.enabled && Boolean(state.categories?.homeCook)), () => undefined);
+    homeCookService.state().then((state) => setCook(userId, state.enabled && Boolean(state.categories?.homeCook), state.categories?.foodstuffs !== false), () => undefined);
   }, [hasVendor, loadFeatures, setCook, userId]);
 
   if (isInitializing) {
@@ -85,7 +86,7 @@ export default function VendorLayout() {
   }
 
   return (
-    <EdgeSwipeBack tabScreens={cooks ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
+    <EdgeSwipeBack tabScreens={kitchenBar ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
     <Tabs
       backBehavior="fullHistory"
       screenLayout={({ route, navigation, children }) => <CloseWhenLeft route={route} navigation={navigation} keep={STAY_OPEN}>{children}</CloseWhenLeft>}
@@ -124,7 +125,7 @@ export default function VendorLayout() {
         },
       }}
     >
-      {(cooks ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
+      {(kitchenBar ? KITCHEN_TABS : SHOP_TABS).map((tab) => (
         <Tabs.Screen
           key={tab.name}
           name={tab.name}
@@ -138,9 +139,9 @@ export default function VendorLayout() {
           }}
         />
       ))}
-      {cooks
-        ? ["foodstuff", "buyers", "earnings"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)
-        : ["calendar", "grow-sales", "more"].map((name) => <Tabs.Screen key={name} name={name} options={{ href: null, tabBarStyle: { display: "none" } }} />)}
+      {/* Calendar and More have no back button, so the bar stays when someone goes back to one from the Foodstuffs side. */}
+      {(kitchenBar ? ["foodstuff", "buyers", "earnings"] : ["calendar", "more"]).map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)}
+      {kitchenBar ? null : <Tabs.Screen name="grow-sales" options={{ href: null, tabBarStyle: { display: "none" } }} />}
 
       <Tabs.Screen name="first-sale-campaign" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="referrals" options={{ href: null, tabBarStyle: { display: "none" } }} />

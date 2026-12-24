@@ -6,6 +6,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { KitchenButton } from "../../components/home-cook/KitchenRows";
 import { Heading, Hint, Notice, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { METHOD_COPY, dayText, homeCookService, type HomeCookState, type KitchenCheck, type PlaceRules } from "../../services/homeCookService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { savePendingSupplier } from "../../utils/pendingSupplier";
@@ -60,6 +61,7 @@ function waitingFor(place: PlaceRules, checks: KitchenCheck[]): string | null {
 
 export default function KitchenSetupScreen() {
   const router = useRouter();
+  const business = useBusinessSide();
   const [state, setState] = useState<HomeCookState | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export default function KitchenSetupScreen() {
   const missing = state.missingForReview ?? [];
   const sellsMeals = kitchen.methods.some((method) => method === "COOKING_DAY" || method === "MADE_TO_ORDER" || method === "READY_MADE");
   const bookingTools = BOOKING_TOOLS.filter((tool) => tool.methods.some((method) => (kitchen.methods as string[]).includes(method)));
-  const tools = [...(status === "APPROVED" ? [TODAY_TOOL] : []), ...TOOLS, ...(state.categories?.foodstuffs && status === "APPROVED" ? [SIDES_TOOL] : [])];
+  const tools = [...(status === "APPROVED" ? [TODAY_TOOL] : []), ...TOOLS, ...(state.categories?.foodstuffs && business !== "HOME_COOK" && status === "APPROVED" ? [SIDES_TOOL] : [])];
   const expiring = (state.checks ?? []).filter((check) => check.expiry && check.required && !check.renewal);
   const canSubmit = status === "SETTING_UP" || status === "CHANGES_NEEDED";
   const tasks = state.checklist.filter((task) => task.key !== "SUBMIT");

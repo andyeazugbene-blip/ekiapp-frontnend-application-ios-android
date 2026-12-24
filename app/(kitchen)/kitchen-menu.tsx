@@ -7,6 +7,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { useKitchen } from "../../components/home-cook/KitchenEntry";
 import { ErrorText, Heading, Hint, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { kitchenService, money, type Meal } from "../../services/kitchenService";
 import { membershipService, type MembershipStatus } from "../../services/membershipService";
 import { classifyFailure } from "../../utils/disputeHelpers";
@@ -64,9 +65,10 @@ export default function KitchenMenuScreen() {
     }
   };
 
+  const business = useBusinessSide();
   const methods = (kitchen?.kitchen?.methods ?? []) as string[];
   const others = [
-    ...(kitchen?.categories?.foodstuffs ? [{ title: "Foodstuffs", route: "/(vendor)/foodstuff" }] : []),
+    ...(kitchen?.categories?.foodstuffs && business !== "HOME_COOK" ? [{ title: "Foodstuffs", route: "/(vendor)/foodstuff" }] : []),
     ...(methods.includes("PRIVATE_CHEF") ? [{ title: "Chef packages", route: "/(kitchen)/kitchen-chef" }] : []),
     ...(methods.includes("DINING_EXPERIENCE") ? [{ title: "Experiences", route: "/(kitchen)/kitchen-events" }] : []),
   ];

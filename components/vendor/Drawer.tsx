@@ -58,6 +58,8 @@ const KITCHEN_ITEMS: MenuEntry[] = [
   { icon: "book-outline", label: "Your menu", route: "/(kitchen)/kitchen-menu" },
   { icon: "calendar-outline", label: "Calendar", route: "/(kitchen)/kitchen-calendar" },
 ];
+/** Foodstuff tools that never belong in the kitchen's menu. */
+const NOT_KITCHEN = ["Community Buy", "First Sale Campaign", "Supply or organise"];
 const SIDES: { view: BusinessView; icon: MenuEntry["icon"]; label: string }[] = [
   { view: "FOODSTUFFS", icon: "basket-outline", label: "Foodstuffs" },
   { view: "HOME_COOK", icon: "restaurant-outline", label: "Home Cook" },
@@ -155,7 +157,7 @@ export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
   const items = [
     ...(view === "HOME_COOK" ? [] : FOODSTUFF_ITEMS),
     ...(view !== "FOODSTUFFS" && cooks ? KITCHEN_ITEMS : []),
-    ...MENU_ITEMS,
+    ...(view === "HOME_COOK" ? MENU_ITEMS.filter((item) => !NOT_KITCHEN.includes(item.label)) : MENU_ITEMS),
   ];
 
   const matchedRoute = MENU_ITEMS.find((m) => {
