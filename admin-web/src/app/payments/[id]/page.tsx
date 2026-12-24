@@ -8,7 +8,7 @@ import { Badge, Button, Card, ErrorPanel, LoadingPanel, PageHeader, TextLink } f
 import { ExternalLink, KeyValue, formatDateTime, stripeDashboardUrl } from "@/components/AdminKit";
 import { MoneyBreakdown, PaymentOutcomeBanner, RefundsTable, WebhookTable } from "@/components/MoneyParts";
 import { APIError } from "@/lib/api";
-import { moneyAPI, paymentStatusTone, type PaymentDetail } from "@/lib/services/money.api";
+import { moneyAPI, paymentStatusTone, providerName, type PaymentDetail } from "@/lib/services/money.api";
 
 export default function PaymentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -57,10 +57,10 @@ export default function PaymentDetailPage() {
             <Card>
               <h3 className="mb-4 text-lg font-black text-[#101820]">Provider details</h3>
               <KeyValue items={[
-                { label: "Provider", value: <span className="capitalize">{p.provider}</span> },
+                { label: "Provider", value: providerName(p.provider) },
                 { label: "Provider status", value: p.providerStatus ?? "Not recorded" },
                 { label: "Payment method", value: p.paymentMethodType ?? "Not recorded" },
-                { label: "Payment ID", value: <span className="font-mono text-xs">{p.stripePaymentIntentId ?? "Not recorded"}</span> },
+                { label: "Payment ID", value: <span className="font-mono text-xs">{p.stripePaymentIntentId ?? p.providerReference ?? "Not recorded"}</span> },
                 { label: "Failure code", value: p.failureCode ?? "None" },
                 { label: "Processed", value: p.processedAt ? formatDateTime(p.processedAt) : "Not yet" },
               ]} />

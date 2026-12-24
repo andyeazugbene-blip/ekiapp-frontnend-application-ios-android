@@ -67,6 +67,10 @@ export interface AdminRefundListItem {
   decidedBy: { id: string; name: string; email: string } | null;
   createdAt: string;
   decidedAt: string | null;
+  provider?: string;
+  failureReason?: string | null;
+  /** The payment company gave no clear answer, so a person has to look. */
+  needsAnswer?: boolean;
 }
 
 export const ordersAPI = {

@@ -8,7 +8,7 @@ import SavedViews from "@/components/SavedViews";
 import { Badge, Button, Card, ErrorPanel, LoadingPanel, PageHeader, downloadCsv } from "@/components/AdminUI";
 import { DataTable, FilterSelect, Pagination, SearchInput, StatusTabs, formatDateTime, formatMinor, type Column } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
-import { failureCopy, moneyAPI, paymentStatusTone, type PaymentRow } from "@/lib/services/money.api";
+import { failureCopy, moneyAPI, paymentStatusTone, providerName, type PaymentRow } from "@/lib/services/money.api";
 
 const STATUS_TABS = [
   { key: "", label: "All" },
@@ -17,9 +17,10 @@ const STATUS_TABS = [
   { key: "PENDING", label: "Pending" },
 ];
 const PROVIDER_OPTIONS = [
-  { value: "", label: "Any provider" },
+  { value: "", label: "Cards, wallet and gift cards" },
   { value: "stripe", label: "Stripe" },
-  { value: "paystack", label: "Paystack" },
+  { value: "nomba", label: "Nomba (Africa)" },
+  { value: "paystack", label: "Paystack (Africa)" },
 ];
 
 function PaymentsInner() {
@@ -75,7 +76,7 @@ function PaymentsInner() {
       key: "provider", header: "Provider",
       render: (p) => (
         <div>
-          <span className="font-semibold capitalize">{p.provider}</span>
+          <span className="font-semibold">{providerName(p.provider)}</span>
           {p.paymentMethodType ? <p className="text-xs text-slate-500">{p.paymentMethodType}</p> : null}
         </div>
       ),
@@ -98,7 +99,7 @@ function PaymentsInner() {
     <div className="space-y-5">
       <PageHeader
         title="Payments and reconciliation"
-        subtitle="Payment truth comes from the provider (Stripe webhooks). A payment that did not succeed collected no funds and created no vendor earnings."
+        subtitle="Payment truth comes from the payment company, never from Admin. A payment that did not succeed collected no funds and created no vendor earnings."
         actions={<Button variant="ghost" onClick={() => downloadCsv("payments.csv", rows.map((p) => ({
           order: p.order?.orderNumber ?? "", buyer: p.order?.buyer?.email ?? "", vendor: p.vendorName ?? "", amount: p.amount / 100,
           currency: p.currency, provider: p.provider, status: p.status, failure: p.failureCode ?? "", time: p.processedAt ?? p.createdAt,
@@ -108,7 +109,7 @@ function PaymentsInner() {
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       <Card className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <SearchInput value={q} onChange={(v) => setParams({ q: v })} placeholder="Search order number, buyer, or Stripe payment ID" />
+          <SearchInput value={q} onChange={(v) => setParams({ q: v })} placeholder="Search order number, buyer, or payment ID" />
           <FilterSelect label="Provider" value={provider} onChange={(v) => setParams({ provider: v })} options={PROVIDER_OPTIONS} />
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
             <input type="checkbox" checked={includeTest} onChange={(e) => setParams({ includeTest: e.target.checked ? "true" : null })} className="h-4 w-4 accent-[#096B4A]" />

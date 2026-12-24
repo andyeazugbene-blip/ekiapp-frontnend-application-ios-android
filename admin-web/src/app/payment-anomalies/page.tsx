@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import AdminLayout from "@/components/AdminLayout";
 import { Card, EmptyState, ErrorPanel, LoadingPanel, PageHeader } from "@/components/AdminUI";
 import { Banner, EvidenceList, formatDateTime, useConfirm } from "@/components/AdminKit";
@@ -13,6 +14,18 @@ const KIND_LABEL: Record<string, string> = {
   DUPLICATE_PROVIDER_REF: "Duplicate provider reference",
   MULTIPLE_SUCCESSFUL_ATTEMPTS: "Multiple successful charges",
   MISSING_LEDGER_ENTRY: "Missing ledger entry",
+  PAYMENT_AMOUNT_MISMATCH: "Wrong amount paid",
+  REFUND_FAILED: "Refund refused",
+  REFUND_NOT_CONFIRMED: "Refund with no clear answer",
+  PAYMENT_REVERSED: "Payment taken back",
+};
+
+/** What to do about the ones that need more than a look. */
+const NEXT_STEP: Record<string, string> = {
+  PAYMENT_AMOUNT_MISMATCH: "The buyer paid, but not the price of this order, so the order isn't paid. Settle it with the buyer in the payment company's dashboard.",
+  REFUND_FAILED: "No money was sent back. Open the order and try again, or refund in the payment company's dashboard.",
+  REFUND_NOT_CONFIRMED: "Don't refund again. Check the payment company's dashboard, then record the answer in Refunds.",
+  PAYMENT_REVERSED: "The payment company took this money back and nobody here asked for it. Check why before sending the order.",
 };
 
 export default function PaymentAnomaliesPage() {
@@ -77,12 +90,12 @@ export default function PaymentAnomaliesPage() {
         <div className="space-y-5">
           <PageHeader
             title="Payment Anomalies"
-            subtitle="Payments that look wrong: the same reference twice, a double charge or a missing ledger entry."
+            subtitle="Payments that need a person: a double charge, a wrong amount, a refund that didn't go or a missing ledger entry."
             actions={
               <>
                 <label className="flex items-center gap-2 text-[13px] text-slate-600">
                   <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
-                  Show reviewed / escalated
+                  Show reviewed, escalated and resolved
                 </label>
                 {canMutate ? (
                   <button onClick={() => void runScan()} disabled={scanning} className="rounded-xl bg-[#096B4A] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
@@ -111,7 +124,8 @@ export default function PaymentAnomaliesPage() {
                           <p className="text-sm font-bold text-[#101820]">{KIND_LABEL[a.kind] ?? a.kind}</p>
                           <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${a.status === "OPEN" ? "bg-amber-50 text-amber-600" : a.status === "ESCALATED" ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600"}`}>{a.status.toLowerCase()}</span>
                         </div>
-                        <p className="mt-1 text-[12px] text-slate-500">{a.businessRefType}: {a.businessRefId}</p>
+                        {NEXT_STEP[a.kind] && a.status === "OPEN" ? <p className="mt-1 text-[13px] text-slate-700">{NEXT_STEP[a.kind]}</p> : null}
+                        <p className="mt-1 text-[12px] text-slate-500">{a.businessRefType}: {a.businessRefType === "Order" ? <Link href={`/orders/${a.businessRefId}`} className="underline">{a.businessRefId}</Link> : a.businessRefId}</p>
                         <EvidenceList evidence={a.evidence} />
                         <p className="mt-1 text-[11px] text-slate-400">Last seen {formatDateTime(a.lastSeenAt)}</p>
                         {a.note && <p className="mt-1 text-[12px] italic text-slate-500">Note: {a.note}</p>}

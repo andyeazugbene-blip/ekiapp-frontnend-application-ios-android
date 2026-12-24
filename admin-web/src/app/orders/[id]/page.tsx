@@ -12,7 +12,7 @@ import { MoneyBreakdown, PaymentOutcomeBanner, RefundsTable, WebhookTable } from
 import { APIError } from "@/lib/api";
 import { useTwoFactorAction } from "@/lib/hooks/useTwoFactorAction";
 import { usePermissions } from "@/lib/hooks/usePermissions";
-import { moneyAPI, orderStatusLabel, orderStatusTone, paymentStatusTone, type OrderDetail } from "@/lib/services/money.api";
+import { isLocalProvider, moneyAPI, providerName, orderStatusLabel, orderStatusTone, paymentStatusTone, type OrderDetail } from "@/lib/services/money.api";
 import RevealContact from "@/components/RevealContact";
 import { NotesCard } from "@/components/NotesTimeline";
 
@@ -53,11 +53,14 @@ export default function OrderDetailPage() {
   const buyerPaid = o.paid?.paidMinor ?? o.totalAmount;
   const remaining = Math.max(buyerPaid - refundedMinor, 0);
   const paid = o.payment?.status === "SUCCEEDED";
-  const canRefund = has("payments.mutate") && paid && remaining > 0 && !["REFUNDED", "CANCELLED"].includes(o.status.toUpperCase());
+  const local = isLocalProvider(o.payment?.provider);
+  // A cancelled African order can still have the buyer's money at the payment company.
+  const closed = local ? ["REFUNDED"] : ["REFUNDED", "CANCELLED"];
+  const canRefund = has("payments.mutate") && paid && remaining > 0 && !closed.includes(o.status.toUpperCase());
   const canRepair = has("orders.mutate") && o.payment?.status === "PENDING" && o.payment.provider === "stripe" && Boolean(o.payment.stripePaymentIntentId);
 
   const openRefund = () => {
-    setRefundAmount(""); setRefundErr(""); setRefundNotice("");
+    setRefundAmount(""); setRefundErr(""); setRefundNotice(""); twoFactor.setError("");
     setIdemKey(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
     setRefundOpen(true);
   };
@@ -76,6 +79,8 @@ export default function OrderDetailPage() {
       setRefundOpen(false);
       setRefundNotice(res.pendingApproval
         ? res.message ?? "This refund needs a second admin's approval before it executes."
+        : local
+        ? res.status === "processing" ? "This refund was already asked for and has no clear answer yet. Record the answer in Refunds." : `${formatMinor(res.amount ?? 0, cur)} sent back through ${providerName(o.payment?.provider)}. A card can take up to 7 working days to show it.`
         : `Refund requested - awaiting Stripe confirmation (${formatMinor(res.amount ?? 0, cur)}). Its status below updates when Stripe confirms.`);
       await load();
     });
@@ -246,7 +251,7 @@ export default function OrderDetailPage() {
             reasonLabel="Reason (recorded in the audit log, min. 10 characters)"
             description={`Still refundable: ${formatMinor(remaining, cur)}. Leave the amount blank to refund all of it. A refund at or above the configured threshold needs a second admin's approval. The refund is only final once Stripe confirms it.`}
             loading={refundBusy}
-            error={refundErr}
+            error={refundErr || (twoFactor.show2FAModal ? "" : twoFactor.error)}
             onCancel={() => setRefundOpen(false)}
             onConfirm={(reason) => void submitRefund(reason)}
           >
