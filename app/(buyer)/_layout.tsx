@@ -27,8 +27,8 @@ function CartBadge() {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   if (totalItems === 0) return null;
   return (
-    <View style={{ position: "absolute", top: -3, right: -5, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: "#FB6363", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
-      <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "800" }}>{totalItems > 9 ? "9+" : totalItems}</Text>
+    <View style={{ position: "absolute", top: -3, right: -5, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: "#B42318", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
+      <Text style={{ color: "#FFFFFF", fontSize: 9, fontFamily: "Manrope-Bold" }}>{totalItems > 9 ? "9+" : totalItems}</Text>
     </View>
   );
 }
@@ -48,7 +48,7 @@ export default function BuyerLayout() {
 
   if (isInitializing) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F9F9F9" }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F1F4F2" }}>
         <ActivityIndicator color="#076B51" />
       </View>
     );

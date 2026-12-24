@@ -65,7 +65,7 @@ export function OnboardingHeader({
 
   return (
     <LinearGradient
-      colors={["#0A8062", "#076B51"]}
+      colors={["#076B51", "#076B51"]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.header, compact && styles.headerCompact]}
@@ -83,7 +83,7 @@ export function OnboardingHeader({
               styles.headerTitle,
               compact && styles.headerTitleCompact,
               {
-                fontSize: titleFontSize,
+                fontSize: titleFontSize, fontFamily: "Outfit-Regular",
                 lineHeight: titleLineHeight,
               },
             ]}
@@ -217,7 +217,7 @@ export function SelectBox({
         <Text style={[styles.selectText, isPlaceholder && styles.selectPlaceholder]}>
           {display}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#334653" />
+        <Ionicons name="chevron-down" size={20} color="#1F2A26" />
       </TouchableOpacity>
 
       <Modal animationType="fade" transparent visible={open} onRequestClose={() => setOpen(false)}>
@@ -263,30 +263,6 @@ export function SelectBox({
   );
 }
 
-/**
- * Fake iOS-style status bar for full-screen designs that hide the real one.
- * Kept for compatibility with screens (publish-check, vendor order-detail)
- * that still render their own header chrome.
- */
-export function FakeStatusBar() {
-  return (
-    <View style={styles.statusBar}>
-      <Text style={styles.statusTime}>9:41</Text>
-      <View style={styles.statusIcons}>
-        <View style={styles.signalWrap}>
-          {[8, 11, 14, 17].map((height, index) => (
-            <View key={height} style={[styles.signalBar, { height, opacity: index === 0 ? 0.92 : 1 }]} />
-          ))}
-        </View>
-        <Ionicons name="wifi" size={16} color="#FFFFFF" />
-        <View style={styles.battery}>
-          <View style={styles.batteryFill} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   header: {
     paddingBottom: 30,
@@ -316,7 +292,7 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
   },
   headerTitleCompact: {
-    fontSize: 22,
+    fontSize: 22, fontFamily: "Outfit-Regular",
     lineHeight: 28,
   },
   headerSubtitle: {
@@ -328,7 +304,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   headerSubtitleNarrow: {
-    fontSize: 13,
+    fontSize: 13, fontFamily: "Outfit-Regular",
     lineHeight: 18,
   },
   progressRow: {
@@ -358,7 +334,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButton: {
-    height: 54,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -366,11 +342,11 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     color: "#FFFFFF",
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 16,
   },
   outlineButton: {
-    height: 54,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",
@@ -380,7 +356,7 @@ const styles = StyleSheet.create({
   },
   outlineButtonText: {
     color: "#076B51",
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 16,
   },
   disabled: {
@@ -392,7 +368,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "transparent",
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 16,
@@ -421,16 +397,16 @@ const styles = StyleSheet.create({
     backgroundColor: "#076B51",
   },
   optionText: {
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Manrope-SemiBold",
     fontSize: 14,
   },
   optionTextMuted: {
-    color: "#858585",
+    color: "#5F6B66",
   },
 
   fieldLabel: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Manrope-SemiBold",
     fontSize: 13,
     marginBottom: 8,
@@ -438,19 +414,19 @@ const styles = StyleSheet.create({
   selectBox: {
     height: 50,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   selectText: {
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
   },
   selectPlaceholder: {
-    color: "#858585",
+    color: "#5F6B66",
   },
 
   // Picker modal
@@ -473,11 +449,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: "#E2E9E5",
     marginBottom: 12,
   },
   modalTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 16,
     marginBottom: 12,
@@ -499,7 +475,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(7,107,81,0.06)",
   },
   modalRowText: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-SemiBold",
     fontSize: 14,
   },
@@ -507,60 +483,16 @@ const styles = StyleSheet.create({
     color: "#076B51",
   },
   modalCancel: {
-    height: 50,
+    height: 52,
     borderRadius: 14,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 10,
   },
   modalCancelText: {
-    color: "#1A1A1A",
-    fontFamily: "Manrope-SemiBold",
-    fontSize: 14,
-  },
-
-  // Fake status bar (rarely used; kept for compatibility)
-  statusBar: {
-    height: 36,
-    paddingHorizontal: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  statusTime: {
-    color: "#FFFFFF",
-    fontFamily: "Manrope-ExtraBold",
-    fontSize: 14,
-  },
-  statusIcons: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  signalWrap: {
-    width: 16,
-    height: 18,
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 2,
-  },
-  signalBar: {
-    width: 3,
-    borderRadius: 1.5,
-    backgroundColor: "#FFFFFF",
-  },
-  battery: {
-    width: 22,
-    height: 11,
-    borderRadius: 3,
-    borderWidth: 1.2,
-    borderColor: "#FFFFFF",
-    padding: 1.5,
-  },
-  batteryFill: {
-    flex: 1,
-    borderRadius: 1.5,
-    backgroundColor: "#FFFFFF",
+    color: "#1F2A26",
+    fontFamily: "Manrope-Bold",
+    fontSize: 16,
   },
 });

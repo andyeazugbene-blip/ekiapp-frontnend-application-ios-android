@@ -59,13 +59,13 @@ export function LegalPage({ title, subtitle, sections, canonicalUrl }: { title: 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7FAF8" },
+  container: { flex: 1, backgroundColor: "#E7F4EE" },
   header: { flexDirection: "row", gap: 12, alignItems: "flex-start", paddingHorizontal: 16, paddingVertical: 16 },
-  title: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#17211D" },
-  subtitle: { marginTop: 4, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#6A746F" },
+  title: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  subtitle: { marginTop: 4, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   content: { paddingHorizontal: 16, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, borderWidth: 1, borderColor: "#E5EEE9", marginBottom: 12 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, borderWidth: 1, borderColor: "#E2E9E5", marginBottom: 12 },
   heading: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
-  body: { marginTop: 8, fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#26332E" },
-  footer: { marginTop: 8, textAlign: "center", fontSize: 12, fontFamily: "Outfit-Regular", color: "#7B8781" },
+  body: { marginTop: 8, fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  footer: { marginTop: 8, textAlign: "center", fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

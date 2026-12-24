@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
-import { BackButton } from "../shared/BackButton";
+import { PageHeader } from "../shared/PageHeader";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -55,11 +55,8 @@ export function ReadOnlyPlanStatus({ targetSlug }: { targetSlug: ServiceLevel })
   if (loading) return <View style={styles.loader}><ActivityIndicator color="#076B51" /></View>;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <Text style={styles.headerTitle}>{targetLabel} Service</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title={`${targetLabel} service`} back="/(vendor)" />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -128,30 +125,28 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   loader: { flex: 1, alignItems: "center", justifyContent: "center" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, flexDirection: "row", alignItems: "center", gap: 12 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 14 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 22, padding: 20, marginBottom: 16 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 14 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 16 },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginBottom: 4 },
-  planName: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#282828" },
+  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginBottom: 4 },
+  planName: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   statusBadge: { borderRadius: 999, backgroundColor: "rgba(7,107,81,0.10)", paddingHorizontal: 12, paddingVertical: 6 },
   statusBadgeInactive: { backgroundColor: "rgba(133,133,133,0.12)" },
   statusText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  statusTextInactive: { color: "#858585" },
-  currentRow: { marginTop: 18, borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  currentLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  currentValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#282828" },
-  neutralText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", lineHeight: 20, marginTop: 14 },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 10 },
-  infoRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: "#F0F0F0", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
-  infoValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1A1A1A" },
-  portalBtn: { height: 56, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginBottom: 12 },
-  refreshBtn: { height: 56, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  refreshText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  outlineText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  statusTextInactive: { color: "#5F6B66" },
+  currentRow: { marginTop: 18, borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  currentLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  currentValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  neutralText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20, marginTop: 14 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  infoRow: { minHeight: 44, borderTopWidth: 1, borderTopColor: "#E2E9E5", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  infoValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  portalBtn: { height: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginBottom: 12 },
+  refreshBtn: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  refreshText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  outlineText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
 });

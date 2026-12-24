@@ -13,7 +13,6 @@ import { promoService } from "../../services/promoService";
 import { loyaltyService, storeDiscountOff, type StoreDiscount } from "../../services/webOrderService";
 import { ApiRequestError } from "../../services/api/client";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
-import { orderService } from "../../services/orderService";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
@@ -407,7 +406,7 @@ export default function CheckoutScreen() {
           </View>
         ) : hasNoSavedAddress && !showAddAddressForm ? (
           <View style={styles.addressEmptyCard}>
-            <Ionicons name="location-outline" size={22} color="#858585" />
+            <Ionicons name="location-outline" size={22} color="#5F6B66" />
             <Text style={styles.addressEmptyText}>Add a delivery address to continue.</Text>
             <TouchableOpacity onPress={() => setShowAddAddressForm(true)} activeOpacity={0.85} style={styles.addAddressBtn}>
               <Text style={styles.addAddressBtnText}>Add address</Text>
@@ -415,11 +414,11 @@ export default function CheckoutScreen() {
           </View>
         ) : showAddAddressForm ? (
           <View style={styles.addressFormCard}>
-            <TextInput style={styles.input} placeholder="Recipient name" placeholderTextColor="#858585" value={newAddress.recipientName} onChangeText={(v) => setNewAddress((p) => ({ ...p, recipientName: v }))} />
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="Address line" placeholderTextColor="#858585" value={newAddress.line1} onChangeText={(v) => setNewAddress((p) => ({ ...p, line1: v }))} />
+            <TextInput style={styles.input} placeholder="Recipient name" placeholderTextColor="#6F7C76" value={newAddress.recipientName} onChangeText={(v) => setNewAddress((p) => ({ ...p, recipientName: v }))} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="Address line" placeholderTextColor="#6F7C76" value={newAddress.line1} onChangeText={(v) => setNewAddress((p) => ({ ...p, line1: v }))} />
             <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-              <TextInput style={[styles.input, { flex: 1 }]} placeholder="City" placeholderTextColor="#858585" value={newAddress.city} onChangeText={(v) => setNewAddress((p) => ({ ...p, city: v }))} />
-              <TextInput style={[styles.input, { flex: 1 }]} placeholder="Postal code" placeholderTextColor="#858585" value={newAddress.postalCode} onChangeText={(v) => setNewAddress((p) => ({ ...p, postalCode: v }))} />
+              <TextInput style={[styles.input, { flex: 1 }]} placeholder="City" placeholderTextColor="#6F7C76" value={newAddress.city} onChangeText={(v) => setNewAddress((p) => ({ ...p, city: v }))} />
+              <TextInput style={[styles.input, { flex: 1 }]} placeholder="Postal code" placeholderTextColor="#6F7C76" value={newAddress.postalCode} onChangeText={(v) => setNewAddress((p) => ({ ...p, postalCode: v }))} />
             </View>
             <View style={{ marginTop: 8 }}>
               <CountrySelectField
@@ -430,7 +429,7 @@ export default function CheckoutScreen() {
                 sheetTitle="Select country"
               />
             </View>
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="Phone (optional)" placeholderTextColor="#858585" keyboardType="phone-pad" value={newAddress.phone} onChangeText={(v) => setNewAddress((p) => ({ ...p, phone: v }))} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="Phone (optional)" placeholderTextColor="#6F7C76" keyboardType="phone-pad" value={newAddress.phone} onChangeText={(v) => setNewAddress((p) => ({ ...p, phone: v }))} />
             <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
               <TouchableOpacity onPress={handleSaveNewAddress} disabled={savingAddress} activeOpacity={0.85} style={[styles.addAddressBtn, { flex: 1 }, savingAddress && { opacity: 0.6 }]}>
                 {savingAddress ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.addAddressBtnText}>Save address</Text>}
@@ -486,10 +485,10 @@ export default function CheckoutScreen() {
         ) : null}
 
         {deliveryUnresolved && selectedAddressId ? (
-          <View style={[styles.infoBanner, { backgroundColor: "#FDEDED" }]}>
-            <Ionicons name="alert-circle-outline" size={18} color="#B3261E" style={{ marginTop: 1 }} />
+          <View style={[styles.infoBanner, { backgroundColor: "#FDECEC" }]}>
+            <Ionicons name="alert-circle-outline" size={18} color="#B42318" style={{ marginTop: 1 }} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.infoBannerText, { color: "#B3261E" }]}>
+              <Text style={[styles.infoBannerText, { color: "#B42318" }]}>
                 {ineligibleVendors.length > 0
                   ? deliveryEligibilityMessage(ineligibleVendors)
                   : "We can't deliver to this address yet. Choose another address or check the vendor's delivery area."}
@@ -499,9 +498,9 @@ export default function CheckoutScreen() {
                   <TouchableOpacity
                     onPress={() => router.push("/(buyer)/cart" as any)}
                     activeOpacity={0.85}
-                    style={[styles.chooseAnotherBtn, { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#B3261E" }]}
+                    style={[styles.chooseAnotherBtn, { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#B42318" }]}
                   >
-                    <Text style={[styles.chooseAnotherBtnText, { color: "#B3261E" }]}>View affected items</Text>
+                    <Text style={[styles.chooseAnotherBtnText, { color: "#B42318" }]}>View affected items</Text>
                   </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity onPress={() => setShowAddressPicker(true)} activeOpacity={0.85} style={styles.chooseAnotherBtn}>
@@ -521,7 +520,7 @@ export default function CheckoutScreen() {
           <TextInput
             style={styles.input}
             placeholder="Enter promo or deal code (optional)"
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             value={promoCode}
             autoCapitalize="characters"
             onChangeText={(value) => {
@@ -549,7 +548,7 @@ export default function CheckoutScreen() {
             accessibilityLabel="Pay with card"
             style={[styles.paymentOption, paymentMethod === "stripe" && styles.paymentOptionActive]}
           >
-            <Ionicons name="card-outline" size={18} color={paymentMethod === "stripe" ? "#076B51" : "#858585"} />
+            <Ionicons name="card-outline" size={18} color={paymentMethod === "stripe" ? "#076B51" : "#5F6B66"} />
             <Text style={[styles.paymentOptionText, paymentMethod === "stripe" && styles.paymentOptionTextActive]}>Card</Text>
             <Text style={styles.paymentOptionHint}>Pay full amount with card</Text>
           </TouchableOpacity>
@@ -562,7 +561,7 @@ export default function CheckoutScreen() {
             style={[styles.paymentOption, paymentMethod === "wallet" && styles.paymentOptionActive, !canPayFullyWithWallet && styles.paymentOptionDisabled]}
             disabled={!canPayFullyWithWallet}
           >
-            <Ionicons name="wallet-outline" size={18} color={paymentMethod === "wallet" ? "#076B51" : "#858585"} />
+            <Ionicons name="wallet-outline" size={18} color={paymentMethod === "wallet" ? "#076B51" : "#5F6B66"} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.paymentOptionText, paymentMethod === "wallet" && styles.paymentOptionTextActive]}>Wallet</Text>
               <Text style={styles.paymentOptionHint}>
@@ -574,7 +573,7 @@ export default function CheckoutScreen() {
 
         {!walletMatchesCheckoutCurrency && wallet ? (
           <View style={styles.infoBanner}>
-            <Ionicons name="information-circle-outline" size={18} color="#856B0E" style={{ marginTop: 1 }} />
+            <Ionicons name="information-circle-outline" size={18} color="#8A5A00" style={{ marginTop: 1 }} />
             <Text style={styles.infoBannerText}>
               Your wallet is {walletCurrency}. This checkout is {checkoutCurrency}, so wallet funds are display-only here.
             </Text>
@@ -583,7 +582,7 @@ export default function CheckoutScreen() {
 
         {paymentMethod === "stripe" && !isPaymentSheetAvailable() ? (
           <View style={styles.infoBanner}>
-            <Ionicons name="information-circle-outline" size={18} color="#856B0E" style={{ marginTop: 1 }} />
+            <Ionicons name="information-circle-outline" size={18} color="#8A5A00" style={{ marginTop: 1 }} />
             <Text style={styles.infoBannerText}>
               Card payment is not available on this device. Please use wallet payment instead.
             </Text>
@@ -610,10 +609,10 @@ export default function CheckoutScreen() {
           </View>
           {estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: "#D6552F" }]}>
+              <Text style={[styles.summaryLabel, { color: "#B42318" }]}>
                 {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(storeDiscounts.map((entry) => entry.label))].join(" and ") : eligibleDeal?.title}
               </Text>
-              <Text style={[styles.summaryValue, { color: "#D6552F" }]}>
+              <Text style={[styles.summaryValue, { color: "#B42318" }]}>
                 −{formatDisplayMoney(estimatedDiscount, checkoutCurrency, checkoutCurrency)}
               </Text>
             </View>
@@ -701,64 +700,59 @@ export default function CheckoutScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  headerTitle: { flex: 1, fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  currencyButton: { minWidth: 58, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  protectionBanner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#F4F4F4", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 24 },
-  protectionText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#282828" },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 8 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 12, marginBottom: 20 },
-  input: { minHeight: 50, paddingHorizontal: 16, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", backgroundColor: "#F4F4F4", borderRadius: 12 },
-  addressCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 12, padding: 16, marginBottom: 20, gap: 12 },
-  addressEmptyCard: { alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 12, padding: 20, marginBottom: 20, gap: 10 },
-  addressEmptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center" },
-  addressFormCard: { backgroundColor: "#F9F9F9", borderRadius: 12, padding: 14, marginBottom: 20, borderWidth: 1, borderColor: "#EEEEEE" },
+  protectionBanner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 24 },
+  protectionText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 8 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 12, marginBottom: 20 },
+  input: { minHeight: 50, paddingHorizontal: 16, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", backgroundColor: "#F1F4F2", borderRadius: 12 },
+  addressCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#F1F4F2", borderRadius: 12, padding: 16, marginBottom: 20, gap: 12 },
+  addressEmptyCard: { alignItems: "center", backgroundColor: "#F1F4F2", borderRadius: 12, padding: 20, marginBottom: 20, gap: 10 },
+  addressEmptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
+  addressFormCard: { backgroundColor: "#F1F4F2", borderRadius: 12, padding: 14, marginBottom: 20, borderWidth: 1, borderColor: "#E2E9E5" },
   addAddressBtn: { height: 44, borderRadius: 10, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   addAddressBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  addressCancelBtn: { height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, borderWidth: 1, borderColor: "#E0E0E0" },
-  addressCancelBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#858585" },
+  addressCancelBtn: { height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, borderWidth: 1, borderColor: "#E2E9E5" },
+  addressCancelBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   changeAddressBtn: { height: 36, borderRadius: 10, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   changeAddressBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  addressName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  addressText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 2 },
-  addressPickerCard: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#EEEEEE", padding: 12, marginBottom: 20, gap: 4 },
+  addressName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  addressText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  addressPickerCard: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", padding: 12, marginBottom: 20, gap: 4 },
   addressPickerRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
-  chooseAnotherBtn: { marginTop: 8, alignSelf: "flex-start", height: 36, borderRadius: 10, backgroundColor: "#B3261E", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  chooseAnotherBtn: { marginTop: 8, alignSelf: "flex-start", height: 36, borderRadius: 10, backgroundColor: "#B42318", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   chooseAnotherBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   paymentOptions: { gap: 8, marginBottom: 20 },
-  paymentOption: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F4F4F4", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 1.5, borderColor: "transparent" },
+  paymentOption: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 1.5, borderColor: "transparent" },
   paymentOptionActive: { borderColor: "#076B51", backgroundColor: "rgba(7,107,81,0.05)" },
   paymentOptionDisabled: { opacity: 0.5 },
-  paymentOptionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
+  paymentOptionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   paymentOptionTextActive: { color: "#076B51" },
-  paymentOptionHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  infoBanner: { backgroundColor: "#FFF8E8", borderRadius: 12, padding: 12, marginBottom: 16, flexDirection: "row", gap: 8 },
-  infoBannerText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#856B0E", lineHeight: 18 },
-  helpText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
+  paymentOptionHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  infoBanner: { backgroundColor: "#FFF6E0", borderRadius: 12, padding: 12, marginBottom: 16, flexDirection: "row", gap: 8 },
+  infoBannerText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#8A5A00", lineHeight: 18 },
   summarySection: { marginBottom: 16 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8 },
-  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585" },
-  summaryValue: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
-  totalRow: { borderTopWidth: 1, borderTopColor: "#F0F0F0", marginTop: 8, paddingTop: 12 },
-  totalLabel: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
+  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  summaryValue: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  totalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", marginTop: 8, paddingTop: 12 },
+  totalLabel: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   totalValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#076B51" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 12 },
-  placeOrderBtn: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  placeOrderText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 12 },
+  placeOrderBtn: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  placeOrderText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", alignItems: "center", paddingHorizontal: 24 },
   modalCard: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 24, padding: 28, alignItems: "center" },
   modalIcon: { marginBottom: 16 },
-  modalTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center" },
-  modalBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 8, lineHeight: 21 },
-  promoHint: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: -8, marginBottom: 12, marginHorizontal: 4 },
-  promoHintError: { color: "#D64545" },
+  modalTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  modalBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginTop: 8, lineHeight: 21 },
+  promoHint: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -8, marginBottom: 12, marginHorizontal: 4 },
+  promoHintError: { color: "#B42318" },
   promoHintOk: { color: "#076B51" },
   modalDiscount: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51", textAlign: "center", marginTop: 8 },
   trackBtn: { width: "100%", height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 20 },
-  trackBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  trackBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   closeModalBtn: { width: "100%", height: 44, alignItems: "center", justifyContent: "center", marginTop: 10 },
-  closeModalText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#858585" },
+  closeModalText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
 });
 

@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { payoutService, type PayoutRequest } from "../../services/payoutService";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatPayoutDate(value: string): string {
@@ -22,7 +22,7 @@ const STATUS_COLORS: Record<string, string> = {
   approved: "#0076D6",
   processing: "#6B5BFF",
   paid: "#076B51",
-  rejected: "#FB6363",
+  rejected: "#B42318",
 };
 
 export default function PayoutHistoryScreen() {
@@ -68,21 +68,10 @@ export default function PayoutHistoryScreen() {
         ) : error ? (
           <Text style={styles.errorText}>{error}</Text>
         ) : payouts.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="receipt-outline" size={40} color="#C5C5C5" />
-            <Text style={styles.emptyTitle}>No payouts yet</Text>
-            <Text style={styles.emptyText}>Your payout requests will appear here after you make your first withdrawal.</Text>
-            <TouchableOpacity
-              onPress={() => router.push("/(vendor)/earnings" as any)}
-              activeOpacity={0.85}
-              style={styles.primaryButton}
-            >
-              <Text style={styles.primaryButtonText}>Go to Earnings</Text>
-            </TouchableOpacity>
-          </View>
+          <EmptyState icon="receipt-outline" title="No payouts yet" body="Your payout requests show here after your first withdrawal." actionLabel="Go to earnings" onAction={() => router.push("/(vendor)/earnings" as any)} />
         ) : (
           payouts.map((payout) => {
-            const statusColor = STATUS_COLORS[payout.status] ?? "#858585";
+            const statusColor = STATUS_COLORS[payout.status] ?? "#5F6B66";
             return (
               <View key={payout.id} style={styles.payoutCard}>
                 <View style={styles.payoutHeader}>
@@ -116,27 +105,15 @@ export default function PayoutHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { backgroundColor: "#121212", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 26, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  earningsLabel: { backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
-  earningsLabelText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
-  walletButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  walletButtonText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.55)" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60 },
   placeholder: { paddingVertical: 80, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
-  emptyState: { alignItems: "center", paddingTop: 60, paddingHorizontal: 20 },
-  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 12 },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 8, lineHeight: 20 },
-  primaryButton: { marginTop: 24, height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  primaryButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  payoutCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#EAEAEA" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 16 },
+  payoutCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#E2E9E5" },
   payoutHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  payoutAmount: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
+  payoutAmount: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   statusBadge: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
   statusText: { fontSize: 12, fontFamily: "Manrope-Bold" },
-  payoutDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 8 },
-  payoutMethod: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  payoutDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8 },
+  payoutMethod: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
 });

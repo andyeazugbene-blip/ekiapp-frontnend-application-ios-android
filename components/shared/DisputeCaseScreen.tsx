@@ -35,7 +35,7 @@ import {
 import { FailureState, LoadingState } from "./ScreenStates";
 import { PhotoAttach } from "./PhotoAttach";
 import { ProofImage } from "./DeliveryProofList";
-import { BackButton } from "./BackButton";
+import { PageHeader } from "./PageHeader";
 
 interface Props {
   /** Where the back arrow goes when there is no history (e.g. opened from a notification). */
@@ -203,14 +203,8 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
     actionError?.scope === scope ? <Text style={styles.errorInline}>{actionError.text}</Text> : null;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton onPress={back} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Dispute</Text>
-          {order ? <Text style={styles.headerSub}>Order {order.orderNumber}</Text> : null}
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Dispute" subtitle={order ? `Order ${order.orderNumber}` : undefined} onBack={back} />
 
       {loading ? (
         <LoadingState label="Loading dispute..." />
@@ -248,13 +242,13 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
               </Text>
               {deadline ? (
                 <View style={[styles.banner, dispute.deadline.state === "OVERDUE" && styles.bannerWarn]}>
-                  <Ionicons name="time-outline" size={16} color={dispute.deadline.state === "OVERDUE" ? "#B42318" : "#92400E"} />
+                  <Ionicons name="time-outline" size={16} color={dispute.deadline.state === "OVERDUE" ? "#B42318" : "#8A5A00"} />
                   <Text style={styles.bannerText}>{deadline}</Text>
                 </View>
               ) : null}
               {dispute.evidenceRequestedAt && dispute.status === "OPEN" ? (
                 <View style={styles.banner}>
-                  <Ionicons name="document-text-outline" size={16} color="#92400E" />
+                  <Ionicons name="document-text-outline" size={16} color="#8A5A00" />
                   <Text style={styles.bannerText}>
                     Eki support asked for more evidence
                     {dispute.evidenceRequestedFrom === dispute.yourRole ? " from you" : ` from the ${dispute.evidenceRequestedFrom === "BUYER" ? "buyer" : "seller"}`}.
@@ -351,7 +345,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
                       value={evidenceNote}
                       onChangeText={setEvidenceNote}
                       placeholder="Add a note about this photo (optional)"
-                      placeholderTextColor="#8A8F94"
+                      placeholderTextColor="#6F7C76"
                       maxLength={1000}
                       style={styles.input}
                     />
@@ -375,7 +369,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
                   multiline
                   textAlignVertical="top"
                   placeholder="Written evidence (at least 5 characters)"
-                  placeholderTextColor="#8A8F94"
+                  placeholderTextColor="#6F7C76"
                   maxLength={4000}
                   style={[styles.input, styles.multiline]}
                 />
@@ -392,7 +386,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
               </View>
             ) : (
               <View style={[styles.banner, { marginHorizontal: 0 }]}>
-                <Ionicons name="lock-closed-outline" size={16} color="#687076" />
+                <Ionicons name="lock-closed-outline" size={16} color="#5F6B66" />
                 <Text style={styles.bannerText}>This dispute is closed. Evidence and messages can no longer be added.</Text>
               </View>
             )}
@@ -422,7 +416,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
                     multiline
                     textAlignVertical="top"
                     placeholder="Write a message"
-                    placeholderTextColor="#8A8F94"
+                    placeholderTextColor="#6F7C76"
                     maxLength={4000}
                     style={[styles.input, styles.multiline]}
                   />
@@ -454,7 +448,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
               multiline
               textAlignVertical="top"
               placeholder="Reason for appeal (at least 10 characters)"
-              placeholderTextColor="#8A8F94"
+              placeholderTextColor="#6F7C76"
               maxLength={2000}
               style={[styles.input, styles.multiline]}
             />
@@ -473,42 +467,39 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF9F5" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 48, gap: 14 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, gap: 8 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, gap: 8 },
   statusRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   statusPill: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51", backgroundColor: "rgba(7,107,81,0.08)", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden", flexShrink: 1 },
-  typeText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#687076" },
-  sectionTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#282828" },
-  label: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#687076", marginTop: 6 },
-  value: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#282828" },
-  metaText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#8A8F94" },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  banner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FEF3C7", borderRadius: 12, padding: 12, marginTop: 6 },
+  typeText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  label: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#5F6B66", marginTop: 6 },
+  value: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  metaText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  banner: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#FFF6E0", borderRadius: 12, padding: 12, marginTop: 6 },
   bannerWarn: { backgroundColor: "#FEE4E2" },
   bannerText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Medium", color: "#444" },
   evidenceRow: { flexDirection: "row", gap: 12, paddingVertical: 8, alignItems: "flex-start" },
-  textEvidenceIcon: { width: 96, height: 96, borderRadius: 12, backgroundColor: "#F0F7F4", alignItems: "center", justifyContent: "center" },
-  evidenceWho: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828" },
-  input: { backgroundColor: "#F6F7F7", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", marginTop: 8 },
+  textEvidenceIcon: { width: 96, height: 96, borderRadius: 12, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  evidenceWho: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", marginTop: 8 },
   multiline: { minHeight: 90 },
-  errorInline: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FB6363", marginTop: 6 },
-  primaryBtn: { marginTop: 10, height: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  errorInline: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#B42318", marginTop: 6 },
+  primaryBtn: { marginTop: 10, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryBtn: { marginTop: 10, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
   secondaryBtnText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   disabled: { opacity: 0.5 },
   bubble: { borderRadius: 16, padding: 12, marginTop: 8, maxWidth: "88%" },
   bubbleMine: { alignSelf: "flex-end", backgroundColor: "#E6F2EE" },
-  bubbleOther: { alignSelf: "flex-start", backgroundColor: "#F4F4F4" },
-  bubbleWho: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#687076" },
-  bubbleBody: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#282828", marginTop: 2 },
-  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#8A8F94", marginTop: 4 },
+  bubbleOther: { alignSelf: "flex-start", backgroundColor: "#F1F4F2" },
+  bubbleWho: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#5F6B66" },
+  bubbleBody: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26", marginTop: 2 },
+  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
   modalCard: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20, gap: 8 },
   linkBtn: { alignItems: "center", paddingVertical: 10 },
-  linkText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#687076" },
+  linkText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
 });

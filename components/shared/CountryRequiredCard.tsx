@@ -78,8 +78,8 @@ export function CountryRequiredCard({ onSaved }: { onSaved: () => void }) {
 
 const styles = StyleSheet.create({
   card: { alignItems: "center", gap: 10 },
-  title: { fontSize: 18, fontFamily: "Manrope-SemiBold", color: "#101A16", textAlign: "center" },
-  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center", lineHeight: 20 },
-  error: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#D6552F", textAlign: "center" },
+  title: { fontSize: 18, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "center" },
+  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 20 },
+  error: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
   button: { alignSelf: "stretch" },
 });

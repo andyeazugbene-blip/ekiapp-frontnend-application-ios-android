@@ -25,6 +25,6 @@ export default function VendorSubscriptionRedirect() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7FAF8", alignItems: "center", justifyContent: "center" },
-  text: { color: "#66736D", fontSize: 14 },
+  container: { flex: 1, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  text: { color: "#5F6B66", fontSize: 14, fontFamily: "Outfit-Regular" },
 });

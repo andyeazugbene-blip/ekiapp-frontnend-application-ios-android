@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { FloatingCard, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
+import { EmptyState, FloatingCard, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { orderService, Shipment } from "../../services/orderService";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -71,13 +71,13 @@ export default function DeliveryTrackingScreen() {
                   const active = item.key === tab;
                   return (
                     <TouchableOpacity key={item.key} onPress={() => setTab(item.key)} activeOpacity={0.86} style={{ borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: active ? "#076B51" : "#FFFFFF", shadowColor: "#282828", shadowOffset: { width: 0, height: 8 }, shadowOpacity: active ? 0 : 0.06, shadowRadius: 14, elevation: active ? 0 : 4 }}>
-                      <Text style={{ color: active ? "#FFFFFF" : "#516A60", fontSize: 12, fontFamily: "Manrope-Bold" }}>{item.label}</Text>
+                      <Text style={{ color: active ? "#FFFFFF" : "#5F6B66", fontSize: 12, fontFamily: "Manrope-Bold" }}>{item.label}</Text>
                     </TouchableOpacity>
                   );
                 })}
               </ScrollView>
               <View style={{ marginTop: 14, minHeight: 52, borderRadius: 20, backgroundColor: "#FFFFFF", paddingHorizontal: 14, justifyContent: "center", shadowColor: "#282828", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 4 }}>
-                <TextInput value={query} onChangeText={setQuery} placeholder="Search buyer, order, tracking" placeholderTextColor="#8AA194" style={{ color: "#102118", fontSize: 14, fontFamily: "Manrope-SemiBold" }} />
+                <TextInput value={query} onChangeText={setQuery} placeholder="Search buyer, order, tracking" placeholderTextColor="#6F7C76" style={{ color: "#1F2A26", fontSize: 14, fontFamily: "Manrope-SemiBold" }} />
               </View>
             </View>
           </View>
@@ -86,7 +86,7 @@ export default function DeliveryTrackingScreen() {
           loading ? (
             <ActivityIndicator color="#076B51" style={{ marginTop: 40 }} />
           ) : (
-            <Text style={{ textAlign: "center", color: "#8AA194", marginTop: 40, fontSize: 14 }}>No shipments found</Text>
+            <EmptyState icon="cube-outline" title={query ? "No shipments match" : "No shipments yet"} body={query ? "Try another name, order or tracking number." : "Orders you send show here with their tracking."} />
           )
         }
         renderItem={({ item, index }) => {
@@ -94,13 +94,13 @@ export default function DeliveryTrackingScreen() {
           return (
             <View style={{ paddingHorizontal: 16, marginTop: index === 0 ? 0 : 12 }}>
               <FloatingCard>
-                <Text style={{ color: "#102118", fontSize: 15, fontFamily: "Manrope-Bold" }}>{item.orderNumber || item.orderId.slice(0, 8)}</Text>
-                <Text style={{ color: "#516A60", fontSize: 12, fontFamily: "Manrope-Bold", marginTop: 10 }}>{item.trackingNumber || "No tracking yet"}</Text>
+                <Text style={{ color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-Bold" }}>{item.orderNumber || item.orderId.slice(0, 8)}</Text>
+                <Text style={{ color: "#5F6B66", fontSize: 12, fontFamily: "Manrope-Bold", marginTop: 10 }}>{item.trackingNumber || "No tracking yet"}</Text>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 14 }}>
-                  <Text style={{ color: "#72857D", fontSize: 12 }}>{item.carrier ?? "Standard"}</Text>
+                  <Text style={{ color: "#5F6B66", fontSize: 12, fontFamily: "Outfit-Regular" }}>{item.carrier ?? "Standard"}</Text>
                   <Text style={{ color: "#076B51", fontSize: 12, fontFamily: "Manrope-Bold" }}>{(item.status || "").replace("_", " ")}</Text>
                 </View>
-                <Text style={{ color: "#72857D", fontSize: 12, marginTop: 8 }}>Estimated {formatEst(item.estimatedDelivery)} - {days} days in transit</Text>
+                <Text style={{ color: "#5F6B66", fontSize: 12, fontFamily: "Outfit-Regular", marginTop: 8 }}>Estimated {formatEst(item.estimatedDelivery)} - {days} days in transit</Text>
               </FloatingCard>
             </View>
           );

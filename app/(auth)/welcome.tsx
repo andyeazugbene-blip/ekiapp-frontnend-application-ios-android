@@ -116,7 +116,7 @@ export default function WelcomeScreen() {
               {/* Decorative quarter-arc on the upper-left of the icon */}
               <View style={styles.salesArc} />
               <View style={styles.salesIconCircle}>
-                <Ionicons name={isBuyer ? "bag-check-outline" : "calendar-outline"} size={20} color="#076B51" />
+                <Ionicons name={isBuyer ? "bag-check-outline" : "storefront-outline"} size={20} color="#076B51" />
               </View>
             </View>
 
@@ -128,9 +128,8 @@ export default function WelcomeScreen() {
                 </>
               ) : (
                 <>
-                  <Text style={styles.salesLabel}>Sales this month</Text>
-                  <Text style={styles.salesValue}>$2,160</Text>
-                  <Text style={styles.salesSub}>≈ ₦3,240,000</Text>
+                  <Text style={styles.salesLabel}>Your shop in your hand</Text>
+                  <Text style={styles.buyerLine}>Take orders, get paid and see your sales in one app</Text>
                 </>
               )}
             </View>
@@ -291,24 +290,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   salesLabel: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontSize: 15,
     fontFamily: "Manrope-SemiBold",
-    textAlign: "center",
-  },
-  salesValue: {
-    color: "#1A1A1A",
-    fontSize: 26,
-    fontFamily: "Manrope-ExtraBold",
-    marginTop: 2,
-    textAlign: "center",
-  },
-  salesSub: {
-    color: "#9AA3A0",
-    fontSize: 12,
-    fontFamily: "Outfit-Regular",
-    textDecorationLine: "line-through",
-    marginTop: 2,
     textAlign: "center",
   },
 
@@ -323,13 +307,13 @@ const styles = StyleSheet.create({
   },
   headline: {
     fontSize: 28,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#1A1A1A",
+    fontFamily: "Manrope-Bold",
+    color: "#1F2A26",
   },
   subhead: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 22,
@@ -337,7 +321,7 @@ const styles = StyleSheet.create({
 
   primaryBtn: {
     width: "100%",
-    height: 54,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -348,7 +332,7 @@ const styles = StyleSheet.create({
 
   outlineBtn: {
     width: "100%",
-    height: 54,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",
@@ -365,7 +349,7 @@ const styles = StyleSheet.create({
   changeRoleText: {
     fontSize: 13,
     fontFamily: "Outfit-Medium",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textDecorationLine: "underline",
   },
 });

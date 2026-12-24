@@ -76,7 +76,7 @@ export default function FirstSaleCampaignScreen() {
       ) : error || !view ? (
         <View style={premiumStyles.block}><ErrorState message={error || "Please try again."} onRetry={() => void load()} /></View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {view.status === "COMPLETED" || view.status === "NOT_NEEDED" ? (
               <FloatingCard style={{ gap: 8 }}>
@@ -99,7 +99,7 @@ export default function FirstSaleCampaignScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${check.label}, ${check.done ? "done" : "to do"}`}
                   >
-                    <Ionicons name={check.done ? "checkmark-circle" : check.blocking ? "ellipse-outline" : "information-circle-outline"} size={20} color={check.done ? "#076B51" : check.blocking ? "#B48A00" : "#8AA194"} />
+                    <Ionicons name={check.done ? "checkmark-circle" : check.blocking ? "ellipse-outline" : "information-circle-outline"} size={20} color={check.done ? "#076B51" : check.blocking ? "#8A5A00" : "#5F6B66"} />
                     <Text style={[styles.body, { flex: 1 }]}>{check.label}</Text>
                     {check.done ? null : <Ionicons name="chevron-forward" size={16} color="#C7D2CB" />}
                   </TouchableOpacity>
@@ -153,9 +153,9 @@ export default function FirstSaleCampaignScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#102118" },
-  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#516A60", lineHeight: 20 },
-  meta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#8AA194" },
-  count: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#102118" },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20 },
+  meta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  count: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
 });

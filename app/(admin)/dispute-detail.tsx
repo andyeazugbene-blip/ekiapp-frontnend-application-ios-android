@@ -192,7 +192,7 @@ export default function DisputeDetailScreen() {
               <TextInput
                 style={styles.textArea}
                 placeholder="Enter the admin resolution note..."
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 value={resolutionNote}
                 onChangeText={setResolutionNote}
                 multiline
@@ -206,7 +206,7 @@ export default function DisputeDetailScreen() {
                 <TextInput
                   style={styles.singleLineInput}
                   placeholder="0.00"
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   keyboardType="decimal-pad"
                   value={refundAmount}
                   onChangeText={setRefundAmount}
@@ -220,7 +220,7 @@ export default function DisputeDetailScreen() {
                 <TextInput
                   style={styles.singleLineInput}
                   placeholder="123456"
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   keyboardType="number-pad"
                   value={twoFactorCode}
                   onChangeText={setTwoFactorCode}
@@ -268,58 +268,44 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  errorText: { color: "#FB6363", fontSize: 14, fontFamily: "Outfit-Regular" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF", flex: 1 },
-  currencyButton: { minWidth: 66, height: 36, borderRadius: 18, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  currencyButtonText: { color: "#076B51", fontSize: 12, fontFamily: "Manrope-Bold" },
+  errorText: { color: "#B42318", fontSize: 14, fontFamily: "Outfit-Regular" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40, gap: 16 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20 },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8 },
-  disputeId: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
+  disputeId: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   statusBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   statusOpen: { backgroundColor: "rgba(251,99,99,0.1)" },
   statusResolved: { backgroundColor: "rgba(7,107,81,0.1)" },
   statusText: { fontSize: 12, fontFamily: "Outfit-Medium" },
-  statusTextOpen: { color: "#FB6363" },
+  statusTextOpen: { color: "#B42318" },
   statusTextResolved: { color: "#076B51" },
-  disputeReason: { fontSize: 16, fontFamily: "Outfit-Medium", color: "#282828" },
-  disputeDate: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 14 },
+  disputeReason: { fontSize: 16, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  disputeDate: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   infoRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 6 },
-  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", flex: 1 },
-  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", flex: 1, textAlign: "right" },
-  emptyCopy: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
+  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", flex: 1 },
+  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", flex: 1, textAlign: "right" },
+  emptyCopy: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   itemRow: { paddingVertical: 10 },
-  itemBorder: { borderTopWidth: 1, borderTopColor: "#F4F4F4" },
-  itemName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 14, marginBottom: 16 },
-  textArea: { height: 100, paddingHorizontal: 16, paddingTop: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  itemBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  itemName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 14, marginBottom: 16 },
+  textArea: { height: 100, paddingHorizontal: 16, paddingTop: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   fieldGroup: { marginBottom: 14 },
-  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#687076", marginBottom: 6 },
-  singleLineInputWrap: { backgroundColor: "#F4F4F4", borderRadius: 14 },
-  singleLineInput: { height: 52, paddingHorizontal: 16, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  singleLineInputWrap: { backgroundColor: "#F1F4F2", borderRadius: 14 },
+  singleLineInput: { height: 52, paddingHorizontal: 16, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   actionButtons: { gap: 10 },
-  resolveButton: { height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  resolveButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  vendorButton: { height: 50, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  vendorButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  partialButton: { height: 50, borderRadius: 14, backgroundColor: "#FFF8E8", alignItems: "center", justifyContent: "center", marginTop: 10 },
-  partialButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#B8860B" },
-  resolvedCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#E8F4ED", borderRadius: 16, padding: 16 },
+  resolveButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  resolveButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  vendorButton: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  vendorButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
+  partialButton: { height: 52, borderRadius: 14, backgroundColor: "#FFF6E0", alignItems: "center", justifyContent: "center", marginTop: 10 },
+  partialButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#8A5A00" },
+  resolvedCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#E7F4EE", borderRadius: 16, padding: 16 },
   resolvedText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#076B51" },
   disabled: { opacity: 0.6 },
 });

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +14,6 @@ import { deliveryService, type DeliveryZone } from "../../services/deliveryServi
 import {
   FormCard,
   OnboardingHeader,
-  OutlineButton,
   PrimaryButton,
 } from "../../components/onboarding/FigmaNativeUI";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
@@ -118,7 +116,7 @@ export default function DeliverySummaryScreen() {
           </View>
           <View style={styles.detailCol}>
             <Text style={styles.detailLabel}>Delivery estimate:</Text>
-            <Text style={styles.detailValue}>{zone.estimatedDays}</Text>
+            <Text style={styles.detailValue}>{zone.estimatedDays || "Not set"}</Text>
           </View>
         </View>
 
@@ -201,16 +199,16 @@ export default function DeliverySummaryScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
-  sectionTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 18 },
+  sectionTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 18 },
   loadingBlock: { paddingVertical: 30, alignItems: "center" },
   emptyText: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     paddingVertical: 24,
   },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginBottom: 14 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 14 },
 
   countryCard: {
     backgroundColor: "#FFFFFF",
@@ -218,7 +216,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: "#EFEFEF",
+    borderColor: "#E2E9E5",
   },
   cardHeader: {
     flexDirection: "row",
@@ -228,7 +226,7 @@ const styles = StyleSheet.create({
   },
   countryNameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   flag: { fontSize: 24 },
-  countryName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1A1A1A" },
+  countryName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   statusBadge: {
     backgroundColor: "rgba(7,107,81,0.10)",
     borderRadius: 14,
@@ -239,7 +237,7 @@ const styles = StyleSheet.create({
   },
   statusText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#076B51" },
   pausedBadge: { backgroundColor: "rgba(217,119,6,0.10)", borderColor: "rgba(217,119,6,0.20)" },
-  pausedText: { color: "#D97706" },
+  pausedText: { color: "#8A5A00" },
 
   detailGrid: {
     flexDirection: "row",
@@ -249,8 +247,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   detailCol: { width: "47%", minWidth: 120 },
-  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
-  detailValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1A1A1A", marginTop: 4 },
+  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  detailValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
 
   cardActions: { flexDirection: "row", gap: 10 },
   pauseBtn: {
@@ -276,7 +274,7 @@ const styles = StyleSheet.create({
 
   buttons: { gap: 12 },
   addAnotherBtn: {
-    height: 54,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",

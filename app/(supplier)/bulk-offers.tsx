@@ -399,7 +399,7 @@ export default function BulkOffersScreen() {
       ) : error ? (
         <View style={premiumStyles.block}><ErrorState message={error} onRetry={() => void load()} /></View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {step === "list" ? renderList() : step === "form" ? renderForm() : renderReview()}
             {actionError ? <Text style={styles.error}>{actionError}</Text> : null}
@@ -415,7 +415,7 @@ function Field({ label, value, onChange, placeholder, keyboardType }: { label: s
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#8AA194" keyboardType={keyboardType} style={styles.input} accessibilityLabel={label} />
+      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#6F7C76" keyboardType={keyboardType} style={styles.input} accessibilityLabel={label} />
     </View>
   );
 }
@@ -447,26 +447,26 @@ function SmallButton({ label, onPress }: { label: string; onPress: () => void })
 }
 
 const styles = StyleSheet.create({
-  photoBox: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: "#CFE1DA", backgroundColor: "#FFFFFF" },
+  photoBox: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   photoPreview: { width: 48, height: 48, borderRadius: 10 },
-  photoText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#076B51" },
-  stepTitle: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  body: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#516A60", lineHeight: 19 },
-  meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 17 },
-  notice: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#8A6A00", backgroundColor: "rgba(255,197,0,0.14)", borderRadius: 12, padding: 10, lineHeight: 18 },
-  label: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#12221A" },
-  factValue: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
-  error: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#D6552F", textAlign: "center" },
-  input: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8E4", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Inter_400Regular", color: "#151E1B" },
+  photoText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  stepTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
+  meta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  notice: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#8A5A00", backgroundColor: "rgba(255,197,0,0.14)", borderRadius: 12, padding: 10, lineHeight: 18 },
+  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  factValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  error: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
+  input: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   twoCols: { flexDirection: "row", gap: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8E4" },
+  chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   chipActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#516A60" },
+  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   chipTextActive: { color: "#FFFFFF" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
-  smallBtn: { borderWidth: 1, borderColor: "#DCE3DF", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
-  smallBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  smallBtn: { borderWidth: 1, borderColor: "#E2E9E5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
+  smallBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });

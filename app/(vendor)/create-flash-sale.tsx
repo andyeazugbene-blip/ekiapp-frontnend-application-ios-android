@@ -124,7 +124,7 @@ export default function CreateFlashSaleScreen() {
                   activeOpacity={0.85}
                   style={styles.closeIconButton}
                 >
-                  <Ionicons name="close" size={18} color="#858585" />
+                  <Ionicons name="close" size={18} color="#5F6B66" />
                 </TouchableOpacity>
               </View>
               <Text style={styles.reviewCaption}>Buyers will see how long the offer remains available.</Text>
@@ -172,7 +172,7 @@ export default function CreateFlashSaleScreen() {
                 activeOpacity={0.85}
                 style={styles.closeIconButton}
               >
-                <Ionicons name="close" size={18} color="#858585" />
+                <Ionicons name="close" size={18} color="#5F6B66" />
               </TouchableOpacity>
             </View>
 
@@ -196,7 +196,7 @@ export default function CreateFlashSaleScreen() {
                           <Ionicons 
                             name={selected ? "radio-button-on" : "radio-button-off"} 
                             size={16} 
-                            color={selected ? "#FFFFFF" : "#858585"} 
+                            color={selected ? "#FFFFFF" : "#5F6B66"} 
                           />
                           <Text style={[styles.dropdownRowText, selected && { color: "#FFFFFF" }]}>
                             {p.name} ({symbol}{p.price.toFixed(2)})
@@ -205,13 +205,13 @@ export default function CreateFlashSaleScreen() {
                       );
                     })}
                     {products.length === 0 && (
-                      <Text style={{ fontSize: 13, color: "#858585", fontFamily: "Outfit-Regular" }}>
+                      <Text style={{ fontSize: 13, color: "#5F6B66", fontFamily: "Outfit-Regular" }}>
                         No products available.
                       </Text>
                     )}
                   </View>
                 )}
-                <Ionicons name="chevron-down" size={16} color="#858585" style={styles.inputIcon} />
+                <Ionicons name="chevron-down" size={16} color="#5F6B66" style={styles.inputIcon} />
               </View>
             </View>
 
@@ -223,7 +223,7 @@ export default function CreateFlashSaleScreen() {
                   value={discountValue}
                   onChangeText={setDiscountValue}
                   placeholder="e.g 5%"
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   keyboardType="decimal-pad"
                   style={styles.input}
                 />
@@ -238,11 +238,11 @@ export default function CreateFlashSaleScreen() {
                   value={duration}
                   onChangeText={setDuration}
                   placeholder="e.g 2 hours"
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   keyboardType="decimal-pad"
                   style={styles.input}
                 />
-                <Ionicons name="calendar-outline" size={16} color="#858585" style={styles.inputIcon} />
+                <Ionicons name="calendar-outline" size={16} color="#5F6B66" style={styles.inputIcon} />
               </View>
             </View>
 
@@ -313,21 +313,21 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   modalReason: {
     marginTop: 2,
     fontSize: 13,
-    fontFamily: "Manrope-Regular",
-    color: "#5F6F67",
+    fontFamily: "Outfit-Regular",
+    color: "#5F6B66",
   },
   modalTitle: {
     flex: 1,
     fontSize: 17,
     fontFamily: "Manrope-Bold",
-    color: "#151E1B",
+    color: "#1F2A26",
   },
   fieldGroup: {
     marginBottom: 16,
@@ -336,13 +336,13 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 12,
     fontFamily: "Manrope-SemiBold",
-    color: "#516A60",
+    color: "#5F6B66",
     marginBottom: 8
   },
   inputWrap: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F4F6F5",
+    backgroundColor: "#F1F4F2",
     borderRadius: 16,
     height: 52,
     paddingHorizontal: 16,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     height: "100%", 
     fontSize: 14, 
     fontFamily: "Outfit-Regular", 
-    color: "#282828" 
+    color: "#1F2A26" 
   },
   inputIcon: { 
     position: "absolute", 
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: "#EEF3F0"
+    backgroundColor: "#F1F4F2"
   },
   dropdownRowItemActive: {
     backgroundColor: "#076B51"
@@ -381,11 +381,11 @@ const styles = StyleSheet.create({
   dropdownRowText: {
     fontSize: 12,
     fontFamily: "Manrope-SemiBold",
-    color: "#516A60"
+    color: "#5F6B66"
   },
   submitButton: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -398,14 +398,14 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   submitButtonText: {
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
     color: "#FFFFFF"
   },
   errorText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#D6552F",
+    color: "#B42318",
     backgroundColor: "rgba(214,85,47,0.1)",
     borderRadius: 12,
     paddingVertical: 10,
@@ -413,11 +413,11 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12
   },
-  reviewCaption: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: -14, marginBottom: 16, lineHeight: 19 },
-  reviewCard: { backgroundColor: "#F4F6F5", borderRadius: 18, padding: 16, gap: 12, marginBottom: 16 },
+  reviewCaption: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -14, marginBottom: 16, lineHeight: 19 },
+  reviewCard: { backgroundColor: "#F1F4F2", borderRadius: 18, padding: 16, gap: 12, marginBottom: 16 },
   reviewRow: { gap: 2 },
-  reviewLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194" },
-  reviewValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  editButton: { height: 46, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  editButtonText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  reviewLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  reviewValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  editButton: { height: 52, alignItems: "center", justifyContent: "center", marginTop: 8 },
+  editButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#5F6B66" },
 });

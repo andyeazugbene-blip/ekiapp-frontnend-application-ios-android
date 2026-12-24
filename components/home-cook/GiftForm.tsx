@@ -37,7 +37,7 @@ export function GiftForm({ draft, payerName, onChange }: { draft: GiftDraft | nu
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#EEEEEE", paddingHorizontal: 14, paddingVertical: 6, marginBottom: 20 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", paddingHorizontal: 14, paddingVertical: 6, marginBottom: 20 },
   fields: { paddingBottom: 10 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 21, marginVertical: 8 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 21, marginVertical: 8 },
 });

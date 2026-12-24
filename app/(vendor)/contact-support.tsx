@@ -57,7 +57,7 @@ export default function ContactSupportScreen() {
               multiline
               textAlignVertical="top"
               placeholder="How can we help with your store, orders or payouts?"
-              placeholderTextColor="#8A8F94"
+              placeholderTextColor="#6F7C76"
               style={styles.textArea}
               accessibilityLabel="Your message to support"
             />
@@ -91,18 +91,16 @@ export default function ContactSupportScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF9F5" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 10 },
-  sectionBody: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#687076" },
-  textAreaWrap: { backgroundColor: "#F6F7F7", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
-  textArea: { minHeight: 140, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#282828" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  sectionBody: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  textAreaWrap: { backgroundColor: "#F1F4F2", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
+  textArea: { minHeight: 140, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   sendBtn: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     flexDirection: "row",
     alignItems: "center",
@@ -110,10 +108,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sendBtnDisabled: { opacity: 0.55 },
-  sendBtnText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  sendBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   faqBtn: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",
     alignItems: "center",

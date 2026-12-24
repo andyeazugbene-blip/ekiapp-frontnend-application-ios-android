@@ -33,7 +33,7 @@ export function OrganiserHoldOutcome({ campaign, onChanged }: { campaign: Campai
     return (
       <FloatingCard style={styles.card}>
         <View style={styles.row}>
-          <Ionicons name="alert-circle-outline" size={20} color="#B48A00" />
+          <Ionicons name="alert-circle-outline" size={20} color="#8A5A00" />
           <Text style={styles.title}>Below the minimum</Text>
         </View>
         <Text style={styles.body}>
@@ -71,11 +71,11 @@ export function OrganiserHoldOutcome({ campaign, onChanged }: { campaign: Campai
 const styles = StyleSheet.create({
   card: { gap: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#516A60", lineHeight: 19 },
-  primary: { minHeight: 46, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  title: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
+  primary: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondary: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
   secondaryText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
-  error: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" },
+  error: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318" },
 });

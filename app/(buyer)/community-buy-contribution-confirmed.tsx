@@ -16,7 +16,7 @@ export default function CommunityBuyContributionConfirmedScreen() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!id || !contributionId) return;
+    if (!id || !contributionId) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -44,7 +44,7 @@ export default function CommunityBuyContributionConfirmedScreen() {
   if (loading) {
     return (
       <View style={premiumStyles.page}>
-        <PremiumHeader title="You're in the Community Buy" />
+        <PremiumHeader title="Community Buy" />
         <LoadingBlock />
       </View>
     );
@@ -53,7 +53,7 @@ export default function CommunityBuyContributionConfirmedScreen() {
   if (error || !campaign || !contribution) {
     return (
       <View style={premiumStyles.page}>
-        <PremiumHeader title="You're in the Community Buy" />
+        <PremiumHeader title="Community Buy" />
         <View style={premiumStyles.block}>
           <ErrorState message={error || "Something went wrong loading your pledge."} onRetry={() => void load()} />
           <TouchableOpacity
@@ -84,7 +84,7 @@ export default function CommunityBuyContributionConfirmedScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="You're in the Community Buy" />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 16, alignItems: "center" }]}>
           <IconAvatar icon="bookmark-outline" tone="success" size={64} />
           <Text style={styles.title}>{contribution.quantity} share{contribution.quantity === 1 ? "" : "s"} reserved</Text>
@@ -103,7 +103,7 @@ export default function CommunityBuyContributionConfirmedScreen() {
             <View style={styles.row}><Text style={styles.label}>Status</Text><Text style={styles.value}>Not charged yet</Text></View>
           </FloatingCard>
 
-          <FloatingCard style={{ width: "100%", gap: 6, backgroundColor: "#FFF8E1" }}>
+          <FloatingCard style={{ width: "100%", gap: 6, backgroundColor: "#FFF6E0" }}>
             <Text style={styles.whatsNextTitle}>What happens next</Text>
             <Text style={styles.infoText}>
               {campaign?.paymentMode === "AUTHORISE_THEN_CAPTURE" ? "A temporary hold is placed on your card shortly before the deadline. If it goes ahead, " : "Your payment is confirmed only once the campaign reaches its target. If it does, "}you'll be charged {formatMoney(maxTotal / 100, contribution.currency)} (including Eki's service fee{isDelivery ? " and delivery fee" : ""}). If it doesn't, you're never charged.
@@ -135,15 +135,15 @@ export default function CommunityBuyContributionConfirmedScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: "#151E1B", textAlign: "center" },
-  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52", textAlign: "center", lineHeight: 19 },
+  title: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  value: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B", textAlign: "right" },
-  infoText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 17 },
-  whatsNextTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  value: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "right" },
+  infoText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  whatsNextTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   primaryBtn: { width: "100%", minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  secondaryBtn: { width: "100%", minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  secondaryBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  secondaryBtn: { width: "100%", minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  secondaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
 });

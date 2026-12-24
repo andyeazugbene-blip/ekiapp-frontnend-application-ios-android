@@ -28,7 +28,7 @@ export default function CommunityBuyReviewScreen() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -85,7 +85,7 @@ export default function CommunityBuyReviewScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title={usesHold(campaign) ? "Review your Community Buy" : "Review your pledge"} onBack={backToQuantity} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <View style={styles.row}><Text style={styles.label}>Campaign</Text><Text style={styles.value} numberOfLines={1}>{campaign.title}</Text></View>
@@ -157,13 +157,13 @@ export default function CommunityBuyReviewScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  value: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B", textAlign: "right" },
-  totalRow: { borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 10, marginTop: 2 },
-  totalLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  totalValue: { fontSize: 16, fontFamily: "Manrope-ExtraBold", color: "#076B51" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
-  bodyText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 17 },
+  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  value: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "right" },
+  totalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 10, marginTop: 2 },
+  totalLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  totalValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  bodyText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
   primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

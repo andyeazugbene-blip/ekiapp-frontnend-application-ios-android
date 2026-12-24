@@ -213,8 +213,8 @@ export default function KitchenRecipeScreen() {
 }
 
 const styles = StyleSheet.create({
-  small: { color: "#687076", fontFamily: "Outfit-Medium", fontSize: 13 },
-  big: { color: "#282828", fontFamily: "Manrope-ExtraBold", fontSize: 22 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
-  warn: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
+  small: { color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 13 },
+  big: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 22 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  warn: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
 });

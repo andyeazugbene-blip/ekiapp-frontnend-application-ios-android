@@ -120,7 +120,7 @@ function CatalogueTab({ canMutate, display }: { canMutate: boolean; display: str
     <div className="space-y-4">
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       <Card className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600">Gift card products buyers can purchase. Gift cards are paused or archived, never deleted.</p>
           {canMutate ? <Button onClick={openNew}>New gift card</Button> : null}
         </div>

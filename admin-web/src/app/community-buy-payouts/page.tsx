@@ -146,8 +146,8 @@ export default function CommunityBuyPayoutsPage() {
       <AdminLayout>
         <div className="space-y-6">
           <PageHeader
-            title="Direct Charge Payouts"
-            subtitle="CommunityBuyPayout — governance for the M2 Stripe Connect Direct Charges flow. Under Direct Charges, a supplier's net share lands in their own connected account the instant a hold is captured; this screen governs the optional manual-payout step, which only moves real money if the connected account uses a manual Stripe payout schedule (an unresolved, explicitly-flagged external question)."
+            title="Supplier payouts"
+            subtitle="Buyers pay suppliers directly, so the money is in the supplier's Stripe account as soon as it is captured. Use this page to hold or release a payout to their bank when their Stripe account pays out by hand."
             actions={<Button variant="ghost" onClick={() => void load()}>Refresh</Button>}
           />
 
@@ -162,7 +162,7 @@ export default function CommunityBuyPayoutsPage() {
           {loading ? (
             <LoadingPanel label="Loading payouts..." />
           ) : payouts.length === 0 ? (
-            <Card><p className="p-4 text-center text-sm text-slate-400">No Direct Charge payout records exist yet.</p></Card>
+            <Card><p className="p-4 text-center text-sm text-slate-400">No supplier payouts yet.</p></Card>
           ) : (
             <Card>
               <div className="overflow-x-auto">
@@ -237,9 +237,9 @@ export default function CommunityBuyPayoutsPage() {
               </h3>
               <p className="mt-2 text-sm text-slate-500">
                 {modal.kind === "release"
-                  ? "This is the only action that can move real money, and only when the connected account's Stripe payout schedule has been confirmed as manual. Eligibility is re-verified server-side regardless of what this screen shows."
+                  ? "This moves real money to the supplier's bank. It works only when their Stripe account pays out by hand. Eki checks again that nothing blocks it."
                   : modal.kind === "mark-ready"
-                    ? "Confirms fulfilment is complete and there is no open dispute/refund exposure. Eligibility is re-verified server-side."
+                    ? "Confirms the order was handed over and no dispute or refund is open. Eki checks this again before saving."
                     : "Holds this payout and records the reason code. Can be released again later once resolved."}
               </p>
               {modal.kind === "hold" ? (

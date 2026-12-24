@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
@@ -122,7 +121,7 @@ export default function GiftCardsScreen() {
             purchased.map((item) => (
               <View key={item.id} style={styles.purchasedRow}>
                 <View style={styles.purchasedIconWrap}>
-                  <Ionicons name="gift" size={22} color="#0A8C6A" />
+                  <Ionicons name="gift" size={22} color="#076B51" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.purchasedTitle}>{item.title}</Text>
@@ -142,36 +141,15 @@ export default function GiftCardsScreen() {
 const styles = StyleSheet.create({
   giveCard: { backgroundColor: "#076B51", borderRadius: 20, padding: 20, marginBottom: 26 },
   giveTitle: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 22 },
-  giveText: { color: "#FFFFFF", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 22, marginTop: 6 },
-  giveButton: { minHeight: 48, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 16 },
+  giveText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 16, lineHeight: 22, marginTop: 6 },
+  giveButton: { minHeight: 52, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 16 },
   giveButtonText: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 16 },
-  giveHint: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, marginTop: 4 },
+  giveHint: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, marginTop: 4 },
   redeemRow: { flexDirection: "row", gap: 10, alignItems: "center", marginTop: 8 },
-  redeemInput: { flex: 1, minWidth: 0, height: 48, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, fontFamily: "Manrope-Bold", color: "#2B2B2B", borderWidth: 1, borderColor: "#E6E1D6" },
-  redeemButton: { height: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  redeemButtonText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
-  container: { flex: 1, backgroundColor: "#F7F5F0" },
-  headerSafe: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-  },
-  headerButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    color: "#2B2B2B",
-    fontSize: 17,
-    fontFamily: "Manrope-Bold",
-  },
+  redeemInput: { flex: 1, minWidth: 0, height: 48, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", borderWidth: 1, borderColor: "#E2E9E5" },
+  redeemButton: { height: 52, paddingHorizontal: 20, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  redeemButtonText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 16 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   centerFill: {
     flex: 1,
     alignItems: "center",
@@ -182,13 +160,13 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
   },
   sectionTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     fontFamily: "Manrope-Bold",
     marginBottom: 14,
   },
   emptyText: {
-    color: "#7A7F84",
+    color: "#5F6B66",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
@@ -211,13 +189,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   gridTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 14,
     fontFamily: "Manrope-Bold",
     textAlign: "center",
   },
   gridPrice: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     fontFamily: "Outfit-Medium",
     marginTop: 4,
@@ -236,17 +214,17 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 16,
-    backgroundColor: "#EAF5F0",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
   purchasedTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     fontFamily: "Manrope-Bold",
   },
   purchasedMeta: {
-    color: "#7A7F84",
+    color: "#5F6B66",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     marginTop: 2,

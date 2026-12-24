@@ -8,6 +8,8 @@ export interface VendorSummary {
   storeName: string;
   storeSlug?: string;
   shareUrl?: string;
+  /** How long the seller says delivery takes; empty when they haven't said. */
+  deliveryTime?: string;
   ownerName: string;
   country: string;
   city: string;
@@ -154,4 +156,6 @@ export interface AdminDashboardData {
   totalOrders: number;
   totalRevenue: number;
   newVendorsThisWeek: number;
+  pendingOrders?: number;
+  openDisputes?: number;
 }

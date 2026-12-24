@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import {
   EmptyState,
@@ -71,7 +70,7 @@ export default function AutomationActivityScreen() {
     <View style={premiumStyles.page}>
       <PremiumHeader title="Automation activity" onBack={() => goBackOrReplace(router, "/(vendor)/automation-center" as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -142,14 +141,14 @@ export default function AutomationActivityScreen() {
 
 const styles = StyleSheet.create({
   filterRow: { gap: 8, paddingBottom: 2 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: "#F4F6F5" },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: "#F1F4F2" },
   chipActive: { backgroundColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   chipTextActive: { color: "#FFFFFF" },
   activityCard: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   activityCopy: { flex: 1 },
-  activityTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  activityRecipient: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#516A60", marginTop: 2 },
-  activityReason: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A6D1D", marginTop: 4 },
-  activityMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", marginTop: 4 },
+  activityTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  activityRecipient: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  activityReason: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A5A00", marginTop: 4 },
+  activityMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
 });

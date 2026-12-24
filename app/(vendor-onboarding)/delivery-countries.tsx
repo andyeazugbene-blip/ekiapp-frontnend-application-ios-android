@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
   sectionTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     marginBottom: 18,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   optionsList: { gap: 10 },
   optionRow: {
     minHeight: 54,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingHorizontal: 16,
     flexDirection: "row",
@@ -124,6 +124,6 @@ const styles = StyleSheet.create({
     borderColor: "#076B51",
   },
   optionText: { fontSize: 14, fontFamily: "Manrope-SemiBold" },
-  optionTextActive: { color: "#1A1A1A" },
-  optionTextMuted: { color: "#858585" },
+  optionTextActive: { color: "#1F2A26" },
+  optionTextMuted: { color: "#5F6B66" },
 });

@@ -168,7 +168,7 @@ function Field({ label, value, onChange, placeholder, keyboardType }: FieldProps
           value={value}
           onChangeText={onChange}
           placeholder={placeholder}
-          placeholderTextColor="#858585"
+          placeholderTextColor="#6F7C76"
           keyboardType={keyboardType ?? "default"}
           autoCapitalize={keyboardType === "email-address" ? "none" : "words"}
         />
@@ -178,24 +178,21 @@ function Field({ label, value, onChange, placeholder, keyboardType }: FieldProps
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, borderBottomLeftRadius: 30, borderBottomRightRadius: 30, gap: 6 },
-  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16 },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 14 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   typeRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  typeChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#F4F4F4", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
+  typeChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
   typeChipSelected: { backgroundColor: "#076B51" },
   typeChipText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
   fieldGroup: { marginBottom: 14 },
-  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 10 },
-  input: { height: 52, paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 10 },
+  input: { height: 52, paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 12 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

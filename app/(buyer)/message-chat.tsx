@@ -11,6 +11,8 @@ import { RemoteImage } from "../../components/ui/RemoteImage";
 import { ReportModal } from "../../components/ui/ReportModal";
 import { reportService } from "../../services/reportService";
 import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 
 function formatMessageTime(value: string): string {
   try {
@@ -43,13 +45,15 @@ export default function BuyerMessageChatScreen() {
 
   if (!conversation) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.emptyPage}>
-          <Text style={styles.emptyText}>No conversation selected.</Text>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/messages" as any)} activeOpacity={0.85} style={styles.emptyAction}>
-            <Text style={styles.emptyActionText}>Back to messages</Text>
-          </TouchableOpacity>
-        </View>
+      <SafeAreaView style={styles.empty} edges={[]}>
+        <PageHeader title="Messages" back="/(buyer)/messages" />
+        <EmptyState
+          icon="chatbubbles-outline"
+          title="Choose a conversation"
+          body="Open it from your messages to read and reply."
+          actionLabel="Back to messages"
+          onAction={() => goBackOrReplace(router, "/(buyer)/messages" as any)}
+        />
       </SafeAreaView>
     );
   }
@@ -114,14 +118,14 @@ export default function BuyerMessageChatScreen() {
           style={styles.headerAvatar}
           borderRadius={22}
           fallbackIcon={conversation.participantRole === "vendor" ? "storefront-outline" : "person-outline"}
-          fallbackBg="#F4F4F4"
+          fallbackBg="#F1F4F2"
         />
         <View style={styles.headerInfo}>
           <Text style={styles.headerName}>{conversation.participantName}</Text>
           <Text style={styles.headerSub}>{conversation.orderNumber ? `Order ${conversation.orderNumber}` : "Vendor"}</Text>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={() => setMenuOpen(!menuOpen)} activeOpacity={0.7} style={styles.menuButton}>
-          <Ionicons name="ellipsis-vertical" size={20} color="#282828" />
+          <Ionicons name="ellipsis-vertical" size={20} color="#1F2A26" />
         </TouchableOpacity>
       </View>
 
@@ -135,7 +139,7 @@ export default function BuyerMessageChatScreen() {
               setReportVisible(true);
             }}
           >
-            <Ionicons name="flag-outline" size={18} color="#D32F2F" />
+            <Ionicons name="flag-outline" size={18} color="#B42318" />
             <Text style={styles.dropdownItemTextDanger}>Report</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -164,7 +168,7 @@ export default function BuyerMessageChatScreen() {
               );
             }}
           >
-            <Ionicons name="ban-outline" size={18} color="#D32F2F" />
+            <Ionicons name="ban-outline" size={18} color="#B42318" />
             <Text style={styles.dropdownItemTextDanger}>Block User</Text>
           </TouchableOpacity>
         </View>
@@ -203,10 +207,10 @@ export default function BuyerMessageChatScreen() {
 
         <View style={styles.inputBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a photo" onPress={pickAndSendImage} activeOpacity={0.7} style={styles.inputAction}>
-            {sendingImage ? <ActivityIndicator color="#076B51" size="small" /> : <Ionicons name="camera-outline" size={21} color="#282828" />}
+            {sendingImage ? <ActivityIndicator color="#076B51" size="small" /> : <Ionicons name="camera-outline" size={21} color="#1F2A26" />}
           </TouchableOpacity>
           <View style={styles.inputWrap}>
-            <TextInput value={input} onChangeText={setInput} placeholder="Type a message" placeholderTextColor="#858585" style={styles.textInput} multiline />
+            <TextInput value={input} onChangeText={setInput} placeholder="Type a message" placeholderTextColor="#6F7C76" style={styles.textInput} multiline />
           </View>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send"
             onPress={onSend}
@@ -240,7 +244,7 @@ function Bubble({ message, avatarUri, onRetry }: { message: ChatMessage; avatarU
           style={styles.bubbleAvatar}
           borderRadius={16}
           fallbackIcon="storefront-outline"
-          fallbackBg="#F4F4F4"
+          fallbackBg="#F1F4F2"
         />
       )}
       <View style={styles.bubbleContent}>
@@ -250,7 +254,7 @@ function Bubble({ message, avatarUri, onRetry }: { message: ChatMessage; avatarU
         </View>
         {message.failed ? (
           <TouchableOpacity onPress={onRetry} activeOpacity={0.7} style={styles.failedRow}>
-            <Ionicons name="alert-circle" size={13} color="#DC2626" />
+            <Ionicons name="alert-circle" size={13} color="#B42318" />
             <Text style={styles.failedText}>Not delivered — tap to retry</Text>
           </TouchableOpacity>
         ) : (
@@ -264,46 +268,42 @@ function Bubble({ message, avatarUri, onRetry }: { message: ChatMessage; avatarU
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
-  emptyPage: { flex: 1, alignItems: "center", justifyContent: "center" },
+  empty: { flex: 1, backgroundColor: "#F7F8F7" },
   loadingPage: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585" },
-  emptyAction: { marginTop: 14, minWidth: 150, height: 42, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  emptyActionText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingTop: 40 },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  headerAvatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center", marginRight: 10 },
-  headerAvatarInner: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#E8E8E8" },
+  emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingTop: 40 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
+  headerAvatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center", marginRight: 10 },
   headerInfo: { flex: 1 },
-  headerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  noticeBanner: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, backgroundColor: "#E8F4ED", marginHorizontal: 16, marginTop: 10, borderRadius: 10 },
+  headerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  noticeBanner: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, backgroundColor: "#E7F4EE", marginHorizontal: 16, marginTop: 10, borderRadius: 10 },
   noticeText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
   messageList: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   dayLabel: { alignItems: "center", marginBottom: 16 },
-  dayLabelText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
+  dayLabelText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   bubbleRow: { flexDirection: "row", alignItems: "flex-end", marginBottom: 14, gap: 8 },
   bubbleRowLeft: { justifyContent: "flex-start" },
   bubbleRowRight: { justifyContent: "flex-end" },
-  bubbleAvatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
-  bubbleAvatarInner: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E8E8E8" },
+  bubbleAvatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  bubbleAvatarInner: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E2E9E5" },
   bubbleContent: { maxWidth: "72%" },
   bubble: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  bubbleLeft: { backgroundColor: "#F4F4F4", borderBottomLeftRadius: 4 },
-  bubbleRight: { backgroundColor: "#F4F4F4", borderBottomRightRadius: 4 },
-  bubbleText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", lineHeight: 20 },
+  bubbleLeft: { backgroundColor: "#F1F4F2", borderBottomLeftRadius: 4 },
+  bubbleRight: { backgroundColor: "#F1F4F2", borderBottomRightRadius: 4 },
+  bubbleText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 20 },
   bubbleTextWithImage: { marginTop: 10 },
-  messageImage: { width: 190, height: 190, borderRadius: 12, backgroundColor: "#E9EEEB" },
-  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#B0B0B0", marginTop: 4, marginHorizontal: 4 },
-  bubbleFailed: { opacity: 0.6, borderWidth: 1, borderColor: "#DC2626" },
+  messageImage: { width: 190, height: 190, borderRadius: 12, backgroundColor: "#E2E9E5" },
+  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, marginHorizontal: 4 },
+  bubbleFailed: { opacity: 0.6, borderWidth: 1, borderColor: "#B42318" },
   failedRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4, marginHorizontal: 4 },
-  failedText: { fontSize: 10.5, fontFamily: "Outfit-Regular", color: "#DC2626" },
-  inputBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 10, gap: 8, borderTopWidth: 1, borderTopColor: "#F0F0F0" },
+  failedText: { fontSize: 10.5, fontFamily: "Outfit-Regular", color: "#B42318" },
+  inputBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 10, gap: 8, borderTopWidth: 1, borderTopColor: "#E2E9E5" },
   inputAction: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  inputWrap: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
-  textInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", maxHeight: 80 },
+  inputWrap: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F1F4F2", borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
+  textInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", maxHeight: 80 },
   sendButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   menuButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   dropdownMenu: { position: "absolute", top: 70, right: 16, backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 6, minWidth: 170, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 12, elevation: 8, zIndex: 100 },
   dropdownItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
-  dropdownItemTextDanger: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#D32F2F" },
+  dropdownItemTextDanger: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#B42318" },
 });

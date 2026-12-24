@@ -113,7 +113,7 @@ export default function CommunityLedgerPage() {
         <div className="space-y-8">
           <PageHeader
             title="Community Buy Financial Ledger"
-            subtitle="A read-only reconciliation of money that has actually moved through Community Buy — contributions received, refunds issued, and supplier payments released. Eki holds no custody of these funds; Stripe settles every row shown here."
+            subtitle="Money that has moved through Community Buy: what buyers paid, what was refunded and what suppliers received. Stripe moves the money; Eki never holds it."
             actions={
               <>
                 <Button variant="ghost" disabled={refreshing} onClick={() => void load(true)}><Icon name="refresh" className="h-4 w-4" />{refreshing ? "Refreshing..." : "Refresh"}</Button>

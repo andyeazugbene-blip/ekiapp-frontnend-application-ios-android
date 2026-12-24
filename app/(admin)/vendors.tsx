@@ -74,8 +74,8 @@ function getVendorDisplayStatus(v: any): string {
 function getStatusColor(status: string): { bg: string; text: string } {
   switch (status) {
     case "Active": return { bg: "rgba(7,107,81,0.10)", text: "#076B51" };
-    case "Suspended": return { bg: "rgba(251,99,99,0.10)", text: "#E53935" };
-    case "Rejected": return { bg: "rgba(217,119,6,0.10)", text: "#D97706" };
+    case "Suspended": return { bg: "rgba(251,99,99,0.10)", text: "#B42318" };
+    case "Rejected": return { bg: "rgba(217,119,6,0.10)", text: "#8A5A00" };
     default: return { bg: "rgba(33,150,243,0.10)", text: "#2196F3" };
   }
 }
@@ -243,11 +243,11 @@ export default function VendorsScreen() {
       { label: "Total Vendors", value: formatNumber(stats.total), icon: "storefront-outline" as const, color: "#076B51" },
       { label: "Active", value: formatNumber(stats.active), icon: "checkmark-circle-outline" as const, color: "#2E7D32" },
       { label: "Pending", value: formatNumber(stats.pending), icon: "time-outline" as const, color: "#2196F3" },
-      { label: "Suspended", value: formatNumber(stats.suspended), icon: "ban-outline" as const, color: "#E53935" },
+      { label: "Suspended", value: formatNumber(stats.suspended), icon: "ban-outline" as const, color: "#B42318" },
       { label: "With Orders", value: formatNumber(stats.withOrders), icon: "cart-outline" as const, color: "#7B1FA2" },
       { label: "Total GMV", value: formatCurrency(stats.gmv), icon: "trending-up-outline" as const, color: "#F57C00" },
       { label: "Avg Revenue", value: formatCurrency(stats.avgRevenue), icon: "bar-chart-outline" as const, color: "#0277BD" },
-      { label: "Rejected", value: formatNumber(stats.rejected), icon: "close-circle-outline" as const, color: "#D97706" },
+      { label: "Rejected", value: formatNumber(stats.rejected), icon: "close-circle-outline" as const, color: "#8A5A00" },
     ];
   }, [stats]);
 
@@ -304,25 +304,25 @@ export default function VendorsScreen() {
 
         <View style={styles.vendorMetrics}>
           <View style={styles.metricItem}>
-            <Ionicons name="cart-outline" size={14} color="#858585" />
+            <Ionicons name="cart-outline" size={14} color="#5F6B66" />
             <Text style={styles.metricValue}>{vendor.orderCount ?? 0}</Text>
             <Text style={styles.metricLabel}>Orders</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
-            <Ionicons name="trending-up-outline" size={14} color="#858585" />
+            <Ionicons name="trending-up-outline" size={14} color="#5F6B66" />
             <Text style={styles.metricValue}>{formatCurrency(vendor.totalRevenue ?? 0)}</Text>
             <Text style={styles.metricLabel}>Revenue</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
-            <Ionicons name="ribbon-outline" size={14} color="#858585" />
+            <Ionicons name="ribbon-outline" size={14} color="#5F6B66" />
             <Text style={styles.metricValue}>{vendor.subscriptionPlan ?? "FREE"}</Text>
             <Text style={styles.metricLabel}>Plan</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
-            <Ionicons name="location-outline" size={14} color="#858585" />
+            <Ionicons name="location-outline" size={14} color="#5F6B66" />
             <Text style={styles.metricValue} numberOfLines={1}>{vendor.country ? countryDisplayName(vendor.country) : vendor.city || "—"}</Text>
             <Text style={styles.metricLabel}>Location</Text>
           </View>
@@ -337,14 +337,14 @@ export default function VendorsScreen() {
                   <Text style={styles.actionBtnPrimaryText}>{savingId === vendor.id ? "..." : "Approve"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => runAction(vendor.id, "reject")} disabled={savingId === vendor.id} style={styles.actionBtnDanger} activeOpacity={0.85}>
-                  <Ionicons name="close" size={16} color="#E53935" />
+                  <Ionicons name="close" size={16} color="#B42318" />
                   <Text style={styles.actionBtnDangerText}>{savingId === vendor.id ? "..." : "Reject"}</Text>
                 </TouchableOpacity>
               </>
             )}
             {status === "Active" && (
               <TouchableOpacity onPress={() => runAction(vendor.id, "suspend")} disabled={savingId === vendor.id} style={styles.actionBtnDanger} activeOpacity={0.85}>
-                <Ionicons name="ban-outline" size={14} color="#E53935" />
+                <Ionicons name="ban-outline" size={14} color="#B42318" />
                 <Text style={styles.actionBtnDangerText}>{savingId === vendor.id ? "..." : "Suspend"}</Text>
               </TouchableOpacity>
             )}
@@ -365,7 +365,7 @@ export default function VendorsScreen() {
               style={styles.actionBtnOutline}
               activeOpacity={0.85}
             >
-              <Ionicons name="eye-outline" size={14} color="#282828" />
+              <Ionicons name="eye-outline" size={14} color="#1F2A26" />
               <Text style={styles.actionBtnOutlineText}>Details</Text>
             </TouchableOpacity>
           </View>
@@ -426,10 +426,10 @@ export default function VendorsScreen() {
         <Text style={styles.resultCount}>{vendors.length} vendor{vendors.length !== 1 ? "s" : ""}</Text>
         <View style={styles.controlsRight}>
           <TouchableOpacity onPress={toggleBulkMode} style={[styles.controlBtn, bulkMode && styles.controlBtnActive]} activeOpacity={0.85}>
-            <Ionicons name="checkbox-outline" size={16} color={bulkMode ? "#FFF" : "#858585"} />
+            <Ionicons name="checkbox-outline" size={16} color={bulkMode ? "#FFF" : "#5F6B66"} />
           </TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Filter" onPress={() => setShowSort(!showSort)} style={styles.controlBtn} activeOpacity={0.85}>
-            <Ionicons name="funnel-outline" size={16} color="#858585" />
+            <Ionicons name="funnel-outline" size={16} color="#5F6B66" />
           </TouchableOpacity>
         </View>
       </View>
@@ -561,8 +561,8 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
   },
   headerTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 },
-  headerTitle: { fontSize: 26, fontWeight: "700", color: "#FFFFFF", letterSpacing: -0.5 },
-  headerSubtitle: { fontSize: 13, color: "rgba(255,255,255,0.7)", marginTop: 4 },
+  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF", letterSpacing: -0.5 },
+  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.7)", marginTop: 4 },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     gap: 10,
   },
-  searchInput: { flex: 1, fontSize: 14, color: "#FFFFFF" },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#FFFFFF" },
 
   // Loading
   loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
 
   // KPI Section
   kpiSection: { marginTop: 20, marginBottom: 8 },
-  kpiSectionTitle: { fontSize: 16, fontWeight: "700", color: "#282828", marginBottom: 12, paddingHorizontal: 4 },
+  kpiSectionTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 12, paddingHorizontal: 4 },
   kpiList: { gap: 10, paddingRight: 16 },
   kpiCard: {
     width: (SCREEN_WIDTH - 64) / 2.5,
@@ -588,12 +588,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     ...Platform.select({ ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 }, android: { elevation: 2 } }),
   },
   kpiIconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  kpiValue: { fontSize: 22, fontWeight: "700", color: "#1A1A1A", letterSpacing: -0.5 },
-  kpiLabel: { fontSize: 12, fontWeight: "500", color: "#858585", marginTop: 4 },
+  kpiValue: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26", letterSpacing: -0.5 },
+  kpiLabel: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66", marginTop: 4 },
 
   // Tabs
   tabRow: { flexDirection: "row", marginTop: 20, marginBottom: 16, gap: 6, flexWrap: "wrap" },
@@ -605,20 +605,20 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E8E8E8",
+    borderColor: "#E2E9E5",
     gap: 6,
   },
   tabActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { fontSize: 13, fontWeight: "500", color: "#858585" },
-  tabTextActive: { color: "#FFFFFF", fontWeight: "600" },
-  tabBadge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  tabText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  tabTextActive: { color: "#FFFFFF", fontFamily: "Manrope-SemiBold" },
+  tabBadge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   tabBadgeActive: { backgroundColor: "rgba(255,255,255,0.2)" },
-  tabBadgeText: { fontSize: 11, fontWeight: "600", color: "#858585" },
+  tabBadgeText: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   tabBadgeTextActive: { color: "#FFFFFF" },
 
   // Controls
   controlsRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  resultCount: { fontSize: 13, fontWeight: "500", color: "#858585" },
+  resultCount: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   controlsRight: { flexDirection: "row", gap: 8 },
   controlBtn: {
     width: 36,
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E8E8E8",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -638,19 +638,19 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     overflow: "hidden",
     ...Platform.select({ ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12 }, android: { elevation: 4 } }),
   },
   sortOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F5F5F5" },
   sortOptionActive: { backgroundColor: "rgba(7,107,81,0.04)" },
-  sortOptionText: { fontSize: 14, fontWeight: "500", color: "#282828" },
-  sortOptionTextActive: { color: "#076B51", fontWeight: "600" },
+  sortOptionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  sortOptionTextActive: { color: "#076B51", fontFamily: "Manrope-SemiBold" },
 
   // Bulk select
   bulkSelectRow: { marginBottom: 12 },
   selectAllBtn: { flexDirection: "row", alignItems: "center", gap: 10 },
-  selectAllText: { fontSize: 13, fontWeight: "500", color: "#282828" },
+  selectAllText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26" },
 
   // Vendor Card
   vendorCard: {
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     ...Platform.select({ ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 }, android: { elevation: 2 } }),
   },
   vendorCardSelected: { borderColor: "#076B51", borderWidth: 2, backgroundColor: "rgba(7,107,81,0.02)" },
@@ -683,25 +683,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  vendorAvatarText: { fontSize: 18, fontWeight: "700", color: "#FFFFFF" },
+  vendorAvatarText: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   vendorMainInfo: { flex: 1 },
-  vendorName: { fontSize: 15, fontWeight: "700", color: "#1A1A1A" },
-  vendorEmail: { fontSize: 12, color: "#858585", marginTop: 2 },
+  vendorName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  vendorEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   statusPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
-  statusPillText: { fontSize: 11, fontWeight: "600" },
+  statusPillText: { fontSize: 11, fontFamily: "Manrope-SemiBold" },
 
   // Metrics Row
   vendorMetrics: {
     flexDirection: "row",
-    backgroundColor: "#FAFAFA",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 4,
     marginBottom: 12,
   },
   metricItem: { flex: 1, alignItems: "center", gap: 2 },
-  metricValue: { fontSize: 13, fontWeight: "700", color: "#1A1A1A" },
-  metricLabel: { fontSize: 10, fontWeight: "400", color: "#A0A0A0" },
+  metricValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  metricLabel: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   metricDivider: { width: 1, backgroundColor: "#ECECEC", marginVertical: 4 },
 
   // Actions
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  actionBtnPrimaryText: { fontSize: 13, fontWeight: "600", color: "#FFFFFF" },
+  actionBtnPrimaryText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   actionBtnDanger: {
     flex: 1,
     flexDirection: "row",
@@ -729,19 +729,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  actionBtnDangerText: { fontSize: 13, fontWeight: "600", color: "#E53935" },
+  actionBtnDangerText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#B42318" },
   actionBtnOutline: {
     flex: 1,
     flexDirection: "row",
     height: 38,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  actionBtnOutlineText: { fontSize: 13, fontWeight: "600", color: "#282828" },
+  actionBtnOutlineText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
 
   // Empty
   emptyWrap: { alignItems: "center", paddingVertical: 60 },
@@ -749,13 +749,13 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
-  emptyTitle: { fontSize: 17, fontWeight: "700", color: "#282828" },
-  emptySubtitle: { fontSize: 13, color: "#858585", marginTop: 6 },
+  emptyTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  emptySubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6 },
 
   // Bulk Bar
   bulkBar: {
@@ -773,10 +773,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  bulkBarText: { fontSize: 14, fontWeight: "600", color: "#FFFFFF" },
+  bulkBarText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   bulkBarActions: { flexDirection: "row", gap: 8 },
   bulkBtnApprove: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#076B51", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   bulkBtnReject: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#D97706", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  bulkBtnSuspend: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#E53935", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  bulkBtnText: { fontSize: 12, fontWeight: "600", color: "#FFFFFF" },
+  bulkBtnSuspend: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#B42318", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  bulkBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
 });

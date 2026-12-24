@@ -112,10 +112,12 @@ export default function FoodstuffScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={[]}>
-      <PageHeader title="Your foodstuff" subtitle="Manage your inventory and listings." back={cooks ? "/(vendor)" : undefined} right={<TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
+      <PageHeader title="Your foodstuff" subtitle="Manage your inventory and listings." /* A cook's bar has no Foodstuffs tab, so this screen needs its own way back. */ back={cooks ? "/(vendor)" : undefined}>
+        <TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
           <Text style={styles.addButtonText}>Add Foodstuff</Text>
           <Ionicons name="add-circle-outline" size={22} color="#076B51" />
-        </TouchableOpacity>} />
+        </TouchableOpacity>
+      </PageHeader>
 
       {/* Spec E: selling tools that belong to Foodstuff */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.toolScroll} contentContainerStyle={styles.toolRow}>
@@ -141,7 +143,7 @@ export default function FoodstuffScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {readinessMessage ? (
           <View style={styles.readinessBanner}>
-            <Ionicons name="warning-outline" size={18} color="#B07C00" />
+            <Ionicons name="warning-outline" size={18} color="#8A5A00" />
             <Text style={styles.readinessBannerText}>
               Buyers can't buy from you yet: {readinessMessage} Your "Published" listings are saved but not purchasable until this is fixed.
             </Text>
@@ -149,11 +151,11 @@ export default function FoodstuffScreen() {
         ) : null}
         {/* Search */}
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#858585" />
+          <Ionicons name="search-outline" size={18} color="#5F6B66" />
           <TextInput
             style={styles.searchInput}
             placeholder="Search foodstuff"
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             value={search}
             onChangeText={setSearch}
           />
@@ -235,7 +237,7 @@ export default function FoodstuffScreen() {
 
               {hasMissingInfo && (
                 <View style={styles.warningBanner}>
-                  <Ionicons name="warning-outline" size={16} color="#856B0E" />
+                  <Ionicons name="warning-outline" size={16} color="#8A5A00" />
                   <Text style={styles.warningBannerText}>
                     Set delivery and add weight before buyers can order this foodstuff
                   </Text>
@@ -263,28 +265,25 @@ export default function FoodstuffScreen() {
 const styles = StyleSheet.create({
   toolScroll: { flexGrow: 0 },
   toolRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  toolChip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "#EFF7F3" },
+  toolChip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: "#E7F4EE" },
   toolChipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTitle: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginBottom: 4 },
-  headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.8)", marginBottom: 20 },
-  addButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "#FFFFFF", borderRadius: 16, height: 56, width: "100%" as any },
-  addButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
+  addButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "#FFFFFF", borderRadius: 14, height: 52, marginHorizontal: 20, marginTop: 14 },
+  addButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   readinessBanner: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#FFF6E0", borderRadius: 14, padding: 14, marginBottom: 14 },
-  readinessBannerText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#B07C00", lineHeight: 18 },
+  readinessBannerText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#8A5A00", lineHeight: 18 },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
-  tabContainer: { paddingTop: 4, marginBottom: 2, backgroundColor: "#F4F4F4" },
+  tabContainer: { paddingTop: 4, marginBottom: 2, backgroundColor: "#F1F4F2" },
   tabRow: { flexDirection: "row", gap: 8, paddingVertical: 2, paddingHorizontal: 16 },
-  tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8E8E8" },
+  tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   tabActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585" },
+  tabText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   tabTextActive: { color: "#FFFFFF", fontFamily: "Manrope-SemiBold" },
-  searchBar: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 40, paddingHorizontal: 14, gap: 10, marginBottom: 6, borderWidth: 1, borderColor: "#E8E8E8" },
-  searchInput: { flex: 1, fontSize: 14, color: "#282828" },
+  searchBar: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 40, paddingHorizontal: 14, gap: 10, marginBottom: 6, borderWidth: 1, borderColor: "#E2E9E5" },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   placeholder: { paddingVertical: 30, alignItems: "center" },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 30 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginBottom: 16, textAlign: "center" },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 30 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 16, textAlign: "center" },
   productCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, marginBottom: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
   productCardWithWarning: { borderColor: "#FFF3CD", borderWidth: 1 },
   productRow: { flexDirection: "row", alignItems: "center" },
@@ -302,7 +301,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontFamily: "Outfit-Medium",
-    color: "#856B0E",
+    color: "#8A5A00",
     lineHeight: 16,
   },
   fixButton: {
@@ -316,24 +315,24 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-Bold",
     color: "#FFFFFF",
   },
-  productImage: { width: 80, height: 80, borderRadius: 14, backgroundColor: "#F4F4F4", marginRight: 14, overflow: "hidden" },
-  productImageInner: { flex: 1, width: "100%", height: "100%", borderRadius: 14, backgroundColor: "#E8E8E8" },
+  productImage: { width: 80, height: 80, borderRadius: 14, backgroundColor: "#F1F4F2", marginRight: 14, overflow: "hidden" },
+  productImageInner: { flex: 1, width: "100%", height: "100%", borderRadius: 14, backgroundColor: "#E2E9E5" },
   productInfo: { flex: 1 },
   productTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  productName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  productCategory: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  productName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  productCategory: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   statusBadge: { backgroundColor: "rgba(7,107,81,0.1)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 },
   statusLowStock: { backgroundColor: "rgba(251,99,99,0.1)" },
-  statusDraft: { backgroundColor: "#F4F4F4" },
+  statusDraft: { backgroundColor: "#F1F4F2" },
   statusPending: { backgroundColor: "rgba(176,124,0,0.1)" },
   statusRejected: { backgroundColor: "rgba(192,57,43,0.1)" },
   statusText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
-  statusTextLowStock: { color: "#FB6363" },
-  statusTextDraft: { color: "#858585" },
-  statusTextPending: { color: "#B07C00" },
-  statusTextRejected: { color: "#C0392B" },
+  statusTextLowStock: { color: "#B42318" },
+  statusTextDraft: { color: "#5F6B66" },
+  statusTextPending: { color: "#8A5A00" },
+  statusTextRejected: { color: "#B42318" },
   productBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
-  stockBadge: { backgroundColor: "#F4F4F4", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  stockText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#282828" },
-  productPrice: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
+  stockBadge: { backgroundColor: "#F1F4F2", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  stockText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  productPrice: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 });

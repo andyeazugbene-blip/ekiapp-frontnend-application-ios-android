@@ -548,7 +548,7 @@ function Content() {
     <div className="space-y-6">
       <PageHeader
         title="Market controls"
-        subtitle="Feature availability and verified payment readiness, country by country. The mobile app reads this configuration - nothing is hardcoded."
+        subtitle="What is open in each country, and whether payments there are checked and ready. The app follows these settings."
         actions={
           <>
             <Button variant="ghost" onClick={() => void load(true)}><Icon name="refresh" className="h-4 w-4" />Refresh</Button>

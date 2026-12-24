@@ -24,6 +24,7 @@ export type EscrowStatus =
   | "RELEASED"
   | "DISPUTED"
   | "REFUNDED"
+  | "CANCELLED"
   | "UNKNOWN";
 
 export type DeliveryCountry = "USA" | "UK" | "Canada" | "Germany" | "France" | "Netherlands";

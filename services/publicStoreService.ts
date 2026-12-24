@@ -319,6 +319,7 @@ function normalizeStore(raw: unknown): VendorSummary {
     storeSlug: asString(value.storeSlug),
     shareUrl: asString(value.shareUrl),
     ownerName: "",
+    deliveryTime: asString(value.deliveryTime) || undefined,
     country: asString(value.country),
     city: asString(value.city),
     rating: asNumber(value.rating),

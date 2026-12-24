@@ -258,7 +258,7 @@ export function normalizeOrder(raw: Record<string, any>): Order {
         ? "wallet"
         : undefined);
 
-  const deliveryCountry = (raw.deliveryZone?.country ?? raw.deliveryCountry ?? "UK") as Order["deliveryDetails"]["country"];
+  const deliveryCountry = (raw.deliveryZone?.country ?? raw.deliveryCountry ?? "") as Order["deliveryDetails"]["country"];
   const paymentStatus =
     raw.status === "REFUNDED"
       ? "refunded"

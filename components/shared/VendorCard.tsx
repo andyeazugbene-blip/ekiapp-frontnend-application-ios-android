@@ -63,7 +63,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
 
           {variant === "buyer" && vendor.rating > 0 && (
             <View className="flex-row items-center mt-1">
-              <Ionicons name="star" size={12} color="#F59E0B" />
+              <Ionicons name="star" size={12} color="#8A5A00" />
               <Text className="text-xs text-gray-600 ml-1">
                 {vendor.rating.toFixed(1)} · {vendor.totalProducts} {vendor.totalProducts === 1 ? "product" : "products"}
               </Text>

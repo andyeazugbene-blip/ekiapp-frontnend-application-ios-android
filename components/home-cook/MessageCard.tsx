@@ -16,10 +16,10 @@ export function MessageCard({ from, title, message, fact, codeLine, button }: { 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", padding: 16, gap: 8 },
-  from: { color: "#687076", fontFamily: "Outfit-Medium", fontSize: 13 },
-  title: { color: "#151E1B", fontFamily: "Manrope-Bold", fontSize: 18, lineHeight: 24 },
-  text: { color: "#282828", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 22 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", padding: 16, gap: 8 },
+  from: { color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 13 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, lineHeight: 24 },
+  text: { color: "#1F2A26", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 22 },
   fact: { color: "#076B51", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
   button: { alignSelf: "flex-start", backgroundColor: "#E4F1EC", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, marginTop: 4 },
   buttonText: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 14 },

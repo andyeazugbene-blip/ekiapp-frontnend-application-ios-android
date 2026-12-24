@@ -324,7 +324,7 @@ export default function ActivationScreen() {
                 {storeUrl}
               </Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopy} activeOpacity={0.7}>
-                <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color="#858585" />
+                <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color="#5F6B66" />
               </TouchableOpacity>
             </View>
 
@@ -433,7 +433,7 @@ export default function ActivationScreen() {
             </TouchableOpacity>
 
             <View style={styles.timerNote}>
-              <Ionicons name="time-outline" size={14} color="#856B0E" />
+              <Ionicons name="time-outline" size={14} color="#8A5A00" />
               <Text style={styles.timerNoteText}>This usually takes only a few minutes</Text>
             </View>
           </View>
@@ -463,7 +463,7 @@ function ModalScrim({ children, onClose }: { children: React.ReactNode; onClose:
       <View style={styles.modalInner}>
         {children}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} activeOpacity={0.86} style={styles.closeCircle}>
-          <Ionicons name="close" size={18} color="#1A1A1A" />
+          <Ionicons name="close" size={18} color="#1F2A26" />
         </TouchableOpacity>
       </View>
     </View>
@@ -471,10 +471,10 @@ function ModalScrim({ children, onClose }: { children: React.ReactNode; onClose:
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F4F4F4" },
+  screen: { flex: 1, backgroundColor: "#F7F8F7" },
 
   // ── Intro phase (figma_021) ───────────────────────────────────────────
-  introContainer: { flex: 1, backgroundColor: "#F4F4F4" },
+  introContainer: { flex: 1, backgroundColor: "#F1F4F2" },
   introTop: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
   introIconWrap: {
     width: 88,
@@ -487,14 +487,14 @@ const styles = StyleSheet.create({
   introTitle: {
     fontSize: 26,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 10,
   },
   introSubtitle: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 21,
   },
@@ -505,27 +505,27 @@ const styles = StyleSheet.create({
   introBottomTitle: {
     fontSize: 28,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     lineHeight: 34,
     marginBottom: 10,
   },
   introBottomSub: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     lineHeight: 19,
     marginBottom: 22,
   },
   introContinueBtn: {
-    height: 56,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
-  introContinueBtnText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  introContinueBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 
   hero: {
     paddingHorizontal: 22,
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 28,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     color: "#FFFFFF",
     lineHeight: 34,
   },
@@ -588,17 +588,17 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 90 },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 18,
   },
-  sectionTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1A1A1A", marginBottom: 14 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   refreshingRow: { paddingBottom: 8 },
   checklist: { gap: 10 },
   checkRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 14,
@@ -613,21 +613,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxDone: { borderRadius: 12, backgroundColor: "rgba(7,107,81,0.15)" },
-  checkLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1A1A1A" },
-  checkLabelMuted: { color: "#858585", fontFamily: "Outfit-Medium" },
+  checkLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  checkLabelMuted: { color: "#5F6B66", fontFamily: "Outfit-Medium" },
 
   bottomBar: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12, gap: 10 },
   nextStepBtn: {
-    height: 56,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
-  nextStepBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  nextStepBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   shareStoreBtn: {
-    height: 56,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",
     alignItems: "center",
@@ -648,14 +648,14 @@ const styles = StyleSheet.create({
   readyTitle: {
     fontSize: 19,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 8,
   },
   readySubtitle: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 19,
   },
@@ -679,14 +679,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     lineHeight: 24,
   },
   modalBody: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 10,
     lineHeight: 18,
@@ -699,13 +699,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 14,
   },
-  linkText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
+  linkText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   shareDarkBtn: {
     width: "100%",
     height: 50,
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
   },
   infoNote: {
     width: "100%",
-    backgroundColor: "#E8F4ED",
+    backgroundColor: "#E7F4EE",
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 14,
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  doneBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  doneBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 
   // Verify modals (figma_025–027)
   primaryModalBtn: {
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 10,
   },
-  primaryModalText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  primaryModalText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   outlineModalBtn: {
     width: "100%",
     height: 50,
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
   warningNoteText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#856B0E",
+    color: "#8A5A00",
     lineHeight: 17,
     textAlign: "center",
   },
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   whyRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  whyLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1A1A1A", flex: 1 },
+  whyLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26", flex: 1 },
   timerNote: {
     flexDirection: "row",
     alignItems: "center",
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
   timerNoteText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#856B0E",
+    color: "#8A5A00",
     flex: 1,
   },
 

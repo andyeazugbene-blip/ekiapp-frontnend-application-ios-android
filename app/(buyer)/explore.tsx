@@ -193,21 +193,21 @@ export default function ExploreScreen() {
         
 
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#858585" />
+          <Ionicons name="search-outline" size={18} color="#5F6B66" />
           <TextInput
             autoFocus={activeView === "all"}
             style={styles.searchInput}
             placeholder="Food, store name or link"
             accessibilityLabel="Search for food or a store, or paste a store link"
             onSubmitEditing={() => { if (link) openLink(link); }}
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             value={search}
             onChangeText={handleSearch}
             returnKeyType="search"
           />
           {search.length > 0 ? (
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" hitSlop={10} onPress={() => { setSearch(""); loadData(""); }} activeOpacity={0.7}>
-              <Ionicons name="close-circle" size={18} color="#858585" />
+              <Ionicons name="close-circle" size={18} color="#5F6B66" />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -246,7 +246,7 @@ export default function ExploreScreen() {
           </View>
         ) : isEmpty ? (
           <View style={styles.centerBlock}>
-            <Ionicons name="search-outline" size={48} color="#858585" />
+            <Ionicons name="search-outline" size={48} color="#5F6B66" />
             <Text style={styles.emptyTitle}>No results found</Text>
             <Text style={styles.emptyBody}>Try a different search term.</Text>
           </View>
@@ -531,7 +531,7 @@ function VendorResultRow({ vendor, onPress }: { vendor: VendorSummary; onPress: 
         {vendor.avatar ? (
           <RemoteImage uri={vendor.avatar} style={{ width: 44, height: 44, borderRadius: 22 }} />
         ) : (
-          <Ionicons name="storefront-outline" size={20} color="#858585" />
+          <Ionicons name="storefront-outline" size={20} color="#5F6B66" />
         )}
       </View>
       <View style={{ flex: 1 }}>
@@ -546,60 +546,56 @@ function VendorResultRow({ vendor, onPress }: { vendor: VendorSummary; onPress: 
 }
 
 const styles = StyleSheet.create({
-  openLink: { minHeight: 48, borderRadius: 14, marginTop: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  openLinkText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
-  headerTitle: { flex: 1, fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
-  currencyButton: { minWidth: 56, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
-  searchBar: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, backgroundColor: "#FFFFFF", borderRadius: 12, height: 44, paddingHorizontal: 12, gap: 8, borderWidth: 1, borderColor: "#EEEEEE", marginBottom: 8 },
-  searchInput: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#282828" },
+  openLink: { minHeight: 52, borderRadius: 14, marginTop: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  openLinkText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 16 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
+  searchBar: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, backgroundColor: "#FFFFFF", borderRadius: 12, height: 44, paddingHorizontal: 12, gap: 8, borderWidth: 1, borderColor: "#E2E9E5", marginBottom: 8 },
+  searchInput: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   // Category chips
   chipsScroll: { paddingHorizontal: 16, gap: 8, paddingBottom: 4 },
-  chip: { height: 32, borderRadius: 16, backgroundColor: "#F4F4F4", paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  chip: { height: 32, borderRadius: 16, backgroundColor: "#F1F4F2", paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
   chipActive: { backgroundColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#282828" },
+  chipText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   chipTextActive: { color: "#FFFFFF" },
   // Scroll content
   scrollContent: { paddingBottom: 100, paddingTop: 0 },
   centerBlock: { paddingVertical: 60, alignItems: "center", paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 16 },
-  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 6, textAlign: "center" },
+  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 16 },
+  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6, textAlign: "center" },
   // Section headers
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 10, marginTop: 20 },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  sectionTitlePadded: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 16, marginBottom: 10, marginTop: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  sectionTitlePadded: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 16, marginBottom: 10, marginTop: 16 },
   viewAll: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
   // Horizontal product card
   horizScroll: { paddingHorizontal: 16, gap: 10, paddingBottom: 4 },
-  horizProductCard: { width: HORIZ_CARD_WIDTH, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#F0F0F0" },
+  horizProductCard: { width: HORIZ_CARD_WIDTH, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#E2E9E5" },
   horizProductImage: { width: "100%", height: 130, backgroundColor: "#F0E6D4" },
-  horizProductName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, paddingTop: 8 },
-  horizProductPrice: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, marginTop: 2 },
+  horizProductName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 10, paddingTop: 8 },
+  horizProductPrice: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 10, marginTop: 2 },
   // Horizontal vendor card
-  horizVendorCard: { width: 160, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#F0F0F0", paddingBottom: 10 },
-  horizVendorImageWrap: { width: "100%", height: 100, backgroundColor: "#E8EFE9", position: "relative" },
+  horizVendorCard: { width: 160, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#E2E9E5", paddingBottom: 10 },
+  horizVendorImageWrap: { width: "100%", height: 100, backgroundColor: "#E2E9E5", position: "relative" },
   horizVendorRating: { position: "absolute", bottom: 6, left: 6, flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(0,0,0,0.55)", borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3 },
   horizVendorRatingText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  horizVendorName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, paddingTop: 8 },
-  horizVendorDesc: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585", paddingHorizontal: 10, marginTop: 2 },
+  horizVendorName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 10, paddingTop: 8 },
+  horizVendorDesc: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", paddingHorizontal: 10, marginTop: 2 },
   // Grid product card
   productGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, marginBottom: 10 },
-  productCard: { width: 150, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#F0F0F0" },
+  productCard: { width: 150, backgroundColor: "#FFFFFF", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#E2E9E5" },
   productGridCard: { width: "48%" },
   productImage: { width: "100%", height: 160, backgroundColor: "#F0E6D4" },
   productHeart: { position: "absolute", top: 8, right: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  productName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, paddingTop: 8 },
-  productPrice: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", paddingHorizontal: 10, marginTop: 2 },
+  productName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 10, paddingTop: 8 },
+  productPrice: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", paddingHorizontal: 10, marginTop: 2 },
   addCartBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginHorizontal: 8, marginTop: 8, marginBottom: 10, height: 28, borderRadius: 8, borderWidth: 1, borderColor: "#076B51" },
   addCartText: { fontSize: 10, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   // Vendor list row
-  vendorRow: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, backgroundColor: "#FFFFFF", borderRadius: 14, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: "#F0F0F0" },
-  vendorAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  vendorName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  vendorDesc: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  vendorArrow: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#F0F0F0", alignItems: "center", justifyContent: "center" },
+  vendorRow: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, backgroundColor: "#FFFFFF", borderRadius: 14, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: "#E2E9E5" },
+  vendorAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  vendorName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  vendorDesc: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  vendorArrow: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
   // Promo
   promoBanner: { marginHorizontal: 16, marginTop: 20, borderRadius: 16, padding: 18, flexDirection: "row", alignItems: "center" },
   promoTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#FFFFFF" },

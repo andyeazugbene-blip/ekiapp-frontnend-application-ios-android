@@ -44,7 +44,7 @@ export default function CommunityBuyHowItWorksScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="How this Community Buy works" onBack={() => goBackOrReplace(router, "/(buyer)/community-buy" as any)} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 12 }]}>
           <Text style={styles.intro}>
             Community Buy lets a group of buyers unlock a supplier's bulk price together. Here's exactly how it works, step by step.
@@ -66,9 +66,9 @@ export default function CommunityBuyHowItWorksScreen() {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 19 },
+  intro: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
   stepCard: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  stepIndex: { fontSize: 10, fontFamily: "Manrope-ExtraBold", color: "#8AA194", textTransform: "uppercase", letterSpacing: 0.4 },
-  stepTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B", marginTop: 2 },
-  stepBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 17, marginTop: 4 },
+  stepIndex: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#5F6B66", textTransform: "uppercase", letterSpacing: 0.4 },
+  stepTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 2 },
+  stepBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17, marginTop: 4 },
 });

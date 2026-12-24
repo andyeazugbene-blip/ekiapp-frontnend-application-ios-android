@@ -81,6 +81,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   wide: { flex: 1.6 },
   row: { flexDirection: "row", gap: 10 },
-  option: { borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 12 },
+  option: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 12 },
   more: { gap: 12, paddingVertical: 8 },
 });

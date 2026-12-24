@@ -57,7 +57,7 @@ export default function KitchenSidesScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: 14 },
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
   amount: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 26 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
 });

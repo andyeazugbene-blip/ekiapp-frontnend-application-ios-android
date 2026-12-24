@@ -35,7 +35,7 @@ export default function VendorSubscriberDetailScreen() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -57,7 +57,7 @@ export default function VendorSubscriberDetailScreen() {
         onBack={() => goBackOrReplace(router, "/(vendor)/regular-deliveries" as any)}
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -116,17 +116,17 @@ export default function VendorSubscriberDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  buyerName: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  buyerEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  buyerName: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  buyerEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
-  metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginTop: 4 },
+  metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
   itemRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, padding: 14 },
-  itemRowBorder: { borderTopWidth: 1, borderTopColor: "#F0F0F0" },
-  itemName: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  itemRowBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  itemName: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   renewalTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  renewalDate: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  renewalAmount: { fontSize: 14, fontFamily: "Manrope-ExtraBold", color: "#076B51" },
-  renewalFailure: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", marginTop: 6 },
+  renewalDate: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  renewalAmount: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
+  renewalFailure: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: 6 },
 });

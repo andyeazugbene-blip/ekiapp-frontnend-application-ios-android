@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
+import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel, paymentStatusText } from "../../services/escrowStatus";
 import { orderService } from "../../services/orderService";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import type { Order } from "../../types/order";
@@ -120,7 +120,7 @@ export default function AdminOrderDetailScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Payment Summary</Text>
           <InfoRow label="Payment provider" value={paymentProviderLabel(order)} />
-          <InfoRow label="Payment status" value={order.paymentStatus.replace(/\b\w/g, (char) => char.toUpperCase())} />
+          <InfoRow label="Payment status" value={paymentStatusText(order)} />
           <InfoRow label="Vendor earnings" value={formatDisplayMoney(order.vendorEarnings ?? 0, order.currency, selectedCurrency)} />
         </View>
 
@@ -128,7 +128,7 @@ export default function AdminOrderDetailScreen() {
           <Text style={styles.sectionTitle}>Parties</Text>
           <InfoRow label="Vendor" value={order.vendorName ?? "-"} />
           <InfoRow label="Buyer" value={order.buyerName ?? "-"} />
-          <InfoRow label="Delivery country" value={order.deliveryDetails?.country ?? "-"} />
+          <InfoRow label="Delivery country" value={order.deliveryDetails?.country || "-"} />
         </View>
 
         <View style={styles.card}>
@@ -192,48 +192,26 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center" },
-  errorText: { color: "#FB6363", fontFamily: "Outfit-Regular", fontSize: 14 },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF", flex: 1 },
-  currencyButton: {
-    minWidth: 66,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
-  currencyButtonText: { color: "#076B51", fontSize: 12, fontFamily: "Manrope-Bold" },
+  errorText: { color: "#B42318", fontFamily: "Outfit-Regular", fontSize: 14 },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40, gap: 16 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20 },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 6 },
-  orderId: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828", flex: 1 },
+  orderId: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26", flex: 1 },
   statusBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
   statusText: { fontSize: 12, fontFamily: "Outfit-Medium" },
-  orderDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 14 },
+  orderDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   infoRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 8 },
-  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", flex: 1 },
-  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", flex: 1, textAlign: "right" },
-  emptyText: { fontSize: 14, color: "#858585", fontFamily: "Outfit-Regular" },
+  infoLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", flex: 1 },
+  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", flex: 1, textAlign: "right" },
+  emptyText: { fontSize: 14, color: "#5F6B66", fontFamily: "Outfit-Regular" },
   itemRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
-  itemBorder: { borderTopWidth: 1, borderTopColor: "#F4F4F4" },
-  itemName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  itemTotal: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  actionButton: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F4F4F4" },
+  itemBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  itemName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  itemTotal: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  actionButton: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
   actionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#076B51" },
 });

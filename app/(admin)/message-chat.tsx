@@ -147,15 +147,15 @@ export default function AdminMessageChatScreen() {
 
         <View style={styles.inputBar}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={showAttachmentUnavailable} activeOpacity={0.7} style={styles.inputAction}>
-            <Ionicons name="add" size={22} color="#282828" />
+            <Ionicons name="add" size={22} color="#1F2A26" />
           </TouchableOpacity>
           <View style={styles.inputWrap}>
-            <Ionicons name="create-outline" size={18} color="#858585" />
+            <Ionicons name="create-outline" size={18} color="#5F6B66" />
             <TextInput
               value={input}
               onChangeText={setInput}
               placeholder="Type admin reply"
-              placeholderTextColor="#858585"
+              placeholderTextColor="#6F7C76"
               style={styles.textInput}
               multiline
             />
@@ -195,37 +195,37 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
   loadingPage: { flex: 1, alignItems: "center", justifyContent: "center" },
   emptyPage: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 8 },
-  backToListButton: { marginTop: 18, height: 46, borderRadius: 14, paddingHorizontal: 18, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  backToListText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingTop: 40 },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
+  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginTop: 8 },
+  backToListButton: { marginTop: 18, height: 52, borderRadius: 14, paddingHorizontal: 18, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  backToListText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingTop: 40 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
   headerAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(7,107,81,0.1)", alignItems: "center", justifyContent: "center", marginRight: 10 },
   headerAvatarText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
   headerInfo: { flex: 1 },
-  headerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  noticeBanner: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, backgroundColor: "#E8F4ED", marginHorizontal: 16, marginTop: 10, borderRadius: 10 },
+  headerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  noticeBanner: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, backgroundColor: "#E7F4EE", marginHorizontal: 16, marginTop: 10, borderRadius: 10 },
   noticeText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51", textAlign: "center", flexShrink: 1 },
   messageList: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   dayLabel: { alignItems: "center", marginBottom: 16 },
-  dayLabelText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
+  dayLabelText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   bubbleRow: { flexDirection: "row", alignItems: "flex-end", marginBottom: 14, gap: 8 },
   bubbleRowLeft: { justifyContent: "flex-start" },
   bubbleRowRight: { justifyContent: "flex-end" },
-  bubbleAvatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
-  bubbleAvatarInner: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E8E8E8" },
+  bubbleAvatar: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  bubbleAvatarInner: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E2E9E5" },
   bubbleContent: { maxWidth: "72%" },
   bubble: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  bubbleLeft: { backgroundColor: "#F4F4F4", borderBottomLeftRadius: 4 },
-  bubbleRight: { backgroundColor: "#E8F4ED", borderBottomRightRadius: 4 },
-  bubbleText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", lineHeight: 20 },
-  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#B0B0B0", marginTop: 4, marginHorizontal: 4 },
-  inputBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 10, gap: 8, borderTopWidth: 1, borderTopColor: "#F0F0F0" },
+  bubbleLeft: { backgroundColor: "#F1F4F2", borderBottomLeftRadius: 4 },
+  bubbleRight: { backgroundColor: "#E7F4EE", borderBottomRightRadius: 4 },
+  bubbleText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 20 },
+  bubbleTime: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, marginHorizontal: 4 },
+  inputBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 10, gap: 8, borderTopWidth: 1, borderTopColor: "#E2E9E5" },
   inputAction: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  inputWrap: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F4F4F4", borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
-  textInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", maxHeight: 80 },
+  inputWrap: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F1F4F2", borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
+  textInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", maxHeight: 80 },
   sendButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   sendButtonDisabled: { opacity: 0.5 },
 });

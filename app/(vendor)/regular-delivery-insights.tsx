@@ -42,7 +42,7 @@ export default function RegularDeliveryInsightsScreen() {
     <View style={premiumStyles.page}>
       <PremiumHeader title="Foodstuff Subscription Insights" onBack={() => goBackOrReplace(router, "/(vendor)/regular-deliveries" as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -131,11 +131,11 @@ export default function RegularDeliveryInsightsScreen() {
 const styles = StyleSheet.create({
   revenueHero: { borderRadius: 28, padding: 20 },
   revenueLabel: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontFamily: "Outfit-Regular" },
-  revenueValue: { color: "#FFFFFF", fontSize: 34, lineHeight: 40, fontFamily: "Manrope-ExtraBold", marginTop: 8 },
+  revenueValue: { color: "#FFFFFF", fontSize: 34, lineHeight: 40, fontFamily: "Manrope-Bold", marginTop: 8 },
   revenueEmpty: { color: "rgba(255,255,255,0.85)", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 10 },
   revenueSub: { color: "rgba(255,255,255,0.72)", fontSize: 12, fontFamily: "Outfit-Regular", marginTop: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   metricCard: { width: "47%", gap: 10 },
-  metricValue: { fontSize: 24, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  metricLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: -6 },
+  metricValue: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  metricLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -6 },
 });

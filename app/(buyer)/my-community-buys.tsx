@@ -87,7 +87,7 @@ function MyCommunityBuysScreenInner() {
         }
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -185,13 +185,13 @@ function MyCommunityBuysScreenInner() {
 
 const styles = StyleSheet.create({
   headerIconBtn: { width: 38, height: 38, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
-  exploreButton: { marginTop: 4, height: 48, borderRadius: 16, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  exploreButtonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Inter_700Bold" },
+  exploreButton: { marginTop: 4, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  exploreButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  cardVendor: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72" },
+  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   cardMetaRow: { flexDirection: "row", justifyContent: "space-between" },
-  cardMetaText: { fontSize: 12, fontFamily: "Inter_500Medium", color: "#151E1B" },
+  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#1F2A26" },
 });
 
 export default function MyCommunityBuysScreen() {

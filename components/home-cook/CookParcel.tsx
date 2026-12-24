@@ -109,5 +109,5 @@ export function CookParcel({ order, onChanged }: { order: Order; onChanged: () =
 
 const styles = StyleSheet.create({
   stack: { gap: 12 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
 });

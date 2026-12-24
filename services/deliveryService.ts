@@ -160,8 +160,8 @@ function normalizeZone(raw: any): DeliveryZone {
     minimumFee: typeof raw.baseFeeAmount === "number" ? raw.baseFeeAmount / 100 : raw.minimumFee ?? 0,
     // 0 means no limit.
     maxWeightKg: typeof raw.maxWeightGrams === "number" ? raw.maxWeightGrams / 1000 : 0,
-    estimatedDays: raw.estimatedDays ?? "5-10 days",
-    notes: raw.notes,
+    estimatedDays: raw.estimatedDays ?? "",
+    notes: raw.notes ?? undefined,
     active: raw.isActive ?? raw.active ?? true,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
@@ -175,6 +175,8 @@ function toBackendZoneInput(input: DeliveryZoneInput): Record<string, unknown> {
     baseFeeAmount: Math.round((input.minimumFee ?? 0) * 100),
     feePerKgAmount: Math.round((input.costPerKg ?? 0) * 100),
     maxWeightGrams: input.maxWeightKg > 0 ? Math.round(input.maxWeightKg * 1000) : null,
+    estimatedDays: input.estimatedDays || null,
+    notes: input.notes || null,
     currency: (input.currency ?? COUNTRY_CURRENCY[input.countryCode]).toLowerCase(),
     isActive: input.active ?? true,
   };
@@ -189,6 +191,8 @@ function toBackendZonePatch(patch: Partial<DeliveryZoneInput>): Record<string, u
   if (patch.minimumFee !== undefined) backendPatch.baseFeeAmount = Math.round(patch.minimumFee * 100);
   if (patch.costPerKg !== undefined) backendPatch.feePerKgAmount = Math.round(patch.costPerKg * 100);
   if (patch.maxWeightKg !== undefined) backendPatch.maxWeightGrams = patch.maxWeightKg > 0 ? Math.round(patch.maxWeightKg * 1000) : null;
+  if (patch.estimatedDays !== undefined) backendPatch.estimatedDays = patch.estimatedDays || null;
+  if (patch.notes !== undefined) backendPatch.notes = patch.notes || null;
   if (patch.currency !== undefined) backendPatch.currency = patch.currency.toLowerCase();
   if (patch.active !== undefined) backendPatch.isActive = patch.active;
   return backendPatch;
@@ -200,9 +204,10 @@ export const deliveryService = {
     return (res.zones ?? res.items ?? []).map(normalizeZone);
   },
 
-  async listAllZones(): Promise<DeliveryZone[]> {
-    const res = await apiClient.get<DeliveryZoneListResponse>("/api/delivery/zones");
-    return (res.zones ?? res.items ?? []).map(normalizeZone);
+  /** Where one seller delivers. Older servers send every seller's zones, so they are filtered here too. */
+  async listZonesOf(vendorId: string): Promise<DeliveryZone[]> {
+    const res = await apiClient.get<DeliveryZoneListResponse>(`/api/delivery/zones?vendorId=${encodeURIComponent(vendorId)}`);
+    return (res.zones ?? res.items ?? []).map(normalizeZone).filter((zone) => zone.vendorId === vendorId);
   },
 
   async createZone(input: DeliveryZoneInput): Promise<DeliveryZone> {

@@ -62,8 +62,8 @@ function Pair({ label, value, note, strong }: { label: string; value: string; no
 const styles = StyleSheet.create({
   pair: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
   flex: { flex: 1 },
-  label: { color: "#4B5157", fontFamily: "Outfit-Medium", fontSize: 14 },
-  note: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13 },
-  value: { flexShrink: 1, color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14, textAlign: "right" },
+  label: { color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 14 },
+  note: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13 },
+  value: { flexShrink: 1, color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 14, textAlign: "right" },
   strong: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 16 },
 });

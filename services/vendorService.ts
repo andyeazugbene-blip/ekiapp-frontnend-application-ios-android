@@ -180,6 +180,7 @@ function normalizeVendor(raw: any): VendorSummary {
     storeSlug: raw?.storeSlug ? toText(raw.storeSlug) : undefined,
     shareUrl: raw?.shareUrl ? toText(raw.shareUrl) : undefined,
     ownerName: toText(raw?.ownerName ?? raw?.user?.name),
+    deliveryTime: raw?.deliveryTime ? toText(raw.deliveryTime) : undefined,
     country: toText(raw?.country),
     city: toText(raw?.city),
     rating: toNumber(raw?.rating),

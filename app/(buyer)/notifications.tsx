@@ -179,7 +179,7 @@ export default function BuyerNotificationsScreen() {
                 style={styles.notifCard}
               >
                 <View style={[styles.notifIcon, !notif.read && styles.notifIconUnread]}>
-                  <Ionicons name={iconName} size={18} color={!notif.read ? "#076B51" : "#858585"} />
+                  <Ionicons name={iconName} size={18} color={!notif.read ? "#076B51" : "#5F6B66"} />
                 </View>
                 <View style={styles.notifContent}>
                   <Text style={[styles.notifTitle, !notif.read && styles.notifTitleUnread]}>{notif.title}</Text>
@@ -196,25 +196,21 @@ export default function BuyerNotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16, flexDirection: "row", alignItems: "center", gap: 12 },
-  headerTitle: { flex: 1, fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  markAllBtn: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#F4F4F4", borderRadius: 12 },
-  markAllText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 100, gap: 10 },
   preferenceCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 16, padding: 14 },
   preferenceCopy: { flex: 1 },
-  preferenceTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  preferenceBody: { marginTop: 3, fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#858585" },
+  preferenceTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  preferenceBody: { marginTop: 3, fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   placeholder: { paddingVertical: 60, alignItems: "center" },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 60 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingVertical: 30 },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 60 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", paddingVertical: 30 },
   notifCard: { flexDirection: "row", alignItems: "flex-start", backgroundColor: "#FFFFFF", borderRadius: 16, padding: 14, gap: 12 },
-  notifIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
+  notifIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   notifIconUnread: { backgroundColor: "rgba(7,107,81,0.1)" },
   notifContent: { flex: 1 },
-  notifTitle: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
+  notifTitle: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   notifTitleUnread: { fontFamily: "Manrope-Bold" },
-  notifBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2, lineHeight: 18 },
-  notifTime: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#B0B0B0" },
+  notifBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2, lineHeight: 18 },
+  notifTime: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

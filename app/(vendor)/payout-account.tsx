@@ -115,7 +115,7 @@ export default function PayoutAccountScreen() {
       ) : !identity || !account ? (
         <LoadingBlock />
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
             <Text style={styles.intro}>Confirm your identity before you withdraw, and set up a payout account so Stripe can pay your bank. Available ways to receive your earnings depend on your business location. Eki never asks for your online banking password.</Text>
             {openError ? <Text style={styles.error} accessibilityRole="alert">{openError}</Text> : null}
@@ -162,12 +162,12 @@ function StepCard({ icon, title, view, busy, disabled, onPress }: {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#51625A", lineHeight: 20 },
+  intro: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20 },
   error: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#B42318", lineHeight: 20 },
   card: { gap: 12 },
   cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  cardTitle: { flex: 1, fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  cardBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#51625A", lineHeight: 20 },
-  button: { minHeight: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
-  buttonText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  cardTitle: { flex: 1, fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20 },
+  button: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  buttonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

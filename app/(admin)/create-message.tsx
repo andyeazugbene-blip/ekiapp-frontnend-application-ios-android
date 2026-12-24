@@ -84,7 +84,7 @@ export default function CreateMessageScreen() {
                   activeOpacity={0.85}
                   style={[styles.channelItem, selected && styles.channelItemActive]}
                 >
-                  <Ionicons name={entry.icon} size={18} color={selected ? "#076B51" : "#858585"} />
+                  <Ionicons name={entry.icon} size={18} color={selected ? "#076B51" : "#5F6B66"} />
                   <Text style={[styles.channelText, selected && styles.channelTextActive]}>{entry.label}</Text>
                 </TouchableOpacity>
               );
@@ -100,7 +100,7 @@ export default function CreateMessageScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Message subject"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 value={subject}
                 onChangeText={setSubject}
               />
@@ -112,7 +112,7 @@ export default function CreateMessageScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Write your message..."
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 value={body}
                 onChangeText={setBody}
                 multiline
@@ -136,30 +136,27 @@ export default function CreateMessageScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  headerTitle: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 14 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   audienceList: { gap: 8 },
-  audienceItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#EEEEEE" },
+  audienceItem: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5" },
   audienceItemActive: { borderColor: "#076B51", backgroundColor: "rgba(7,107,81,0.05)" },
-  audienceText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
+  audienceText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   audienceTextActive: { fontFamily: "Manrope-Bold", color: "#076B51" },
   channelGrid: { gap: 10 },
-  channelItem: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#EEEEEE", backgroundColor: "#FFFFFF" },
+  channelItem: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   channelItemActive: { borderColor: "#076B51", backgroundColor: "rgba(7,107,81,0.05)" },
-  channelText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
+  channelText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   channelTextActive: { fontFamily: "Manrope-Bold", color: "#076B51" },
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 10 },
-  input: { height: 55, paddingHorizontal: 15, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 10 },
+  input: { height: 55, paddingHorizontal: 15, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   textAreaWrap: { height: 140 },
   textArea: { height: 130, textAlignVertical: "top", paddingTop: 14 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   primaryButtonDisabled: { opacity: 0.5 },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

@@ -287,7 +287,7 @@ export default function VendorRegularDeliveriesScreen() {
         </ScrollView>
       </PremiumHeader>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -329,7 +329,7 @@ export default function VendorRegularDeliveriesScreen() {
                       <Text style={styles.cardMeta}>{offer.products.length} product{offer.products.length === 1 ? "" : "s"} · {offer.frequencies.map((f) => FREQUENCY_LABELS[f]).join(", ")}</Text>
                       {offer.renewalsPaused ? (
                         <View style={styles.pausedBanner}>
-                          <Ionicons name="pause-circle-outline" size={14} color="#B48A00" />
+                          <Ionicons name="pause-circle-outline" size={14} color="#8A5A00" />
                           <Text style={styles.pausedBannerText}>Renewals paused — existing subscribers won't be charged until resumed.</Text>
                         </View>
                       ) : null}
@@ -368,7 +368,7 @@ export default function VendorRegularDeliveriesScreen() {
                   value={customerSearch}
                   onChangeText={setCustomerSearch}
                   placeholder="Search customers"
-                  placeholderTextColor="#8AA194"
+                  placeholderTextColor="#6F7C76"
                   style={styles.searchInput}
                   accessibilityLabel="Search customers"
                 />
@@ -442,11 +442,11 @@ export default function VendorRegularDeliveriesScreen() {
                             <Text style={styles.cardMeta}>Change a price for this renewal only</Text>
                             {r.items.map((item) => (
                               <TouchableOpacity key={item.id} onPress={() => setPriceDraft({ ...priceDraft, itemId: item.id, price: (item.currentUnitPrice / 100).toFixed(2) })} accessibilityRole="radio" accessibilityState={{ selected: priceDraft.itemId === item.id }}>
-                                <Text style={[styles.cardMeta, priceDraft.itemId === item.id ? { color: "#076B51", fontFamily: "Inter_600SemiBold" } : null]}>{item.product?.title ?? "Item"} · {money(item.currentUnitPrice, r.currency)}</Text>
+                                <Text style={[styles.cardMeta, priceDraft.itemId === item.id ? { color: "#076B51", fontFamily: "Manrope-SemiBold" } : null]}>{item.product?.title ?? "Item"} · {money(item.currentUnitPrice, r.currency)}</Text>
                               </TouchableOpacity>
                             ))}
-                            <TextInput value={priceDraft.price} onChangeText={(price) => setPriceDraft({ ...priceDraft, price })} keyboardType="decimal-pad" placeholder="New unit price" placeholderTextColor="#8AA194" style={styles.searchInput} accessibilityLabel="New unit price" />
-                            <TextInput value={priceDraft.reason} onChangeText={(reason) => setPriceDraft({ ...priceDraft, reason })} placeholder="Reason for the change" placeholderTextColor="#8AA194" style={styles.searchInput} accessibilityLabel="Reason for the change" />
+                            <TextInput value={priceDraft.price} onChangeText={(price) => setPriceDraft({ ...priceDraft, price })} keyboardType="decimal-pad" placeholder="New unit price" placeholderTextColor="#6F7C76" style={styles.searchInput} accessibilityLabel="New unit price" />
+                            <TextInput value={priceDraft.reason} onChangeText={(reason) => setPriceDraft({ ...priceDraft, reason })} placeholder="Reason for the change" placeholderTextColor="#6F7C76" style={styles.searchInput} accessibilityLabel="Reason for the change" />
                             <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
                               <TouchableOpacity disabled={busyId === r.id} onPress={() => void submitPrice()} style={styles.smallBtn} accessibilityRole="button">
                                 {busyId === r.id ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.smallBtnText}>Save price</Text>}
@@ -514,25 +514,25 @@ const styles = StyleSheet.create({
   tabBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "rgba(255,255,255,0.85)" },
   tabBtnTextActive: { color: "#076B51" },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 8 },
-  cardTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B", flexShrink: 1 },
-  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  cardTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", flexShrink: 1 },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   cardActions: { flexDirection: "row", gap: 8, marginTop: 12 },
   smallBtn: { backgroundColor: "#076B51", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
   smallBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  smallBtnOutline: { borderWidth: 1, borderColor: "#DCE3DF", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
-  smallBtnOutlineText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#282828" },
+  smallBtnOutline: { borderWidth: 1, borderColor: "#E2E9E5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
+  smallBtnOutlineText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   pausedBanner: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,197,0,0.14)", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
-  pausedBannerText: { flex: 1, fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A6A00" },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
+  pausedBannerText: { flex: 1, fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A5A00" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   summaryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   summaryCard: { flexBasis: "47%", flexGrow: 1, gap: 4 },
-  summaryValue: { fontSize: 19, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  summaryLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  searchInput: { backgroundColor: "#FFFFFF", borderRadius: 14, borderWidth: 1, borderColor: "#E2E8E4", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  summaryValue: { fontSize: 19, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  summaryLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  searchInput: { backgroundColor: "#FFFFFF", borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   filterRow: { flexDirection: "row", gap: 8, paddingBottom: 2 },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8E4" },
+  filterChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   filterChipActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  filterChipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  filterChipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   filterChipTextActive: { color: "#FFFFFF" },
-  calendarDateLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  calendarDateLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 });

@@ -339,7 +339,7 @@ export default function RegisterScreen() {
                       if (error) clearError();
                     }}
                     placeholder="e.g johnson"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                     value={name}
                   />
@@ -356,7 +356,7 @@ export default function RegisterScreen() {
                       if (error) clearError();
                     }}
                     placeholder="e.g name@email.com"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                     textContentType="emailAddress"
                     value={email}
@@ -371,7 +371,7 @@ export default function RegisterScreen() {
                       if (error) clearError();
                     }}
                     placeholder="Enter your password"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     secureTextEntry
                     style={styles.input}
                     value={password}
@@ -384,7 +384,7 @@ export default function RegisterScreen() {
                     autoCapitalize="characters"
                     onChangeText={setPartnerCode}
                     placeholder="Enter partner code"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                     value={partnerCode}
                   />
@@ -397,7 +397,7 @@ export default function RegisterScreen() {
                       autoCapitalize="characters"
                       onChangeText={setReferralCode}
                       placeholder="Enter referral code"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       style={styles.input}
                       value={referralCode}
                     />
@@ -435,7 +435,7 @@ export default function RegisterScreen() {
                     maxLength={6}
                     onChangeText={setOtpCode}
                     placeholder="Enter 4-6 digit code"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={[styles.input, styles.otpInput]}
                     value={otpCode}
                   />
@@ -451,7 +451,7 @@ export default function RegisterScreen() {
                     keyboardType="phone-pad"
                     onChangeText={setPhone}
                     placeholder="+44 7700 900123"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                     value={phone}
                   />
@@ -463,7 +463,7 @@ export default function RegisterScreen() {
                     autoCapitalize="words"
                     onChangeText={setDeliveryAddress}
                     placeholder="Street address"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                     value={deliveryAddress}
                   />
@@ -488,7 +488,7 @@ export default function RegisterScreen() {
                       autoCapitalize="words"
                       onChangeText={setCity}
                       placeholder="London"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       style={styles.input}
                       value={city}
                     />
@@ -499,7 +499,7 @@ export default function RegisterScreen() {
                       autoCapitalize="characters"
                       onChangeText={setPostcode}
                       placeholder="E1 6RF"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       style={styles.input}
                       value={postcode}
                     />
@@ -595,10 +595,10 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   flex: { flex: 1 },
-  socialErrorText: { color: "#FB6363", fontSize: 12, lineHeight: 17, marginBottom: 10, textAlign: "center" },
+  socialErrorText: { color: "#B42318", fontSize: 12, fontFamily: "Outfit-Regular", lineHeight: 17, marginBottom: 10, textAlign: "center" },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
   sectionTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     marginBottom: 22,
@@ -616,8 +616,8 @@ const styles = StyleSheet.create({
   input: {
     height: 52,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   },
   noticeCard: {
     borderRadius: 16,
-    backgroundColor: "#F0F7F4",
+    backgroundColor: "#E7F4EE",
     padding: 14,
     marginBottom: 18,
   },
@@ -641,13 +641,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   noticeText: {
-    color: "#24564A",
+    color: "#076B51",
     fontFamily: "Outfit-Regular",
     fontSize: 12,
     lineHeight: 18,
   },
   note: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Medium",
     fontSize: 13,
     textAlign: "center",
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
   },
   rewardCard: {
     borderRadius: 16,
-    backgroundColor: "#F0F7F4",
+    backgroundColor: "#E7F4EE",
     padding: 14,
     marginTop: 8,
     marginBottom: 14,
@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   rewardItem: {
-    color: "#24564A",
+    color: "#076B51",
     fontFamily: "Outfit-Regular",
     fontSize: 12,
     lineHeight: 18,
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   footerText: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-SemiBold",
     fontSize: 13,
   },

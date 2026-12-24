@@ -11,7 +11,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
-import { formatDisplayMoney, getCurrencySymbol } from "../../utils/currency";
+import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const CARD_GAP = 14;
 const HORIZONTAL_PADDING = 18;
@@ -64,12 +64,7 @@ export default function AdminDashboardScreen() {
 
   const sourceCurrency = analytics?.revenue.currency ?? "GBP";
   const revenue = analytics?.revenue.total ?? dashboard?.totalRevenue ?? 0;
-  const change = analytics?.revenue.change ?? 0;
   const displayRevenue = formatDisplayMoney(revenue, sourceCurrency, selectedCurrency);
-  const avgReviewTime =
-    (analytics as any)?.verification?.averageReviewTime ??
-    (dashboard as any)?.averageVerificationReviewTime ??
-    "2 hours";
 
   const handleLogout = () => {
     Alert.alert("Sign out", "Do you want to sign out of the admin panel?", [
@@ -114,7 +109,7 @@ export default function AdminDashboardScreen() {
               <Ionicons name="settings-outline" size={20} color="#076B51" />
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" onPress={handleLogout} activeOpacity={0.85} style={styles.actionButton}>
-              {signingOut ? <ActivityIndicator size="small" color="#FB6363" /> : <Ionicons name="log-out-outline" size={20} color="#FB6363" />}
+              {signingOut ? <ActivityIndicator size="small" color="#B42318" /> : <Ionicons name="log-out-outline" size={20} color="#B42318" />}
             </TouchableOpacity>
           </View>
         </View>
@@ -137,41 +132,37 @@ export default function AdminDashboardScreen() {
                 icon="people-outline"
                 label="Total vendors"
                 value={dashboard?.totalVendors ?? 0}
-                sub={`+${dashboard?.newVendorsThisWeek ?? 0} new this week`}
+                sub={`${(dashboard?.activeVendors ?? 0).toLocaleString()} open`}
               />
               <StatCard
                 icon="person-add-outline"
                 label="New vendors"
                 value={dashboard?.newVendorsThisWeek ?? 0}
-                sub="Awaiting activation"
+                sub="Since Monday"
               />
               <StatCard
                 icon="cart-outline"
-                label="Active orders"
+                label="Orders"
                 value={dashboard?.totalOrders ?? 0}
-                sub={`${(dashboard as any)?.pendingOrders ?? 0} require vendor action`}
+                sub={`${dashboard?.pendingOrders ?? 0} not paid yet`}
               />
               <StatCard
                 icon="scale-outline"
-                label="Disputes"
-                value={(dashboard as any)?.openDisputes ?? 0}
-                sub={`${(dashboard as any)?.openDisputes ?? 0} unresolved`}
+                label="Open disputes"
+                value={dashboard?.openDisputes ?? 0}
+                sub="Waiting for a decision"
               />
             </View>
 
             <View style={styles.verificationBar}>
               <View style={styles.verificationLeft}>
                 <View style={styles.verificationIcon}>
-                  <Ionicons name="document-outline" size={18} color="#D97706" />
+                  <Ionicons name="document-outline" size={18} color="#8A5A00" />
                 </View>
                 <View>
                   <Text style={styles.verificationLabel}>Pending verifications</Text>
-                  <Text style={styles.verificationValue}>{dashboard?.pendingApprovals ?? 0}</Text>
+                  <Text style={styles.verificationValue}>{(dashboard?.pendingApprovals ?? 0).toLocaleString()}</Text>
                 </View>
-              </View>
-              <View style={styles.verificationRight}>
-                <Text style={styles.verificationLabel}>Avg review time:</Text>
-                <Text style={styles.verificationTime}>{avgReviewTime}</Text>
               </View>
             </View>
 
@@ -181,26 +172,22 @@ export default function AdminDashboardScreen() {
                   <View style={styles.revenueIcon}>
                     <Ionicons name="analytics-outline" size={22} color="#FFFFFF" />
                   </View>
-                  <Text style={styles.revenueLabel}>Revenue snapshot</Text>
+                  <Text style={styles.revenueLabel}>Paid by buyers, all time</Text>
                 </View>
                 <Text style={styles.revenueValue}>
                   {displayRevenue}
                 </Text>
-                <View style={styles.revenueBadge}>
-                  <Text style={styles.revenueBadgeText}>
-                    {change >= 0 ? "+" : ""}
-                    {change}% this month
-                  </Text>
-                </View>
               </View>
-              {series.length > 0 ? (
-                <View style={styles.chartWrap}>
-                  <RevenueChart data={series} currencySymbol={getCurrencySymbol(selectedCurrency)} trendPercent={change} />
-                </View>
-              ) : (
-                <Ionicons name="trending-up-outline" size={80} color="rgba(255,255,255,0.18)" />
-              )}
             </View>
+
+            {series.some((point) => point.amount > 0) ? (
+              <View style={styles.chartCard}>
+                <RevenueChart
+                  data={series.map((point) => ({ ...point, amount: convertMoney(point.amount, sourceCurrency, selectedCurrency) }))}
+                  currency={selectedCurrency}
+                />
+              </View>
+            ) : null}
           </>
         )}
       </ScrollView>
@@ -228,12 +215,12 @@ function StatCard({ icon, label, value, sub }: { icon: React.ComponentProps<type
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   header: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 18 },
   headerTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 16 },
   headerTextWrap: { flex: 1 },
   headerEyebrow: { fontSize: 12, lineHeight: 16, fontFamily: "Manrope-Bold", color: "#076B51", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 },
-  headerTitle: { fontSize: 30, lineHeight: 36, fontFamily: "Manrope-ExtraBold", color: "#282828" },
+  headerTitle: { fontSize: 30, lineHeight: 36, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   headerSubcopy: { marginTop: 8, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#6E7774" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 10 },
   actionButton: {
@@ -258,21 +245,21 @@ const styles = StyleSheet.create({
   },
   scrollContent: { paddingHorizontal: 18, paddingBottom: 118 },
   placeholder: { paddingVertical: 80, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingVertical: 30 },
-  sectionTitle: { fontSize: 22, fontFamily: "Manrope-ExtraBold", color: "#282828", marginBottom: 18 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", paddingVertical: 30 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 18 },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: CARD_GAP, rowGap: CARD_GAP, marginBottom: 26 },
   statCard: { width: CARD_WIDTH, minHeight: 156, backgroundColor: "#FFFFFF", borderRadius: 26, padding: 18, borderWidth: 1, borderColor: "#F0F1F0" },
   statIcon: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#E4F0EC",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
-  statLabel: { fontSize: 16, fontFamily: "Outfit-Regular", color: "#858585" },
-  statValue: { fontSize: 28, fontFamily: "Manrope-ExtraBold", color: "#282828", marginTop: 6 },
+  statLabel: { fontSize: 16, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  statValue: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 6 },
   statChange: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51", marginTop: 6 },
   verificationBar: {
     flexDirection: "row",
@@ -286,11 +273,8 @@ const styles = StyleSheet.create({
   verificationLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   verificationIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#F8E6B9", alignItems: "center", justifyContent: "center" },
   verificationLabel: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#767676" },
-  verificationValue: { fontSize: 24, fontFamily: "Manrope-ExtraBold", color: "#B87900", marginTop: 2 },
-  verificationRight: { alignItems: "flex-end", flex: 1 },
-  verificationTime: { fontSize: 22, fontFamily: "Manrope-ExtraBold", color: "#B87900", marginTop: 4 },
+  verificationValue: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#B87900", marginTop: 2 },
   revenueCard: {
-    minHeight: 214,
     backgroundColor: "#242424",
     borderRadius: 30,
     padding: 20,
@@ -302,8 +286,6 @@ const styles = StyleSheet.create({
   revenueTop: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   revenueIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
   revenueLabel: { fontSize: 17, fontFamily: "Outfit-Medium", color: "rgba(255,255,255,0.62)" },
-  revenueValue: { fontSize: 31, fontFamily: "Manrope-ExtraBold", color: "#FFFFFF", marginTop: 2 },
-  revenueBadge: { backgroundColor: "rgba(31,120,89,0.52)", borderRadius: 16, paddingHorizontal: 18, paddingVertical: 10, alignSelf: "flex-start", marginTop: 20 },
-  revenueBadgeText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  chartWrap: { width: 160, height: 128, overflow: "hidden", opacity: 0.92 },
+  revenueValue: { fontSize: 31, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginTop: 2 },
+  chartCard: { marginTop: 18, backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18 },
 });

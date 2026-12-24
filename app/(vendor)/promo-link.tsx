@@ -62,7 +62,7 @@ export default function PromoLinkScreen() {
         onBack={() => goBackOrReplace(router, fallbackRoute as any)}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={premiumStyles.scrollContent}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.sectionTitle}>Your link</Text>
@@ -129,14 +129,14 @@ export default function PromoLinkScreen() {
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
-  promoTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#151E1B", marginTop: 2 },
-  campaignCopy: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#4A5A52" },
-  promoLink: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  promoTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 2 },
+  campaignCopy: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  promoLink: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   buttonRow: { flexDirection: "row", gap: 10, marginTop: 4 },
   whatsappRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  whatsappTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  whatsappSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
-  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#E8F4ED", borderRadius: 18, padding: 14 },
+  whatsappTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  whatsappSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#E7F4EE", borderRadius: 18, padding: 14 },
   infoText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#076B51", lineHeight: 18 },
 });

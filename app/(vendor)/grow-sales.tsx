@@ -213,7 +213,7 @@ export default function GrowSalesScreen() {
         onBack={tab ? undefined : () => goBackOrReplace(router, "/(vendor)" as any)}
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 48 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 48 }]} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {tab ? (
             <>
@@ -249,7 +249,7 @@ export default function GrowSalesScreen() {
               >
                 <IconAvatar icon={link.icon as any} tone="success" size={36} />
                 <Text style={styles.manageLabel}>{link.title}</Text>
-                <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+                <Ionicons name="chevron-forward" size={16} color="#5F6B66" />
               </TouchableOpacity>
             ))}
           </FloatingCard>
@@ -277,7 +277,7 @@ export default function GrowSalesScreen() {
                         {item.kind} · {item.usedCount} used · {new Date(item.createdAt).toLocaleDateString()}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+                    <Ionicons name="chevron-forward" size={16} color="#5F6B66" />
                   </FloatingCard>
                 </TouchableOpacity>
               ))}
@@ -297,26 +297,26 @@ export default function GrowSalesScreen() {
 }
 
 const styles = StyleSheet.create({
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "space-between" },
   gridItem: { width: "48%" },
   lockBadge: { position: "absolute", top: 10, right: 10, width: 24, height: 24, borderRadius: 12, backgroundColor: "#12221A", alignItems: "center", justifyContent: "center" },
   gridCard: { alignItems: "center", justifyContent: "center", minHeight: 150, gap: 4 },
-  gridLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B", textAlign: "center", marginTop: 6 },
-  gridSubtitle: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center" },
-  sendOfferButton: { minHeight: 54, borderRadius: 16, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  sendOfferText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  gridLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center", marginTop: 6 },
+  gridSubtitle: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
+  sendOfferButton: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  sendOfferText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   linkCard: { gap: 12 },
-  linkText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#4B5157", lineHeight: 20 },
+  linkText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20 },
   tipCard: { borderRadius: 24, padding: 20 },
   tipTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginBottom: 6 },
   tipBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.75)", lineHeight: 19 },
   emptyActivityCard: { alignItems: "center", paddingVertical: 20 },
-  emptyActivityText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center" },
+  emptyActivityText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
   manageRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 10 },
-  manageRowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#EEF1EF" },
-  manageLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  manageRowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#E2E9E5" },
+  manageLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   activityRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
-  activityTitle: { fontSize: 13.5, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  activitySubtitle: { fontSize: 11.5, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  activityTitle: { fontSize: 13.5, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  activitySubtitle: { fontSize: 11.5, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
 });

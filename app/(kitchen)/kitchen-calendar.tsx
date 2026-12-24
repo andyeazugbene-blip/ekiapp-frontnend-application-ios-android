@@ -140,7 +140,7 @@ export function KitchenCalendar({ tab }: { tab?: boolean }) {
                 <Text style={styles.small}>{day.closed && cooking.status === "OPEN" ? STATUS.CLOSED : STATUS[cooking.status]}</Text>
                 {cooking.points?.map((point) => <Text key={point.name + point.from} style={styles.small}>{`Collection at ${point.name}, ${point.from} to ${point.to}`}</Text>)}
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#858585" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
           ))}
           {(day.bookings ?? []).map((entry) => <Entry key={entry.id} title={entry.title} body={`${entry.kind === "PRIVATE_CHEF" ? "Chef visit" : "Party order"} at ${entry.from}, ${entry.guests} guests`} onPress={() => router.push(`/(kitchen)/kitchen-booking?id=${encodeURIComponent(entry.id)}` as never)} />)}
@@ -174,7 +174,7 @@ function Entry({ title, body, onPress }: { title: string; body: string; onPress:
         <Text style={styles.cookingTitle}>{title}</Text>
         <Text style={styles.small}>{body}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#858585" />
+      <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
     </TouchableOpacity>
   );
 }
@@ -192,8 +192,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
   legendRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  small: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 12 },
+  small: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 12 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  cooking: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF" },
-  cookingTitle: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15 },
+  cooking: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
+  cookingTitle: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15 },
 });

@@ -92,7 +92,7 @@ function CommunityBuyOrganiserScreenInner() {
     <View style={premiumStyles.page}>
       <PremiumHeader title="Organise a Community Buy" onBack={() => goBackOrReplace(router, (fromVendor ? "/(vendor)" : "/(buyer)/community-buy") as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -127,7 +127,7 @@ function CommunityBuyOrganiserScreenInner() {
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {profile.isRestricted ? (
               <FloatingCard style={styles.restrictedCard}>
-                <Ionicons name="alert-circle-outline" size={20} color="#D6552F" />
+                <Ionicons name="alert-circle-outline" size={20} color="#B42318" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.restrictedTitle}>New campaigns are currently restricted</Text>
                   <Text style={styles.restrictedBody}>
@@ -150,7 +150,7 @@ function CommunityBuyOrganiserScreenInner() {
                   <Ionicons name="card-outline" size={16} color="#076B51" />
                   <Text style={styles.applyRowText}>Payouts & Stripe Connect setup</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#8AA194" />
+                <Ionicons name="chevron-forward" size={16} color="#5F6B66" />
               </FloatingCard>
             </TouchableOpacity>
 
@@ -248,24 +248,24 @@ function CommunityBuyOrganiserScreenInner() {
 
 const styles = StyleSheet.create({
   introCard: { alignItems: "center", gap: 8 },
-  introTitle: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  introBody: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72", textAlign: "center", lineHeight: 19 },
+  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19 },
   applyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  applyRowText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
-  emptyText: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72", textAlign: "center", paddingVertical: 8 },
-  section: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#12221A" },
+  applyRowText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 8 },
+  section: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   cardTop: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  cardStatus: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#076B51" },
-  cardMeta: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72" },
-  cardNextAction: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#076B51", marginTop: 2 },
-  reviewNotes: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#D6552F", marginTop: 4 },
-  responsibilitiesTitle: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#12221A" },
+  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardStatus: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  cardNextAction: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51", marginTop: 2 },
+  reviewNotes: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: 4 },
+  responsibilitiesTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   responsibilityRow: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-  responsibilityText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#4A5A52", lineHeight: 17 },
+  responsibilityText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
   restrictedCard: { flexDirection: "row", gap: 10, alignItems: "flex-start", backgroundColor: "rgba(214,85,47,0.08)" },
-  restrictedTitle: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  restrictedBody: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 17, marginTop: 2 },
+  restrictedTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  restrictedBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17, marginTop: 2 },
 });
 
 export default function CommunityBuyOrganiserScreen() {

@@ -352,7 +352,7 @@ export default function CommunityBuyDiscoveryScreen() {
         ) : null}
       </PremiumHeader>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {activeTab === "discover" ? (
           discoverLoading ? (
             <LoadingBlock />
@@ -616,7 +616,7 @@ export default function CommunityBuyDiscoveryScreen() {
                           accessibilityLabel={`Delete ${c.title || "untitled draft"}`}
                           accessibilityState={{ busy: deleting, disabled: Boolean(deletingDraftId) }}
                         >
-                          {deleting ? <ActivityIndicator size="small" color="#D6552F" /> : <Ionicons name="trash-outline" size={16} color="#D6552F" />}
+                          {deleting ? <ActivityIndicator size="small" color="#B42318" /> : <Ionicons name="trash-outline" size={16} color="#B42318" />}
                           <Text style={styles.draftDeleteText}>{deleting ? "Deleting" : "Delete"}</Text>
                         </TouchableOpacity>
                       </View>
@@ -644,16 +644,16 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.14)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginTop: 12 },
   searchInput: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#FFFFFF", padding: 0 },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  countryPill: { backgroundColor: "#F4F6F5", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#6A7B72" },
-  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: -4 },
+  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  countryPill: { backgroundColor: "#F1F4F2", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#5F6B66" },
+  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -4 },
   cardMetaRow: { flexDirection: "row", justifyContent: "space-between" },
-  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#151E1B" },
+  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   draftNextText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   draftActions: { flexDirection: "row", gap: 8, marginTop: 8 },
   draftContinueBtn: { flex: 1, minHeight: 42, borderRadius: 12, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   draftContinueText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   draftDeleteBtn: { minHeight: 42, paddingHorizontal: 16, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#F2D7D7", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  draftDeleteText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#D6552F" },
+  draftDeleteText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#B42318" },
 });

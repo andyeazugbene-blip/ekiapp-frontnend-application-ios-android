@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   mintCard: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 20, marginTop: 28, padding: 16, borderRadius: 18, backgroundColor: MINT },
   mintAbout: { flex: 1, gap: 2 },
   mintTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 21 },
-  mintText: { color: "#4A5651", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 19 },
+  mintText: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 19 },
   mintButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 16, borderRadius: 20, backgroundColor: GREEN },
   mintButtonText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
   rows: { gap: 14, paddingHorizontal: 20 },
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   sellText: { flex: 1, color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15 },
   emptyState: { marginHorizontal: 20, marginTop: 28, padding: 24, gap: 8, borderRadius: 18, alignItems: "center", backgroundColor: MINT },
   emptyTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16, textAlign: "center" },
-  emptyText: { color: "#4A5651", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, textAlign: "center" },
+  emptyText: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, textAlign: "center" },
   retry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 22, borderRadius: 22, backgroundColor: GREEN },
   retryText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
 });

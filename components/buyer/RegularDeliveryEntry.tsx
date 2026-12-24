@@ -60,14 +60,14 @@ export function RegularDeliveryEntry({ vendorId, mode, items = [] }: {
         <Text style={styles.action}>{copy.action}</Text>
         {copy.note ? <Text style={styles.action}>{copy.note}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#8AA194" />
+      <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: "#EFF7F3", marginVertical: 12 },
+  card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: "#E7F4EE", marginVertical: 12 },
   icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#12221A" },
-  action: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5B6D64", marginTop: 2 },
+  title: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  action: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
 });

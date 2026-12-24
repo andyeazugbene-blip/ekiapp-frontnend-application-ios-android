@@ -101,7 +101,7 @@ export default function CommunityBuyOrganiserPayoutsScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Payouts & Stripe Connect" onBack={goBack} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {notStarted ? (
             <FloatingCard style={styles.introCard}>
@@ -173,10 +173,10 @@ export default function CommunityBuyOrganiserPayoutsScreen() {
 
 const styles = StyleSheet.create({
   introCard: { alignItems: "center", gap: 8 },
-  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center", lineHeight: 19 },
-  primaryBtn: { marginTop: 6, minHeight: 48, minWidth: 180, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19 },
+  primaryBtn: { marginTop: 6, minHeight: 52, minWidth: 180, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statusLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  statusLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
 });

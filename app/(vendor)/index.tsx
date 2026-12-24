@@ -338,7 +338,7 @@ export default function VendorDashboardScreen() {
     : 1;
   const planDegraded = planUsageRatio <= 0;
   const planWarning = planUsageRatio > 0 && planUsageRatio <= 0.25;
-  const planCardBg = planDegraded ? "#991B1B" : planWarning ? "#92400E" : "#076B51";
+  const planCardBg = planDegraded ? "#991B1B" : planWarning ? "#8A5A00" : "#076B51";
 
   // Read live, not once at start: folding phones, tablets and split screen change it.
   const dashboardSurfaceStyle = {
@@ -445,7 +445,7 @@ export default function VendorDashboardScreen() {
                 onPress={() => setDrawerOpen(true)}
                 style={styles.headerIconPill}
               >
-                <Ionicons name="options" size={18} color="#282828" />
+                <Ionicons name="options" size={18} color="#1F2A26" />
               </TouchableOpacity>
               <TouchableOpacity
                 accessibilityLabel="Notifications"
@@ -796,7 +796,7 @@ export default function VendorDashboardScreen() {
             {showFoodstuff && zones.length > 0 ? (
             <View style={styles.deliveryCard}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Ionicons name="airplane-outline" size={18} color="#282828" style={{ marginRight: 8 }} />
+                <Ionicons name="airplane-outline" size={18} color="#1F2A26" style={{ marginRight: 8 }} />
                 <Text style={styles.deliveryText}>
                   Avg delivery: {deliveryDisplay}
                 </Text>
@@ -811,8 +811,8 @@ export default function VendorDashboardScreen() {
                 <Text
                   style={[
                     styles.deliveryBadgeText,
-                    deliveryHealth === "Paused" && { color: "#D97706" },
-                    deliveryHealth === "Setup" && { color: "#858585" },
+                    deliveryHealth === "Paused" && { color: "#8A5A00" },
+                    deliveryHealth === "Setup" && { color: "#5F6B66" },
                   ]}
                 >
                   {deliveryHealth}
@@ -842,7 +842,7 @@ export default function VendorDashboardScreen() {
                       : "Manage your business details, payment account and services"}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
             </>
             )}
@@ -934,7 +934,7 @@ function SalesTile({
       <Text style={[styles.tileValue, (isDark || isBlack) && styles.tileValueDark]}>{value}</Text>
       <Text style={[
         styles.tileSub, 
-        (isDark || isBlack) ? styles.tileSubDark : { color: label.toLowerCase().includes("today") ? "#076B51" : "#858585" }
+        (isDark || isBlack) ? styles.tileSubDark : { color: label.toLowerCase().includes("today") ? "#076B51" : "#5F6B66" }
       ]}>{sub}</Text>
     </View>
   );
@@ -1031,7 +1031,7 @@ function FoodRow({
           <Text style={isDark ? styles.foodBadgeTextDark : styles.foodBadgeText}>{badge}</Text>
         </View>
       ) : null}
-      <Ionicons name="chevron-forward" size={16} color={isDark ? "rgba(255,255,255,0.7)" : "#9AA3A0"} />
+      <Ionicons name="chevron-forward" size={16} color={isDark ? "rgba(255,255,255,0.7)" : "#5F6B66"} />
     </TouchableOpacity>
   );
 }
@@ -1130,7 +1130,7 @@ function PerfCard({
 
 const styles = StyleSheet.create({
   scene: { flex: 1, backgroundColor: "#087554" },
-  dashboardSurface: { flex: 1, backgroundColor: "#F4F4F4" },
+  dashboardSurface: { flex: 1, backgroundColor: "#F1F4F2" },
   dashboardSurfaceOpen: {
     borderRadius: 28,
     overflow: "hidden",
@@ -1189,7 +1189,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#FB6363",
+    backgroundColor: "#B42318",
     borderWidth: 1,
     borderColor: "#FFFFFF",
   },
@@ -1245,31 +1245,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  alertLabel: { flex: 1, color: "#1A1A1A", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  alertLabel: { flex: 1, color: "#1F2A26", fontSize: 13, fontFamily: "Manrope-SemiBold" },
   countPill: {
     minWidth: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#FFE5E5",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
   },
-  countText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#FB6363" },
+  countText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#B42318" },
   arrowPill: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#E8F5F0",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
   // ── Section title ────────────────────────────────────────────────────
-  growthRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4EDE8" },
-  growthRowText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#102118" },
-  growthRowReason: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  growthRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
+  growthRowText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  growthRowReason: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   section: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontSize: 18,
     fontFamily: "Manrope-Bold",
     marginBottom: 14,
@@ -1278,16 +1278,16 @@ const styles = StyleSheet.create({
 
   // ── Sales tiles (2×2 grid) ───────────────────────────────────────────
   salesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginBottom: 18 },
-  salesTile: { width: "48.3%", backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: "#F0F0F0", elevation: 2, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10 },
+  salesTile: { width: "48.3%", backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: "#E2E9E5", elevation: 2, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 10 },
   salesTileIconContainer: { width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  tileDark: { backgroundColor: "#076B51", borderColor: "#0A8A66" },
-  tileLight: { backgroundColor: "#FFFFFF", borderColor: "#F0F0F0" },
+  tileDark: { backgroundColor: "#076B51", borderColor: "#076B51" },
+  tileLight: { backgroundColor: "#FFFFFF", borderColor: "#E2E9E5" },
   tileBlack: { backgroundColor: "#282828", borderColor: "#3A3A3A" },
-  tileLabel: { color: "#858585", fontSize: 11, fontFamily: "Outfit-Regular" },
+  tileLabel: { color: "#5F6B66", fontSize: 11, fontFamily: "Outfit-Regular" },
   tileLabelDark: { color: "rgba(255,255,255,0.75)" },
-  tileValue: { color: "#282828", fontSize: 20, fontFamily: "Manrope-Bold", marginTop: 4 },
+  tileValue: { color: "#1F2A26", fontSize: 20, fontFamily: "Manrope-Bold", marginTop: 4 },
   tileValueDark: { color: "#FFFFFF" },
-  tileSub: { fontSize: 10, fontFamily: "Outfit-Regular", marginTop: 2, color: "#858585" },
+  tileSub: { fontSize: 10, fontFamily: "Outfit-Regular", marginTop: 2, color: "#5F6B66" },
   tileSubDark: { color: "rgba(255,255,255,0.6)" },
 
   // ── Insights vertical timeline ───────────────────────────────────────
@@ -1302,7 +1302,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F4F4F4",
+    borderBottomColor: "#E2E9E5",
     marginBottom: 16,
   },
   timelineLeftCol: {
@@ -1333,12 +1333,12 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   insightLabel: {
-    color: "#858585",
+    color: "#5F6B66",
     fontSize: 10,
     fontFamily: "Outfit-Regular",
   },
   insightTitle: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 13,
     fontFamily: "Manrope-Bold",
     marginTop: 3,
@@ -1351,14 +1351,14 @@ const styles = StyleSheet.create({
   growLight: { backgroundColor: "#FFFFFF" },
   growBlack: { backgroundColor: "#282828" },
   growIconContainer: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
-  growCardTitle: { color: "#282828", fontSize: 13, fontFamily: "Manrope-Bold" },
+  growCardTitle: { color: "#1F2A26", fontSize: 13, fontFamily: "Manrope-Bold" },
   growLockBadge: {
     position: "absolute", top: 10, right: 10, width: 22, height: 22, borderRadius: 11,
     backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center", zIndex: 1,
   },
 
   // ── Send offer ───────────────────────────────────────────────────────
-  sendOfferBtn: { height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6, marginBottom: 18 },
+  sendOfferBtn: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6, marginBottom: 18 },
   sendOfferText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-SemiBold" },
 
   // ── Get Your First Order ─────────────────────────────────────────────
@@ -1383,23 +1383,23 @@ const styles = StyleSheet.create({
   toolCardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   toolIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
   toolIconFilled: { backgroundColor: "rgba(255,255,255,0.18)" },
-  toolEyebrow: { color: "#9AA3A0", fontSize: 10, fontFamily: "Manrope-ExtraBold", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 2 },
+  toolEyebrow: { color: "#5F6B66", fontSize: 10, fontFamily: "Manrope-Bold", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 2 },
   toolEyebrowFilled: { color: "rgba(255,255,255,0.7)" },
-  toolLabel: { color: "#151E1B", fontSize: 15, fontFamily: "Manrope-Bold" },
+  toolLabel: { color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-Bold" },
   toolLabelFilled: { color: "#FFFFFF" },
-  toolBadge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#FFE5E5", alignItems: "center", justifyContent: "center" },
-  toolBadgeText: { color: "#D6552F", fontSize: 11, fontFamily: "Manrope-Bold" },
+  toolBadge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#FDECEC", alignItems: "center", justifyContent: "center" },
+  toolBadgeText: { color: "#B42318", fontSize: 11, fontFamily: "Manrope-Bold" },
   toolBadgeFilled: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "rgba(255,255,255,0.25)", alignItems: "center", justifyContent: "center" },
   toolBadgeTextFilled: { color: "#FFFFFF", fontSize: 11, fontFamily: "Manrope-Bold" },
   foodRow: { backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12 },
   foodRowDark: { backgroundColor: "#076B51" },
   foodIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
   foodIconDark: { backgroundColor: "rgba(255,255,255,0.15)" },
-  foodLabel: { flex: 1, color: "#282828", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  foodLabel: { flex: 1, color: "#1F2A26", fontSize: 13, fontFamily: "Manrope-SemiBold" },
   foodLabelDark: { color: "#FFFFFF" },
-  foodBadge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: "#FFE5E5", alignItems: "center", justifyContent: "center" },
+  foodBadge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: "#FDECEC", alignItems: "center", justifyContent: "center" },
   foodBadgeDark: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  foodBadgeText: { color: "#FB6363", fontSize: 10, fontFamily: "Manrope-Bold" },
+  foodBadgeText: { color: "#B42318", fontSize: 10, fontFamily: "Manrope-Bold" },
   foodBadgeTextDark: { color: "#076B51", fontSize: 10, fontFamily: "Manrope-Bold" },
 
   // ── Buyers ───────────────────────────────────────────────────────────
@@ -1436,19 +1436,19 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-Bold",
   },
   buyerCardName: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 11,
     fontFamily: "Manrope-Bold",
     textAlign: "center",
   },
   buyerCardLabel: {
-    color: "#858585",
+    color: "#5F6B66",
     fontSize: 9,
     fontFamily: "Outfit-Regular",
     textAlign: "center",
     marginTop: 2,
   },
-  deliveryText: { color: "#282828", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  deliveryText: { color: "#1F2A26", fontSize: 13, fontFamily: "Manrope-SemiBold" },
   deliveryBadge: { backgroundColor: "rgba(7,107,81,0.08)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   deliveryBadgeText: { color: "#076B51", fontSize: 11, fontFamily: "Manrope-Bold" },
 
@@ -1460,7 +1460,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 14,
     paddingVertical: 12,
     elevation: 2,
@@ -1470,13 +1470,13 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
   },
   vendorAccountIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  vendorAccountTitle: { color: "#202124", fontSize: 15, fontFamily: "Manrope-SemiBold" },
-  vendorAccountSub: { color: "#687076", fontSize: 12.5, fontFamily: "Outfit-Regular", marginTop: 2 },
+  vendorAccountTitle: { color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-SemiBold" },
+  vendorAccountSub: { color: "#5F6B66", fontSize: 12.5, fontFamily: "Outfit-Regular", marginTop: 2 },
   perfRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
   perfCard: { flex: 1, minHeight: 90, borderRadius: 18, padding: 14, gap: 8 },
   perfIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  perfValue: { color: "#282828", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 4 },
-  perfLabel: { color: "#858585", fontSize: 11, fontFamily: "Outfit-Regular" },
+  perfValue: { color: "#1F2A26", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 4 },
+  perfLabel: { color: "#5F6B66", fontSize: 11, fontFamily: "Outfit-Regular" },
   deliveryCard: {
     flexDirection: "row",
     alignItems: "center",

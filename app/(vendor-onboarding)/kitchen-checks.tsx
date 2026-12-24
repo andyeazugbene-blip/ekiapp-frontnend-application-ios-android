@@ -16,15 +16,15 @@ const HUB = "/(vendor-onboarding)/kitchen-setup" as never;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const STATUS: Record<string, { text: string; color: string; bg: string }> = {
-  NOT_STARTED: { text: "Not started", color: "#687076", bg: "#F0F0F0" },
-  SUBMITTED: { text: "Sent", color: "#6B5200", bg: "#FFF6D6" },
-  APPROVED: { text: "Approved", color: "#076B51", bg: "#EAF6F2" },
-  CHANGES_NEEDED: { text: "Needs changes", color: "#9B2C2C", bg: "#FEE9E9" },
-  DECLINED: { text: "Not accepted", color: "#9B2C2C", bg: "#FEE9E9" },
+  NOT_STARTED: { text: "Not started", color: "#5F6B66", bg: "#F1F4F2" },
+  SUBMITTED: { text: "Sent", color: "#8A5A00", bg: "#FFF6E0" },
+  APPROVED: { text: "Approved", color: "#076B51", bg: "#E7F4EE" },
+  CHANGES_NEEDED: { text: "Needs changes", color: "#B42318", bg: "#FEE9E9" },
+  DECLINED: { text: "Not accepted", color: "#B42318", bg: "#FEE9E9" },
 };
 const EXPIRY = {
-  SOON: { text: "Expiring soon", color: "#6B5200", bg: "#FFF6D6" },
-  EXPIRED: { text: "Expired", color: "#9B2C2C", bg: "#FEE9E9" },
+  SOON: { text: "Expiring soon", color: "#8A5A00", bg: "#FFF6E0" },
+  EXPIRED: { text: "Expired", color: "#B42318", bg: "#FEE9E9" },
 };
 
 function CheckCard({ check, onSaved }: { check: KitchenCheck; onSaved: (state: HomeCookState) => void }) {
@@ -186,9 +186,9 @@ export default function KitchenChecksScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", padding: 16, gap: 10 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", padding: 16, gap: 10 },
   top: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  title: { flex: 1, color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 21 },
+  title: { flex: 1, color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 21 },
   badge: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { fontFamily: "Manrope-SemiBold", fontSize: 12 },
   form: { gap: 14 },

@@ -24,7 +24,7 @@ export function CurrencySelector({ selectedCurrency, onChange, visible, onClose 
           <View style={styles.header}>
             <Text style={styles.title}>Display currency</Text>
             <TouchableOpacity onPress={onClose} activeOpacity={0.8} accessibilityLabel="Close currency selector" accessibilityRole="button" style={styles.closeButton}>
-              <Ionicons name="close" size={18} color="#282828" />
+              <Ionicons name="close" size={18} color="#1F2A26" />
             </TouchableOpacity>
           </View>
 
@@ -87,20 +87,20 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
   },
   subtitle: {
     marginTop: 8,
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
-    color: "#687076",
+    color: "#5F6B66",
   },
   closeButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#E6ECE8",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
   },
   optionActive: {
@@ -150,12 +150,12 @@ const styles = StyleSheet.create({
   optionLabel: {
     fontSize: 14,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
   },
   optionValue: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#687076",
+    color: "#5F6B66",
     marginTop: 2,
   },
 });

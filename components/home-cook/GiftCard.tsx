@@ -44,6 +44,6 @@ export function SellerGiftNote({ gift }: { gift: OrderGift }) {
 
 const styles = StyleSheet.create({
   box: { padding: 16, borderRadius: 16, backgroundColor: "#FFF6E0", marginBottom: 14 },
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 22 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 21, marginTop: 4 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 22 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 21, marginTop: 4 },
 });

@@ -9,6 +9,7 @@ import { money, shortDay } from "../../services/kitchenService";
 import { EVERY, mealBoxService, type MyMealBox } from "../../services/mealBoxService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 
 const TITLE = "Your regular meals";
 const lookOf = (box: MyMealBox): { text: string; tone: PillTone } => {
@@ -41,7 +42,7 @@ export default function MyMealBoxesScreen() {
   };
   return (
     <SetupScreen title={TITLE} subtitle="Meal boxes from your favourite cooks" onBack={back}>
-      {items.length === 0 ? <Hint>When you subscribe to a cook's meal box, it shows up here.</Hint> : null}
+      {items.length === 0 ? <EmptyState icon="cube-outline" title="No meal boxes yet" body="When you subscribe to a cook's meal box, it shows up here." actionLabel="Open Your kitchens" onAction={() => router.push("/(kitchens)/your-kitchens" as never)} /> : null}
       {items.map((box) => (
         <Row
           key={box.id}

@@ -12,9 +12,9 @@ import { membershipService, type MembershipStatus } from "../../services/members
 import { classifyFailure } from "../../utils/disputeHelpers";
 
 const LOOK = {
-  LIVE: { text: "On your menu", color: "#076B51", bg: "#EAF6F2" },
-  PAUSED: { text: "Hidden", color: "#6B5200", bg: "#FFF6D6" },
-  DRAFT: { text: "Draft", color: "#4B5157", bg: "#EFEFEF" },
+  LIVE: { text: "On your menu", color: "#076B51", bg: "#E7F4EE" },
+  PAUSED: { text: "Hidden", color: "#8A5A00", bg: "#FFF6E0" },
+  DRAFT: { text: "Draft", color: "#5F6B66", bg: "#EFEFEF" },
 } as const;
 
 export default function KitchenMenuScreen() {
@@ -98,13 +98,13 @@ export default function KitchenMenuScreen() {
         return (
           <View key={meal.id} style={styles.card}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${meal.title}. ${look.text}. Edit`} activeOpacity={0.85} onPress={() => open(meal.id)} style={styles.top}>
-              {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={[styles.photo, styles.noPhoto]}><Ionicons name="image-outline" size={22} color="#858585" /></View>}
+              {meal.images[0] ? <Image source={{ uri: meal.images[0] }} style={styles.photo} /> : <View style={[styles.photo, styles.noPhoto]}><Ionicons name="image-outline" size={22} color="#5F6B66" /></View>}
               <View style={styles.flex}>
                 <Text style={styles.title} numberOfLines={2}>{meal.title}</Text>
                 <Text style={styles.price}>{`${meal.sizes.length > 1 ? "From " : ""}${money(meal.fromPriceInCents, meal.currency)}${meal.stock !== null ? ` · ${meal.stock} ready` : ""}`}</Text>
                 <View style={[styles.badge, { backgroundColor: look.bg }]}><Text style={[styles.badgeText, { color: look.color }]}>{look.text}</Text></View>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#858585" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
             {meal.status !== "LIVE" && meal.missing.length > 0 ? (
               <Text style={styles.missing}>{`To finish: ${meal.missing.join(", ")}`}</Text>
@@ -122,21 +122,21 @@ export default function KitchenMenuScreen() {
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   tabOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  tabText: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 14 },
   tabTextOn: { color: "#FFFFFF" },
   flex: { flex: 1 },
   empty: { alignItems: "center", gap: 8, paddingVertical: 48 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", overflow: "hidden" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", overflow: "hidden" },
   top: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
-  photo: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#F2F2F2" },
+  photo: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#F1F4F2" },
   noPhoto: { alignItems: "center", justifyContent: "center" },
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
-  price: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, marginTop: 2 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
+  price: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13, marginTop: 2 },
   badge: { alignSelf: "flex-start", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginTop: 6 },
   badgeText: { fontFamily: "Outfit-Medium", fontSize: 12 },
-  missing: { color: "#6B5200", backgroundColor: "#FFFBEB", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, paddingHorizontal: 14, paddingVertical: 10 },
-  flip: { minHeight: 44, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: "#F0F0F0" },
+  missing: { color: "#8A5A00", backgroundColor: "#FFF6E0", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  flip: { minHeight: 44, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: "#E2E9E5" },
   flipText: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14 },
 });

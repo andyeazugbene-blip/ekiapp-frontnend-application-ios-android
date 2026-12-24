@@ -80,13 +80,13 @@ export default function OAuthCompleteSignupScreen() {
           <FormCard>
             {!needsName && name ? (
               <View style={styles.prefilledRow}>
-                <Ionicons name="checkmark-circle" size={16} color="#0A8062" />
+                <Ionicons name="checkmark-circle" size={16} color="#076B51" />
                 <Text style={styles.prefilledText}>{name}</Text>
               </View>
             ) : null}
             {!needsEmail && email ? (
               <View style={styles.prefilledRow}>
-                <Ionicons name="checkmark-circle" size={16} color="#0A8062" />
+                <Ionicons name="checkmark-circle" size={16} color="#076B51" />
                 <Text style={styles.prefilledText}>{email}</Text>
               </View>
             ) : null}
@@ -123,15 +123,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingBottom: 40 },
   prefilledRow: { flexDirection: "row", alignItems: "center", marginBottom: 10 },
-  prefilledText: { marginLeft: 6, color: "#334653", fontSize: 14, fontWeight: "600" },
+  prefilledText: { marginLeft: 6, color: "#1F2A26", fontSize: 14, fontFamily: "Manrope-SemiBold" },
   input: {
     borderWidth: 1,
-    borderColor: "#E1E7E4",
+    borderColor: "#E2E9E5",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
-    color: "#101820",
+    fontSize: 15, fontFamily: "Outfit-Regular",
+    color: "#1F2A26",
     marginBottom: 16,
   },
   buttonSpacer: { height: 8 },

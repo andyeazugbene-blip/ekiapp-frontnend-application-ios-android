@@ -108,7 +108,7 @@ export default function WithdrawPayoutScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder={`${symbol}0.00`}
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     value={amount}
                     onChangeText={(t) => { setAmount(t); if (error) setError(""); }}
                     keyboardType="decimal-pad"
@@ -125,7 +125,7 @@ export default function WithdrawPayoutScreen() {
               </View>
 
               <View style={styles.infoRow}>
-                <Ionicons name="information-circle-outline" size={16} color="#858585" />
+                <Ionicons name="information-circle-outline" size={16} color="#5F6B66" />
                 <Text style={styles.infoText}>Minimum withdrawal: {symbol}{MIN_WITHDRAWAL}. Processing time: 1–3 business days.</Text>
               </View>
             </View>
@@ -184,35 +184,31 @@ export default function WithdrawPayoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12, backgroundColor: "#FFFFFF" },
-  headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4, lineHeight: 18 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
   placeholder: { paddingVertical: 60, alignItems: "center" },
   balanceCard: { backgroundColor: "#076B51", borderRadius: 20, padding: 20, alignItems: "center", marginBottom: 16 },
   balanceLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.7)" },
   balanceValue: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginTop: 4 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16 },
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 10 },
-  input: { height: 55, paddingHorizontal: 15, fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 10 },
+  input: { height: 55, paddingHorizontal: 15, fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   quickAmounts: { flexDirection: "row", gap: 10, marginBottom: 16 },
-  quickAmount: { flex: 1, height: 40, borderRadius: 10, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
-  quickAmountText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  quickAmount: { flex: 1, height: 40, borderRadius: 10, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
+  quickAmountText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  infoText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
+  infoText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   payoutMethod: { flexDirection: "row", alignItems: "center", gap: 12 },
   payoutInfo: { flex: 1 },
-  payoutName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  payoutAccount: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  payoutName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  payoutAccount: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   changeText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   addMethodRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8 },
   addMethodText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 12 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

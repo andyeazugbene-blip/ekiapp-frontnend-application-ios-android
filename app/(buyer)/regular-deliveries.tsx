@@ -98,7 +98,7 @@ export default function RegularDeliveriesScreen() {
         </View>
       </PremiumHeader>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -127,7 +127,7 @@ export default function RegularDeliveriesScreen() {
               </View>
             ) : null}
 
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: 10, paddingHorizontal: 16 }}>
               {visible.length === 0 ? (
                 <FloatingCard style={{ gap: 12 }}>
                   <EmptyState icon="repeat-outline" title={tab === "Active" ? "You do not have an active Foodstuff Subscription yet." : `No ${tab.toLowerCase()} Foodstuff Subscriptions.`} />
@@ -157,7 +157,7 @@ export default function RegularDeliveriesScreen() {
                         <Text style={styles.rowValue}>{formatMoney(estimatedTotalMinor(sub) / 100, sub.items[0]?.product.currency ?? "GBP")}</Text>
                       </View>
                       <View style={styles.cardMetaRow}>
-                        <Ionicons name="repeat-outline" size={13} color="#6A7B72" />
+                        <Ionicons name="repeat-outline" size={13} color="#5F6B66" />
                         <Text style={styles.cardMetaText}>{FREQUENCY_LABELS[sub.frequency]}</Text>
                       </View>
                     </FloatingCard>
@@ -180,19 +180,19 @@ const styles = StyleSheet.create({
   tabBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "rgba(255,255,255,0.85)" },
   tabBtnTextActive: { color: "#076B51" },
   rowDetail: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
-  rowValue: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  browseBtn: { minHeight: 44, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  browseBtnText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  rowValue: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  browseBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  browseBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   cardMetaRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  sectionLabel: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
-  suggestionsRow: { gap: 10, paddingBottom: 4 },
+  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  sectionLabel: { paddingHorizontal: 16, fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  suggestionsRow: { paddingHorizontal: 16, gap: 10, paddingBottom: 4 },
   suggestionCard: { width: 152, gap: 4 },
-  suggestionTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B", minHeight: 34 },
+  suggestionTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", minHeight: 34 },
   suggestionMeta: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  suggestionVendor: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  suggestionPrice: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B", marginTop: 4 },
+  suggestionVendor: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  suggestionPrice: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
 });

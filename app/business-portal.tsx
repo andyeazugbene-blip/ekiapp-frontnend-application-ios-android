@@ -122,7 +122,7 @@ function DashboardView({ subscription, limits, plans, email }: {
           <InfoRow label="Renewal Date" value={renewalDate} />
           {subscription?.cancelAtPeriodEnd && (
             <View style={s.warningBanner}>
-              <Ionicons name="alert-circle-outline" size={16} color="#A15C00" />
+              <Ionicons name="alert-circle-outline" size={16} color="#8A5A00" />
               <Text style={s.warningText}>Cancels at period end</Text>
             </View>
           )}
@@ -240,7 +240,7 @@ function ManageServiceView({ plans, email, subscription, onEmailChange }: {
       )}
       {params.cancelled === "true" && (
         <View style={s.warningBanner}>
-          <Ionicons name="alert-circle-outline" size={18} color="#A15C00" />
+          <Ionicons name="alert-circle-outline" size={18} color="#8A5A00" />
           <Text style={s.warningText}>Service selection was cancelled. You can try again when ready.</Text>
         </View>
       )}
@@ -251,7 +251,7 @@ function ManageServiceView({ plans, email, subscription, onEmailChange }: {
           value={email}
           onChangeText={onEmailChange}
           placeholder="vendor@business.com"
-          placeholderTextColor="#97A39D"
+          placeholderTextColor="#6F7C76"
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -608,101 +608,101 @@ const s = StyleSheet.create({
   sidebarHidden: { transform: [{ translateX: -280 }] },
   sidebarHeader: { paddingHorizontal: 22, paddingTop: 28, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: BORDER },
   logoButton: { backgroundColor: BRAND, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 7, alignSelf: "flex-start" },
-  logo: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
-  portalLabel: { marginTop: 12, color: DARK, fontSize: 13, fontWeight: "700", letterSpacing: -0.2 },
+  logo: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
+  portalLabel: { marginTop: 12, color: DARK, fontSize: 13, fontFamily: "Manrope-Bold", letterSpacing: -0.2 },
   sidebarNav: { flex: 1, paddingTop: 8 },
   navSection: { paddingHorizontal: 14, marginBottom: 4 },
-  navSectionLabel: { color: MUTED, fontSize: 10, fontWeight: "700", textTransform: "uppercase" as any, letterSpacing: 0.8, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 6 },
+  navSectionLabel: { color: MUTED, fontSize: 10, fontFamily: "Manrope-Bold", textTransform: "uppercase" as any, letterSpacing: 0.8, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 6 },
   navItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 10, marginBottom: 2 },
-  navItemActive: { backgroundColor: "#EFF8F3" },
-  navItemText: { color: MUTED, fontSize: 13, fontWeight: "500" },
-  navItemTextActive: { color: BRAND, fontWeight: "600" },
+  navItemActive: { backgroundColor: "#E7F4EE" },
+  navItemText: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Medium" },
+  navItemTextActive: { color: BRAND, fontFamily: "Manrope-SemiBold" },
   sidebarFooter: { paddingHorizontal: 22, paddingVertical: 18, borderTopWidth: 1, borderTopColor: BORDER },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { color: MUTED, fontSize: 12, fontWeight: "500" },
+  statusText: { color: MUTED, fontSize: 12, fontFamily: "Outfit-Medium" },
   homeLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
-  homeLinkText: { color: MUTED, fontSize: 12, fontWeight: "500" },
+  homeLinkText: { color: MUTED, fontSize: 12, fontFamily: "Outfit-Medium" },
 
   // Main
   mainContent: { flex: 1, minHeight: "100%" as any },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: BORDER, backgroundColor: SURFACE },
   menuBtn: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: BORDER, alignItems: "center", justifyContent: "center" },
-  topBarTitle: { color: DARK, fontSize: 15, fontWeight: "700" },
+  topBarTitle: { color: DARK, fontSize: 15, fontFamily: "Manrope-Bold" },
   scrollContent: { flex: 1 },
   scrollInner: { padding: 28, maxWidth: 1100, alignSelf: "center" as any, width: "100%" },
 
   // Views
   viewContainer: { gap: 20 },
-  viewTitle: { color: DARK, fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
-  viewSubtitle: { color: MUTED, fontSize: 15, lineHeight: 22, marginTop: -8 },
+  viewTitle: { color: DARK, fontSize: 28, fontFamily: "Manrope-Bold", letterSpacing: -0.5 },
+  viewSubtitle: { color: MUTED, fontSize: 15, fontFamily: "Outfit-Regular", lineHeight: 22, marginTop: -8 },
   breadcrumb: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: -8 },
-  breadcrumbText: { color: MUTED, fontSize: 12, fontWeight: "500" },
-  breadcrumbActive: { color: BRAND, fontSize: 12, fontWeight: "600" },
+  breadcrumbText: { color: MUTED, fontSize: 12, fontFamily: "Outfit-Medium" },
+  breadcrumbActive: { color: BRAND, fontSize: 12, fontFamily: "Manrope-SemiBold" },
 
   // Cards
   cardGrid: { gap: 16 },
   sectionCard: { backgroundColor: SURFACE, borderRadius: 18, borderWidth: 1, borderColor: BORDER, padding: 22 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
-  sectionTitle: { color: DARK, fontSize: 16, fontWeight: "700" },
-  infoRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#F2F5F3" },
-  infoLabel: { color: MUTED, fontSize: 13 },
-  infoValue: { color: DARK, fontSize: 13, fontWeight: "600" },
+  sectionTitle: { color: DARK, fontSize: 18, fontFamily: "Manrope-Bold" },
+  infoRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
+  infoLabel: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Regular" },
+  infoValue: { color: DARK, fontSize: 13, fontFamily: "Manrope-SemiBold" },
 
   // Plan cards
   emailSection: { marginBottom: 4 },
-  fieldLabel: { color: DARK, fontSize: 13, fontWeight: "600", marginBottom: 8 },
-  input: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: SURFACE, paddingHorizontal: 14, color: DARK, fontSize: 15 },
+  fieldLabel: { color: DARK, fontSize: 13, fontFamily: "Manrope-SemiBold", marginBottom: 8 },
+  input: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: BORDER, backgroundColor: SURFACE, paddingHorizontal: 14, color: DARK, fontSize: 15, fontFamily: "Outfit-Regular" },
   planGrid: { gap: 14 },
   planCard: { borderRadius: 16, borderWidth: 1, borderColor: BORDER, backgroundColor: SURFACE, padding: 18 },
-  planCardActive: { borderColor: BRAND, backgroundColor: "#F1FAF5" },
-  trialBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#EAF6EF", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, marginTop: 8, marginBottom: 4 },
-  trialBadgeText: { fontSize: 12, fontWeight: "700", color: BRAND, flexShrink: 1 },
+  planCardActive: { borderColor: BRAND, backgroundColor: "#E7F4EE" },
+  trialBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#E7F4EE", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, marginTop: 8, marginBottom: 4 },
+  trialBadgeText: { fontSize: 12, fontFamily: "Manrope-Bold", color: BRAND, flexShrink: 1 },
   planTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
-  planName: { color: DARK, fontSize: 18, fontWeight: "700" },
-  planFee: { color: MUTED, fontSize: 12, marginTop: 3 },
+  planName: { color: DARK, fontSize: 18, fontFamily: "Manrope-Bold" },
+  planFee: { color: MUTED, fontSize: 12, fontFamily: "Outfit-Regular", marginTop: 3 },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: "#B7C6BF", alignItems: "center", justifyContent: "center" },
   radioActive: { backgroundColor: BRAND, borderColor: BRAND },
-  planPrice: { marginTop: 12, color: BRAND, fontSize: 26, fontWeight: "800" },
-  planInterval: { color: MUTED, fontSize: 13, fontWeight: "400" },
+  planPrice: { marginTop: 12, color: BRAND, fontSize: 26, fontFamily: "Manrope-Bold" },
+  planInterval: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Regular" },
   featureList: { marginTop: 12, gap: 6 },
   featureRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  featureText: { flex: 1, color: "#34423C", fontSize: 13, lineHeight: 18 },
-  summary: { borderRadius: 14, backgroundColor: "#F6F8F7", padding: 14 },
-  summaryLabel: { color: MUTED, fontSize: 12 },
-  summaryValue: { color: DARK, fontSize: 15, fontWeight: "700", marginTop: 3 },
+  featureText: { flex: 1, color: "#1F2A26", fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 18 },
+  summary: { borderRadius: 14, backgroundColor: "#F1F4F2", padding: 14 },
+  summaryLabel: { color: MUTED, fontSize: 12, fontFamily: "Outfit-Regular" },
+  summaryValue: { color: DARK, fontSize: 15, fontFamily: "Manrope-Bold", marginTop: 3 },
 
   // CTA
   ctaButton: { minHeight: 52, borderRadius: 14, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   ctaButtonDisabled: { opacity: 0.6 },
-  ctaButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  securityNote: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#F1FAF5", borderRadius: 12, padding: 14 },
-  securityText: { flex: 1, color: BRAND, fontSize: 13, lineHeight: 18 },
+  ctaButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
+  securityNote: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#E7F4EE", borderRadius: 12, padding: 14 },
+  securityText: { flex: 1, color: BRAND, fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 18 },
 
   // Banners
-  successBanner: { borderRadius: 12, backgroundColor: "#EAF8EF", borderWidth: 1, borderColor: "#CBEED9", padding: 12, flexDirection: "row", alignItems: "center", gap: 8 },
-  successText: { flex: 1, color: BRAND, fontSize: 13, lineHeight: 18 },
-  warningBanner: { borderRadius: 12, backgroundColor: "#FFF7E8", borderWidth: 1, borderColor: "#F2D399", padding: 12, flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-  warningText: { flex: 1, color: "#A15C00", fontSize: 13, lineHeight: 18 },
+  successBanner: { borderRadius: 12, backgroundColor: "#E7F4EE", borderWidth: 1, borderColor: "#E2E9E5", padding: 12, flexDirection: "row", alignItems: "center", gap: 8 },
+  successText: { flex: 1, color: BRAND, fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 18 },
+  warningBanner: { borderRadius: 12, backgroundColor: "#FFF6E0", borderWidth: 1, borderColor: "#F2D399", padding: 12, flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
+  warningText: { flex: 1, color: "#8A5A00", fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 18 },
 
   // Empty / Note
-  noteBox: { backgroundColor: "#F6F8F7", borderRadius: 12, padding: 14, marginTop: 8 },
-  noteBoxText: { color: MUTED, fontSize: 13, lineHeight: 20 },
+  noteBox: { backgroundColor: "#F1F4F2", borderRadius: 12, padding: 14, marginTop: 8 },
+  noteBoxText: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 20 },
   emptyState: { alignItems: "center", paddingVertical: 28, gap: 8 },
-  emptyTitle: { color: DARK, fontSize: 14, fontWeight: "600" },
-  emptyText: { color: MUTED, fontSize: 13, lineHeight: 20, textAlign: "center" as any, maxWidth: 320 },
+  emptyTitle: { color: DARK, fontSize: 14, fontFamily: "Manrope-SemiBold" },
+  emptyText: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 20, textAlign: "center" as any, maxWidth: 320 },
 
   // FAQ
-  faqItem: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#F2F5F3" },
-  faqQ: { color: DARK, fontSize: 14, fontWeight: "600" },
-  faqA: { color: MUTED, fontSize: 13, lineHeight: 20, marginTop: 4 },
+  faqItem: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
+  faqQ: { color: DARK, fontSize: 14, fontFamily: "Manrope-SemiBold" },
+  faqA: { color: MUTED, fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 20, marginTop: 4 },
 
   // States
-  errorText: { color: "#C33A3A", fontSize: 13, lineHeight: 18 },
+  errorText: { color: "#B42318", fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 18 },
   loadingContainer: { alignItems: "center", justifyContent: "center", paddingVertical: 80, gap: 16 },
-  loadingText: { color: MUTED, fontSize: 14 },
+  loadingText: { color: MUTED, fontSize: 14, fontFamily: "Outfit-Regular" },
   nativeFallback: { flex: 1, backgroundColor: BG, alignItems: "center", justifyContent: "center", padding: 26 },
-  nativeIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: "#E7F4ED", alignItems: "center", justifyContent: "center" },
-  nativeTitle: { marginTop: 18, color: DARK, fontSize: 23, fontWeight: "700", textAlign: "center" as any },
-  nativeText: { marginTop: 10, color: MUTED, fontSize: 14, lineHeight: 22, textAlign: "center" as any, maxWidth: 360 },
+  nativeIcon: { width: 64, height: 64, borderRadius: 22, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  nativeTitle: { marginTop: 18, color: DARK, fontSize: 23, fontFamily: "Manrope-Bold", textAlign: "center" as any },
+  nativeText: { marginTop: 10, color: MUTED, fontSize: 14, fontFamily: "Outfit-Regular", lineHeight: 22, textAlign: "center" as any, maxWidth: 360 },
 });

@@ -21,7 +21,7 @@ export function RemoteImage({
   uri,
   style,
   fallbackIcon = "image-outline",
-  fallbackColor = "#B0B0B0",
+  fallbackColor = "#5F6B66",
   fallbackBg = "#F0E6D4",
   borderRadius = 12,
   fallbackName,

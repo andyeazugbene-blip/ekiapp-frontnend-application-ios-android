@@ -125,7 +125,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
           <View style={styles.card}>
             <View style={styles.starsRow} accessible accessibilityLabel={`${written.rating} out of 5 stars`}>
-              {[1, 2, 3, 4, 5].map((star) => <Ionicons key={star} name={star <= written.rating ? "star" : "star-outline"} size={28} color={star <= written.rating ? "#D97706" : "#E0E0E0"} />)}
+              {[1, 2, 3, 4, 5].map((star) => <Ionicons key={star} name={star <= written.rating ? "star" : "star-outline"} size={28} color={star <= written.rating ? "#8A5A00" : "#E0E0E0"} />)}
             </View>
             {written.comment ? <Text style={styles.words}>{written.comment}</Text> : null}
             <ReviewPhotoRow uris={written.photos} />
@@ -153,7 +153,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
                 <Ionicons
                   name={star <= rating ? "star" : "star-outline"}
                   size={36}
-                  color={star <= rating ? "#D97706" : "#E0E0E0"}
+                  color={star <= rating ? "#8A5A00" : "#E0E0E0"}
                 />
               </TouchableOpacity>
             ))}
@@ -180,7 +180,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
             value={comment}
             onChangeText={setComment}
             placeholder="Share your experience with this order..."
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             multiline
             numberOfLines={5}
             textAlignVertical="top"
@@ -208,27 +208,25 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 24, marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16, textAlign: "center" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 24, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16, textAlign: "center" },
   starsRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 8 },
-  ratingLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginBottom: 24 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 8 },
-  textArea: { backgroundColor: "#F4F4F4", borderRadius: 12, minHeight: 120, paddingHorizontal: 16, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  ratingLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginBottom: 24 },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 8 },
+  textArea: { backgroundColor: "#F1F4F2", borderRadius: 12, minHeight: 120, paddingHorizontal: 16, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   share: { marginTop: 14 },
   dishes: { marginBottom: 18 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: "#D5D9DC", backgroundColor: "#FFFFFF" },
-  chipOn: { borderColor: "#076B51", backgroundColor: "#EAF6F2" },
-  chipText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
+  chipOn: { borderColor: "#076B51", backgroundColor: "#E7F4EE" },
+  chipText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   chipTextOn: { fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  onlyReal: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4B5157", marginTop: 14 },
-  words: { fontSize: 15, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#282828", textAlign: "center", marginBottom: 12 },
+  onlyReal: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 14 },
+  words: { fontSize: 15, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#1F2A26", textAlign: "center", marginBottom: 12 },
   note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#076B51", marginTop: 8 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginTop: 12 },
-  submitBtn: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  submitBtnText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginTop: 12 },
+  submitBtn: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  submitBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

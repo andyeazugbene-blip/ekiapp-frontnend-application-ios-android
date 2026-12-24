@@ -306,7 +306,7 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
                 >
                   <Ionicons name={item.icon} size={20} color={GREEN} />
                   <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#858585" />
+                  <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -314,7 +314,7 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
         ))}
 
         <TouchableOpacity onPress={handleLogout} activeOpacity={0.85} style={styles.logoutButton}>
-          <Ionicons name="log-out-outline" size={20} color="#FB6363" />
+          <Ionicons name="log-out-outline" size={20} color="#B42318" />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
 
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#076B51",
   },
-  avatarText: { fontSize: 22, fontWeight: "700", color: "#FFFFFF" },
+  avatarText: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   profileInfo: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   nameEditRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
@@ -378,23 +378,23 @@ const styles = StyleSheet.create({
   groupTitle: { marginBottom: 12, color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   card: { gap: 10, marginBottom: 28 },
   menuItem: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
-  menuLabel: { flex: 1, fontSize: 16, fontFamily: "Outfit-Medium", color: "#282828" },
+  menuLabel: { flex: 1, fontSize: 16, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   logoutButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    height: 56,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: LINE,
     gap: 8,
     marginBottom: 16,
   },
-  logoutText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
+  logoutText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
   versionText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#A0A0A0",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
   },

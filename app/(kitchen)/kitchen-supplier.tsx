@@ -92,6 +92,6 @@ export default function KitchenSupplierScreen() {
 
 const styles = StyleSheet.create({
   trade: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 14 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14 },
-  warn: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 14 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14 },
+  warn: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 14 },
 });

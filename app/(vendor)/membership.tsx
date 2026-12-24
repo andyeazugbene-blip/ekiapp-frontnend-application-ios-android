@@ -183,11 +183,11 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  big: { color: "#101820", fontFamily: "Manrope-Bold", fontSize: 20 },
-  body: { color: "#3F4A52", fontFamily: "Manrope-Medium", fontSize: 15 },
+  big: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 20 },
+  body: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 15 },
   strong: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 15 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   paused: { gap: 2, paddingVertical: 4 },
-  small: { color: "#6B7780", fontFamily: "Manrope-Medium", fontSize: 13 },
-  warn: { color: "#8A5A00", fontFamily: "Manrope-Medium", fontSize: 13 },
+  small: { color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 13 },
+  warn: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 13 },
 });

@@ -37,7 +37,7 @@ function SettingRow({ icon, label, description, value, onPress, danger }: Settin
         "w-9 h-9 rounded-xl items-center justify-center mr-3",
         danger ? "bg-red-50" : "bg-primary-50",
       ].join(" ")}>
-        <Ionicons name={icon} size={18} color={danger ? "#FB6363" : "#076B51"} />
+        <Ionicons name={icon} size={18} color={danger ? "#B42318" : "#076B51"} />
       </View>
       <View className="flex-1 mr-2">
         <Text className={["text-sm font-semibold", danger ? "text-red-500" : "text-gray-800"].join(" ")}>
@@ -206,8 +206,8 @@ export default function AdminSettingsScreen() {
           >
             <View className="w-9 h-9 rounded-xl items-center justify-center mr-3 bg-red-50">
               {signingOut
-                ? <ActivityIndicator size="small" color="#FB6363" />
-                : <Ionicons name="log-out-outline" size={18} color="#FB6363" />
+                ? <ActivityIndicator size="small" color="#B42318" />
+                : <Ionicons name="log-out-outline" size={18} color="#B42318" />
               }
             </View>
             <Text className="text-sm font-semibold text-red-500">Sign Out</Text>

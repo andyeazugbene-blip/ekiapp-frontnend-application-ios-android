@@ -294,10 +294,10 @@ export function SocialAuthButtons({ onOutcome, onError, disabled }: SocialAuthBu
           style={[styles.socialButton, (disabled || busyProvider !== null) && styles.socialButtonDisabled]}
         >
           {busyProvider === "google" ? (
-            <ActivityIndicator size="small" color="#282828" />
+            <ActivityIndicator size="small" color="#1F2A26" />
           ) : (
             <>
-              <Ionicons name="logo-google" size={18} color="#282828" style={styles.socialIcon} />
+              <Ionicons name="logo-google" size={18} color="#1F2A26" style={styles.socialIcon} />
               <Text style={styles.socialText}>Continue with Google</Text>
             </>
           )}
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 4 },
   dividerRow: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "#E4E9E7" },
-  dividerText: { color: "#9AA6A1", fontSize: 12, fontWeight: "700", marginHorizontal: 10 },
+  dividerText: { color: "#5F6B66", fontSize: 12, fontWeight: "700", marginHorizontal: 10 },
   socialButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -345,6 +345,6 @@ const styles = StyleSheet.create({
   socialButtonDisabled: { opacity: 0.55 },
   appleButton: { backgroundColor: "#000000", borderColor: "#000000" },
   socialIcon: { marginRight: 8 },
-  socialText: { color: "#282828", fontSize: 14, fontWeight: "700" },
+  socialText: { color: "#1F2A26", fontSize: 14, fontWeight: "700" },
   appleText: { color: "#FFFFFF" },
 });

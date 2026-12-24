@@ -80,7 +80,7 @@ function YourKitchens() {
       <SheetHeader title="Your kitchens" left={<BackButton fallback="/(buyer)" />} />
       <View style={styles.search}>
         <Ionicons name="search-outline" size={20} color="#5F6B66" />
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={go} placeholder="Enter a store name or paste a link" placeholderTextColor="#5F6B66" accessibilityLabel="Enter a store name or paste a link" autoCapitalize="none" autoCorrect={false} returnKeyType="go" style={styles.input} />
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={go} placeholder="Enter a store name or paste a link" placeholderTextColor="#6F7C76" accessibilityLabel="Enter a store name or paste a link" autoCapitalize="none" autoCorrect={false} returnKeyType="go" style={styles.input} />
         {text ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" hitSlop={10} onPress={() => setText("")}><Ionicons name="close-circle" size={18} color="#5F6B66" /></TouchableOpacity> : null}
       </View>
 
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   about: { flex: 1, gap: 2 },
   title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16, lineHeight: 22 },
   state: { color: GREEN, fontFamily: "Manrope-SemiBold", fontSize: 14, lineHeight: 20 },
-  plain: { color: "#4A5651", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  plain: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
   note: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13 },
   pill: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 20, borderRadius: 22, backgroundColor: GREEN },
   pillText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },

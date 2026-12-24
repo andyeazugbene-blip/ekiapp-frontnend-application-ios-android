@@ -280,7 +280,7 @@ export default function VendorRegularDeliveryOfferEditScreen() {
       ) : error ? (
         <View style={premiumStyles.block}><ErrorState message={error} onRetry={() => void load()} /></View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {step === "intro" ? (
               <FloatingCard style={{ gap: 12 }}>
@@ -321,11 +321,11 @@ export default function VendorRegularDeliveryOfferEditScreen() {
             <FloatingCard style={{ gap: 14 }}>
               <View>
                 <Text style={styles.label}>Title</Text>
-                <TextInput style={styles.input} placeholder="e.g. Monthly Staples Box" placeholderTextColor="#8AA194" value={title} onChangeText={setTitle} />
+                <TextInput style={styles.input} placeholder="e.g. Monthly Staples Box" placeholderTextColor="#6F7C76" value={title} onChangeText={setTitle} />
               </View>
               <View>
                 <Text style={styles.label}>Description (optional)</Text>
-                <TextInput style={[styles.input, styles.inputMultiline]} placeholder="Tell buyers what's included" placeholderTextColor="#8AA194" value={description} onChangeText={setDescription} multiline />
+                <TextInput style={[styles.input, styles.inputMultiline]} placeholder="Tell buyers what's included" placeholderTextColor="#6F7C76" value={description} onChangeText={setDescription} multiline />
               </View>
               <View>
                 <Text style={styles.label}>Choose delivery frequencies</Text>
@@ -353,12 +353,12 @@ export default function VendorRegularDeliveryOfferEditScreen() {
                 {useDiscount ? (
                   <View>
                     <Text style={styles.label}>Discount percentage</Text>
-                    <TextInput style={styles.input} placeholder="e.g. 10" placeholderTextColor="#8AA194" value={discountPercent} onChangeText={setDiscountPercent} keyboardType="number-pad" />
+                    <TextInput style={styles.input} placeholder="e.g. 10" placeholderTextColor="#6F7C76" value={discountPercent} onChangeText={setDiscountPercent} keyboardType="number-pad" />
                   </View>
                 ) : null}
                 <View>
                   <Text style={styles.label}>Maximum price increase without buyer approval (optional)</Text>
-                  <TextInput style={styles.input} placeholder="e.g. 5" placeholderTextColor="#8AA194" value={maxPriceIncreasePercent} onChangeText={setMaxPriceIncreasePercent} keyboardType="number-pad" />
+                  <TextInput style={styles.input} placeholder="e.g. 5" placeholderTextColor="#6F7C76" value={maxPriceIncreasePercent} onChangeText={setMaxPriceIncreasePercent} keyboardType="number-pad" />
                   <Text style={styles.fieldHint}>Buyers must approve changes above this limit before payment. Leave blank to use Eki's default.</Text>
                 </View>
               </FloatingCard>
@@ -379,11 +379,11 @@ export default function VendorRegularDeliveryOfferEditScreen() {
                 </View>
                 <View>
                   <Text style={styles.label}>Order preparation time, in hours (optional)</Text>
-                  <TextInput style={styles.input} placeholder="e.g. 24" placeholderTextColor="#8AA194" value={preparationHours} onChangeText={setPreparationHours} keyboardType="number-pad" />
+                  <TextInput style={styles.input} placeholder="e.g. 24" placeholderTextColor="#6F7C76" value={preparationHours} onChangeText={setPreparationHours} keyboardType="number-pad" />
                 </View>
                 <View>
                   <Text style={styles.label}>Cancellation cutoff, days before renewal (optional)</Text>
-                  <TextInput style={styles.input} placeholder="e.g. 2" placeholderTextColor="#8AA194" value={renewalCutoffHours} onChangeText={setRenewalCutoffHours} keyboardType="number-pad" accessibilityLabel="Cancellation cutoff in days before renewal" />
+                  <TextInput style={styles.input} placeholder="e.g. 2" placeholderTextColor="#6F7C76" value={renewalCutoffHours} onChangeText={setRenewalCutoffHours} keyboardType="number-pad" accessibilityLabel="Cancellation cutoff in days before renewal" />
                   <Text style={styles.fieldHint}>Buyers can edit their basket before the displayed cutoff, skip a future unpaid renewal, pause future deliveries and cancel future unpaid renewals.</Text>
                   <Text style={styles.fieldHint}>Changes made after the cutoff may apply to the following renewal.</Text>
                   <Text style={styles.fieldHint}>A cancellation does not cancel an order that has already been paid or dispatched.</Text>
@@ -401,7 +401,7 @@ export default function VendorRegularDeliveryOfferEditScreen() {
                 {substitutionMode === "ALLOW_SIMILAR" ? (
                   <View>
                     <Text style={styles.label}>Substitution details (optional)</Text>
-                    <TextInput style={[styles.input, styles.inputMultiline]} placeholder="What happens if an item is out of stock?" placeholderTextColor="#8AA194" value={substitutionPolicy} onChangeText={setSubstitutionPolicy} multiline />
+                    <TextInput style={[styles.input, styles.inputMultiline]} placeholder="What happens if an item is out of stock?" placeholderTextColor="#6F7C76" value={substitutionPolicy} onChangeText={setSubstitutionPolicy} multiline />
                   </View>
                 ) : null}
               </FloatingCard>
@@ -458,7 +458,7 @@ export default function VendorRegularDeliveryOfferEditScreen() {
                     value={pauseReason}
                     onChangeText={setPauseReason}
                     placeholder="e.g. Temporarily out of stock"
-                    placeholderTextColor="#8AA194"
+                    placeholderTextColor="#6F7C76"
                     multiline
                   />
                 </View>
@@ -501,23 +501,23 @@ export default function VendorRegularDeliveryOfferEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60", marginBottom: 8 },
-  fieldHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", marginTop: 6 },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66", marginBottom: 8 },
+  fieldHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6 },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 13, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 70, textAlignVertical: "top" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
-  emptyProductsText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 19 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  emptyProductsText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
   productRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingHorizontal: 16, paddingVertical: 13 },
   productRowTouchable: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-  productRowBorder: { borderTopWidth: 1, borderTopColor: "#F0F0F0" },
-  productLabel: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  pauseProductBtn: { width: 34, height: 34, borderRadius: 12, backgroundColor: "#F4F6F5", alignItems: "center", justifyContent: "center" },
+  productRowBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  productLabel: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  pauseProductBtn: { width: 34, height: 34, borderRadius: 12, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  checkRowLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  checkRowLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chipRowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: "#F4F6F5" },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: "#F1F4F2" },
   chipActive: { backgroundColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#516A60" },
+  chipText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#5F6B66" },
   chipTextActive: { color: "#FFFFFF" },
 });

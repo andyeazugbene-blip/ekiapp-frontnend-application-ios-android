@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -280,7 +280,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
               <Ionicons
                 name={imageUri ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={imageUri ? "#076B51" : "#858585"}
+                color={imageUri ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, imageUri && styles.checklistTextDone]}>Image added</Text>
             </View>
@@ -289,7 +289,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
               <Ionicons
                 name={parseMoneyInput(price) > 0 ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={parseMoneyInput(price) > 0 ? "#076B51" : "#858585"}
+                color={parseMoneyInput(price) > 0 ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, parseMoneyInput(price) > 0 && styles.checklistTextDone]}>Price added</Text>
             </View>
@@ -298,7 +298,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
               <Ionicons
                 name={Number(weight) > 0 ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={Number(weight) > 0 ? "#076B51" : "#858585"}
+                color={Number(weight) > 0 ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, Number(weight) > 0 && styles.checklistTextDone]}>Weight added</Text>
             </View>
@@ -307,7 +307,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
               <Ionicons
                 name={hasDelivery ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={hasDelivery ? "#076B51" : "#858585"}
+                color={hasDelivery ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, hasDelivery && styles.checklistTextDone]}>Delivery set</Text>
             </View>
@@ -377,14 +377,14 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Foodstuff name</Text>
-              <TextInput value={name} onChangeText={setName} placeholder="e.g. Garri (Yellow)" placeholderTextColor="#858585" style={styles.input} />
+              <TextInput value={name} onChangeText={setName} placeholder="e.g. Garri (Yellow)" placeholderTextColor="#6F7C76" style={styles.input} />
             </View>
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Category</Text>
               <TouchableOpacity onPress={() => setShowCategories((v) => !v)} style={styles.selectInput}>
                 <Text style={styles.selectText}>{category || "Select"}</Text>
-                <Ionicons name={showCategories ? "chevron-up" : "chevron-down"} size={16} color="#858585" />
+                <Ionicons name={showCategories ? "chevron-up" : "chevron-down"} size={16} color="#5F6B66" />
               </TouchableOpacity>
             </View>
 
@@ -400,7 +400,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Store Description</Text>
-              <TextInput value={description} onChangeText={setDescription} placeholder="high recommend product" placeholderTextColor="#858585" multiline textAlignVertical="top" style={[styles.input, styles.textArea]} />
+              <TextInput value={description} onChangeText={setDescription} placeholder="high recommend product" placeholderTextColor="#6F7C76" multiline textAlignVertical="top" style={[styles.input, styles.textArea]} />
             </View>
           </View>
 
@@ -427,26 +427,26 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
                 <View style={styles.currencyBadge}>
                   <Text style={styles.currencyBadgeText}>{getCurrencySymbol(productCurrency)}</Text>
                 </View>
-                <TextInput value={price} onChangeText={setPrice} placeholder="0.00" placeholderTextColor="#858585" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
+                <TextInput value={price} onChangeText={setPrice} placeholder="0.00" placeholderTextColor="#6F7C76" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
               </View>
             </View>
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Product cost (optional)</Text>
-              <TextInput value={costPrice} onChangeText={setCostPrice} placeholder="What this item costs you" placeholderTextColor="#858585" keyboardType="decimal-pad" style={styles.input} />
+              <TextInput value={costPrice} onChangeText={setCostPrice} placeholder="What this item costs you" placeholderTextColor="#6F7C76" keyboardType="decimal-pad" style={styles.input} />
               <Text style={styles.helperText}>Used only for your estimated profit. Buyers never see this.</Text>
             </View>
 
             <View style={styles.rowFields}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>Weight</Text>
-                <TextInput value={weight} onChangeText={setWeight} placeholder="1kg" placeholderTextColor="#858585" keyboardType="numeric" style={styles.input} />
+                <TextInput value={weight} onChangeText={setWeight} placeholder="1kg" placeholderTextColor="#6F7C76" keyboardType="numeric" style={styles.input} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>Unit</Text>
                 <TouchableOpacity onPress={() => setShowUnits((v) => !v)} style={styles.selectInput}>
                   <Text style={styles.selectText}>{unit}</Text>
-                  <Ionicons name={showUnits ? "chevron-up" : "chevron-down"} size={16} color="#858585" />
+                  <Ionicons name={showUnits ? "chevron-up" : "chevron-down"} size={16} color="#5F6B66" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -475,7 +475,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
                       value={customUnitText}
                       onChangeText={setCustomUnitText}
                       placeholder="e.g. crate, sack, dozen"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       autoFocus
                       maxLength={20}
                       style={[styles.input, { flex: 1 }]}
@@ -494,7 +494,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Stock quantity</Text>
-              <TextInput value={stock} onChangeText={setStock} placeholder="10" placeholderTextColor="#858585" keyboardType="numeric" style={styles.input} />
+              <TextInput value={stock} onChangeText={setStock} placeholder="10" placeholderTextColor="#6F7C76" keyboardType="numeric" style={styles.input} />
             </View>
           </View>
 
@@ -523,22 +523,11 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F4F4F4" },
-  headerSafeArea: { backgroundColor: "#076B51" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-  },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },
+  page: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { padding: 20, paddingBottom: 40 },
   placeholder: { paddingVertical: 40, alignItems: "center" },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16 },
   photoArea: {
     height: 180,
     borderRadius: 18,
@@ -577,19 +566,19 @@ const styles = StyleSheet.create({
   },
   replaceBadgeText: { fontSize: 11, color: "#FFFFFF", fontFamily: "Outfit-Medium" },
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
   input: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 55,
     paddingHorizontal: 15,
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
   textArea: { height: 100, paddingVertical: 14 },
   selectInput: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 55,
     paddingHorizontal: 15,
@@ -600,52 +589,50 @@ const styles = StyleSheet.create({
   selectInputDisabled: {
     opacity: 0.7,
   },
-  selectText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  selectText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   optionsList: { gap: 6, marginBottom: 16 },
-  optionItem: { backgroundColor: "#F4F4F4", borderRadius: 10, height: 44, paddingHorizontal: 15, justifyContent: "center" },
-  optionText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  optionItem: { backgroundColor: "#F1F4F2", borderRadius: 10, height: 44, paddingHorizontal: 15, justifyContent: "center" },
+  optionText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   customUnitRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   customUnitDoneBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  optionItemActive: { backgroundColor: "#E8F5EE", borderWidth: 1, borderColor: "#076B51" },
-  optionTextActive: { color: "#076B51", fontFamily: "Outfit-Medium" },
   currencyInputRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   currencyBadge: { height: 55, paddingHorizontal: 14, borderRadius: 10, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   currencyBadgeText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   rowFields: { flexDirection: "row", gap: 10, marginBottom: 16 },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginBottom: 12, textAlign: "center" },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 12, textAlign: "center" },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   deleteButton: {
-    height: 56,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#FB6363",
+    borderColor: "#B42318",
     backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
-  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
+  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
   // ── Checklist banner styling (Figma) ──────────────────────────────────
   checklistCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 30,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1.5,
-    borderColor: "#E8F5EE",
+    borderColor: "#E2E9E5",
   },
   checklistTitle: {
     fontSize: 18,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
     marginBottom: 4,
   },
   checklistSubtitle: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginBottom: 16,
   },
   checklistItem: {
@@ -657,7 +644,7 @@ const styles = StyleSheet.create({
   checklistText: {
     fontSize: 14,
     fontFamily: "Outfit-Medium",
-    color: "#858585",
+    color: "#5F6B66",
   },
   checklistTextDone: {
     color: "#076B51",
@@ -665,14 +652,14 @@ const styles = StyleSheet.create({
   inputWarning: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#FB6363",
+    color: "#B42318",
     marginTop: 8,
     marginBottom: 12,
   },
   helperText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginTop: 6,
   },
 });

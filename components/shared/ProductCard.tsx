@@ -72,7 +72,7 @@ function Media({ product, size, radius, fill = false }: { product: Product; size
 
   return (
     <View style={[styles.placeholder, fill ? styles.imageFill : { width: size, height: size, borderRadius: radius }]}>
-      <Ionicons name="basket-outline" size={fill ? 34 : 26} color="#2E6957" />
+      <Ionicons name="basket-outline" size={fill ? 34 : 26} color="#076B51" />
     </View>
   );
 }
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   listCard: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 22,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
     padding: 14,
     shadowColor: "#282828",
@@ -103,14 +103,14 @@ const styles = StyleSheet.create({
   },
   imageWrap: {
     height: 132,
-    backgroundColor: "#E9F4EE",
+    backgroundColor: "#E7F4EE",
   },
   imageFill: {
     width: "100%",
     height: "100%",
   },
   placeholder: {
-    backgroundColor: "#E9F4EE",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -118,13 +118,13 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   name: {
-    color: "#102118",
+    color: "#1F2A26",
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   meta: {
-    color: "#72857D",
-    fontSize: 12,
+    color: "#5F6B66",
+    fontSize: 12, fontFamily: "Outfit-Regular",
     marginTop: 5,
   },
   footer: {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   price: {
     color: "#076B51",
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   addButton: {
     minHeight: 34,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   addCopy: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
     marginLeft: 5,
   },
   cartRound: {

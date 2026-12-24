@@ -75,8 +75,8 @@ export default function TradePricesScreen() {
 }
 
 const styles = StyleSheet.create({
-  name: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14 },
+  name: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14 },
   two: { flexDirection: "row", gap: 12 },
   flex: { flex: 1 },
 });

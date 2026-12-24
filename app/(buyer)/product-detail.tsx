@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,7 +42,8 @@ export default function ProductDetailScreen() {
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewStats, setReviewStats] = useState<{ averageRating: number; totalReviews: number }>({ averageRating: 0, totalReviews: 0 });
-  const [estimatedDays, setEstimatedDays] = useState("Calculated at checkout");
+  const [estimatedDays, setEstimatedDays] = useState("");
+  const [deliveryNote, setDeliveryNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
@@ -60,10 +61,12 @@ export default function ProductDetailScreen() {
     setLoading(true);
 
     Promise.all([
-      productService.getById(id).catch(() => null),
+      productService.getById(id).catch(() => null).then(async (found) => ({
+        found,
+        zones: found?.vendorId ? await deliveryService.listZonesOf(found.vendorId).catch(() => []) : [],
+      })),
       reviewService.getForProduct(id).catch((): ReviewsWithStats => ({ reviews: [], averageRating: 0, totalReviews: 0 })),
-      deliveryService.listAllZones().catch(() => []),
-    ]).then(([nextProduct, nextReviewData, zones]) => {
+    ]).then(([{ found: nextProduct, zones }, nextReviewData]) => {
       if (cancelled) return;
       setProduct(nextProduct);
       setReviews(nextReviewData.reviews);
@@ -72,9 +75,8 @@ export default function ProductDetailScreen() {
       const match = zones.find((zone) =>
         buyerCountry ? matchesDeliveryZoneCountry(zone, buyerCountry) : zone.countryCode === "UK",
       );
-      if (match?.estimatedDays) {
-        setEstimatedDays(match.estimatedDays);
-      }
+      setEstimatedDays(match?.estimatedDays ?? "");
+      setDeliveryNote(match?.notes ?? "");
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -152,7 +154,7 @@ export default function ProductDetailScreen() {
   if (!product) {
     return (
       <SafeAreaView style={styles.stateScreen} edges={["top"]}>
-        <Ionicons name="alert-circle-outline" size={42} color="#9AA3A0" />
+        <Ionicons name="alert-circle-outline" size={42} color="#5F6B66" />
         <Text style={styles.stateTitle}>Product not found</Text>
         <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.stateButton}>
           <Text style={styles.stateButtonText}>Go Back</Text>
@@ -173,7 +175,7 @@ export default function ProductDetailScreen() {
       <SafeAreaView edges={["top"]} style={styles.floatingHeader}>
         <BackButton fallback="/(buyer)" />
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFavorite ? "Remove from favorites" : "Save to favorites"} onPress={handleToggleFavorite} activeOpacity={0.86} style={styles.heroButton}>
-          <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={22} color="#0A6C52" />
+          <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={22} color="#076B51" />
         </TouchableOpacity>
       </SafeAreaView>
 
@@ -202,11 +204,11 @@ export default function ProductDetailScreen() {
           </LinearGradient>
         </View>
         <View style={styles.contentCard}>
-          <Text style={styles.sectionTitle}>Delivery Info</Text>
+          <Text style={[styles.sectionTitle, { marginTop: 0 }]}>Delivery Info</Text>
           <View style={styles.deliveryGrid}>
             <View style={styles.deliveryCard}>
               <View style={styles.deliveryIconWrap}>
-                <Ionicons name="car-outline" size={24} color="#0A6C52" />
+                <Ionicons name="car-outline" size={24} color="#076B51" />
               </View>
               <Text style={styles.deliveryLabel}>Delivery to</Text>
               <Text style={styles.deliveryValue}>{buyerCountry || "Selected destination"}</Text>
@@ -217,9 +219,10 @@ export default function ProductDetailScreen() {
                 <Ionicons name="calendar-outline" size={24} color="#FFFFFF" />
               </View>
               <Text style={[styles.deliveryLabel, styles.deliveryLabelDark]}>Est. Delivery</Text>
-              <Text style={[styles.deliveryValue, styles.deliveryValueDark]}>{estimatedDays}</Text>
+              <Text style={[styles.deliveryValue, styles.deliveryValueDark]}>{estimatedDays || "Ask the seller"}</Text>
             </View>
           </View>
+          {deliveryNote ? <Text style={[styles.descriptionText, { marginTop: 12 }]}>{deliveryNote}</Text> : null}
 
           <Text style={styles.sectionTitle}>Description</Text>
           <Text style={styles.descriptionText}>
@@ -233,7 +236,7 @@ export default function ProductDetailScreen() {
                 <Text style={styles.sellerLabel}>Sold by</Text>
                 <Text style={styles.sellerName}>{product.vendorName}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
           ) : null}
 
@@ -275,7 +278,7 @@ export default function ProductDetailScreen() {
             onPress={() => setReportVisible(true)}
             style={styles.reportProductBtn}
           >
-            <Ionicons name="flag-outline" size={15} color="#B0B0B0" />
+            <Ionicons name="flag-outline" size={15} color="#5F6B66" />
             <Text style={styles.reportProductText}>Report this product</Text>
           </TouchableOpacity>
         </View>
@@ -283,7 +286,7 @@ export default function ProductDetailScreen() {
 
       <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Message the seller" onPress={handleMessageVendor} activeOpacity={0.86} style={styles.messageButton}>
-          <Ionicons name="chatbubble-ellipses-outline" size={22} color="#0A6C52" />
+          <Ionicons name="chatbubble-ellipses-outline" size={22} color="#076B51" />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleAddToCart}
@@ -315,19 +318,19 @@ export default function ProductDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  sellerRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, marginTop: 16, borderRadius: 16, backgroundColor: "#F4F8F6" },
-  sellerLabel: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 12 },
-  sellerName: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
-  container: { flex: 1, backgroundColor: "#F6F5F1" },
+  sellerRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, marginTop: 16, borderRadius: 16, backgroundColor: "#E7F4EE" },
+  sellerLabel: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 12 },
+  sellerName: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   stateScreen: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
-    backgroundColor: "#F6F5F1",
+    backgroundColor: "#F7F8F7",
   },
   stateTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
@@ -337,19 +340,19 @@ const styles = StyleSheet.create({
     marginTop: 18,
     height: 52,
     paddingHorizontal: 24,
-    borderRadius: 16,
-    backgroundColor: "#0A6C52",
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
   stateButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
   hero: {
     height: 320,
-    backgroundColor: "#E8EFE9",
+    backgroundColor: "#E2E9E5",
     overflow: "hidden",
   },
   heroImage: {
@@ -394,14 +397,14 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 24,
     lineHeight: 30,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     marginBottom: 4,
   },
   heroPriceText: {
     color: "#FFFFFF",
     fontSize: 22,
     lineHeight: 28,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     marginBottom: 8,
   },
   heroRatingRow: {
@@ -421,18 +424,19 @@ const styles = StyleSheet.create({
   contentCard: {
     marginTop: 12,
     marginHorizontal: 16,
-    borderRadius: 34,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 18,
     paddingTop: 22,
     paddingBottom: 22,
   },
   sectionTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
-    marginBottom: 14,
+    marginTop: 22,
+    marginBottom: 12,
   },
   deliveryGrid: {
     flexDirection: "row",
@@ -440,7 +444,7 @@ const styles = StyleSheet.create({
   },
   deliveryCard: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
     padding: 16,
     shadowColor: "#182722",
@@ -456,7 +460,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 18,
-    backgroundColor: "#EDF7F2",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18,
@@ -465,7 +469,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.1)",
   },
   deliveryLabel: {
-    color: "#84898D",
+    color: "#5F6B66",
     fontSize: 15,
     fontFamily: "Outfit-Regular",
   },
@@ -473,7 +477,7 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.62)",
   },
   deliveryValue: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 17,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
@@ -483,7 +487,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   descriptionText: {
-    color: "#6F7478",
+    color: "#5F6B66",
     fontSize: 15,
     lineHeight: 23,
     fontFamily: "Outfit-Regular",
@@ -493,7 +497,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#EDF6F2",
+    backgroundColor: "#E7F4EE",
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
@@ -508,11 +512,11 @@ const styles = StyleSheet.create({
   },
   reviewFallbackCard: {
     borderRadius: 22,
-    backgroundColor: "#F7F7F4",
+    backgroundColor: "#F1F4F2",
     padding: 16,
   },
   reviewFallbackText: {
-    color: "#7A7F84",
+    color: "#5F6B66",
     fontSize: 14,
     fontFamily: "Outfit-Regular",
   },
@@ -524,11 +528,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#EEF0F1",
+    borderColor: "#E2E9E5",
     padding: 16,
   },
   reviewComment: {
-    color: "#353535",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 23,
     fontFamily: "Outfit-Regular",
@@ -548,15 +552,15 @@ const styles = StyleSheet.create({
   reviewerAvatar: {
     width: 44,
     height: 44,
-    backgroundColor: "#E5E5E5",
+    backgroundColor: "#E2E9E5",
   },
   reviewerName: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     fontFamily: "Manrope-Bold",
   },
   reviewerMeta: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     marginTop: 4,
@@ -568,21 +572,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 14,
-    backgroundColor: "#F6F5F1",
+    backgroundColor: "#F1F4F2",
   },
   messageButton: {
     width: 68,
     height: 68,
     borderRadius: 22,
-    backgroundColor: "#F2F3F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   cartButton: {
     flex: 1,
-    height: 68,
-    borderRadius: 22,
-    backgroundColor: "#0A6C52",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -590,7 +594,7 @@ const styles = StyleSheet.create({
   },
   cartButtonText: {
     color: "#FFFFFF",
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
   reportProductBtn: {
@@ -604,6 +608,6 @@ const styles = StyleSheet.create({
   reportProductText: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#B0B0B0",
+    color: "#5F6B66",
   },
 });

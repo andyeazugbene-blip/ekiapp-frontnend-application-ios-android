@@ -13,15 +13,15 @@ import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
 const STATUS_COLOR: Record<string, string> = {
-  pending: "#858585",
+  pending: "#5F6B66",
   confirmed: "#076B51",
-  processing: "#D97706",
-  dispatched: "#D97706",
-  in_transit: "#D97706",
+  processing: "#8A5A00",
+  dispatched: "#8A5A00",
+  in_transit: "#8A5A00",
   delivered: "#076B51",
-  disputed: "#FB6363",
-  cancelled: "#FB6363",
-  refunded: "#FB6363",
+  disputed: "#B42318",
+  cancelled: "#B42318",
+  refunded: "#B42318",
 };
 
 function formatDate(value: string): string {
@@ -74,7 +74,7 @@ export default function OrdersScreen({ kitchens = false }: { kitchens?: boolean 
           <Text style={styles.errorText}>{error}</Text>
         ) : orders.length === 0 ? (
           <View style={styles.stateBlock}>
-            <Ionicons name="receipt-outline" size={48} color="#858585" />
+            <Ionicons name="receipt-outline" size={48} color="#5F6B66" />
             <Text style={styles.emptyTitle}>No orders yet</Text>
             <Text style={styles.emptyBody}>{kitchens ? "Meals, party food and tickets you order show here." : "Your order history will appear here."}</Text>
             {kitchens ? null : <TouchableOpacity
@@ -93,7 +93,7 @@ export default function OrdersScreen({ kitchens = false }: { kitchens?: boolean 
             {orders.map((order) => {
               const escrowStatus = deriveEscrowStatus(order);
               const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
-              const color = isEscrowOrder ? getEscrowStatusColor(escrowStatus) : STATUS_COLOR[order.status] ?? "#858585";
+              const color = isEscrowOrder ? getEscrowStatusColor(escrowStatus) : STATUS_COLOR[order.status] ?? "#5F6B66";
               const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order, true) ?? statusLabel(order.status);
 
               return (
@@ -125,8 +125,8 @@ export default function OrdersScreen({ kitchens = false }: { kitchens?: boolean 
                       style={[styles.reviewBtn, styles.disputeBtn]}
                       accessibilityRole="button"
                     >
-                      <Ionicons name="alert-circle-outline" size={14} color="#FB6363" />
-                      <Text style={[styles.reviewBtnText, { color: "#FB6363" }]}>View dispute</Text>
+                      <Ionicons name="alert-circle-outline" size={14} color="#B42318" />
+                      <Text style={[styles.reviewBtnText, { color: "#B42318" }]}>View dispute</Text>
                     </TouchableOpacity>
                   ) : null}
                   {(order.status === "delivered" || order.status === "completed") && (
@@ -158,19 +158,19 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   card: { gap: 12 },
   stateBlock: { paddingVertical: 60, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingVertical: 30 },
-  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 16 },
-  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 6 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", paddingVertical: 30 },
+  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 16 },
+  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6 },
   browseButton: { marginTop: 20, height: 44, borderRadius: 12, backgroundColor: "#076B51", paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   browseButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   orderItem: { padding: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
   orderTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 4 },
-  orderId: { flex: 1, fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
+  orderId: { flex: 1, fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   orderStatus: { fontSize: 12, fontFamily: "Manrope-SemiBold" },
-  orderStore: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", marginBottom: 8 },
+  orderStore: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", marginBottom: 8 },
   orderBottom: { flexDirection: "row", justifyContent: "space-between" },
-  orderMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
-  orderAmount: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
+  orderMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  orderAmount: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   escrowHint: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51", marginTop: 8 },
   reviewBtn: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, alignSelf: "flex-start", backgroundColor: "rgba(7,107,81,0.08)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
   disputeBtn: { backgroundColor: "rgba(251,99,99,0.08)" },

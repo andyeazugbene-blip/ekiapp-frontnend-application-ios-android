@@ -114,7 +114,7 @@ export function StoreOptionsCards() {
 
 const styles = StyleSheet.create({
   notice: { marginBottom: 12 },
-  card: { borderRadius: 18, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E7ECEA", padding: 18, gap: 12, marginBottom: 12 },
-  title: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#282828" },
-  body: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#4B5157" },
+  card: { borderRadius: 18, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5", padding: 18, gap: 12, marginBottom: 12 },
+  title: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

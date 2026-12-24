@@ -46,7 +46,7 @@ export default function UpgradePromptScreen() {
       <View style={styles.content}>
         <View style={styles.card}>
           <View style={styles.iconWrap}>
-            <Ionicons name="alert-circle-outline" size={32} color="#D97706" />
+            <Ionicons name="alert-circle-outline" size={32} color="#8A5A00" />
           </View>
 
           {loading ? (
@@ -91,22 +91,19 @@ export default function UpgradePromptScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   content: { flex: 1, paddingHorizontal: 16, paddingTop: 24, justifyContent: "space-between", paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 24, alignItems: "center" },
-  iconWrap: { width: 72, height: 72, borderRadius: 24, backgroundColor: "#FFF8F0", alignItems: "center", justifyContent: "center", marginBottom: 16 },
-  title: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 24, alignItems: "center" },
+  iconWrap: { width: 72, height: 72, borderRadius: 24, backgroundColor: "#FFF6E0", alignItems: "center", justifyContent: "center", marginBottom: 16 },
+  title: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
   statusText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51", marginTop: 8 },
-  subtitle: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 8, lineHeight: 21 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginTop: 12 },
+  subtitle: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginTop: 8, lineHeight: 21 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginTop: 12 },
   buttons: { gap: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  outlineButton: { height: 56, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  outlineButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  secondaryButton: { height: 56, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  secondaryButtonText: { fontSize: 16, fontFamily: "Outfit-Regular", color: "#858585", textDecorationLine: "underline" },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  outlineButton: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  outlineButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
+  secondaryButton: { height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#5F6B66", textDecorationLine: "underline" },
 });

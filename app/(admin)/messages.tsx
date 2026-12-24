@@ -203,7 +203,7 @@ export default function AdminMessagesScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <View style={styles.loadingWrap}>
-            <ActivityIndicator color="#0A6C52" />
+            <ActivityIndicator color="#076B51" />
           </View>
         ) : (
           <>
@@ -240,7 +240,7 @@ export default function AdminMessagesScreen() {
                     value={query}
                     onChangeText={setQuery}
                     placeholder={audience === "individual_vendor" ? "Mama Chi.." : "Search buyer..."}
-                    placeholderTextColor="#A4A8AB"
+                    placeholderTextColor="#6F7C76"
                     style={styles.searchInput}
                   />
                 </View>
@@ -317,7 +317,7 @@ export default function AdminMessagesScreen() {
                 onChangeText={setMessage}
                 multiline
                 placeholder="Write your message here..."
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6F7C76"
                 textAlignVertical="top"
                 style={styles.messageInput}
               />
@@ -339,22 +339,7 @@ export default function AdminMessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 12,
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 30,
-    lineHeight: 36,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#282828",
-  },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 118,
@@ -364,16 +349,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   errorText: {
-    color: "#D92D20",
+    color: "#B42318",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     marginBottom: 10,
   },
   sectionTitle: {
-    fontSize: 19,
+    fontSize: 18,
     lineHeight: 24,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#282828",
+    fontFamily: "Manrope-Bold",
+    color: "#1F2A26",
     marginTop: 18,
     marginBottom: 14,
   },
@@ -391,7 +376,7 @@ const styles = StyleSheet.create({
   },
   audienceItemSelected: {
     borderWidth: 1.5,
-    borderColor: "#0A6C52",
+    borderColor: "#076B51",
     backgroundColor: "#F0F4F2",
   },
   radio: {
@@ -404,13 +389,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   radioSelected: {
-    borderColor: "#0A6C52",
+    borderColor: "#076B51",
   },
   radioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
   },
   audienceTitle: {
     color: "#2A2A2A",
@@ -420,7 +405,7 @@ const styles = StyleSheet.create({
   },
   selectorCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 26,
+    borderRadius: 20,
     padding: 16,
     marginTop: 18,
   },
@@ -429,7 +414,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E4E8E6",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -438,14 +423,14 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 16,
     fontFamily: "Outfit-Regular",
   },
   recipientCard: {
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: "#0A6C52",
+    borderColor: "#076B51",
     padding: 12,
     flexDirection: "row",
     gap: 12,
@@ -468,12 +453,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   buyerAvatarText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 20,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   recipientTitle: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
@@ -489,7 +474,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -515,11 +500,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   channelCheckboxActive: {
-    borderColor: "#0A6C52",
-    backgroundColor: "#0A6C52",
+    borderColor: "#076B51",
+    backgroundColor: "#076B51",
   },
   channelLabel: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
@@ -537,15 +522,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 18,
     paddingVertical: 18,
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 16,
     lineHeight: 22,
     fontFamily: "Outfit-Regular",
   },
   sendButton: {
-    minHeight: 68,
-    borderRadius: 22,
-    backgroundColor: "#0A6C52",
+    minHeight: 52,
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -556,7 +541,7 @@ const styles = StyleSheet.create({
   },
   sendButtonText: {
     color: "#FFFFFF",
-    fontSize: 18,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
 });

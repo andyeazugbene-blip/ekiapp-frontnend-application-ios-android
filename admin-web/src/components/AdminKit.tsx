@@ -395,6 +395,38 @@ export function StatusPill({ label, tone }: { label: string; tone: "green" | "am
   return <Badge tone={tone}>{label}</Badge>;
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/;
+
+function plainWords(key: string): string {
+  const words = key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function evidenceText(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "Not recorded";
+  if (Array.isArray(value)) return value.map(evidenceText).join(", ");
+  if (typeof value === "object") return JSON.stringify(value);
+  const text = String(value);
+  if (ISO_DATE.test(text)) return formatDateTime(text);
+  return /^[A-Z][A-Z_]+$/.test(text) ? plainWords(text) : text;
+}
+
+/** What a check found, one fact a line instead of raw data. */
+export function EvidenceList({ evidence }: { evidence: Record<string, unknown> | null | undefined }) {
+  const facts = Object.entries(evidence ?? {});
+  if (facts.length === 0) return null;
+  return (
+    <dl className="mt-2 max-w-xl space-y-1 rounded-lg bg-slate-50 p-3 text-[12px]">
+      {facts.map(([key, value]) => (
+        <div key={key} className="flex flex-wrap gap-x-2">
+          <dt className="font-bold text-slate-600">{plainWords(key)}</dt>
+          <dd className="min-w-0 break-all text-slate-700">{evidenceText(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function KeyValue({ items }: { items: Array<{ label: string; value: ReactNode }> }) {
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">

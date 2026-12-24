@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
   sectionTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     marginBottom: 22,

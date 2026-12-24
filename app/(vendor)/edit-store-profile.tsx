@@ -236,7 +236,7 @@ function Field({ label, value, onChangeText, placeholder, multiline }: FieldProp
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#8A8F94"
+        placeholderTextColor="#6F7C76"
         multiline={multiline}
         textAlignVertical={multiline ? "top" : "center"}
         style={[styles.input, multiline && styles.inputMultiline]}
@@ -246,34 +246,31 @@ function Field({ label, value, onChangeText, placeholder, multiline }: FieldProp
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16 },
   avatarSection: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 18 },
-  avatarButton: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center" },
+  avatarButton: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
   avatarImage: { width: "100%", height: "100%", borderRadius: 36 },
   avatarBadge: { position: "absolute", right: 0, bottom: 0, width: 25, height: 25, borderRadius: 13, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFFFFF" },
-  avatarTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  avatarCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 3 },
+  avatarTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  avatarCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 3 },
   coverSection: { marginBottom: 18 },
-  coverButton: { width: "100%", height: 180, borderRadius: 22, overflow: "hidden", backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", position: "relative" },
+  coverButton: { width: "100%", height: 180, borderRadius: 22, overflow: "hidden", backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center", position: "relative" },
   coverImage: { width: "100%", height: "100%" },
   coverPlaceholder: { alignItems: "center", justifyContent: "center", gap: 10 },
   coverPlaceholderText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   coverBadge: { position: "absolute", right: 12, bottom: 12, width: 34, height: 34, borderRadius: 17, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFFFFF" },
-  coverTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 12 },
-  coverCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  coverTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 12 },
+  coverCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   fieldGroup: { marginBottom: 14 },
-  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#687076", marginBottom: 6 },
-  input: { minHeight: 52, borderRadius: 14, backgroundColor: "#F6F7F7", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  input: { minHeight: 52, borderRadius: 14, backgroundColor: "#F1F4F2", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 120, paddingTop: 12, paddingBottom: 12 },
-  notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#EAF5F0", borderRadius: 16, padding: 14, marginTop: 4 },
-  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#24564A" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginTop: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#E7F4EE", borderRadius: 16, padding: 14, marginTop: 4 },
+  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#076B51" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: 12 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   buttonDisabled: { opacity: 0.65 },
 });

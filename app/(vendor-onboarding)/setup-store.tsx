@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
@@ -193,7 +192,7 @@ export default function SetupStoreScreen() {
               <TextInput
                 onChangeText={setStoreName}
                 placeholder="e.g. Mama's kitchen"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.input}
                 value={storeName}
               />
@@ -234,7 +233,7 @@ export default function SetupStoreScreen() {
                 multiline
                 onChangeText={setDescription}
                 placeholder="Tell buyers what you sell.."
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.description}
                 textAlignVertical="top"
                 value={description}
@@ -259,9 +258,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   flex: { flex: 1 },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
-  sectionTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18 },
+  sectionTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   sectionSubtitle: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 13,
     marginTop: 6,
@@ -271,16 +270,14 @@ const styles = StyleSheet.create({
   input: {
     height: 50,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,
   },
-  row: { flexDirection: "row", gap: 12, marginBottom: 16 },
-  halfField: { flex: 1 },
   marketsHint: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 12,
     marginTop: 4,
@@ -289,8 +286,8 @@ const styles = StyleSheet.create({
   description: {
     minHeight: 160,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,

@@ -18,8 +18,8 @@ import { BackButton } from "../../components/shared/BackButton";
 
 const BRAND = "#076B51";
 const BG = "#F3F4F3";
-const TEXT = "#282828";
-const MUTED = "#858585";
+const TEXT = "#1F2A26";
+const MUTED = "#5F6B66";
 const BORDER = "#E5E7E6";
 
 type TierDraft = {
@@ -352,7 +352,7 @@ function Field(props: React.ComponentProps<typeof TextInput> & { label: string; 
   return (
     <View style={[styles.field, width ? { width: width as any } : null]}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput {...inputProps} placeholderTextColor="#A4AAA7" style={[styles.input, style]} />
+      <TextInput {...inputProps} placeholderTextColor="#6F7C76" style={[styles.input, style]} />
     </View>
   );
 }
@@ -369,7 +369,7 @@ function Toggle({ label, value, onValueChange, compact }: { label: string; value
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 14 },
-  title: { fontSize: 28, fontFamily: "Manrope-ExtraBold", color: TEXT },
+  title: { fontSize: 28, fontFamily: "Manrope-Bold", color: TEXT },
   subtitle: { marginTop: 3, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: MUTED },
   addButton: { width: 44, height: 44, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   loading: { flex: 1, alignItems: "center", justifyContent: "center" },
@@ -380,24 +380,24 @@ const styles = StyleSheet.create({
   planChipText: { fontSize: 14, fontFamily: "Manrope-Bold", color: TEXT },
   planChipMeta: { marginTop: 4, fontSize: 11, fontFamily: "Outfit-Regular", color: MUTED },
   planChipTextActive: { color: "#FFFFFF" },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 22, padding: 16, borderWidth: 1, borderColor: BORDER, marginBottom: 14 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 16, borderWidth: 1, borderColor: BORDER, marginBottom: 14 },
   cardHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 4 },
   cardTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: TEXT, marginBottom: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   field: { marginBottom: 12 },
   fieldLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5D6662", marginBottom: 7 },
   input: { minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: BORDER, backgroundColor: "#FAFBFA", paddingHorizontal: 12, color: TEXT, fontFamily: "Outfit-Regular", fontSize: 14 },
-  toggleRow: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#F0F2F1" },
+  toggleRow: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 1, borderTopColor: "#E2E9E5" },
   toggleLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: TEXT },
   smallButton: { borderRadius: 12, borderWidth: 1, borderColor: BRAND, paddingHorizontal: 12, paddingVertical: 8 },
   smallButtonText: { color: BRAND, fontSize: 12, fontFamily: "Manrope-Bold" },
-  tierCard: { borderRadius: 16, backgroundColor: "#F7FAF8", borderWidth: 1, borderColor: "#E2EAE6", padding: 12, marginTop: 10 },
+  tierCard: { borderRadius: 16, backgroundColor: "#E7F4EE", borderWidth: 1, borderColor: "#E2EAE6", padding: 12, marginTop: 10 },
   tierActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   removeTierButton: { paddingHorizontal: 12, paddingVertical: 8 },
-  removeTierText: { color: "#FB6363", fontSize: 12, fontFamily: "Manrope-Bold" },
-  error: { color: "#FB6363", fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", marginBottom: 12, textAlign: "center" },
-  saveButton: { minHeight: 56, borderRadius: 17, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  removeTierText: { color: "#B42318", fontSize: 12, fontFamily: "Manrope-Bold" },
+  error: { color: "#B42318", fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", marginBottom: 12, textAlign: "center" },
+  saveButton: { minHeight: 52, borderRadius: 14, backgroundColor: BRAND, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   saveButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
-  deactivateButton: { minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: "#FFB5B5", alignItems: "center", justifyContent: "center", marginTop: 10 },
-  deactivateText: { color: "#FB6363", fontSize: 15, fontFamily: "Manrope-Bold" },
+  deactivateButton: { minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: "#FFB5B5", alignItems: "center", justifyContent: "center", marginTop: 10 },
+  deactivateText: { color: "#B42318", fontSize: 16, fontFamily: "Manrope-Bold" },
 });

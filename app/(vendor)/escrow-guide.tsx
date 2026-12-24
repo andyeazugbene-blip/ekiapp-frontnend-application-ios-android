@@ -44,17 +44,14 @@ export default function VendorPlanGuideScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7FAF8" },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingVertical: 16 },
-  title: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#17211D" },
-  subtitle: { marginTop: 4, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#6A746F" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   content: { paddingHorizontal: 16, paddingBottom: 40 },
   hero: { backgroundColor: "#076B51", borderRadius: 24, padding: 20, marginBottom: 16 },
   heroTitle: { marginTop: 12, fontSize: 20, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   heroText: { marginTop: 8, fontSize: 13, lineHeight: 20, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.78)" },
-  step: { flexDirection: "row", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, borderWidth: 1, borderColor: "#E5EEE9", marginBottom: 12 },
+  step: { flexDirection: "row", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, borderWidth: 1, borderColor: "#E2E9E5", marginBottom: 12 },
   stepNumber: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
   stepNumberText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
-  stepTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#17211D" },
-  stepBody: { marginTop: 5, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#53615A" },
+  stepTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  stepBody: { marginTop: 5, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

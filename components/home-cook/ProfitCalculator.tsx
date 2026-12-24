@@ -81,12 +81,12 @@ function Row({ label, value, strong, tone }: { label: string; value: string; str
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#101820", fontFamily: "Manrope-Bold", fontSize: 17 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 17 },
   results: { gap: 8, paddingTop: 6 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  label: { color: "#3F4A52", fontFamily: "Manrope-Medium", fontSize: 14, flex: 1 },
-  value: { color: "#101820", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  label: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 14, flex: 1 },
+  value: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 14 },
   strong: { fontFamily: "Manrope-Bold", color: "#076B51" },
   bad: { color: "#B42318" },
-  note: { color: "#8A5A00", fontFamily: "Manrope-Medium", fontSize: 13 },
+  note: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 13 },
 });

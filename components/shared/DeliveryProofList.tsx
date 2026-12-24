@@ -17,7 +17,7 @@ export function ProofImage({ uri, size = 96, label }: { uri: string | null; size
   if (!uri || failed) {
     return (
       <View style={[styles.fallback, { width: size, height: size }]} accessibilityLabel={`${label} unavailable`}>
-        <Ionicons name="image-outline" size={22} color="#B0B0B0" />
+        <Ionicons name="image-outline" size={22} color="#5F6B66" />
         <Text style={styles.fallbackText}>Unavailable</Text>
       </View>
     );
@@ -61,11 +61,11 @@ export function DeliveryProofList({ items, byLabel = "Seller" }: { items: Delive
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  kind: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
+  kind: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   note: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#444", marginTop: 4 },
-  meta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A8F94", marginTop: 4 },
-  fallback: { borderRadius: 12, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center", gap: 4 },
-  fallbackText: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#8A8F94" },
+  meta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  fallback: { borderRadius: 12, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center", gap: 4 },
+  fallbackText: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   viewer: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", alignItems: "center", justifyContent: "center" },
   viewerImage: { width: "100%", height: "80%" },
   viewerClose: { position: "absolute", top: 50, right: 20, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" },

@@ -1,8 +1,7 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { KitchenButton, Row, type PillTone } from "../../components/home-cook/KitchenRows";
 import { Chips } from "../../components/home-cook/SetupUI";
@@ -166,13 +165,7 @@ export default function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { backgroundColor: "#121212", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 26, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  earningsLabel: { backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
-  earningsLabelText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
-  walletButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  walletButtonText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   balance: { paddingHorizontal: 20, paddingTop: 16 },
   balanceLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#D7EBE2" },
   balanceValue: { fontSize: 34, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginTop: 4 },
@@ -180,14 +173,14 @@ const styles = StyleSheet.create({
   readyBadgeText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 130 },
   placeholder: { paddingVertical: 80, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 16 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
-  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#EAEAEA", padding: 14 },
-  tileValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
-  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4B5157", marginTop: 2 },
-  note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 8, lineHeight: 19 },
+  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", padding: 14 },
+  tileValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8, lineHeight: 19 },
   list: { gap: 8, marginTop: 10 },
   listLoading: { marginVertical: 24 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 24, marginBottom: 10 },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 12 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 24, marginBottom: 10 },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 12 },
 });

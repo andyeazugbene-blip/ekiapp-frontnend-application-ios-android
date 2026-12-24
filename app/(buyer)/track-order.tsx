@@ -25,6 +25,7 @@ import {
   foodStatusText,
   getEscrowStatusColor,
   getEscrowStatusLabel,
+  paymentStatusText,
   getEscrowTimeline,
 } from "../../services/escrowStatus";
 import { orderService, type Shipment } from "../../services/orderService";
@@ -53,7 +54,7 @@ function paymentProviderLabel(order?: Order | null): string {
   if (provider === "wallet") return "Wallet";
   if (provider === "gift_card") return "Gift card";
   if ((order?.escrowType ?? "").toLowerCase() === "domestic_africa") return "Paystack";
-  return "Provider unavailable";
+  return "";
 }
 
 function supportCopy(order?: Order | null): string {
@@ -285,12 +286,14 @@ export default function TrackOrderScreen() {
           </View>
 
           <View style={styles.summaryGrid}>
-            <InfoTile label="Payment provider" value={paymentProviderLabel(order)} />
+            {paymentProviderLabel(order) ? <InfoTile label="Paid through" value={paymentProviderLabel(order)} /> : null}
             <InfoTile label={ekiOffer > 0 ? "You paid" : "Total"} value={orderMoney(order, order.paidAmount ?? order.total)} />
             {ekiOffer > 0 ? <InfoTile label="Eki offer" value={`−${orderMoney(order, ekiOffer)} off ${orderMoney(order, order.total)}`} /> : null}
             {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={orderMoney(order, order.giftCardPaid)} /> : null}
-            <InfoTile label="Payment status" value={(order.food && order.status === "cancelled" && order.paymentStatus === "paid" ? "refunded" : order.paymentStatus).replace(/\b\w/g, (char) => char.toUpperCase())} />
-            <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country || "Unavailable"} />
+            <InfoTile label="Payment status" value={paymentStatusText(order)} />
+            {order.handover || order.deliveryDetails.country ? (
+              <InfoTile label={order.handover ? order.handover.label : "Delivery country"} value={order.handover ? order.handover.when : order.deliveryDetails.country} />
+            ) : null}
           </View>
 
           {isEscrowOrder ? (
@@ -442,7 +445,7 @@ export default function TrackOrderScreen() {
             </>
           ) : (
             <Text style={styles.deliveryText}>
-              {order.deliveryAddress || order.deliveryDetails.address || "Delivery address unavailable."}
+              {order.deliveryAddress || order.deliveryDetails.address || "No delivery address on this order."}
             </Text>
           )}
           {order.escrowExpiresAt ? (
@@ -462,33 +465,6 @@ export default function TrackOrderScreen() {
             style={[styles.primaryButton, !confirmDeliveryEnabled && styles.buttonDisabled]}
           >
             <Text style={styles.primaryButtonText}>Confirm Delivery (OTP)</Text>
-          </TouchableOpacity>
-        ) : null}
-
-        {!isEscrowOrder && !order.handover && (order?.status === "dispatched" || order?.status === "in_transit") ? (
-          <TouchableOpacity
-            activeOpacity={0.86}
-            onPress={() => {
-              Alert.alert("Confirm delivery?", "This confirms you have received your order.", [
-                { text: "Cancel", style: "cancel" },
-                { text: "Confirm", onPress: async () => {
-                  setConfirming(true);
-                  try {
-                    await orderService.confirmBuyerDelivery(order.id, "");
-                    await load();
-                    Alert.alert("Delivery confirmed", "Thank you!");
-                  } catch (err) {
-                    Alert.alert("Error", err instanceof Error ? err.message : "Could not confirm delivery");
-                  } finally {
-                    setConfirming(false);
-                  }
-                }},
-              ]);
-            }}
-            disabled={confirming}
-            style={[styles.primaryButton, confirming && styles.buttonDisabled]}
-          >
-            <Text style={styles.primaryButtonText}>{confirming ? "Processing..." : "Mark as Received"}</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -518,7 +494,7 @@ export default function TrackOrderScreen() {
                 onChangeText={(value) => setConfirmCode(value.replace(/\D/g, "").slice(0, 6))}
                 keyboardType="number-pad"
                 placeholder="123456"
-                placeholderTextColor="#8A8F94"
+                placeholderTextColor="#6F7C76"
                 maxLength={6}
                 style={styles.codeInput}
               />
@@ -607,33 +583,7 @@ function InfoTile({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF9F5" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  backButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#182722",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    elevation: 3,
-  },
-  headerTitle: {
-    color: "#2B2B2B",
-    fontSize: 24,
-    lineHeight: 30,
-    fontFamily: "Manrope-ExtraBold",
-  },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   stateScreen: {
     flex: 1,
     alignItems: "center",
@@ -641,7 +591,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   errorText: {
-    color: "#FB6363",
+    color: "#B42318",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
@@ -655,7 +605,7 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 28,
+    borderRadius: 20,
     padding: 20,
     shadowColor: "#182722",
     shadowOffset: { width: 0, height: 10 },
@@ -670,13 +620,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   summaryTitle: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
   },
   orderNumber: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 20,
     lineHeight: 28,
     fontFamily: "Manrope-Bold",
@@ -700,19 +650,19 @@ const styles = StyleSheet.create({
   },
   infoTile: {
     width: "47%",
-    backgroundColor: "#F6F7F7",
+    backgroundColor: "#F1F4F2",
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
   infoTileLabel: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Outfit-Regular",
   },
   infoTileValue: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
@@ -729,7 +679,7 @@ const styles = StyleSheet.create({
   },
   protectionText: {
     flex: 1,
-    color: "#24564A",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -743,7 +693,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 28,
+    borderRadius: 20,
     padding: 20,
     shadowColor: "#182722",
     shadowOffset: { width: 0, height: 10 },
@@ -752,7 +702,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   sectionTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
@@ -771,7 +721,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: "#D6E3DD",
+    backgroundColor: "#E2E9E5",
     marginTop: 4,
   },
   timelineDotDone: {
@@ -784,7 +734,7 @@ const styles = StyleSheet.create({
     width: 2,
     flex: 1,
     marginTop: 4,
-    backgroundColor: "#D6E3DD",
+    backgroundColor: "#E2E9E5",
   },
   timelineLineActive: {
     backgroundColor: "#076B51",
@@ -795,34 +745,34 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   timelineLabel: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 16,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
   },
   timelineCaption: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
     marginTop: 4,
   },
   deliveryText: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 14,
     lineHeight: 21,
     fontFamily: "Outfit-Regular",
   },
   helperText: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
     marginTop: 10,
   },
   otpActionButton: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -832,7 +782,7 @@ const styles = StyleSheet.create({
   },
   otpActionButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
@@ -856,8 +806,8 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     width: "100%",
-    height: 56,
-    borderRadius: 18,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -870,21 +820,21 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     width: "100%",
-    height: 56,
-    borderRadius: 18,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#0A6C52",
+    borderColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryButtonText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 16,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
   },
   disputeText: {
-    color: "#FB6363",
+    color: "#B42318",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
@@ -909,13 +859,13 @@ const styles = StyleSheet.create({
     padding: 22,
   },
   modalTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 20,
     lineHeight: 28,
     fontFamily: "Manrope-Bold",
   },
   modalBody: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 14,
     lineHeight: 21,
     fontFamily: "Outfit-Regular",
@@ -930,21 +880,21 @@ const styles = StyleSheet.create({
   },
   codeInputWrap: {
     marginTop: 18,
-    backgroundColor: "#F6F7F7",
+    backgroundColor: "#F1F4F2",
     borderRadius: 16,
     paddingHorizontal: 16,
   },
   codeInput: {
     height: 54,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
     letterSpacing: 1.2,
   },
   modalPrimaryButton: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -952,7 +902,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
@@ -969,14 +919,14 @@ const styles = StyleSheet.create({
   },
   modalSecondaryButton: {
     height: 52,
-    borderRadius: 16,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 10,
   },
   modalSecondaryButtonText: {
-    color: "#8A8F94",
-    fontSize: 15,
+    color: "#5F6B66",
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
@@ -986,7 +936,7 @@ const styles = StyleSheet.create({
   },
   disputeOption: {
     borderRadius: 16,
-    backgroundColor: "#F6F7F7",
+    backgroundColor: "#F1F4F2",
     paddingHorizontal: 16,
     paddingVertical: 18,
   },
@@ -994,7 +944,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#2B2B2B",
   },
   disputeOptionText: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     fontFamily: "Manrope-SemiBold",
   },
@@ -1002,9 +952,9 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   disputeSubmitButton: {
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: "#FB6363",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#B42318",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -1013,7 +963,7 @@ const styles = StyleSheet.create({
   },
   disputeSubmitButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },

@@ -86,9 +86,8 @@ export default function OnboardingScreen() {
                   <Ionicons name="calendar-outline" size={22} color="#FFFFFF" />
                 </View>
                 <View>
-                  <Text style={styles.weekCardLabel}>Sales this week</Text>
-                  <Text style={styles.weekCardValue}>$540</Text>
-                  <Text style={styles.weekCardSub}>≈ ₦810,000</Text>
+                  <Text style={styles.weekCardLabel}>Every week</Text>
+                  <Text style={styles.weekCardValue}>See your sales</Text>
                 </View>
               </View>
 
@@ -98,8 +97,7 @@ export default function OnboardingScreen() {
                   iconName="cart-outline"
                   iconBg="rgba(7,107,81,0.10)"
                   iconColor="#076B51"
-                  label="Orders requiring action"
-                  count={3}
+                  label="Orders to prepare"
                 />
                 <View style={styles.taskDivider} />
                 <TaskRow
@@ -107,27 +105,24 @@ export default function OnboardingScreen() {
                   iconBg="rgba(7,107,81,0.10)"
                   iconColor="#076B51"
                   label={isCook ? "Meals to cook" : "Low stock alerts"}
-                  count={3}
                 />
                 <View style={styles.taskDivider} />
                 <TaskRow
                   iconName="chatbubble-ellipses-outline"
                   iconBg="rgba(7,107,81,0.10)"
                   iconColor="#076B51"
-                  label="Unread buyer messages"
-                  count={5}
+                  label="Messages from buyers"
                 />
               </View>
 
               {/* "Sales today" floating card */}
               <View style={styles.todayCard}>
                 <View style={styles.todayIcon}>
-                  <Ionicons name="sunny-outline" size={22} color="#076B51" />
+                  <Ionicons name="wallet-outline" size={22} color="#076B51" />
                 </View>
                 <View>
-                  <Text style={styles.todayLabel}>Sales today</Text>
-                  <Text style={styles.todayValue}>$120</Text>
-                  <Text style={styles.todaySub}>≈ ₦180,000</Text>
+                  <Text style={styles.todayLabel}>When an order is done</Text>
+                  <Text style={styles.todayValue}>Withdraw your money</Text>
                 </View>
               </View>
             </>
@@ -186,13 +181,11 @@ function TaskRow({
   iconBg,
   iconColor,
   label,
-  count,
 }: {
   iconName: keyof typeof Ionicons.glyphMap;
   iconBg: string;
   iconColor: string;
   label: string;
-  count?: number;
 }) {
   return (
     <View style={styles.taskRow}>
@@ -200,11 +193,6 @@ function TaskRow({
         <Ionicons name={iconName} size={18} color={iconColor} />
       </View>
       <Text style={styles.taskLabel}>{label}</Text>
-      {count !== undefined ? (
-        <View style={styles.countPill}>
-          <Text style={styles.countText}>{count}</Text>
-        </View>
-      ) : null}
       <View style={styles.arrowPill}>
         <Ionicons name="arrow-up" size={14} color="#076B51" style={{ transform: [{ rotate: "45deg" }] }} />
       </View>
@@ -237,7 +225,7 @@ const styles = StyleSheet.create({
     width: 240,
     height: 110,
     borderRadius: 22,
-    backgroundColor: "#0F7A5A",
+    backgroundColor: "#076B51",
     paddingHorizontal: 18,
     paddingVertical: 14,
     flexDirection: "row",
@@ -259,9 +247,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   weekCardLabel: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "Outfit-Regular" },
-  weekCardValue: { color: "#FFFFFF", fontSize: 22, fontFamily: "Manrope-Bold", marginTop: 2 },
+  weekCardValue: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold", marginTop: 2 },
   weekCardNote: { color: "rgba(255,255,255,0.75)", fontSize: 12, fontFamily: "Outfit-Regular" },
-  weekCardSub: { color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "Outfit-Regular", textDecorationLine: "line-through" },
 
   // Center tasks card (white)
   tasksCard: {
@@ -270,7 +257,7 @@ const styles = StyleSheet.create({
     right: 24,
     top: 165,
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 10,
     transform: [{ rotate: "-2deg" }],
@@ -300,36 +287,26 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontFamily: "Manrope-SemiBold",
-    color: "#282828",
+    color: "#1F2A26",
   },
-  countPill: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "#FFE5E5",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
-  },
-  countText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FB6363" },
   arrowPill: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#E8F5F0",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
-  taskDivider: { height: 1, backgroundColor: "#F0F0F0", marginHorizontal: 8 },
+  taskDivider: { height: 1, backgroundColor: "#F1F4F2", marginHorizontal: 8 },
 
   // "Sales today" card
   todayCard: {
     position: "absolute",
     left: 18,
     bottom: 50,
-    right: 80,
+    right: 56,
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 14,
     flexDirection: "row",
@@ -349,9 +326,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  todayLabel: { color: "#858585", fontSize: 12, fontFamily: "Outfit-Regular" },
-  todayValue: { color: "#1A1A1A", fontSize: 22, fontFamily: "Manrope-Bold", marginTop: 2 },
-  todaySub: { color: "#858585", fontSize: 11, fontFamily: "Outfit-Regular", textDecorationLine: "line-through" },
+  todayLabel: { color: "#5F6B66", fontSize: 12, fontFamily: "Outfit-Regular" },
+  todayValue: { color: "#1F2A26", fontSize: 16, fontFamily: "Manrope-Bold", marginTop: 2 },
 
   // Bottom content
   bottom: {
@@ -364,22 +340,22 @@ const styles = StyleSheet.create({
   },
   headline: {
     fontSize: 28,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#1A1A1A",
+    fontFamily: "Manrope-Bold",
+    color: "#1F2A26",
     textAlign: "center",
     lineHeight: 34,
   },
   subhead: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 20,
     marginTop: 14,
   },
   cta: {
     width: "100%",
-    height: 56,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",

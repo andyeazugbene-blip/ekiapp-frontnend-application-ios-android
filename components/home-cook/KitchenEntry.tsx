@@ -76,7 +76,7 @@ export function KitchenEntry({ state, invite }: { state: HomeCookState | null; i
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{body}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#858585" />
+      <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
     </TouchableOpacity>
   );
 }
@@ -239,7 +239,7 @@ export function TellBuyersCard({ state }: { state: HomeCookState | null }) {
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{day.portionsLeft === null ? "Share a card or send a message." : `${day.portionsLeft} ${day.portionsLeft === 1 ? "portion" : "portions"} left. Share a card or send a message.`}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#858585" />
+      <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
     </TouchableOpacity>
   );
 }
@@ -272,9 +272,9 @@ export function TodayCard({ state, view = "ALL" }: { state: HomeCookState | null
     <>
     {needs ? (
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={needs} activeOpacity={0.85} onPress={() => router.push("/(kitchen)/kitchen-today" as never)} style={[styles.card, styles.needs]}>
-        <Ionicons name="alert-circle-outline" size={20} color="#6B5200" />
+        <Ionicons name="alert-circle-outline" size={20} color="#8A5A00" />
         <Text style={styles.needsText}>{needs}</Text>
-        <Ionicons name="chevron-forward" size={18} color="#6B5200" />
+        <Ionicons name="chevron-forward" size={18} color="#8A5A00" />
       </TouchableOpacity>
     ) : null}
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Today. ${body}`} activeOpacity={0.85} onPress={() => router.push("/(kitchen)/kitchen-today" as never)} style={styles.card}>
@@ -283,7 +283,7 @@ export function TodayCard({ state, view = "ALL" }: { state: HomeCookState | null
         <Text style={styles.title}>Today</Text>
         <Text style={styles.body}>{body}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#858585" />
+      <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
     </TouchableOpacity>
     </>
   );
@@ -291,32 +291,32 @@ export function TodayCard({ state, view = "ALL" }: { state: HomeCookState | null
 
 const styles = StyleSheet.create({
   views: { gap: 10, marginBottom: 14 },
-  heading: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18 },
+  heading: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   tabs: { flexDirection: "row", gap: 10 },
-  tab: { flex: 1, flexDirection: "row", gap: 8, minHeight: 56, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  tab: { flex: 1, flexDirection: "row", gap: 8, minHeight: 56, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   tabOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
   tabWords: { flexShrink: 1 },
-  tabText: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
+  tabText: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
   tabNote: { color: "#076B51", fontFamily: "Outfit-Regular", fontSize: 12, lineHeight: 16 },
   tabTextOn: { color: "#FFFFFF" },
-  all: { minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  all: { minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   kitchen: { gap: 10, marginBottom: 18 },
   tools: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tool: { flexGrow: 1, flexBasis: "46%", minHeight: 76, padding: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF", justifyContent: "center" },
-  toolText: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14 },
-  trial: { backgroundColor: "#EAF6F2", borderColor: "#CFE8DF" },
+  tool: { flexGrow: 1, flexBasis: "46%", minHeight: 76, padding: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF", justifyContent: "center" },
+  toolText: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  trial: { backgroundColor: "#E7F4EE", borderColor: "#E2E9E5" },
   trialLink: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14, marginTop: 4 },
-  needs: { backgroundColor: "#FFF6D6", borderColor: "#F1E2A8", gap: 10, paddingVertical: 14, marginBottom: 10 },
-  needsText: { flex: 1, color: "#6B5200", fontFamily: "Manrope-SemiBold", fontSize: 14, lineHeight: 20 },
-  card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, marginBottom: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC" },
-  icon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF6F2", alignItems: "center", justifyContent: "center" },
+  needs: { backgroundColor: "#FFF6E0", borderColor: "#F1E2A8", gap: 10, paddingVertical: 14, marginBottom: 10 },
+  needsText: { flex: 1, color: "#8A5A00", fontFamily: "Manrope-SemiBold", fontSize: 14, lineHeight: 20 },
+  card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, marginBottom: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
+  icon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
   text: { flex: 1 },
   offer: { flexDirection: "column", alignItems: "stretch", gap: 10 },
-  offerTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18 },
+  offerTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   point: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  pointText: { flex: 1, color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  pointText: { flex: 1, color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
   add: { minHeight: 52, marginTop: 6, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  addText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
-  body: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, marginTop: 2 },
+  addText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 16 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
+  body: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, marginTop: 2 },
 });
