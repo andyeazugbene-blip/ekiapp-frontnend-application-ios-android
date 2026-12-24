@@ -125,10 +125,10 @@ function MealTotal({ meal, batch, onBatch }: { meal: PrepTotal; batch: string | 
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16 },
-  big: { color: "#282828", fontFamily: "Manrope-ExtraBold", fontSize: 18 },
-  line: { color: "#282828", fontFamily: "Outfit-Medium", fontSize: 15, lineHeight: 22 },
-  small: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18 },
-  note: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16 },
+  big: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
+  line: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 15, lineHeight: 22 },
+  small: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18 },
+  note: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
   batch: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
 });

@@ -8,7 +8,8 @@ import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -29,23 +30,12 @@ export default function FavoritesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/profile" style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Favorites</Text>
-        <Text style={styles.headerSubtitle}>Products you've saved</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Favorites" subtitle="Products you've saved" back="/(buyer)/profile" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {products.length === 0 ? (
-          <View style={styles.emptyBlock}>
-            <Ionicons name="heart-outline" size={42} color="#C5C5C5" />
-            <Text style={styles.emptyTitle}>No favorites yet</Text>
-            <Text style={styles.emptyBody}>Tap the heart on any product to save it here.</Text>
-            <TouchableOpacity onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any)} activeOpacity={0.85} style={styles.browseButton}>
-              <Text style={styles.browseButtonText}>Browse foodstuff</Text>
-            </TouchableOpacity>
-          </View>
+          <EmptyState icon="heart-outline" title="No favorites yet" body="Tap the heart on any product to save it here." actionLabel="Browse foodstuff" onAction={() => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any)} />
         ) : (
           products.map((product) => (
             <TouchableOpacity key={product.id} onPress={() => handleOpen(product.id)} activeOpacity={0.85} style={styles.productCard}>
@@ -58,7 +48,7 @@ export default function FavoritesScreen() {
                 <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
               </View>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove from favorites" onPress={() => removeFavorite(product.id, userId)} activeOpacity={0.85} style={styles.removeButton}>
-                <Ionicons name="heart" size={18} color="#FB6363" />
+                <Ionicons name="heart" size={18} color="#B42318" />
               </TouchableOpacity>
             </TouchableOpacity>
           ))
@@ -69,22 +59,14 @@ export default function FavoritesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  headerTitle: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  emptyBlock: { alignItems: "center", paddingVertical: 60, paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 16 },
-  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 6, textAlign: "center" },
-  browseButton: { marginTop: 20, height: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  browseButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   productCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, marginBottom: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
-  productImage: { width: 64, height: 64, borderRadius: 14, backgroundColor: "#F4F4F4", marginRight: 14, overflow: "hidden" },
-  productImageInner: { flex: 1, width: "100%", height: "100%", borderRadius: 14, backgroundColor: "#E8E8E8" },
+  productImage: { width: 64, height: 64, borderRadius: 14, backgroundColor: "#F1F4F2", marginRight: 14, overflow: "hidden" },
+  productImageInner: { flex: 1, width: "100%", height: "100%", borderRadius: 14, backgroundColor: "#E2E9E5" },
   productInfo: { flex: 1 },
-  productName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  productMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  productName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  productMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   productPrice: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51", marginTop: 4 },
   removeButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(251,99,99,0.1)", alignItems: "center", justifyContent: "center", marginLeft: 8 },
 });

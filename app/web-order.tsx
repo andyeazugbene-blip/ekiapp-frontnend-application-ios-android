@@ -142,7 +142,7 @@ export default function WebOrderScreen() {
           <Row key={offer.vendorId} icon="pricetag-outline" title={`${offer.offer} your next order`} lines={[`From ${offer.storeName}, in the app, until ${day(offer.expiresAt)}`]} />
         ))}
       </View>
-      {saved && saved.offers.length > 0 ? <Text style={{ color: "#6b7280", fontSize: 12, marginTop: 8 }}>The offer applies by itself at checkout.</Text> : null}
+      {saved && saved.offers.length > 0 ? <Text style={{ color: "#5F6B66", fontSize: 12, fontFamily: "Outfit-Regular", marginTop: 8 }}>The offer applies by itself at checkout.</Text> : null}
     </SetupScreen>
   );
 }

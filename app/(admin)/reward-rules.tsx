@@ -3,20 +3,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function AdminRewardRulesScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Reward Rules</Text>
-          <Text style={styles.headerSubtitle}>Where rewards are managed</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Reward Rules" subtitle="Where rewards are managed" back="/(admin)" />
 
       <View style={styles.body}>
         <View style={styles.card}>
@@ -41,19 +35,9 @@ export default function AdminRewardRulesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   body: { paddingHorizontal: 16, paddingBottom: 40, gap: 16 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18 },
   iconWrap: {
     width: 44,
     height: 44,
@@ -63,7 +47,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 12,
   },
-  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 8 },
+  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 8 },
   cardBody: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#556067" },
   listItem: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#556067", marginBottom: 6 },
 });

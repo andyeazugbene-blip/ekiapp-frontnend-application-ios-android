@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Avatar } from "../../components/ui/Avatar";
 import { adminService, type AdminUser } from "../../services/adminService";
 import { formatDate } from "../../utils/formatters";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const ROLE_TABS = [
   { id: "all", label: "All" },
@@ -121,24 +122,21 @@ export default function AdminUsersScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>User Management</Text>
-        <Text style={styles.headerSubtitle}>Moderate buyers, vendors, and account access</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="User Management" subtitle="Moderate buyers, vendors, and account access" />
 
       <View style={styles.searchWrap}>
-        <Ionicons name="search-outline" size={16} color="#858585" />
+        <Ionicons name="search-outline" size={16} color="#5F6B66" />
         <TextInput
           style={styles.searchInput}
           placeholder="Search name, email, or user ID"
-          placeholderTextColor="#858585"
+          placeholderTextColor="#6F7C76"
           value={query}
           onChangeText={setQuery}
         />
         {query.length > 0 && (
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery("")} activeOpacity={0.85}>
-            <Ionicons name="close-circle" size={16} color="#858585" />
+            <Ionicons name="close-circle" size={16} color="#5F6B66" />
           </TouchableOpacity>
         )}
       </View>
@@ -245,7 +243,7 @@ export default function AdminUsersScreen() {
                     activeOpacity={0.85}
                     style={[styles.deleteAction, item.role === "admin" && styles.actionDisabled]}
                   >
-                    <Ionicons name="trash-outline" size={15} color="#FB6363" />
+                    <Ionicons name="trash-outline" size={15} color="#B42318" />
                     <Text style={styles.deleteActionText}>Delete</Text>
                   </TouchableOpacity>
                 </View>
@@ -262,7 +260,7 @@ export default function AdminUsersScreen() {
               <Ionicons
                 name={pendingAction?.action === "unsuspend" ? "refresh-outline" : pendingAction?.action === "delete" ? "trash-outline" : "pause-circle-outline"}
                 size={22}
-                color={pendingAction?.action === "delete" ? "#FB6363" : "#076B51"}
+                color={pendingAction?.action === "delete" ? "#B42318" : "#076B51"}
               />
             </View>
             <Text style={styles.modalTitle}>
@@ -278,7 +276,7 @@ export default function AdminUsersScreen() {
             <TextInput
               style={styles.modalInput}
               placeholder={pendingAction?.action === "unsuspend" ? "Optional 2FA code" : "Reason or 2FA code"}
-              placeholderTextColor="#858585"
+              placeholderTextColor="#6F7C76"
               value={actionInput}
               onChangeText={setActionInput}
               autoCapitalize="none"
@@ -315,55 +313,52 @@ function Metric({ label, value, danger }: { label: string; value: number; danger
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 18, paddingBottom: 24, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.75)", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   searchWrap: { marginHorizontal: 16, marginTop: 14, flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 48, paddingHorizontal: 14, gap: 10 },
-  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   metricRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginTop: 12 },
-  metricCard: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 12, alignItems: "center", borderWidth: 1, borderColor: "#EEEEEE" },
+  metricCard: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 12, alignItems: "center", borderWidth: 1, borderColor: "#E2E9E5" },
   metricValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#076B51" },
-  metricValueDanger: { color: "#FB6363" },
-  metricLabel: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  metricValueDanger: { color: "#B42318" },
+  metricLabel: { fontSize: 10, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   tabsWrap: { paddingTop: 10 },
   tabList: { paddingHorizontal: 16, gap: 8, paddingBottom: 8 },
-  tab: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8E8E8" },
+  tab: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   tabActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#858585" },
+  tabText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   tabTextActive: { color: "#FFFFFF", fontFamily: "Manrope-Bold" },
   stateScreen: { alignItems: "center", justifyContent: "center", paddingVertical: 42, paddingHorizontal: 24 },
   listContent: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 110 },
-  userCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#EEEEEE" },
+  userCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: "#E2E9E5" },
   userTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   userInfo: { flex: 1 },
-  userName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  userEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
-  userMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
+  userName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  userEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  userMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   statusBadge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: "rgba(7,107,81,0.08)" },
   statusBadgeDanger: { backgroundColor: "rgba(251,99,99,0.1)" },
   statusText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#076B51", textTransform: "capitalize" },
-  statusTextDanger: { color: "#FB6363" },
-  reasonText: { marginTop: 10, fontSize: 12, fontFamily: "Outfit-Regular", color: "#7C6515", backgroundColor: "#FFF8E8", borderRadius: 10, padding: 10 },
+  statusTextDanger: { color: "#B42318" },
+  reasonText: { marginTop: 10, fontSize: 12, fontFamily: "Outfit-Regular", color: "#7C6515", backgroundColor: "#FFF6E0", borderRadius: 10, padding: 10 },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   primaryAction: { flex: 1, height: 42, borderRadius: 12, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   warningAction: { flex: 1, height: 42, borderRadius: 12, backgroundColor: "#D97706", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   primaryActionText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   deleteAction: { width: 108, height: 42, borderRadius: 12, borderWidth: 1, borderColor: "rgba(251,99,99,0.35)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   actionDisabled: { opacity: 0.4 },
-  deleteActionText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FB6363" },
-  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 10 },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4, textAlign: "center" },
+  deleteActionText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#B42318" },
+  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 10 },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, textAlign: "center" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.42)", alignItems: "center", justifyContent: "center", padding: 20 },
   modalCard: { width: "100%", maxWidth: 420, backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20 },
   modalIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center", marginBottom: 14 },
-  modalTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
-  modalText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", lineHeight: 19, marginTop: 8 },
-  modalInput: { height: 50, borderRadius: 12, backgroundColor: "#F4F4F4", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", marginTop: 16 },
+  modalTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  modalText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19, marginTop: 8 },
+  modalInput: { height: 50, borderRadius: 12, backgroundColor: "#F1F4F2", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", marginTop: 16 },
   modalActions: { flexDirection: "row", gap: 10, marginTop: 16 },
-  modalCancel: { flex: 1, height: 46, borderRadius: 12, borderWidth: 1, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
-  modalCancelText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  modalConfirm: { flex: 1, height: 46, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  modalConfirmDanger: { backgroundColor: "#FB6363" },
-  modalConfirmText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  modalCancel: { flex: 1, height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  modalCancelText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  modalConfirm: { flex: 1, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  modalConfirmDanger: { backgroundColor: "#B42318" },
+  modalConfirmText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

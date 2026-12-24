@@ -17,7 +17,7 @@ import {
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { PhotoAttach } from "../../components/shared/PhotoAttach";
 import { DeliveryProofList } from "../../components/shared/DeliveryProofList";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const KINDS: { id: Exclude<DeliveryProofKind, "SIGNATURE">; label: string; hint: string }[] = [
   { id: "DELIVERY_PHOTO", label: "Delivery photo", hint: "A photo of the goods at delivery." },
@@ -124,14 +124,8 @@ export default function VendorDeliveryProofScreen() {
   const allowed = canAddDeliveryProof(order?.status);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback={(orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Delivery proof</Text>
-          {order ? <Text style={styles.headerSub}>Order {order.orderNumber}</Text> : null}
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delivery proof" subtitle={order ? `Order ${order.orderNumber}` : undefined} back={(orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never} />
 
       {loading ? (
         <LoadingState label="Loading delivery proof..." />
@@ -198,7 +192,7 @@ export default function VendorDeliveryProofScreen() {
                   multiline
                   textAlignVertical="top"
                   placeholder={kind === "NOTE" ? "Write your note" : "Add a note (optional)"}
-                  placeholderTextColor="#8A8F94"
+                  placeholderTextColor="#6F7C76"
                   maxLength={1000}
                   style={styles.input}
                 />
@@ -218,7 +212,7 @@ export default function VendorDeliveryProofScreen() {
               </View>
             ) : (
               <View style={styles.notice}>
-                <Ionicons name="information-circle-outline" size={18} color="#92400E" />
+                <Ionicons name="information-circle-outline" size={18} color="#8A5A00" />
                 <Text style={styles.noticeText}>Delivery proof can be added once the order has been dispatched.</Text>
               </View>
             )}
@@ -230,24 +224,21 @@ export default function VendorDeliveryProofScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF9F5" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 48, gap: 14 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, gap: 8 },
-  sectionTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#282828" },
-  empty: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076" },
-  kindRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, padding: 12 },
-  kindRowActive: { borderColor: "#076B51", backgroundColor: "#F0F7F4" },
-  kindTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  kindHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 2 },
-  input: { backgroundColor: "#F6F7F7", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 80, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828", marginTop: 10 },
-  error: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FB6363", marginTop: 6 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, gap: 8 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  empty: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  kindRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#E2E9E5", borderRadius: 14, padding: 12 },
+  kindRowActive: { borderColor: "#076B51", backgroundColor: "#E7F4EE" },
+  kindTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  kindHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 80, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", marginTop: 10 },
+  error: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#B42318", marginTop: 6 },
   success: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51", marginTop: 6 },
-  primaryBtn: { marginTop: 12, height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryBtn: { marginTop: 12, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   disabled: { opacity: 0.5 },
-  notice: { flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: "#FEF3C7", borderRadius: 14, padding: 14 },
-  noticeText: { flex: 1, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Medium", color: "#92400E" },
+  notice: { flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: "#FFF6E0", borderRadius: 14, padding: 14 },
+  noticeText: { flex: 1, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Medium", color: "#8A5A00" },
 });

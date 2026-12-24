@@ -137,7 +137,7 @@ export default function CreateDiscountScreen() {
                   activeOpacity={0.85}
                   style={styles.closeIconButton}
                 >
-                  <Ionicons name="close" size={18} color="#858585" />
+                  <Ionicons name="close" size={18} color="#5F6B66" />
                 </TouchableOpacity>
               </View>
               <Text style={styles.reviewCaption}>Check the details before making this discount available.</Text>
@@ -189,7 +189,7 @@ export default function CreateDiscountScreen() {
                 activeOpacity={0.85}
                 style={styles.closeIconButton}
               >
-                <Ionicons name="close" size={18} color="#858585" />
+                <Ionicons name="close" size={18} color="#5F6B66" />
               </TouchableOpacity>
             </View>
 
@@ -201,7 +201,7 @@ export default function CreateDiscountScreen() {
                   value={code}
                   onChangeText={(text) => setCode(text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20))}
                   placeholder="e.g COMEBACK10"
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   autoCapitalize="characters"
                   autoCorrect={false}
                   accessibilityLabel="Coupon code"
@@ -219,7 +219,7 @@ export default function CreateDiscountScreen() {
                   value={value}
                   onChangeText={setValue}
                   placeholder={amountPlaceholderSymbol ? `e.g 10% or ${amountPlaceholderSymbol}5` : "e.g 10% or 5"}
-                  placeholderTextColor="#858585"
+                  placeholderTextColor="#6F7C76"
                   style={styles.input}
                 />
               </View>
@@ -235,10 +235,10 @@ export default function CreateDiscountScreen() {
                     editable={false}
                     pointerEvents="none"
                     placeholder="Pick date"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                   />
-                  <Ionicons name="calendar-outline" size={16} color="#858585" style={styles.inputIcon} />
+                  <Ionicons name="calendar-outline" size={16} color="#5F6B66" style={styles.inputIcon} />
                 </TouchableOpacity>
               </View>
               <View style={[styles.fieldGroup, { flex: 1, marginLeft: 8 }]}>
@@ -249,10 +249,10 @@ export default function CreateDiscountScreen() {
                     editable={false}
                     pointerEvents="none"
                     placeholder="Pick date"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.input}
                   />
-                  <Ionicons name="calendar-outline" size={16} color="#858585" style={styles.inputIcon} />
+                  <Ionicons name="calendar-outline" size={16} color="#5F6B66" style={styles.inputIcon} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -443,21 +443,21 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   modalReason: {
     marginTop: 2,
     fontSize: 13,
-    fontFamily: "Manrope-Regular",
-    color: "#5F6F67",
+    fontFamily: "Outfit-Regular",
+    color: "#5F6B66",
   },
   modalTitle: {
     flex: 1,
     fontSize: 17,
     fontFamily: "Manrope-Bold",
-    color: "#151E1B",
+    color: "#1F2A26",
   },
   fieldGroup: {
     marginBottom: 16,
@@ -467,19 +467,19 @@ const styles = StyleSheet.create({
     fontFamily: "Outfit-Regular",
     fontSize: 12,
     lineHeight: 16,
-    color: "#6B6B6B",
+    color: "#5F6B66",
     marginTop: 4,
   },
   fieldLabel: {
     fontSize: 12,
     fontFamily: "Manrope-SemiBold",
-    color: "#516A60",
+    color: "#5F6B66",
     marginBottom: 8
   },
   inputWrap: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F4F6F5",
+    backgroundColor: "#F1F4F2",
     borderRadius: 16,
     height: 52,
     paddingHorizontal: 16,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     height: "100%", 
     fontSize: 14, 
     fontFamily: "Outfit-Regular", 
-    color: "#282828" 
+    color: "#1F2A26" 
   },
   inputIcon: { 
     position: "absolute", 
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 12,
-    backgroundColor: "#EEF3F0"
+    backgroundColor: "#F1F4F2"
   },
   dropdownChipActive: {
     backgroundColor: "#076B51"
@@ -518,14 +518,14 @@ const styles = StyleSheet.create({
   dropdownChipText: {
     fontSize: 12,
     fontFamily: "Manrope-SemiBold",
-    color: "#516A60"
+    color: "#5F6B66"
   },
   dropdownChipTextActive: {
     color: "#FFFFFF"
   },
   submitButton: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -538,21 +538,21 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   submitButtonText: {
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
     color: "#FFFFFF"
   },
-  reviewCaption: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: -14, marginBottom: 16, lineHeight: 19 },
-  reviewCard: { backgroundColor: "#F4F6F5", borderRadius: 18, padding: 16, gap: 12, marginBottom: 16 },
+  reviewCaption: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -14, marginBottom: 16, lineHeight: 19 },
+  reviewCard: { backgroundColor: "#F1F4F2", borderRadius: 18, padding: 16, gap: 12, marginBottom: 16 },
   reviewRow: { gap: 2 },
-  reviewLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194" },
-  reviewValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  editButton: { height: 46, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  editButtonText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  reviewLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  reviewValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  editButton: { height: 52, alignItems: "center", justifyContent: "center", marginTop: 8 },
+  editButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#5F6B66" },
   errorText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#D6552F",
+    color: "#B42318",
     backgroundColor: "rgba(214,85,47,0.1)",
     borderRadius: 12,
     paddingVertical: 10,
@@ -561,17 +561,17 @@ const styles = StyleSheet.create({
     marginBottom: 12
   },
   dateScrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", paddingHorizontal: 22 },
-  dateCard: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },
-  dateTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center", marginBottom: 14 },
+  dateCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18 },
+  dateTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center", marginBottom: 14 },
   dateHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  dateArrow: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#E8F4ED", alignItems: "center", justifyContent: "center" },
-  dateMonth: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  dateArrow: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  dateMonth: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   weekRow: { flexDirection: "row", marginBottom: 8 },
-  weekText: { width: `${100 / 7}%`, textAlign: "center", fontSize: 12, fontFamily: "Outfit-Medium", color: "#858585" },
+  weekText: { width: `${100 / 7}%`, textAlign: "center", fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   daysGrid: { flexDirection: "row", flexWrap: "wrap" },
   dayCell: { width: `${100 / 7}%`, height: 42, alignItems: "center", justifyContent: "center" },
   dayCellBlank: { opacity: 0 },
   dayText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
-  dateCancel: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: "#E4E7E5", alignItems: "center", justifyContent: "center", marginTop: 12 },
-  dateCancelText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#858585" },
+  dateCancel: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center", marginTop: 12 },
+  dateCancelText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#5F6B66" },
 });

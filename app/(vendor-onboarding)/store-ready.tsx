@@ -63,7 +63,7 @@ export default function StoreReadyScreen() {
           onPress={handleDashboard}
           style={styles.closeBtn}
         >
-          <Ionicons name="close" size={20} color="#1A1A1A" />
+          <Ionicons name="close" size={20} color="#1F2A26" />
         </TouchableOpacity>
       </View>
     </View>
@@ -101,21 +101,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 10,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 28,
   },
   primaryBtn: {
     width: "100%",
-    height: 54,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   outlineBtn: {
     width: "100%",
-    height: 54,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",

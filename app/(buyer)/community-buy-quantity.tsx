@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,7 +25,7 @@ export default function CommunityBuyQuantityScreen() {
   const [quantity, setQuantity] = useState("1");
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -102,7 +102,7 @@ export default function CommunityBuyQuantityScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Choose quantity" subtitle={campaign.title} onBack={() => goBackOrReplace(router, { pathname: "/(buyer)/community-buy-campaign", params: { id } } as any)} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.fieldLabel}>Price per share</Text>
@@ -122,7 +122,7 @@ export default function CommunityBuyQuantityScreen() {
               <TextInput
                 style={styles.quantityInput}
                 placeholder="1"
-                placeholderTextColor="#8AA194"
+                placeholderTextColor="#6F7C76"
                 keyboardType="number-pad"
                 value={quantity}
                 onChangeText={setQuantity}
@@ -208,20 +208,20 @@ export default function CommunityBuyQuantityScreen() {
 }
 
 const styles = StyleSheet.create({
-  fieldLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  priceValue: { fontSize: 20, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
+  fieldLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  priceValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   quantityRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 },
   stepperBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
-  quantityInput: { flex: 1, minWidth: 0, backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B", textAlign: "center" },
-  helperText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" },
+  quantityInput: { flex: 1, minWidth: 0, backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  helperText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318" },
   amountRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  amountValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  previewValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  totalRow: { borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 8, marginTop: 2 },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
-  disclosureText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 17 },
-  fulfilmentText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52" },
+  amountValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  previewValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  totalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 8, marginTop: 2 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  disclosureText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  fulfilmentText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

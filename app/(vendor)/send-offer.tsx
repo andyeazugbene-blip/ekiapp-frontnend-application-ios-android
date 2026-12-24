@@ -170,7 +170,7 @@ export default function SendOfferScreen() {
       />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }} keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 24}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={premiumStyles.scrollContent} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {buyersError ? (
               <FloatingCard style={{ gap: 8 }}>
@@ -283,7 +283,7 @@ export default function SendOfferScreen() {
                 multiline
                 numberOfLines={5}
                 placeholder="Share the offer details, foodstuff selection, and expiry."
-                placeholderTextColor="#8AA194"
+                placeholderTextColor="#6F7C76"
                 textAlignVertical="top"
                 style={styles.textArea}
               />
@@ -312,28 +312,28 @@ export default function SendOfferScreen() {
 
 const styles = StyleSheet.create({
   retryLink: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
-  fieldLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60" },
-  helperText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  fieldLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
+  helperText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 14, backgroundColor: "#F4F6F5", paddingHorizontal: 14, paddingVertical: 9 },
+  chip: { borderRadius: 14, backgroundColor: "#F1F4F2", paddingHorizontal: 14, paddingVertical: 9 },
   chipActive: { backgroundColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   chipTextActive: { color: "#FFFFFF" },
-  buyerItem: { backgroundColor: "#F4F6F5", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14 },
+  buyerItem: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14 },
   buyerItemActive: { backgroundColor: "#076B51" },
-  buyerName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  buyerName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   buyerNameActive: { color: "#FFFFFF" },
-  buyerEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 4 },
+  buyerEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   buyerEmailActive: { color: "rgba(255,255,255,0.75)" },
-  textArea: { backgroundColor: "#F4F6F5", borderRadius: 14, minHeight: 120, paddingHorizontal: 15, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B" },
-  breakdown: { backgroundColor: "#F4F6F5", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 6, marginTop: 4 },
+  textArea: { backgroundColor: "#F1F4F2", borderRadius: 14, minHeight: 120, paddingHorizontal: 15, paddingVertical: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  breakdown: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, gap: 6, marginTop: 4 },
   breakdownRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  breakdownLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  breakdownValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  breakdownLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  breakdownValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   breakdownStrong: { color: "#076B51" },
-  breakdownMuted: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", flexShrink: 1 },
+  breakdownMuted: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", flexShrink: 1 },
   sentTitle: { fontSize: 16, fontFamily: "Outfit-Medium", color: "#076B51", marginBottom: 6 },
-  sentLine: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#2B3A33", lineHeight: 19 },
-  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", textAlign: "center" },
+  sentLine: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 19 },
+  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
 });

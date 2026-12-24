@@ -74,7 +74,7 @@ export default function NotificationPermissionScreen() {
           ) : status === "unsupported" ? (
             <>
               <Text style={styles.title}>Not available here</Text>
-              <Text style={styles.body}>Push notifications need a development build or a real device — they aren't available in this preview.</Text>
+              <Text style={styles.body}>Notifications work in the Eki app on your phone.</Text>
               <OutlineButton label="Back" onPress={() => leave()} style={{ marginTop: 20, width: "100%" }} />
             </>
           ) : (
@@ -93,6 +93,6 @@ export default function NotificationPermissionScreen() {
 
 const styles = StyleSheet.create({
   card: { alignItems: "center", paddingVertical: 32, paddingHorizontal: 24 },
-  title: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginTop: 16, textAlign: "center" },
-  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center", lineHeight: 19, marginTop: 8 },
+  title: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 16, textAlign: "center" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19, marginTop: 8 },
 });

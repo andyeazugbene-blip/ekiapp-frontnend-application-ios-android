@@ -11,7 +11,6 @@ import {
   ErrorState,
   FloatingCard,
   LoadingBlock,
-  InterScope,
   PremiumHeader,
   PrimaryButton,
   premiumStyles,
@@ -205,7 +204,7 @@ export default function OfferCampaignScreen() {
             <Text style={styles.confirmation}>Thanks. We've saved your request.</Text>
           ) : (
             <>
-              <TextInput value={foodstuff} onChangeText={setFoodstuff} placeholder="e.g. Puna yam" placeholderTextColor="#8AA194" style={styles.input} accessibilityLabel="Foodstuff" />
+              <TextInput value={foodstuff} onChangeText={setFoodstuff} placeholder="e.g. Puna yam" placeholderTextColor="#6F7C76" style={styles.input} accessibilityLabel="Foodstuff" />
               <PrimaryButton
                 label="Request a foodstuff"
                 loading={busy}
@@ -273,7 +272,7 @@ export default function OfferCampaignScreen() {
         )}
 
         <Text style={styles.label}>Group name</Text>
-        <TextInput value={groupName} onChangeText={setGroupName} placeholderTextColor="#8AA194" style={styles.input} accessibilityLabel="Group name" />
+        <TextInput value={groupName} onChangeText={setGroupName} placeholderTextColor="#6F7C76" style={styles.input} accessibilityLabel="Group name" />
         <PrimaryButton label="Continue" onPress={() => void saveDetails()} loading={busy} />
       </>
     ) : null;
@@ -306,12 +305,12 @@ export default function OfferCampaignScreen() {
       {missing.includes("phone") ? (
         codeSent ? (
           <>
-            <TextInput value={code} onChangeText={setCode} placeholder="6-digit code" placeholderTextColor="#8AA194" keyboardType="number-pad" style={styles.input} accessibilityLabel="Code" />
+            <TextInput value={code} onChangeText={setCode} placeholder="6-digit code" placeholderTextColor="#6F7C76" keyboardType="number-pad" style={styles.input} accessibilityLabel="Code" />
             <PrimaryButton label="Verify" onPress={() => void confirmCode()} loading={busy} />
           </>
         ) : (
           <>
-            <TextInput value={phone} onChangeText={setPhone} placeholder="+447700900000" placeholderTextColor="#8AA194" keyboardType="phone-pad" style={styles.input} accessibilityLabel="Phone number" />
+            <TextInput value={phone} onChangeText={setPhone} placeholder="+447700900000" placeholderTextColor="#6F7C76" keyboardType="phone-pad" style={styles.input} accessibilityLabel="Phone number" />
             <PrimaryButton
               label="Send code"
               loading={busy}
@@ -355,17 +354,17 @@ export default function OfferCampaignScreen() {
   const body = { choose: renderChoose, details: renderDetails, review: renderReview, missing: renderMissing, live: renderLive, inReview: renderInReview }[step];
 
   return (
-    <InterScope value={true}>
+    <>
     <View style={premiumStyles.page}>
       <PremiumHeader title="Create a Community Buy" onBack={goBack} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {body()}
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       </ScrollView>
     </View>
-    </InterScope>
+    </>
   );
 }
 
@@ -390,29 +389,29 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  stepLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#076B51" },
-  stepTitle: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#151E1B", marginTop: -8 },
+  stepLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  stepTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: -8 },
   center: { textAlign: "center", marginTop: 0 },
-  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  price: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
-  body: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#516A60", lineHeight: 19 },
-  meta: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 17 },
-  label: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#12221A" },
-  factValue: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B", flexShrink: 1 },
-  notice: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#8A6A00", backgroundColor: "rgba(255,197,0,0.14)", borderRadius: 12, padding: 10, lineHeight: 18 },
-  confirmation: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#076B51", textAlign: "center" },
-  error: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#D6552F", textAlign: "center" },
-  input: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8E4", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Inter_400Regular", color: "#151E1B" },
+  cardTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  price: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
+  meta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  factValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", flexShrink: 1 },
+  notice: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#8A5A00", backgroundColor: "rgba(255,197,0,0.14)", borderRadius: 12, padding: 10, lineHeight: 18 },
+  confirmation: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51", textAlign: "center" },
+  error: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
+  input: { backgroundColor: "#FFFFFF", borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   supplierRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
   badge: { flexDirection: "row", alignItems: "center", gap: 3 },
-  badgeText: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#076B51" },
-  stepper: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 14, backgroundColor: "#F0F3F1", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
+  badgeText: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  stepper: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 14, backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
   stepperBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center" },
-  stepperValue: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#151E1B", minWidth: 28, textAlign: "center" },
+  stepperValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", minWidth: 28, textAlign: "center" },
   option: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: "transparent" },
   optionActive: { borderColor: "#076B51" },
   resultIcon: { alignItems: "center", marginTop: 24 },
   actionRow: { flexDirection: "row", justifyContent: "center", gap: 24 },
   linkBtn: { alignItems: "center", paddingVertical: 8 },
-  linkText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  linkText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });

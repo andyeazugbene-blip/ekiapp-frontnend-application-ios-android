@@ -17,7 +17,7 @@ import { marketingService, type FlashSale } from "../../services/marketingServic
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 
 function formatMinor(minor: number, currency: string): string {
@@ -124,23 +124,8 @@ export default function FlashSaleHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Flash Sales</Text>
-          <Text style={styles.headerSubtitle}>Manage your flash sale promotions</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a flash sale"
-          onPress={() => router.push("/(vendor)/create-flash-sale" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Flash Sales" subtitle="Manage your flash sale promotions" back="/(vendor)" right={<HeaderIcon icon="add" label="Create a flash sale" onPress={() => router.push("/(vendor)/create-flash-sale" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>
@@ -249,7 +234,7 @@ export default function FlashSaleHistoryScreen() {
                     activeOpacity={0.85}
                     style={styles.deleteButton}
                   >
-                    <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                    <Ionicons name="trash-outline" size={16} color="#B42318" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -263,28 +248,10 @@ export default function FlashSaleHistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F7F8F7" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  headerCopy: { flex: 1 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#202124" },
-  headerSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  createButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#076B51",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 16, paddingBottom: 28 },
   errorText: {
-    color: "#DC2626",
+    color: "#B42318",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     textAlign: "center",
@@ -292,73 +259,73 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 24,
     alignItems: "center",
     marginTop: 24,
   },
-  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124", marginTop: 12 },
+  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 12 },
   emptyBody: {
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
-    color: "#687076",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 18,
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 18,
     marginBottom: 14,
   },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124" },
-  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  statusPillActive: { backgroundColor: "#EAF7F1" },
-  statusPillScheduled: { backgroundColor: "#FFF4E5" },
+  statusPillActive: { backgroundColor: "#E7F4EE" },
+  statusPillScheduled: { backgroundColor: "#FFF6E0" },
   statusPillExpired: { backgroundColor: "#FDECEC" },
   statusPillInactive: { backgroundColor: "#F1F2F1" },
   statusPillText: { fontSize: 11, fontFamily: "Manrope-SemiBold" },
   statusPillTextActive: { color: "#076B51" },
-  statusPillTextScheduled: { color: "#B45309" },
-  statusPillTextExpired: { color: "#DC2626" },
-  statusPillTextInactive: { color: "#687076" },
+  statusPillTextScheduled: { color: "#8A5A00" },
+  statusPillTextExpired: { color: "#B42318" },
+  statusPillTextInactive: { color: "#5F6B66" },
   detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 12 },
-  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#48505A" },
+  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   primaryButton: {
     minWidth: 180,
-    height: 48,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-SemiBold" },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   secondaryButton: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#DCE5E1",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
-  secondaryButtonText: { color: "#076B51", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  secondaryButtonText: { color: "#076B51", fontSize: 16, fontFamily: "Manrope-Bold" },
   actionButton: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -366,14 +333,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
-  actionButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  actionButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   deleteButton: {
     width: 46,
     height: 46,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "#FDECEC",
-    backgroundColor: "#FFF5F5",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
   },

@@ -161,5 +161,5 @@ export default function KitchenStallSaleScreen() {
 
 const styles = StyleSheet.create({
   code: { alignItems: "center", paddingVertical: 12 },
-  center: { textAlign: "center", color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 21 },
+  center: { textAlign: "center", color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 15, lineHeight: 21 },
 });

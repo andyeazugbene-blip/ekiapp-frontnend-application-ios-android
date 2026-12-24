@@ -74,7 +74,7 @@ export default function VendorReferralsScreen() {
       ) : error || !data ? (
         <View style={premiumStyles.block}><ErrorState message={error || "Please try again."} onRetry={() => void load()} /></View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 14 }]}>
             {cooks ? (
               <FloatingCard style={{ gap: 8 }}>
@@ -125,9 +125,9 @@ export default function VendorReferralsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#102118" },
-  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#516A60", lineHeight: 20 },
-  name: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#102118" },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20 },
+  name: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   note: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   code: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#076B51", letterSpacing: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },

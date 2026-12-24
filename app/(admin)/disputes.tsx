@@ -7,7 +7,7 @@ import { adminService, type AdminDispute, type AdminEscrowHealth, type AdminUser
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDateTime(value?: string) {
   if (!value) return "Awaiting review";
@@ -107,20 +107,8 @@ export default function AdminDisputesScreen() {
     0;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <Text style={styles.headerTitle}>Disputes</Text>
-        <TouchableOpacity
-          onPress={() => setCurrencyModalVisible(true)}
-          activeOpacity={0.85}
-          style={styles.currencyButton}
-          accessibilityRole="button"
-          accessibilityLabel={`Change currency, current currency ${selectedCurrency}`}
-        >
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Disputes" back="/(admin)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyModalVisible(true)} />} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionHeading}>Reported issues</Text>
@@ -135,7 +123,7 @@ export default function AdminDisputesScreen() {
 
         {loading ? (
           <View style={styles.stateCard}>
-            <ActivityIndicator color="#0A6C52" />
+            <ActivityIndicator color="#076B51" />
           </View>
         ) : error ? (
           <View style={styles.stateCard}>
@@ -304,7 +292,7 @@ function SummaryCard({
   return (
     <View style={styles.summaryCard}>
       <View style={[styles.summaryCardIcon, tone === "cool" ? styles.summaryCardIconCool : undefined]}>
-        <Ionicons name={icon} size={22} color="#0A6C52" />
+        <Ionicons name={icon} size={22} color="#076B51" />
       </View>
       <Text style={styles.summaryCardLabel}>{label}</Text>
       <Text style={styles.summaryCardValue}>{value}</Text>
@@ -314,34 +302,7 @@ function SummaryCard({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 12,
-  },
-  headerTitle: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#282828",
-    flex: 1,
-  },
-  currencyButton: {
-    minWidth: 66,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#ECEFEC",
-    paddingHorizontal: 12,
-  },
-  currencyButtonText: { color: "#0A6C52", fontSize: 12, fontFamily: "Manrope-Bold" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 118,
@@ -349,8 +310,8 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 19,
     lineHeight: 24,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#282828",
+    fontFamily: "Manrope-Bold",
+    color: "#1F2A26",
     marginTop: 18,
     marginBottom: 14,
   },
@@ -370,26 +331,26 @@ const styles = StyleSheet.create({
   summaryPillSoft: { backgroundColor: "#E7F5F0", borderColor: "#B7DED0" },
   summaryPillDanger: { backgroundColor: "#FFF0F0", borderColor: "#F5CACA" },
   summaryPillWarning: { backgroundColor: "#FFF7E7", borderColor: "#E8D59C" },
-  summaryPillLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#2B2B2B" },
-  summaryPillValue: { fontSize: 18, fontFamily: "Manrope-ExtraBold", marginTop: 4 },
-  summaryPillValueSoft: { color: "#0A6C52" },
+  summaryPillLabel: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  summaryPillValue: { fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 4 },
+  summaryPillValueSoft: { color: "#076B51" },
   summaryPillValueDanger: { color: "#FF7B7B" },
   summaryPillValueWarning: { color: "#C69015" },
   queueTitle: { marginTop: 28 },
   stateCard: {
-    borderRadius: 28,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
     paddingVertical: 28,
     paddingHorizontal: 18,
     alignItems: "center",
     justifyContent: "center",
   },
-  errorText: { color: "#D92D20", fontSize: 13, fontFamily: "Outfit-Regular", textAlign: "center" },
-  emptyTitle: { color: "#282828", fontSize: 17, fontFamily: "Manrope-Bold", marginTop: 10 },
+  errorText: { color: "#B42318", fontSize: 13, fontFamily: "Outfit-Regular", textAlign: "center" },
+  emptyTitle: { color: "#1F2A26", fontSize: 17, fontFamily: "Manrope-Bold", marginTop: 10 },
   emptyBody: { color: "#7B8388", fontSize: 13, fontFamily: "Outfit-Regular", marginTop: 6, textAlign: "center" },
   disputeCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 30,
+    borderRadius: 20,
     padding: 16,
     marginBottom: 16,
   },
@@ -402,14 +363,14 @@ const styles = StyleSheet.create({
   },
   orderTag: {
     borderRadius: 16,
-    backgroundColor: "#EAF7F1",
+    backgroundColor: "#E7F4EE",
     borderWidth: 1,
     borderColor: "#BDE1D1",
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
   orderTagText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 14,
     fontFamily: "Manrope-Bold",
   },
@@ -424,7 +385,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     flex: 1,
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
   },
@@ -434,11 +395,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Manrope-SemiBold",
   },
-  metaValueDefault: { color: "#282828" },
+  metaValueDefault: { color: "#1F2A26" },
   metaValueUrgent: { color: "#E06464" },
   metaValueAwaiting: { color: "#7A6A20" },
-  metaValueReady: { color: "#0A6C52" },
-  metaValueResolved: { color: "#0A6C52" },
+  metaValueReady: { color: "#076B51" },
   actionRow: {
     flexDirection: "row",
     gap: 12,
@@ -447,22 +407,22 @@ const styles = StyleSheet.create({
   secondaryAction: {
     flex: 1,
     minHeight: 52,
-    borderRadius: 18,
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#0A6C52",
+    borderColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryActionText: {
-    color: "#0A6C52",
-    fontSize: 15,
+    color: "#076B51",
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
   primaryAction: {
     flex: 1,
     minHeight: 52,
-    borderRadius: 18,
-    backgroundColor: "#0A6C52",
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -471,7 +431,7 @@ const styles = StyleSheet.create({
   },
   primaryActionText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: "Manrope-Bold",
   },
   summaryCardsRow: {
@@ -490,7 +450,7 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: "#EEF8F3",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18,
@@ -499,20 +459,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#EEF5FF",
   },
   summaryCardLabel: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
   },
   summaryCardValue: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 34,
     lineHeight: 40,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     marginTop: 10,
   },
   summaryCardFooter: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 17,
     fontFamily: "Manrope-SemiBold",

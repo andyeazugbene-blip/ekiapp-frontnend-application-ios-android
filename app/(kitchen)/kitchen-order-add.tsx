@@ -170,5 +170,5 @@ export default function KitchenOrderAddScreen() {
 
 const styles = StyleSheet.create({
   times: { flexDirection: "row", gap: 16 },
-  bad: { color: "#9B2C2C", fontFamily: "Outfit-Medium", fontSize: 14 },
+  bad: { color: "#B42318", fontFamily: "Outfit-Medium", fontSize: 14 },
 });

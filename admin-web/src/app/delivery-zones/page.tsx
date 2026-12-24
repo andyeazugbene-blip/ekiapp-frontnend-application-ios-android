@@ -172,7 +172,7 @@ export default function DeliveryZonesPage() {
                     <div>
                       <label className="mb-2 block text-sm font-bold text-gray-700">Country *</label>
                       <input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} placeholder="e.g. Nigeria" className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-[#096B4A]" />
-                      <p className="mt-1 text-xs text-slate-400">Currency is derived from this on save — not client-settable.</p>
+                      <p className="mt-1 text-xs text-slate-400">The currency is set from the country when you save.</p>
                     </div>
                     <div>
                       <label className="mb-2 block text-sm font-bold text-gray-700">Flag (optional)</label>

@@ -19,7 +19,7 @@ import { useVendorProfile } from "../../hooks/useVendorProfile";
 import type { Product } from "../../types/product";
 import { getPublicStoreUrl } from "../../utils/shareLinks";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDiscountValue(discount: Discount, currency?: string) {
   if (discount.kind === "percentage") {
@@ -147,23 +147,8 @@ export default function CouponHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/grow-sales" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Coupons Created</Text>
-          <Text style={styles.headerSubtitle}>Review live codes, linked products, and share links.</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a coupon"
-          onPress={() => router.push("/(vendor)/create-discount" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Coupons Created" subtitle="Review live codes, linked products, and share links." back="/(vendor)/grow-sales" right={<HeaderIcon icon="add" label="Create a coupon" onPress={() => router.push("/(vendor)/create-discount" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>
@@ -271,28 +256,10 @@ export default function CouponHistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F7F8F7" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  headerCopy: { flex: 1 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#202124" },
-  headerSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  createButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#076B51",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 16, paddingBottom: 28 },
   errorText: {
-    color: "#DC2626",
+    color: "#B42318",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     textAlign: "center",
@@ -300,79 +267,79 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 24,
     alignItems: "center",
     marginTop: 24,
   },
-  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124", marginTop: 12 },
+  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 12 },
   emptyBody: {
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
-    color: "#687076",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 18,
   },
   couponCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 18,
     marginBottom: 14,
   },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  couponCode: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124" },
-  couponMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  couponCode: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  couponMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  statusPillActive: { backgroundColor: "#EAF7F1" },
-  statusPillScheduled: { backgroundColor: "#FFF4E5" },
+  statusPillActive: { backgroundColor: "#E7F4EE" },
+  statusPillScheduled: { backgroundColor: "#FFF6E0" },
   statusPillExpired: { backgroundColor: "#FDECEC" },
   statusPillText: { fontSize: 11, fontFamily: "Manrope-SemiBold" },
   statusPillTextActive: { color: "#076B51" },
-  statusPillTextScheduled: { color: "#B45309" },
-  statusPillTextExpired: { color: "#DC2626" },
+  statusPillTextScheduled: { color: "#8A5A00" },
+  statusPillTextExpired: { color: "#B42318" },
   detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 12 },
-  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#48505A" },
+  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   linkCard: {
     backgroundColor: "#F7F8F7",
     borderRadius: 16,
     padding: 14,
     marginTop: 14,
   },
-  linkLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#687076", textTransform: "uppercase" },
-  linkValue: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#202124", marginTop: 6 },
+  linkLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66", textTransform: "uppercase" },
+  linkValue: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#1F2A26", marginTop: 6 },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   primaryButton: {
     minWidth: 180,
-    height: 48,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-SemiBold" },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   secondaryButton: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#DCE5E1",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
-  secondaryButtonText: { color: "#076B51", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  secondaryButtonText: { color: "#076B51", fontSize: 16, fontFamily: "Manrope-Bold" },
   primaryButtonCompact: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -380,5 +347,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
-  primaryButtonCompactText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  primaryButtonCompactText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
 });

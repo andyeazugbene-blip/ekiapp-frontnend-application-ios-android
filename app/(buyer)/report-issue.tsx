@@ -8,7 +8,7 @@ import { orderService } from "../../services/orderService";
 import type { Order } from "../../types/order";
 import type { DisputeType } from "../../services/disputeService";
 import { classifyFailure } from "../../utils/disputeHelpers";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const ISSUES: { id: string; type: DisputeType; label: string; detail: string }[] = [
   { id: "not_received", type: "NOT_RECEIVED", label: "Order not received", detail: "The order has not arrived as expected." },
@@ -118,11 +118,8 @@ export default function ReportIssueScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/orders" />
-        <Text style={styles.headerTitle}>Report an issue</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Report an issue" back="/(buyer)/orders" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
@@ -141,7 +138,7 @@ export default function ReportIssueScreen() {
             </View>
           ) : ordersError ? (
             <View style={{ marginTop: 12, gap: 8 }}>
-              <Text style={[styles.orderMeta, { color: "#FB6363", marginTop: 0 }]}>{ordersError}</Text>
+              <Text style={[styles.orderMeta, { color: "#B42318", marginTop: 0 }]}>{ordersError}</Text>
               <TouchableOpacity onPress={() => setReloadKey((k) => k + 1)} activeOpacity={0.85} accessibilityRole="button">
                 <Text style={styles.orderMeta}>Try again</Text>
               </TouchableOpacity>
@@ -213,7 +210,7 @@ export default function ReportIssueScreen() {
               multiline
               textAlignVertical="top"
               placeholder="Describe what happened so support can review the order case."
-              placeholderTextColor="#8A8F94"
+              placeholderTextColor="#6F7C76"
               style={styles.textArea}
             />
           </View>
@@ -224,7 +221,7 @@ export default function ReportIssueScreen() {
 
         {submitError ? (
           <View style={styles.card}>
-            <Text style={[styles.sectionBody, { color: "#FB6363" }]}>{submitError}</Text>
+            <Text style={[styles.sectionBody, { color: "#B42318" }]}>{submitError}</Text>
             {existingDisputeOrderId ? (
               <TouchableOpacity
                 onPress={() => router.replace({ pathname: "/(buyer)/dispute-detail", params: { orderId: existingDisputeOrderId } } as any)}
@@ -258,25 +255,23 @@ export default function ReportIssueScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAF9F5" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 10 },
-  sectionBody: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#687076" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  sectionBody: { fontSize: 14, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   orderMeta: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Medium", color: "#076B51", marginTop: 12 },
-  warningText: { color: "#D97706" },
+  warningText: { color: "#8A5A00" },
   loadingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
-  loadingText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076" },
+  loadingText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   orderPicker: { marginTop: 14, gap: 8 },
-  pickerLabel: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#282828" },
-  orderChoice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 14, padding: 12 },
-  orderChoiceActive: { borderColor: "#076B51", backgroundColor: "#F0F7F4" },
-  orderChoiceTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828" },
+  pickerLabel: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  orderChoice: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#E2E9E5", borderRadius: 14, padding: 12 },
+  orderChoiceActive: { borderColor: "#076B51", backgroundColor: "#E7F4EE" },
+  orderChoiceTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   orderChoiceTitleActive: { color: "#076B51" },
-  orderChoiceMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 2 },
-  orderChoiceMetaActive: { color: "#24564A" },
+  orderChoiceMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  orderChoiceMetaActive: { color: "#076B51" },
   issueList: { gap: 10 },
   issueItem: {
     flexDirection: "row",
@@ -284,7 +279,7 @@ const styles = StyleSheet.create({
     gap: 12,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#ECECEC",
+    borderColor: "#E2E9E5",
     padding: 14,
   },
   issueItemActive: {
@@ -292,42 +287,42 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(7,107,81,0.05)",
   },
   issueCopy: { flex: 1 },
-  issueTitle: { fontSize: 15, lineHeight: 21, fontFamily: "Manrope-Bold", color: "#282828" },
+  issueTitle: { fontSize: 15, lineHeight: 21, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   issueTitleActive: { color: "#076B51" },
-  issueDetail: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  issueDetailActive: { color: "#24564A" },
+  issueDetail: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  issueDetailActive: { color: "#076B51" },
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: "#C8CCD0",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
   },
   radioActive: { borderColor: "#076B51" },
   radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#076B51" },
-  textAreaWrap: { backgroundColor: "#F6F7F7", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
-  textArea: { minHeight: 110, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#282828" },
-  helperText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#8A8F94", marginTop: 10 },
+  textAreaWrap: { backgroundColor: "#F1F4F2", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  textArea: { minHeight: 110, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  helperText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 10 },
   submitBtn: {
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: "#FB6363",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#B42318",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   submitBtnDisabled: { opacity: 0.55 },
-  submitBtnText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  submitBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   messageBtn: {
-    height: 54,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
-  messageBtnText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#076B51" },
+  messageBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
 });

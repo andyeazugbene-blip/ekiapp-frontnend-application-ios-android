@@ -79,4 +79,4 @@ export default function CookCustomersScreen() {
   );
 }
 
-const styles = StyleSheet.create({ name: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16 } });
+const styles = StyleSheet.create({ name: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16 } });

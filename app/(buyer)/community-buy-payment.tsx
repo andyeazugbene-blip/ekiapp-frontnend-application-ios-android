@@ -42,7 +42,7 @@ export default function CommunityBuyPaymentScreen() {
   const [instructions, setInstructions] = useState("");
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -223,7 +223,7 @@ export default function CommunityBuyPaymentScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Complete your contribution" subtitle="Pay securely using an available payment method." onBack={backToReview} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <Text style={styles.section}>Payment breakdown</Text>
@@ -261,19 +261,19 @@ export default function CommunityBuyPaymentScreen() {
                     ? "Shared with the campaign organiser and the supplier responsible for delivering your order."
                     : "Only you and the campaign organiser can see this — never the supplier."}
               </Text>
-              <TextInput style={styles.input} placeholder="Recipient name" placeholderTextColor="#8AA194" value={recipientName} onChangeText={setRecipientName} accessibilityLabel="Recipient name" />
-              <TextInput style={styles.input} placeholder="Address line 1" placeholderTextColor="#8AA194" value={addressLine1} onChangeText={setAddressLine1} accessibilityLabel="Address line 1" />
-              <TextInput style={styles.input} placeholder="Address line 2 (optional)" placeholderTextColor="#8AA194" value={addressLine2} onChangeText={setAddressLine2} accessibilityLabel="Address line 2" />
+              <TextInput style={styles.input} placeholder="Recipient name" placeholderTextColor="#6F7C76" value={recipientName} onChangeText={setRecipientName} accessibilityLabel="Recipient name" />
+              <TextInput style={styles.input} placeholder="Address line 1" placeholderTextColor="#6F7C76" value={addressLine1} onChangeText={setAddressLine1} accessibilityLabel="Address line 1" />
+              <TextInput style={styles.input} placeholder="Address line 2 (optional)" placeholderTextColor="#6F7C76" value={addressLine2} onChangeText={setAddressLine2} accessibilityLabel="Address line 2" />
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <View style={{ flex: 1 }}>
-                  <TextInput style={styles.input} placeholder="City" placeholderTextColor="#8AA194" value={city} onChangeText={setCity} accessibilityLabel="City" />
+                  <TextInput style={styles.input} placeholder="City" placeholderTextColor="#6F7C76" value={city} onChangeText={setCity} accessibilityLabel="City" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <TextInput style={styles.input} placeholder="Postcode" placeholderTextColor="#8AA194" value={postcode} onChangeText={setPostcode} accessibilityLabel="Postcode" autoCapitalize="characters" />
+                  <TextInput style={styles.input} placeholder="Postcode" placeholderTextColor="#6F7C76" value={postcode} onChangeText={setPostcode} accessibilityLabel="Postcode" autoCapitalize="characters" />
                 </View>
               </View>
-              <TextInput style={styles.input} placeholder="Phone (optional)" placeholderTextColor="#8AA194" value={phone} onChangeText={setPhone} accessibilityLabel="Phone number" keyboardType="phone-pad" />
-              <TextInput style={styles.input} placeholder="Delivery instructions (optional)" placeholderTextColor="#8AA194" value={instructions} onChangeText={setInstructions} accessibilityLabel="Delivery instructions" />
+              <TextInput style={styles.input} placeholder="Phone (optional)" placeholderTextColor="#6F7C76" value={phone} onChangeText={setPhone} accessibilityLabel="Phone number" keyboardType="phone-pad" />
+              <TextInput style={styles.input} placeholder="Delivery instructions (optional)" placeholderTextColor="#6F7C76" value={instructions} onChangeText={setInstructions} accessibilityLabel="Delivery instructions" />
             </FloatingCard>
           ) : null}
 
@@ -349,22 +349,22 @@ export default function CommunityBuyPaymentScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 13, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
+  section: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   previewRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  fieldHint: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  previewValue: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  totalRow: { borderTopWidth: 1, borderTopColor: "#EEF2EF", paddingTop: 8, marginTop: 2 },
-  totalLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  totalValue: { fontSize: 14, fontFamily: "Manrope-ExtraBold", color: "#076B51" },
+  fieldHint: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  previewValue: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  totalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 8, marginTop: 2 },
+  totalLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  totalValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
   optionRow: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: "transparent" },
   optionRowActive: { borderColor: "#076B51" },
-  optionTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  optionTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   addRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
-  cardNotice: { fontSize: 13, fontFamily: "Manrope-Medium", color: "#B4471F", marginTop: 8, lineHeight: 18 },
+  cardNotice: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#B42318", marginTop: 8, lineHeight: 18 },
   addRowText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
-  disclosureText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 16 },
-  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" },
+  disclosureText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 16 },
+  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318" },
   primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

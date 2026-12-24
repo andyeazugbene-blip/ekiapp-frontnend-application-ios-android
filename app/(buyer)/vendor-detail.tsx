@@ -50,7 +50,7 @@ export default function VendorDetailScreen() {
         vendorService.getVendorById(id),
         productService.getAll({ vendorId: id, limit: 10 }),
         reviewService.getForVendor(id).catch((): ReviewsWithStats => ({ reviews: [], averageRating: 0, totalReviews: 0 })),
-        deliveryService.listAllZones().catch(() => [] as DeliveryZone[]),
+        deliveryService.listZonesOf(id).catch(() => [] as DeliveryZone[]),
       ])
         .then(([nextVendor, nextProducts, nextReviewData, nextZones]) => {
           if (cancelled) return;
@@ -88,7 +88,7 @@ export default function VendorDetailScreen() {
   if (!vendor) {
     return (
       <SafeAreaView style={styles.stateScreen} edges={["top"]}>
-        <Ionicons name="storefront-outline" size={42} color="#9AA3A0" />
+        <Ionicons name="storefront-outline" size={42} color="#5F6B66" />
         <Text style={styles.stateTitle}>Store not found</Text>
         <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.stateButton}>
           <Text style={styles.stateButtonText}>Go Back</Text>
@@ -153,7 +153,7 @@ export default function VendorDetailScreen() {
                 ? `${vendor.rating.toFixed(1)} (${vendor.totalReviews ?? 0} ${vendor.totalReviews === 1 ? "review" : "reviews"})`
                 : "No reviews yet"}
           </Text>
-            <Ionicons name="star" size={18} color="#F4B400" />
+            {reviewStats.averageRating > 0 || vendor.rating > 0 ? <Ionicons name="star" size={18} color="#F4B400" /> : null}
           </View>
         </View>
       </View>
@@ -232,7 +232,7 @@ export default function VendorDetailScreen() {
                     </View>
                   ))
                 ) : (
-                  <Text style={styles.emptyText}>Delivery zones are not published yet.</Text>
+                  <Text style={styles.emptyText}>This seller hasn't said where they deliver yet.</Text>
                 )}
               </View>
             </>
@@ -264,7 +264,7 @@ export default function VendorDetailScreen() {
                       onPress={() => setReportTarget({ type: "review", id: review.id, label: `Review by ${review.userName}` })}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Ionicons name="flag-outline" size={16} color="#B0B0B0" />
+                      <Ionicons name="flag-outline" size={16} color="#5F6B66" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -291,7 +291,7 @@ export default function VendorDetailScreen() {
               onPress={() => setReportTarget({ type: "store", id: vendor.id, label: vendor.storeName })}
               style={styles.reportStoreBtn}
             >
-              <Ionicons name="flag-outline" size={15} color="#B0B0B0" />
+              <Ionicons name="flag-outline" size={15} color="#5F6B66" />
               <Text style={styles.reportStoreText}>Report this store</Text>
             </TouchableOpacity>
           ) : null}
@@ -310,48 +310,48 @@ export default function VendorDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F6F5F1" },
-  stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, backgroundColor: "#F6F5F1" },
-  stateTitle: { color: "#2B2B2B", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 12 },
-  stateButton: { marginTop: 18, height: 50, paddingHorizontal: 24, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  stateButtonText: { color: "#FFFFFF", fontSize: 15, fontFamily: "Manrope-Bold" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
+  stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, backgroundColor: "#F7F8F7" },
+  stateTitle: { color: "#1F2A26", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 12 },
+  stateButton: { marginTop: 18, height: 52, paddingHorizontal: 24, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  stateButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   hero: { height: 290, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: "hidden", backgroundColor: "#173B31" },
   heroImage: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.34)" },
   heroSafe: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 8 },
   heroCopy: { position: "absolute", left: 24, right: 24, bottom: 26 },
-  away: { marginBottom: 14, padding: 14, borderRadius: 14, backgroundColor: "#FFF6D6", color: "#6B5200", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Medium", overflow: "hidden" },
-  storeName: { color: "#FFFFFF", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-ExtraBold" },
+  away: { marginBottom: 14, padding: 14, borderRadius: 14, backgroundColor: "#FFF6E0", color: "#8A5A00", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Medium", overflow: "hidden" },
+  storeName: { color: "#FFFFFF", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-Bold" },
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
   ratingText: { color: "rgba(255,255,255,0.88)", fontSize: 15, fontFamily: "Outfit-Regular" },
   scrollContent: { paddingBottom: 20 },
-  card: { marginTop: -18, marginHorizontal: 16, borderRadius: 32, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingTop: 22, paddingBottom: 24 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 18, marginBottom: 12 },
-  storeDesc: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#687076" },
+  card: { marginTop: -18, marginHorizontal: 16, borderRadius: 20, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingTop: 22, paddingBottom: 24 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 18, marginBottom: 12 },
+  storeDesc: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   followRow: { marginTop: 14, flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 8 },
   pill: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: "#076B51", backgroundColor: "#FFFFFF" },
   pillText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  infoStrip: { borderRadius: 20, backgroundColor: "#F4F8F6", padding: 14, marginTop: 16 },
+  infoStrip: { borderRadius: 20, backgroundColor: "#E7F4EE", padding: 14, marginTop: 16 },
   infoBadge: { flexDirection: "row", alignItems: "center", gap: 6 },
   infoBadgeText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  infoStripText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5E6965", marginTop: 8 },
+  infoStripText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8 },
   productsScroll: { gap: 12 },
-  productCard: { width: 170, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#EEF0F1", padding: 12 },
+  productCard: { width: 170, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5", padding: 12 },
   productImage: { width: "100%", height: 126, backgroundColor: "#F0E6D4" },
-  productName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 12 },
-  productPrice: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 4 },
+  productName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 12 },
+  productPrice: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
   addButton: { marginTop: 12, height: 40, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 },
   addButtonText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   countryRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  countryChip: { borderRadius: 999, backgroundColor: "#F3F4F4", paddingHorizontal: 16, paddingVertical: 10 },
-  countryText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#282828" },
+  countryChip: { borderRadius: 999, backgroundColor: "#F1F4F2", paddingHorizontal: 16, paddingVertical: 10 },
+  countryText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   reviewsScroll: { gap: 12 },
-  reviewFallback: { borderRadius: 18, backgroundColor: "#F6F7F7", padding: 16 },
-  reviewCard: { width: 230, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#EEF0F1", padding: 14 },
-  reviewText: { fontSize: 13, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#282828", minHeight: 80 },
+  reviewFallback: { borderRadius: 18, backgroundColor: "#F1F4F2", padding: 16 },
+  reviewCard: { width: 230, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5", padding: 14 },
+  reviewText: { fontSize: 13, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26", minHeight: 80 },
   reviewStars: { flexDirection: "row", gap: 3, marginTop: 12 },
-  reviewName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#282828" },
-  reviewRole: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#9AA3A0", marginTop: 2 },
+  reviewName: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  reviewRole: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   heartBadge: {
     position: "absolute",
     top: 8,
@@ -368,12 +368,12 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  messageButton: { marginTop: 22, height: 54, borderRadius: 16, backgroundColor: "#1A2E24", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
-  messageButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  browseButton: { marginTop: 12, height: 54, borderRadius: 16, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  browseButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  messageButton: { marginTop: 22, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  messageButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  browseButton: { marginTop: 12, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  browseButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   reviewFooter: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 12 },
   reportStoreBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 20, paddingVertical: 10 },
-  reportStoreText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B0B0B0" },
+  reportStoreText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

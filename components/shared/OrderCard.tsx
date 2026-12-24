@@ -60,7 +60,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center">
-          <Ionicons name="cube-outline" size={14} color="#858585" />
+          <Ionicons name="cube-outline" size={14} color="#5F6B66" />
           <Text className="text-xs text-gray-500 ml-1">
             {itemCount} item{itemCount !== 1 ? "s" : ""} - {order.deliveryDetails.country}
           </Text>
@@ -71,10 +71,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       </View>
 
       <View className="flex-row items-center mt-2 pt-2 border-t border-gray-100">
-        <Ionicons name="time-outline" size={12} color="#858585" />
+        <Ionicons name="time-outline" size={12} color="#5F6B66" />
         <Text className="text-xs text-gray-400 ml-1">{formatDate(order.createdAt)}</Text>
         <View className="flex-1" />
-        <Ionicons name="chevron-forward" size={14} color="#858585" />
+        <Ionicons name="chevron-forward" size={14} color="#5F6B66" />
       </View>
     </TouchableOpacity>
   );

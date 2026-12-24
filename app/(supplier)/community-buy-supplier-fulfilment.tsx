@@ -14,7 +14,6 @@ import {
   StatusPill,
   premiumStyles,
   type Tone,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import {
   communityBuyService,
@@ -137,7 +136,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
   const [verifyingCode, setVerifyingCode] = useState(false);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -264,7 +263,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
     <View style={premiumStyles.page}>
       <PremiumHeader title={campaign.title} onBack={() => goBackOrReplace(router, "/(supplier)/community-buy-supplier" as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 2 }}>
             <Text style={styles.summaryLabel}>Confirmed quantity</Text>
@@ -283,7 +282,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                 return (
                   <View key={s.status} style={styles.stepRow}>
                     <Ionicons name={done ? "checkmark-circle" : "ellipse-outline"} size={16} color={done ? "#076B51" : "#C7D2CB"} />
-                    <Text style={[styles.stepLabel, done && { color: "#151E1B", fontFamily: "Inter_600SemiBold" }]}>{s.label}</Text>
+                    <Text style={[styles.stepLabel, done && { color: "#1F2A26", fontFamily: "Manrope-SemiBold" }]}>{s.label}</Text>
                   </View>
                 );
               })}
@@ -336,7 +335,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                 <TextInput
                   style={[styles.input, styles.inputMultiline]}
                   placeholder="Notes for the organiser (optional)"
-                  placeholderTextColor="#8AA194"
+                  placeholderTextColor="#6F7C76"
                   value={notes}
                   onChangeText={setNotes}
                   multiline
@@ -428,7 +427,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                 <TextInput
                   style={styles.input}
                   placeholder="123456"
-                  placeholderTextColor="#8AA194"
+                  placeholderTextColor="#6F7C76"
                   value={collectionCodeInput}
                   onChangeText={setCollectionCodeInput}
                   keyboardType="number-pad"
@@ -466,14 +465,14 @@ function CommunityBuySupplierFulfilmentScreenInner() {
                 <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
                   {EXCEPTION_KINDS.map((kind) => (
                     <TouchableOpacity key={kind.key} onPress={() => setExceptionKind(exceptionKind === kind.key ? null : kind.key)} style={{ borderWidth: 1, borderColor: "#076B51", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: exceptionKind === kind.key ? "#076B51" : "transparent" }} accessibilityRole="radio" accessibilityState={{ selected: exceptionKind === kind.key }}>
-                      <Text style={{ fontFamily: "Inter_500Medium", fontSize: 13, color: exceptionKind === kind.key ? "#FFFFFF" : "#076B51" }}>{kind.label}</Text>
+                      <Text style={{ fontFamily: "Outfit-Medium", fontSize: 13, color: exceptionKind === kind.key ? "#FFFFFF" : "#076B51" }}>{kind.label}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
                 <TextInput
                   style={[styles.input, styles.inputMultiline]}
                   placeholder="Describe the exception (e.g. stock damaged, courier delay)"
-                  placeholderTextColor="#8AA194"
+                  placeholderTextColor="#6F7C76"
                   value={exceptionNote}
                   onChangeText={setExceptionNote}
                   multiline
@@ -521,7 +520,7 @@ function CommunityBuySupplierFulfilmentScreenInner() {
               <FloatingCard style={{ gap: 10 }}>
                 {events.map((e) => (
                   <View key={e.id} style={styles.stepRow}>
-                    <Ionicons name={e.eventType === "EXCEPTION" || e.eventType === "PARTICIPANT_PROBLEM_REPORTED" ? "alert-circle-outline" : "checkmark-circle-outline"} size={16} color={e.eventType === "EXCEPTION" || e.eventType === "PARTICIPANT_PROBLEM_REPORTED" ? "#D6552F" : "#076B51"} />
+                    <Ionicons name={e.eventType === "EXCEPTION" || e.eventType === "PARTICIPANT_PROBLEM_REPORTED" ? "alert-circle-outline" : "checkmark-circle-outline"} size={16} color={e.eventType === "EXCEPTION" || e.eventType === "PARTICIPANT_PROBLEM_REPORTED" ? "#B42318" : "#076B51"} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.stepLabel}>{EVENT_LABELS[e.eventType] ?? e.eventType}{e.note ? `: ${e.note}` : ""}</Text>
                       <Text style={styles.eventTimestamp}>{new Date(e.createdAt).toLocaleString()}</Text>
@@ -655,40 +654,40 @@ function CommunityBuySupplierFulfilmentScreenInner() {
 }
 
 const styles = StyleSheet.create({
-  summaryLabel: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#6A7B72", marginTop: 6 },
-  summaryValue: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  section: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#12221A", marginBottom: 10 },
+  summaryLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6 },
+  summaryValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  section: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  stepLabel: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#8AA194" },
-  hint: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 17 },
+  stepLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  hint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
   primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnInline: { minHeight: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
+  primaryBtnInline: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryBtn: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  secondaryBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  secondaryBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   methodRow: { flexDirection: "row", gap: 8 },
-  methodChip: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "#F4F6F5", alignItems: "center", justifyContent: "center" },
+  methodChip: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   methodChipActive: { backgroundColor: "#076B51" },
-  methodChipText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
+  methodChipText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   methodChipTextActive: { color: "#FFFFFF" },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Inter_400Regular", color: "#151E1B" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 70, textAlignVertical: "top" },
-  outcomeText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#151E1B", lineHeight: 17 },
+  outcomeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 17 },
   paymentRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  paymentLabel: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72" },
-  paymentValue: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  payoutTotalRow: { borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 8, marginTop: 2 },
-  payoutTotalLabel: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  payoutTotalValue: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#076B51" },
-  holdReason: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#D6552F" },
-  eventTimestamp: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#8AA194", marginTop: 2 },
-  paymentPlaceholder: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#8AA194", lineHeight: 17 },
+  paymentLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  paymentValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  payoutTotalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 8, marginTop: 2 },
+  payoutTotalLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  payoutTotalValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
+  holdReason: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318" },
+  eventTimestamp: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  paymentPlaceholder: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
 });
 
 export default function CommunityBuySupplierFulfilmentScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <CommunityBuySupplierFulfilmentScreenInner />
-    </InterScope>
+    </>
   );
 }

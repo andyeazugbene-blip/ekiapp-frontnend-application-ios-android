@@ -63,7 +63,7 @@ export function WebOrdersCard({ onLinked }: { onLinked: () => void }) {
           value={code}
           onChangeText={(text) => setCode(text.replace(/\D/g, "").slice(0, 6))}
           placeholder="6-digit code"
-          placeholderTextColor="#6B7280"
+          placeholderTextColor="#6F7C76"
           accessibilityLabel="6-digit code"
           keyboardType="number-pad"
           textContentType="oneTimeCode"
@@ -91,14 +91,14 @@ export function WebOrdersCard({ onLinked }: { onLinked: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 20, marginBottom: 16 },
-  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  body: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#5E6965", marginTop: 4 },
-  input: { marginTop: 14, height: 50, borderRadius: 12, borderWidth: 1, borderColor: "#C9D3CF", paddingHorizontal: 14, fontSize: 18, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 16 },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  input: { marginTop: 14, height: 50, borderRadius: 12, borderWidth: 1, borderColor: "#C9D3CF", paddingHorizontal: 14, fontSize: 18, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   error: { marginTop: 10, fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318" },
-  button: { marginTop: 14, height: 48, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  button: { marginTop: 14, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   buttonOff: { opacity: 0.55 },
-  buttonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  buttonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   resend: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   resendText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });

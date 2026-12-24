@@ -156,6 +156,6 @@ export default function KitchenGroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  when: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16, lineHeight: 22 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  when: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16, lineHeight: 22 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
 });

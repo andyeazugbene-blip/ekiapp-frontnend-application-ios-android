@@ -129,14 +129,14 @@ export default function VerificationIntroScreen() {
             </TouchableOpacity>
 
             <View style={styles.timeBanner}>
-              <Ionicons name="time-outline" size={16} color="#856B0E" />
+              <Ionicons name="time-outline" size={16} color="#8A5A00" />
               <Text style={styles.timeText}>This usually takes only a few minutes</Text>
             </View>
           </View>
         )}
 
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" style={styles.closeButton} onPress={onClose} activeOpacity={0.8}>
-          <Ionicons name="close" size={20} color="#282828" />
+          <Ionicons name="close" size={20} color="#1F2A26" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -144,7 +144,7 @@ export default function VerificationIntroScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#EBEBEB" },
+  container: { flex: 1, backgroundColor: "#E2E9E5" },
   dashboardPeek: {
     backgroundColor: "#076B51",
     paddingHorizontal: 24,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 10,
     lineHeight: 28,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#6F7478",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 22,
     marginBottom: 24,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   primaryButtonDisabled: { opacity: 0.55 },
-  primaryButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   outlineButton: {
     height: 52,
     borderRadius: 14,
@@ -207,14 +207,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
   },
-  outlineButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  outlineButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
   noticeBanner: {
-    backgroundColor: "#FEFBE8",
+    backgroundColor: "#FFF6E0",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  noticeText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#856B0E", lineHeight: 20, textAlign: "center" },
+  noticeText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#8A5A00", lineHeight: 20, textAlign: "center" },
   whyRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -227,24 +227,24 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: "#E8F4ED",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 14,
   },
-  whyLabel: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#1A1A1A", flex: 1 },
+  whyLabel: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#1F2A26", flex: 1 },
   timeBanner: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FEFBE8",
+    backgroundColor: "#FFF6E0",
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginTop: 4,
     gap: 8,
   },
-  timeText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#856B0E" },
+  timeText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#8A5A00" },
   closeButton: {
     marginTop: 20,
     width: 44,

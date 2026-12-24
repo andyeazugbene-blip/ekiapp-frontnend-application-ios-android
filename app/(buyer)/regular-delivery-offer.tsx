@@ -20,7 +20,6 @@ import {
 import {
   regularDeliveriesService,
   paymentMethodLabel,
-  FREQUENCY_LABELS,
   FULFILMENT_METHOD_LABELS,
   SUBSTITUTION_MODE_LABELS,
   type BuyerPaymentMethod,
@@ -98,7 +97,7 @@ export default function RegularDeliveryOfferScreen() {
   const hasLoaded = useRef(false);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -392,10 +391,10 @@ export default function RegularDeliveryOfferScreen() {
               ))}
               {showAddAddress ? (
                 <FloatingCard style={{ gap: 8 }}>
-                  <TextInput placeholder="Recipient name" placeholderTextColor="#8AA194" style={styles.input} value={newAddress.recipientName} onChangeText={(v) => setNewAddress((p) => ({ ...p, recipientName: v }))} />
-                  <TextInput placeholder="Address line" placeholderTextColor="#8AA194" style={styles.input} value={newAddress.line1} onChangeText={(v) => setNewAddress((p) => ({ ...p, line1: v }))} />
-                  <TextInput placeholder="City" placeholderTextColor="#8AA194" style={styles.input} value={newAddress.city} onChangeText={(v) => setNewAddress((p) => ({ ...p, city: v }))} />
-                  <TextInput placeholder="Postal code" placeholderTextColor="#8AA194" style={styles.input} value={newAddress.postalCode} onChangeText={(v) => setNewAddress((p) => ({ ...p, postalCode: v }))} />
+                  <TextInput placeholder="Recipient name" placeholderTextColor="#6F7C76" style={styles.input} value={newAddress.recipientName} onChangeText={(v) => setNewAddress((p) => ({ ...p, recipientName: v }))} />
+                  <TextInput placeholder="Address line" placeholderTextColor="#6F7C76" style={styles.input} value={newAddress.line1} onChangeText={(v) => setNewAddress((p) => ({ ...p, line1: v }))} />
+                  <TextInput placeholder="City" placeholderTextColor="#6F7C76" style={styles.input} value={newAddress.city} onChangeText={(v) => setNewAddress((p) => ({ ...p, city: v }))} />
+                  <TextInput placeholder="Postal code" placeholderTextColor="#6F7C76" style={styles.input} value={newAddress.postalCode} onChangeText={(v) => setNewAddress((p) => ({ ...p, postalCode: v }))} />
                   {ukLaunchMode ? null : (
                     <CountrySelectField
                       options={COUNTRIES}
@@ -405,7 +404,7 @@ export default function RegularDeliveryOfferScreen() {
                       sheetTitle="Select country"
                     />
                   )}
-                  <TextInput placeholder="Phone (optional)" placeholderTextColor="#8AA194" style={styles.input} value={newAddress.phone} onChangeText={(v) => setNewAddress((p) => ({ ...p, phone: v }))} />
+                  <TextInput placeholder="Phone (optional)" placeholderTextColor="#6F7C76" style={styles.input} value={newAddress.phone} onChangeText={(v) => setNewAddress((p) => ({ ...p, phone: v }))} />
                   <PrimaryButton label="Save address" onPress={() => void handleAddAddress()} loading={savingAddress} style={{ marginTop: 2 }} />
                 </FloatingCard>
               ) : (
@@ -527,7 +526,7 @@ export default function RegularDeliveryOfferScreen() {
           />
         </View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 18 }]}>
             {renderStep()}
             {submitError ? <Text style={styles.submitError}>{submitError}</Text> : null}
@@ -562,47 +561,42 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  stepTitle: { fontSize: 20, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  stepBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 6, lineHeight: 19 },
-  stepNote: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 18 },
+  stepTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  stepBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6, lineHeight: 19 },
+  stepNote: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 18 },
   reviewRow: { gap: 3 },
-  reviewValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B", lineHeight: 19 },
+  reviewValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", lineHeight: 19 },
   consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  consentText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#151E1B", lineHeight: 19 },
+  consentText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26", lineHeight: 19 },
   activeIcon: { alignItems: "center", marginTop: 24 },
   secondaryAction: { alignItems: "center", paddingVertical: 8 },
-  offerTitle: { fontSize: 19, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  offerDescription: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 8, lineHeight: 18 },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: -8 },
+  offerTitle: { fontSize: 19, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  offerDescription: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8, lineHeight: 18 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: -8 },
   detailRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  detailNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", lineHeight: 16 },
+  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  detailNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 16 },
   productRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   productRowMuted: { opacity: 0.55 },
   checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: "#076B51", backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   checkboxOff: { backgroundColor: "transparent", borderColor: "#C7D2CB" },
   productCopy: { flex: 1 },
-  productTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  productPrice: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#F0F3F1", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
+  productTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  productPrice: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
   stepperBtn: { width: 22, height: 22, alignItems: "center", justifyContent: "center" },
-  stepperValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B", minWidth: 16, textAlign: "center" },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8E4" },
-  chipActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  chipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60" },
-  chipTextActive: { color: "#FFFFFF" },
+  stepperValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", minWidth: 16, textAlign: "center" },
   optionRow: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5, borderColor: "transparent" },
   optionRowActive: { borderColor: "#076B51" },
   optionCopy: { flex: 1 },
-  optionTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  optionBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  optionTitle: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  optionBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   addRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
   addRowText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   summaryCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summaryLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#6A7B72", flexShrink: 1, marginRight: 8 },
-  summaryValue: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  submitError: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", textAlign: "center" },
+  summaryLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66", flexShrink: 1, marginRight: 8 },
+  summaryValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  submitError: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
 });

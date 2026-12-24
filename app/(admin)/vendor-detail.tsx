@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
-  FlatList,
   Platform,
   RefreshControl,
   ScrollView,
@@ -46,10 +45,10 @@ function formatDate(iso?: string): string {
 function getVerificationLabel(status?: string): { label: string; color: string; bg: string } {
   switch (status) {
     case "VERIFIED": return { label: "Verified", color: "#076B51", bg: "rgba(7,107,81,0.10)" };
-    case "REJECTED": return { label: "Rejected", color: "#E53935", bg: "rgba(229,57,53,0.10)" };
+    case "REJECTED": return { label: "Rejected", color: "#B42318", bg: "rgba(229,57,53,0.10)" };
     case "PENDING": return { label: "Pending", color: "#2196F3", bg: "rgba(33,150,243,0.10)" };
     case "IN_REVIEW": return { label: "In Review", color: "#7B1FA2", bg: "rgba(123,31,162,0.10)" };
-    default: return { label: status || "Unknown", color: "#858585", bg: "#F0F0F0" };
+    default: return { label: status || "Unknown", color: "#5F6B66", bg: "#F1F4F2" };
   }
 }
 
@@ -62,10 +61,10 @@ function getOrderStatusColor(status: string): string {
     case "PROCESSING": return "#2196F3";
     case "DISPATCHED":
     case "IN_TRANSIT": return "#7B1FA2";
-    case "PENDING": return "#D97706";
+    case "PENDING": return "#8A5A00";
     case "FAILED":
-    case "CANCELLED": return "#E53935";
-    default: return "#858585";
+    case "CANCELLED": return "#B42318";
+    default: return "#5F6B66";
   }
 }
 
@@ -204,8 +203,8 @@ export default function VendorDetailScreen() {
 
   const statusColors: Record<string, { text: string; bg: string }> = {
     Active: { text: "#076B51", bg: "rgba(7,107,81,0.10)" },
-    Suspended: { text: "#E53935", bg: "rgba(229,57,53,0.10)" },
-    Rejected: { text: "#D97706", bg: "rgba(217,119,6,0.10)" },
+    Suspended: { text: "#B42318", bg: "rgba(229,57,53,0.10)" },
+    Rejected: { text: "#8A5A00", bg: "rgba(217,119,6,0.10)" },
     Pending: { text: "#2196F3", bg: "rgba(33,150,243,0.10)" },
   };
   const sc = statusColors[displayStatus] ?? statusColors.Pending;
@@ -236,7 +235,7 @@ export default function VendorDetailScreen() {
 
   const statCards = [
     { label: "Total Revenue", value: formatCurrency(vendor.totalRevenue ?? 0), icon: "trending-up" as const, color: "#076B51" },
-    { label: "Avg Rating", value: vendor.avgRating ? Number(vendor.avgRating).toFixed(1) : "—", icon: "star" as const, color: "#F59E0B" },
+    { label: "Avg Rating", value: vendor.avgRating ? Number(vendor.avgRating).toFixed(1) : "—", icon: "star" as const, color: "#8A5A00" },
     { label: "Reviews", value: String(vendor.totalReviews ?? 0), icon: "chatbubble-ellipses" as const, color: "#7B1FA2" },
     { label: "Products", value: String(productCount), icon: "cube" as const, color: "#2196F3" },
     { label: "Orders", value: String(recentOrders.length), icon: "cart" as const, color: "#F57C00" },
@@ -256,7 +255,7 @@ export default function VendorDetailScreen() {
             </TouchableOpacity>
           )}
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={handleDelete} style={styles.headerAction} activeOpacity={0.85}>
-            <Ionicons name="trash-outline" size={18} color="#E53935" />
+            <Ionicons name="trash-outline" size={18} color="#B42318" />
           </TouchableOpacity>
         </View>
       </View>
@@ -287,7 +286,7 @@ export default function VendorDetailScreen() {
                 <Text style={styles.profileName}>{vendor.storeName || "Unnamed Store"}</Text>
               )}
               <View style={styles.profileOwnerRow}>
-                <Ionicons name="person-outline" size={13} color="#858585" />
+                <Ionicons name="person-outline" size={13} color="#5F6B66" />
                 <Text style={styles.profileOwnerName}>{vendor.user?.name || "—"}</Text>
               </View>
               <Text style={styles.profileEmail}>{vendor.user?.email || vendor.contactEmail || "—"}</Text>
@@ -310,11 +309,11 @@ export default function VendorDetailScreen() {
 
           <View style={styles.profileMeta}>
             <View style={styles.metaRow}>
-              <Ionicons name="calendar-outline" size={14} color="#858585" />
+              <Ionicons name="calendar-outline" size={14} color="#5F6B66" />
               <Text style={styles.metaText}>Joined {formatDate(vendor.createdAt)}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Ionicons name="location-outline" size={14} color="#858585" />
+              <Ionicons name="location-outline" size={14} color="#5F6B66" />
               {editMode ? (
                 <View style={{ flexDirection: "row", gap: 8, flex: 1 }}>
                   <TextInput
@@ -338,7 +337,7 @@ export default function VendorDetailScreen() {
             </View>
             {(vendor.contactPhone || editMode) && (
               <View style={styles.metaRow}>
-                <Ionicons name="call-outline" size={14} color="#858585" />
+                <Ionicons name="call-outline" size={14} color="#5F6B66" />
                 {editMode ? (
                   <TextInput
                     style={[styles.editInputSmall, { flex: 1 }]}
@@ -386,14 +385,14 @@ export default function VendorDetailScreen() {
                 <Text style={styles.qaBtnPrimaryText}>Approve</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => confirmAction("reject")} disabled={saving} style={styles.qaBtnDanger} activeOpacity={0.85}>
-                <Ionicons name="close-circle" size={18} color="#E53935" />
+                <Ionicons name="close-circle" size={18} color="#B42318" />
                 <Text style={styles.qaBtnDangerText}>Reject</Text>
               </TouchableOpacity>
             </>
           )}
           {displayStatus === "Active" && (
             <TouchableOpacity onPress={() => confirmAction("suspend")} disabled={saving} style={styles.qaBtnDanger} activeOpacity={0.85}>
-              <Ionicons name="ban" size={16} color="#E53935" />
+              <Ionicons name="ban" size={16} color="#B42318" />
               <Text style={styles.qaBtnDangerText}>Suspend Vendor</Text>
             </TouchableOpacity>
           )}
@@ -472,11 +471,11 @@ export default function VendorDetailScreen() {
               </View>
               <View style={styles.connectionCard}>
                 <View style={[styles.connectionIcon, { backgroundColor: vendor.stripeAccountId ? "rgba(99,91,255,0.08)" : "rgba(160,160,160,0.08)" }]}>
-                  <Ionicons name="card" size={18} color={vendor.stripeAccountId ? "#635BFF" : "#A0A0A0"} />
+                  <Ionicons name="card" size={18} color={vendor.stripeAccountId ? "#635BFF" : "#5F6B66"} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.connectionLabel}>Stripe</Text>
-                  <Text style={[styles.connectionValue, { color: vendor.stripeAccountId ? "#635BFF" : "#A0A0A0" }]}>
+                  <Text style={[styles.connectionValue, { color: vendor.stripeAccountId ? "#635BFF" : "#5F6B66" }]}>
                     {vendor.stripeAccountId ? "Connected" : "Not linked"}
                   </Text>
                 </View>
@@ -487,7 +486,7 @@ export default function VendorDetailScreen() {
             {vendor.description ? (
               <View style={styles.descCard}>
                 <View style={styles.descHeader}>
-                  <Ionicons name="document-text-outline" size={16} color="#858585" />
+                  <Ionicons name="document-text-outline" size={16} color="#5F6B66" />
                   <Text style={styles.descHeaderText}>Store Description</Text>
                 </View>
                 <Text style={styles.descBody}>{vendor.description}</Text>
@@ -532,7 +531,7 @@ export default function VendorDetailScreen() {
             {vendor.isSuspended && (
               <View style={styles.alertCard}>
                 <View style={styles.alertIconWrap}>
-                  <Ionicons name="warning" size={20} color="#E53935" />
+                  <Ionicons name="warning" size={20} color="#B42318" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.alertTitle}>Account Suspended</Text>
@@ -551,7 +550,7 @@ export default function VendorDetailScreen() {
               </View>
               <View style={styles.perfGrid}>
                 <PerfBar label="Revenue" value={formatCurrency(vendor.totalRevenue ?? 0)} percent={Math.min(100, ((vendor.totalRevenue ?? 0) / 10_000_00) * 100)} color="#076B51" />
-                <PerfBar label="Rating" value={vendor.avgRating ? `${Number(vendor.avgRating).toFixed(1)}/5` : "—"} percent={vendor.avgRating ? (Number(vendor.avgRating) / 5) * 100 : 0} color="#F59E0B" />
+                <PerfBar label="Rating" value={vendor.avgRating ? `${Number(vendor.avgRating).toFixed(1)}/5` : "—"} percent={vendor.avgRating ? (Number(vendor.avgRating) / 5) * 100 : 0} color="#8A5A00" />
                 <PerfBar label="Products" value={String(productCount)} percent={Math.min(100, (productCount / 50) * 100)} color="#2196F3" />
                 <PerfBar label="Reviews" value={String(vendor.totalReviews ?? 0)} percent={Math.min(100, ((vendor.totalReviews ?? 0) / 20) * 100)} color="#7B1FA2" />
               </View>
@@ -570,7 +569,7 @@ export default function VendorDetailScreen() {
               products.map((p: any) => (
                 <View key={p.id} style={styles.productRow}>
                   <View style={styles.productThumb}>
-                    <Ionicons name="cube" size={20} color="#858585" />
+                    <Ionicons name="cube" size={20} color="#5F6B66" />
                   </View>
                   <View style={styles.productInfo}>
                     <Text style={styles.productName} numberOfLines={1}>{p.title || "Untitled"}</Text>
@@ -579,7 +578,7 @@ export default function VendorDetailScreen() {
                     </Text>
                   </View>
                   <View style={[styles.productStatus, { backgroundColor: p.isActive ? "rgba(7,107,81,0.10)" : "rgba(229,57,53,0.10)" }]}>
-                    <Text style={{ fontSize: 11, fontWeight: "600", color: p.isActive ? "#076B51" : "#E53935" }}>
+                    <Text style={{ fontSize: 11, fontFamily: "Manrope-SemiBold", color: p.isActive ? "#076B51" : "#B42318" }}>
                       {p.isActive ? "Active" : "Disabled"}
                     </Text>
                   </View>
@@ -641,7 +640,7 @@ function InfoRow({ icon, label, value }: { icon: string; label: string; value?: 
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoRowLeft}>
-        <Ionicons name={icon as any} size={16} color="#858585" />
+        <Ionicons name={icon as any} size={16} color="#5F6B66" />
         <Text style={styles.infoRowLabel}>{label}</Text>
       </View>
       <Text style={styles.infoRowValue}>{value || "—"}</Text>
@@ -691,7 +690,7 @@ const styles = StyleSheet.create({
 
   // Header Bar
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  headerBarTitle: { flex: 1, fontSize: 20, fontWeight: "700", color: "#1A1A1A" },
+  headerBarTitle: { flex: 1, fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   headerBarRight: { flexDirection: "row", gap: 8 },
   headerAction: {
     width: 38,
@@ -699,7 +698,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -711,7 +710,7 @@ const styles = StyleSheet.create({
     padding: 20,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     ...Platform.select({ ios: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 10 }, android: { elevation: 3 } }),
   },
   profileTop: { flexDirection: "row", gap: 14, marginBottom: 14 },
@@ -723,12 +722,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  profileAvatarText: { fontSize: 24, fontWeight: "700", color: "#FFFFFF" },
+  profileAvatarText: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   profileInfo: { flex: 1, justifyContent: "center" },
-  profileName: { fontSize: 20, fontWeight: "700", color: "#1A1A1A" },
+  profileName: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   profileOwnerRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  profileOwnerName: { fontSize: 13, color: "#858585" },
-  profileEmail: { fontSize: 12, color: "#A0A0A0", marginTop: 2 },
+  profileOwnerName: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  profileEmail: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
 
   profileBadges: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   badge: {
@@ -738,57 +737,57 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: "#F1F4F2",
   },
-  badgeText: { fontSize: 11, fontWeight: "600", color: "#858585" },
+  badgeText: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
 
   profileMeta: { gap: 8 },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  metaText: { fontSize: 13, color: "#858585" },
-  profileDesc: { fontSize: 13, color: "#858585", lineHeight: 20, marginTop: 12 },
+  metaText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  profileDesc: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 20, marginTop: 12 },
 
   // Edit mode
   editInput: {
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#E2E9E5",
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
-    color: "#282828",
-    backgroundColor: "#FAFAFA",
+    fontSize: 14, fontFamily: "Outfit-Regular",
+    color: "#1F2A26",
+    backgroundColor: "#F1F4F2",
   },
   editInputSmall: {
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#E2E9E5",
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    fontSize: 13,
-    color: "#282828",
-    backgroundColor: "#FAFAFA",
+    fontSize: 13, fontFamily: "Outfit-Regular",
+    color: "#1F2A26",
+    backgroundColor: "#F1F4F2",
   },
-  editLabel: { fontSize: 12, fontWeight: "600", color: "#858585", marginBottom: 6, marginTop: 4 },
+  editLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66", marginBottom: 6, marginTop: 4 },
   editActions: { flexDirection: "row", gap: 10, marginTop: 12 },
-  editCancelBtn: { flex: 1, height: 42, borderRadius: 10, borderWidth: 1, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
-  editCancelText: { fontSize: 14, fontWeight: "600", color: "#282828" },
+  editCancelBtn: { flex: 1, height: 42, borderRadius: 10, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  editCancelText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   editSaveBtn: { flex: 1.5, height: 42, borderRadius: 10, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  editSaveText: { fontSize: 14, fontWeight: "600", color: "#FFFFFF" },
+  editSaveText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
 
   // Quick Actions
   quickActions: { flexDirection: "row", gap: 10, marginTop: 14 },
   qaBtnPrimary: {
     flex: 1,
     flexDirection: "row",
-    height: 46,
-    borderRadius: 12,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     ...Platform.select({ ios: { shadowColor: "#076B51", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8 }, android: { elevation: 3 } }),
   },
-  qaBtnPrimaryText: { fontSize: 14, fontWeight: "600", color: "#FFFFFF" },
+  qaBtnPrimaryText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   qaBtnDanger: {
     flex: 1,
     flexDirection: "row",
@@ -801,7 +800,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  qaBtnDangerText: { fontSize: 14, fontWeight: "600", color: "#E53935" },
+  qaBtnDangerText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#B42318" },
 
   // Stats Grid
   statsGrid: {
@@ -816,12 +815,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     alignItems: "center",
   },
   statIconWrap: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  statValue: { fontSize: 18, fontWeight: "700", color: "#1A1A1A" },
-  statLabel: { fontSize: 10, fontWeight: "500", color: "#858585", marginTop: 4, textAlign: "center" },
+  statValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  statLabel: { fontSize: 10, fontFamily: "Outfit-Medium", color: "#5F6B66", marginTop: 4, textAlign: "center" },
 
   // Detail Tabs
   detailTabs: {
@@ -832,12 +831,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
   detailTab: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: "center" },
   detailTabActive: { backgroundColor: "#076B51" },
-  detailTabText: { fontSize: 13, fontWeight: "500", color: "#858585" },
-  detailTabTextActive: { color: "#FFFFFF", fontWeight: "600" },
+  detailTabText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  detailTabTextActive: { color: "#FFFFFF", fontFamily: "Manrope-SemiBold" },
 
   // Tab Content
   tabContent: { gap: 12 },
@@ -846,17 +845,17 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 },
   sectionIconWrap: { width: 30, height: 30, borderRadius: 8, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1A1A1A" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 
   // Info Row
   infoRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#F8F8F8" },
   infoRowLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  infoRowLabel: { fontSize: 13, color: "#858585" },
-  infoRowValue: { fontSize: 13, fontWeight: "600", color: "#282828", maxWidth: "50%" as any, textAlign: "right" },
+  infoRowLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  infoRowValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", maxWidth: "50%" as any, textAlign: "right" },
 
   // Products
   productRow: {
@@ -867,12 +866,12 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
-  productThumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center" },
+  productThumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   productInfo: { flex: 1 },
-  productName: { fontSize: 14, fontWeight: "600", color: "#1A1A1A" },
-  productMeta: { fontSize: 12, color: "#858585", marginTop: 2 },
+  productName: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  productMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   productStatus: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
 
   // Orders
@@ -884,25 +883,25 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
   orderLeft: {},
-  orderNumber: { fontSize: 14, fontWeight: "600", color: "#1A1A1A" },
-  orderDate: { fontSize: 12, color: "#858585", marginTop: 2 },
+  orderNumber: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  orderDate: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   orderRight: { alignItems: "flex-end" },
-  orderAmount: { fontSize: 14, fontWeight: "700", color: "#1A1A1A" },
+  orderAmount: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   orderStatusPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, marginTop: 4 },
-  orderStatusText: { fontSize: 10, fontWeight: "600" },
+  orderStatusText: { fontSize: 10, fontFamily: "Manrope-SemiBold" },
 
   // Revenue
   revenueHighlight: { alignItems: "center", paddingVertical: 16 },
-  revenueAmount: { fontSize: 36, fontWeight: "700", color: "#076B51" },
-  revenueLabel: { fontSize: 13, color: "#858585", marginTop: 4 },
-  revenueDivider: { height: 1, backgroundColor: "#F0F0F0", marginVertical: 12 },
+  revenueAmount: { fontSize: 36, fontFamily: "Manrope-Bold", color: "#076B51" },
+  revenueLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  revenueDivider: { height: 1, backgroundColor: "#F1F4F2", marginVertical: 12 },
 
   // Empty tab
   emptyTab: { alignItems: "center", paddingVertical: 40 },
-  emptyTabText: { fontSize: 14, color: "#858585", marginTop: 8 },
+  emptyTabText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8 },
 
   // Overview — Health Row
   healthRow: { flexDirection: "row", gap: 10 },
@@ -915,12 +914,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
     borderLeftWidth: 3,
   },
   healthDot: { width: 10, height: 10, borderRadius: 5 },
-  healthLabel: { fontSize: 11, fontWeight: "500", color: "#858585" },
-  healthValue: { fontSize: 15, fontWeight: "700", marginTop: 2 },
+  healthLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  healthValue: { fontSize: 15, fontFamily: "Manrope-Bold", marginTop: 2 },
 
   // Overview — Connection Cards
   connectionCard: {
@@ -932,11 +931,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
   connectionIcon: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  connectionLabel: { fontSize: 11, fontWeight: "500", color: "#858585" },
-  connectionValue: { fontSize: 14, fontWeight: "700", color: "#1A1A1A", marginTop: 2 },
+  connectionLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  connectionValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 2 },
 
   // Overview — Description Card
   descCard: {
@@ -944,11 +943,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: "#E2E9E5",
   },
   descHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
-  descHeaderText: { fontSize: 13, fontWeight: "600", color: "#858585" },
-  descBody: { fontSize: 14, color: "#444", lineHeight: 22 },
+  descHeaderText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
+  descBody: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#444", lineHeight: 22 },
 
   // Overview — Contact Grid
   contactGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -960,8 +959,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   contactTileIcon: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  contactTileLabel: { fontSize: 11, fontWeight: "500", color: "#A0A0A0", marginTop: 2 },
-  contactTileValue: { fontSize: 13, fontWeight: "600", color: "#1A1A1A" },
+  contactTileLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66", marginTop: 2 },
+  contactTileValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
 
   // Overview — Detail Grid
   detailGrid: { flexDirection: "row", flexWrap: "wrap", gap: 0 },
@@ -972,8 +971,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F5F5F5",
   },
-  detailTileLabel: { fontSize: 11, fontWeight: "500", color: "#A0A0A0" },
-  detailTileValue: { fontSize: 14, fontWeight: "600", color: "#1A1A1A", marginTop: 4 },
+  detailTileLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  detailTileValue: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26", marginTop: 4 },
 
   // Overview — Alert Card
   alertCard: {
@@ -987,15 +986,15 @@ const styles = StyleSheet.create({
     borderColor: "rgba(229,57,53,0.15)",
   },
   alertIconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: "rgba(229,57,53,0.10)", alignItems: "center", justifyContent: "center" },
-  alertTitle: { fontSize: 14, fontWeight: "700", color: "#E53935" },
-  alertBody: { fontSize: 13, color: "#858585", marginTop: 4, lineHeight: 18 },
+  alertTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#B42318" },
+  alertBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, lineHeight: 18 },
 
   // Overview — Performance Bars
   perfGrid: { gap: 14 },
   perfBarRow: { gap: 6 },
   perfBarLabelWrap: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  perfBarLabel: { fontSize: 13, fontWeight: "500", color: "#858585" },
-  perfBarValue: { fontSize: 13, fontWeight: "700", color: "#1A1A1A" },
-  perfBarTrack: { height: 8, backgroundColor: "#F0F0F0", borderRadius: 4, overflow: "hidden" },
+  perfBarLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  perfBarValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  perfBarTrack: { height: 8, backgroundColor: "#F1F4F2", borderRadius: 4, overflow: "hidden" },
   perfBarFill: { height: 8, borderRadius: 4 },
 });

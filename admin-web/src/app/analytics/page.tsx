@@ -173,7 +173,7 @@ export default function AnalyticsPage() {
           <div className="space-y-8">
             <PageHeader
               title="Analytics Dashboard"
-              subtitle="Overview KPIs, Growth Trends, Buyer/Vendor/Order/Payment/Geographic Analytics"
+              subtitle="Sales, buyers, sellers, orders, payments and places, over the days you choose."
               actions={
                 <div className="flex items-center gap-3">
                   <RangeSelector range={range} onChange={setRange} />
@@ -187,9 +187,9 @@ export default function AnalyticsPage() {
               }
             />
 
-            <Banner tone="warning" title={`Money figures are shown in ${reportCurrency}, as labelled by the server`}>
-              The analytics service adds payments together and reports one currency label. It does not convert between currencies and neither does this page.
-              For authoritative per-currency GMV use Overview (one tile per currency) or the Payments page.
+            <Banner tone="info" title={`Totals are shown in ${reportCurrency}`}>
+              Sales in other currencies are converted at today&apos;s rate before they are added, so treat totals as approximate.
+              For exact amounts in each currency, use Overview or Payments.
             </Banner>
 
             {/* ════════════════════════════════════════════════════════════════
@@ -655,8 +655,8 @@ export default function AnalyticsPage() {
                           {paymentData.payouts.recentPayouts.map((p) => (
                             <tr key={p.id} className="border-b border-slate-50">
                               <td className="py-3 font-medium">{p.storeName}</td>
-                              <td className="py-3 text-right">{fmt(p.amount)}</td>
-                              <td className="py-3 text-right font-bold text-emerald-700">{fmt(p.netAmount)}</td>
+                              <td className="py-3 text-right">{formatMajor(p.amount, p.currency)}</td>
+                              <td className="py-3 text-right font-bold text-emerald-700">{formatMajor(p.netAmount, p.currency)}</td>
                               <td className="py-3 text-right text-slate-400">
                                 {p.paidAt ? new Date(p.paidAt).toLocaleDateString("en-GB") : "—"}
                               </td>

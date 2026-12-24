@@ -64,7 +64,7 @@ export default function OAuthLinkScreen() {
           <View style={styles.panel}>
             {error ? (
               <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle-outline" size={18} color="#FB6363" style={{ marginTop: 1 }} />
+                <Ionicons name="alert-circle-outline" size={18} color="#B42318" style={{ marginTop: 1 }} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             ) : null}
@@ -94,7 +94,7 @@ export default function OAuthLinkScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F4F4F4" },
+  page: { flex: 1, backgroundColor: "#F7F8F7" },
   heroSafe: { backgroundColor: "#076B51" },
   hero: {
     backgroundColor: "#076B51",
@@ -104,12 +104,12 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
   },
-  heroTitle: { color: "#FFFFFF", fontSize: 22, lineHeight: 26, fontWeight: "800" },
-  heroBody: { color: "rgba(255,255,255,0.78)", fontSize: 13, lineHeight: 19, marginTop: 8 },
+  heroTitle: { color: "#FFFFFF", fontSize: 22, lineHeight: 26, fontFamily: "Manrope-Bold" },
+  heroBody: { color: "rgba(255,255,255,0.78)", fontSize: 13, fontFamily: "Outfit-Regular", lineHeight: 19, marginTop: 8 },
   content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 52 },
   panel: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 28,
+    borderRadius: 20,
     padding: 22,
     shadowColor: "#282828",
     shadowOffset: { width: 0, height: 12 },
@@ -120,13 +120,13 @@ const styles = StyleSheet.create({
   errorBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFF2F2",
+    backgroundColor: "#FDECEC",
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 14,
   },
-  errorText: { flex: 1, color: "#FB6363", fontSize: 12, lineHeight: 17, marginLeft: 8 },
+  errorText: { flex: 1, color: "#B42318", fontSize: 12, fontFamily: "Outfit-Regular", lineHeight: 17, marginLeft: 8 },
   footerRow: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
-  footerLink: { color: "#2E6957", fontSize: 13, fontWeight: "800" },
+  footerLink: { color: "#076B51", fontSize: 13, fontFamily: "Manrope-Bold" },
 });

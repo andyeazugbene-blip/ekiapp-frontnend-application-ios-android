@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/authStore";
 import { goToStart } from "../utils/startScreen";
-import { BackButton } from "../components/shared/BackButton";
+import { PageHeader } from "../components/shared/PageHeader";
 
 const PRIVACY_URL = "https://www.culinarytales.app/account-deletion";
 
@@ -73,17 +73,13 @@ export default function AccountDeletionScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/" />
-        <Text style={styles.headerTitle}>Delete Account</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delete Account" back="/" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <View style={styles.heroIcon}>
-            <Ionicons name="warning-outline" size={22} color="#FB6363" />
+            <Ionicons name="warning-outline" size={22} color="#B42318" />
           </View>
           <Text style={styles.heroTitle}>Delete this account in-app</Text>
           <Text style={styles.heroText}>
@@ -129,21 +125,11 @@ export default function AccountDeletionScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7F7F7" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  headerTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#111827" },
-  headerSpacer: { width: 44 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { padding: 16, paddingBottom: 40 },
   hero: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 16,
   },
@@ -151,56 +137,56 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#FFF1F2",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
-  heroTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#111827", marginBottom: 8 },
-  heroText: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#6B7280" },
+  heroTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 8 },
+  heroText: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 17, fontFamily: "Manrope-SemiBold", color: "#111827", marginBottom: 10 },
-  cardText: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#6B7280" },
-  highlight: { fontFamily: "Outfit-SemiBold", color: "#111827" },
+  cardTitle: { fontSize: 17, fontFamily: "Manrope-SemiBold", color: "#1F2A26", marginBottom: 10 },
+  cardText: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  highlight: { fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   bulletList: { marginTop: 12, gap: 8 },
-  bullet: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#4B5563" },
+  bullet: { fontSize: 14, lineHeight: 22, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   primaryButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    height: 54,
-    borderRadius: 16,
-    backgroundColor: "#C53A3A",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#B42318",
   },
   primaryButtonDisabled: {
     opacity: 0.6,
   },
-  primaryButtonText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     minHeight: 52,
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#D1E5DE",
-    backgroundColor: "#F6FCF9",
+    borderColor: "#E2E9E5",
+    backgroundColor: "#E7F4EE",
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   secondaryButtonText: {
     flex: 1,
     textAlign: "center",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 20,
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     color: "#076B51",
   },
 });

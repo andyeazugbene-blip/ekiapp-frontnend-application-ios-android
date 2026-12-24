@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { openConversationThread } from "../../utils/messaging";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function DeliveryUnavailableScreen() {
   const router = useRouter();
@@ -32,14 +32,12 @@ export default function DeliveryUnavailableScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/cart" />
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delivery unavailable" back="/(buyer)/cart" />
 
       <View style={styles.content}>
         <View style={styles.iconWrap}>
-          <Ionicons name="location-outline" size={48} color="#858585" />
+          <Ionicons name="location-outline" size={48} color="#5F6B66" />
         </View>
         <Text style={styles.title}>Delivery Unavailable</Text>
         <Text style={styles.subtitle}>Sorry, this vendor doesn't deliver to your location yet. Try a different vendor or check back later.</Text>
@@ -65,16 +63,15 @@ export default function DeliveryUnavailableScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   content: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  iconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center", marginBottom: 24 },
-  title: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center" },
-  subtitle: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 10, lineHeight: 21 },
-  primaryButton: { width: "100%", height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 32 },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  secondaryButton: { width: "100%", height: 56, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 12 },
-  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  iconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center", marginBottom: 24 },
+  title: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  subtitle: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginTop: 10, lineHeight: 21 },
+  primaryButton: { width: "100%", height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 32 },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  secondaryButton: { width: "100%", height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 12 },
+  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
   tertiaryButton: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  tertiaryButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#858585" },
+  tertiaryButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
 });

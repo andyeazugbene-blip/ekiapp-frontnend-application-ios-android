@@ -87,12 +87,12 @@ export function CountrySelectField({
         style={[styles.field, disabled && styles.fieldDisabled]}
       >
         <View style={styles.fieldContent}>
-          <Text style={styles.flag}>{selected ? countryFlagEmoji(selected.code) : "🌐"}</Text>
+          {selected ? <Text style={styles.flag}>{countryFlagEmoji(selected.code)}</Text> : <Ionicons name="globe-outline" size={20} color="#5F6B66" />}
           <Text style={[styles.fieldText, !selected && styles.fieldPlaceholder]} numberOfLines={1}>
             {fieldLabel}
           </Text>
         </View>
-        <Ionicons name="chevron-down" size={18} color="#6A7B72" />
+        <Ionicons name="chevron-down" size={18} color="#5F6B66" />
       </TouchableOpacity>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
@@ -102,11 +102,11 @@ export function CountrySelectField({
             <View style={styles.sheetHandle} />
             <Text style={styles.sheetTitle}>{sheetTitle}</Text>
             <View style={styles.searchRow}>
-              <Ionicons name="search-outline" size={16} color="#8AA194" />
+              <Ionicons name="search-outline" size={16} color="#5F6B66" />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search a country..."
-                placeholderTextColor="#8AA194"
+                placeholderTextColor="#6F7C76"
                 value={query}
                 onChangeText={setQuery}
                 autoCapitalize="none"
@@ -115,7 +115,7 @@ export function CountrySelectField({
               />
               {query.length > 0 ? (
                 <TouchableOpacity onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel="Clear search">
-                  <Ionicons name="close-circle" size={16} color="#8AA194" />
+                  <Ionicons name="close-circle" size={16} color="#5F6B66" />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F4F6F5",
+    backgroundColor: "#F1F4F2",
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -175,8 +175,8 @@ const styles = StyleSheet.create({
   fieldDisabled: { opacity: 0.6 },
   fieldContent: { flexDirection: "row", alignItems: "center", gap: 10, flex: 1 },
   flag: { fontSize: 20 },
-  fieldText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B", flexShrink: 1 },
-  fieldPlaceholder: { color: "#8AA194" },
+  fieldText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", flexShrink: 1 },
+  fieldPlaceholder: { color: "#5F6B66" },
   overlay: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(10,20,16,0.4)" },
   overlayBackdrop: { ...StyleSheet.absoluteFill },
   sheet: {
@@ -189,18 +189,18 @@ const styles = StyleSheet.create({
     maxHeight: "80%",
   },
   sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#E2E8E4", alignSelf: "center", marginBottom: 12 },
-  sheetTitle: { fontSize: 16, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 12 },
+  sheetTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 12 },
   searchRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#F4F6F5",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 10,
   },
-  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B", padding: 0 },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", padding: 0 },
   list: { flexGrow: 0 },
   row: {
     flexDirection: "row",
@@ -212,10 +212,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
-  rowActive: { borderColor: "#076B51", backgroundColor: "#EFF7F3" },
-  rowText: { flex: 1, fontSize: 14, fontFamily: "Outfit-Medium", color: "#151E1B" },
+  rowActive: { borderColor: "#076B51", backgroundColor: "#E7F4EE" },
+  rowText: { flex: 1, fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   emptyState: { paddingVertical: 24, alignItems: "center" },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  doneButton: { marginTop: 10, height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  doneText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  doneButton: { marginTop: 10, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  doneText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

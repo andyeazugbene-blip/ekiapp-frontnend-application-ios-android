@@ -194,7 +194,7 @@ export default function LoginScreen() {
 
               {error ? (
                 <View style={styles.errorBanner}>
-                  <Ionicons name="alert-circle-outline" size={18} color="#FB6363" style={{ marginTop: 1 }} />
+                  <Ionicons name="alert-circle-outline" size={18} color="#B42318" style={{ marginTop: 1 }} />
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               ) : null}
@@ -277,7 +277,7 @@ export default function LoginScreen() {
 
             {error ? (
               <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle-outline" size={18} color="#FB6363" style={{ marginTop: 1 }} />
+                <Ionicons name="alert-circle-outline" size={18} color="#B42318" style={{ marginTop: 1 }} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             ) : null}
@@ -331,7 +331,7 @@ export default function LoginScreen() {
 
             {socialError ? (
               <View style={[styles.errorBanner, { marginTop: 12, marginBottom: 0 }]}>
-                <Ionicons name="alert-circle-outline" size={18} color="#FB6363" style={{ marginTop: 1 }} />
+                <Ionicons name="alert-circle-outline" size={18} color="#B42318" style={{ marginTop: 1 }} />
                 <Text style={styles.errorText}>{socialError}</Text>
               </View>
             ) : null}
@@ -363,7 +363,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   adminPage: {
     flex: 1,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
   },
   adminKeyboard: {
     flex: 1,
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   },
   adminPanel: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 26,
+    borderRadius: 20,
     paddingHorizontal: 28,
     paddingVertical: 40,
     shadowColor: "#282828",
@@ -389,30 +389,30 @@ const styles = StyleSheet.create({
     width: 86,
     height: 86,
     borderRadius: 28,
-    backgroundColor: "#E4F0EC",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "center",
     marginBottom: 28,
   },
   adminTitle: {
-    color: "#282828",
+    color: "#1F2A26",
     fontSize: 38,
     lineHeight: 44,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
     textAlign: "center",
   },
   adminSubtitle: {
-    color: "#858585",
+    color: "#5F6B66",
     fontSize: 18,
-    fontWeight: "600",
+    fontFamily: "Manrope-SemiBold",
     textAlign: "center",
     marginTop: 12,
     marginBottom: 34,
   },
   page: {
     flex: 1,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F7F8F7",
   },
   heroSafe: {
     backgroundColor: "#076B51",
@@ -438,17 +438,17 @@ const styles = StyleSheet.create({
   heroPillText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   heroTitle: {
     color: "#FFFFFF",
     fontSize: 22,
     lineHeight: 26,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   heroBody: {
     color: "rgba(255,255,255,0.72)",
-    fontSize: 12,
+    fontSize: 12, fontFamily: "Outfit-Regular",
     lineHeight: 17,
     marginTop: 6,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   panel: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 28,
+    borderRadius: 20,
     padding: 22,
     shadowColor: "#282828",
     shadowOffset: { width: 0, height: 12 },
@@ -472,21 +472,21 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   panelTitle: {
-    color: "#102118",
+    color: "#1F2A26",
     fontSize: 22,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   panelCaption: {
-    color: "#70827A",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 17,
-    fontWeight: "600",
+    fontFamily: "Manrope-SemiBold",
     marginTop: 6,
   },
   errorBanner: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFF2F2",
+    backgroundColor: "#FDECEC",
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -494,8 +494,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: "#FB6363",
-    fontSize: 12,
+    color: "#B42318",
+    fontSize: 12, fontFamily: "Outfit-Regular",
     lineHeight: 17,
     marginLeft: 8,
   },
@@ -505,9 +505,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   forgotText: {
-    color: "#2E6957",
+    color: "#076B51",
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
   footerRow: {
     flexDirection: "row",
@@ -515,12 +515,12 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   footerCopy: {
-    color: "#72857D",
-    fontSize: 13,
+    color: "#5F6B66",
+    fontSize: 13, fontFamily: "Outfit-Regular",
   },
   footerLink: {
-    color: "#2E6957",
+    color: "#076B51",
     fontSize: 13,
-    fontWeight: "800",
+    fontFamily: "Manrope-Bold",
   },
 });

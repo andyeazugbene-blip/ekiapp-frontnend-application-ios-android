@@ -97,7 +97,7 @@ export default function CommunityDataAccessPage() {
           <div className="space-y-8">
             <PageHeader
               title="Data access log"
-              subtitle="Every supplier/admin view, message, label, proxy call, courier share, revocation and emergency override against participant delivery data — an append-only audit trail (spec §14, §15.8)."
+              subtitle="Each time a supplier or admin saw or used a buyer's delivery details: who, when and why. Entries can't be changed or deleted."
               actions={<Button variant="ghost" disabled={refreshing} onClick={() => void load(true)}><Icon name="refresh" className="h-4 w-4" />{refreshing ? "Refreshing..." : "Refresh"}</Button>}
             />
             {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
@@ -106,7 +106,7 @@ export default function CommunityDataAccessPage() {
             {canMutate ? <Card>
               <h2 className="text-2xl font-black">Emergency contact disclosure</h2>
               <p className="mt-2 text-sm text-slate-500">
-                Reveals a participant&apos;s real phone number to the assigned supplier for a bounded window (spec §14.3, AT-42). Always requires a second, different admin&apos;s approval — this only creates the pending request.
+                Shows a buyer&apos;s phone number to their supplier for a limited time. A second admin has to approve it first.
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <input placeholder="Campaign ID" value={disclosureCampaignId} onChange={(e) => setDisclosureCampaignId(e.target.value)} className="rounded-xl border border-slate-200 p-2 text-sm" />

@@ -44,11 +44,11 @@ export function KitLineNotes({ kit, quantity }: { kit: NonNullable<OrderLine["ki
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  box: { flexDirection: "row", gap: 12, padding: 16, borderRadius: 16, backgroundColor: "#EAF6F2" },
+  box: { flexDirection: "row", gap: 12, padding: 16, borderRadius: 16, backgroundColor: "#E7F4EE" },
   label: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 14 },
-  when: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15, lineHeight: 22, marginTop: 2 },
-  place: { color: "#282828", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20, marginTop: 2 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 19, marginTop: 2 },
+  when: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15, lineHeight: 22, marginTop: 2 },
+  place: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20, marginTop: 2 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 19, marginTop: 2 },
   notes: { marginTop: 4 },
-  note: { color: "#6B5200", fontFamily: "Outfit-Medium", fontSize: 13, lineHeight: 19 },
+  note: { color: "#8A5A00", fontFamily: "Outfit-Medium", fontSize: 13, lineHeight: 19 },
 });

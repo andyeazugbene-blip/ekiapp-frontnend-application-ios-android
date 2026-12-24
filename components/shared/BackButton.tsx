@@ -25,5 +25,5 @@ export function BackButton({ fallback = "/", onPress, style }: BackButtonProps) 
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, borderRadius: 22, flexShrink: 0, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4EDE8" },
+  button: { width: 44, height: 44, borderRadius: 22, flexShrink: 0, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
 });

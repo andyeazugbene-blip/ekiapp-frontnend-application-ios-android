@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import {
   ErrorState,
   FloatingCard,
@@ -93,7 +92,7 @@ export default function SupplierInvitationScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Supplier invitation" onBack={() => router.replace("/(buyer)" as any)} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -141,8 +140,8 @@ export default function SupplierInvitationScreen() {
               <FloatingCard style={{ gap: 10 }}>
                 <Text style={styles.formLabel}>Create your Eki account</Text>
                 <Text style={styles.hint}>No account exists yet for {invitation.email} — enter a name and password to create one and accept.</Text>
-                <TextInput style={styles.input} placeholder="Full name" placeholderTextColor="#8AA194" value={name} onChangeText={setName} accessibilityLabel="Full name" />
-                <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#8AA194" value={password} onChangeText={setPassword} secureTextEntry accessibilityLabel="Password" />
+                <TextInput style={styles.input} placeholder="Full name" placeholderTextColor="#6F7C76" value={name} onChangeText={setName} accessibilityLabel="Full name" />
+                <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#6F7C76" value={password} onChangeText={setPassword} secureTextEntry accessibilityLabel="Password" />
               </FloatingCard>
             ) : null}
 
@@ -172,7 +171,7 @@ export default function SupplierInvitationScreen() {
                 <TextInput
                   style={[styles.input, styles.inputMultiline]}
                   placeholder="Why are you declining? (optional)"
-                  placeholderTextColor="#8AA194"
+                  placeholderTextColor="#6F7C76"
                   value={declineReason}
                   onChangeText={setDeclineReason}
                   multiline
@@ -187,7 +186,7 @@ export default function SupplierInvitationScreen() {
                   accessibilityLabel="Confirm decline"
                   accessibilityState={{ busy: declining, disabled: declining }}
                 >
-                  {declining ? <ActivityIndicator size="small" color="#D6552F" /> : <Text style={styles.declineBtnText}>Confirm decline</Text>}
+                  {declining ? <ActivityIndicator size="small" color="#B42318" /> : <Text style={styles.declineBtnText}>Confirm decline</Text>}
                 </TouchableOpacity>
               </FloatingCard>
             ) : null}
@@ -200,14 +199,14 @@ export default function SupplierInvitationScreen() {
 
 const styles = StyleSheet.create({
   introCard: { alignItems: "center", gap: 8 },
-  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#151E1B", textAlign: "center" },
-  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", textAlign: "center", lineHeight: 19 },
-  formLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  hint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194" },
-  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", textAlign: "center" },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19 },
+  formLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  hint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 60, textAlignVertical: "top" },
   linkText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51", textAlign: "center" },
-  declineConfirmBtn: { minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#D6552F", alignItems: "center", justifyContent: "center" },
-  declineBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#D6552F" },
+  declineConfirmBtn: { minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  declineBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#B42318" },
 });

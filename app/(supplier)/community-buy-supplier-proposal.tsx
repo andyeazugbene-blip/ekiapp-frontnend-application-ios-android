@@ -46,7 +46,7 @@ export default function CommunityBuySupplierProposalScreen() {
   const [message, setMessage] = useState("");
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -160,7 +160,7 @@ export default function CommunityBuySupplierProposalScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Propose changes" subtitle={campaign.title} onBack={backToCampaigns} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 8 }}>
             <Text style={styles.section}>Current terms</Text>
@@ -185,7 +185,7 @@ export default function CommunityBuySupplierProposalScreen() {
                   <Text style={styles.metaText}>Message: {p.message}</Text>
                   {p.status === "ADMIN_CHANGES_NEEDED" && p.adminNotes ? (
                     <View style={styles.noticeBox}>
-                      <Ionicons name="alert-circle-outline" size={16} color="#B48A00" />
+                      <Ionicons name="alert-circle-outline" size={16} color="#8A5A00" />
                       <Text style={styles.noticeText}>Eki: {p.adminNotes}</Text>
                     </View>
                   ) : null}
@@ -200,7 +200,7 @@ export default function CommunityBuySupplierProposalScreen() {
                         </TouchableOpacity>
                       ) : null}
                       <TouchableOpacity disabled={busy} onPress={() => void handleWithdraw(p.id)} activeOpacity={0.85} style={styles.withdrawBtn}>
-                        {busy ? <ActivityIndicator size="small" color="#D6552F" /> : <Text style={styles.withdrawBtnText}>Withdraw</Text>}
+                        {busy ? <ActivityIndicator size="small" color="#B42318" /> : <Text style={styles.withdrawBtnText}>Withdraw</Text>}
                       </TouchableOpacity>
                     </View>
                   ) : null}
@@ -213,10 +213,10 @@ export default function CommunityBuySupplierProposalScreen() {
             <FloatingCard style={{ gap: 10 }}>
               <Text style={styles.section}>{needsChanges ? "Resubmit with changes" : "Propose new terms"}</Text>
               <Text style={styles.fieldHint}>Leave a field blank to keep it unchanged. Eki reviews every proposal before the organiser sees it.</Text>
-              <TextInput style={styles.input} placeholder={`Wholesale amount (${campaign.currency ?? ""})`} placeholderTextColor="#8AA194" keyboardType="decimal-pad" value={wholesaleAmount} onChangeText={setWholesaleAmount} accessibilityLabel="Proposed wholesale amount" />
-              <TextInput style={styles.input} placeholder="Maximum shares" placeholderTextColor="#8AA194" keyboardType="number-pad" value={maxShares} onChangeText={setMaxShares} accessibilityLabel="Proposed maximum shares" />
+              <TextInput style={styles.input} placeholder={`Wholesale amount (${campaign.currency ?? ""})`} placeholderTextColor="#6F7C76" keyboardType="decimal-pad" value={wholesaleAmount} onChangeText={setWholesaleAmount} accessibilityLabel="Proposed wholesale amount" />
+              <TextInput style={styles.input} placeholder="Maximum shares" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={maxShares} onChangeText={setMaxShares} accessibilityLabel="Proposed maximum shares" />
               <DatePickerField label="Ready-by date (optional)" value={readyByDate} onChange={setReadyByDate} minimumDate={new Date(Date.now() + 24 * 60 * 60 * 1000)} />
-              <TextInput style={[styles.input, styles.inputMultiline]} placeholder="Explain the change you're requesting" placeholderTextColor="#8AA194" value={message} onChangeText={setMessage} multiline accessibilityLabel="Message" />
+              <TextInput style={[styles.input, styles.inputMultiline]} placeholder="Explain the change you're requesting" placeholderTextColor="#6F7C76" value={message} onChangeText={setMessage} multiline accessibilityLabel="Message" />
               <TouchableOpacity onPress={() => void handleSubmit()} disabled={busy} activeOpacity={0.88} style={styles.submitBtn}>
                 {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.submitBtnText}>{needsChanges ? "Resubmit" : "Send proposal"}</Text>}
               </TouchableOpacity>
@@ -231,21 +231,21 @@ export default function CommunityBuySupplierProposalScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 13, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  sectionOutside: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 6 },
+  section: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  sectionOutside: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 6 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  value: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#4A5A52" },
-  fieldHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 17 },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  label: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  value: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  fieldHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 70, textAlignVertical: "top" },
-  submitBtn: { minHeight: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  submitBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  submitBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  submitBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   editBtn: { flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center" },
   editBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  withdrawBtn: { flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: "#D6552F", alignItems: "center", justifyContent: "center" },
-  withdrawBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#D6552F" },
+  withdrawBtn: { flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  withdrawBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#B42318" },
   noticeBox: { flexDirection: "row", gap: 8, alignItems: "flex-start", backgroundColor: "rgba(180,138,0,0.1)", borderRadius: 10, padding: 10 },
-  noticeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#856B0E", lineHeight: 17 },
+  noticeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#8A5A00", lineHeight: 17 },
 });

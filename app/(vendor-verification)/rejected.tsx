@@ -87,7 +87,7 @@ export default function VerificationRejectedScreen() {
           onPress={() => router.replace("/(vendor)" as any)}
           activeOpacity={0.8}
         >
-          <Ionicons name="close" size={20} color="#282828" />
+          <Ionicons name="close" size={20} color="#1F2A26" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -95,7 +95,7 @@ export default function VerificationRejectedScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#EBEBEB" },
+  container: { flex: 1, backgroundColor: "#E2E9E5" },
   dashboardPeek: {
     backgroundColor: "#076B51",
     paddingHorizontal: 24,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 18,
-    backgroundColor: "#E8F4ED",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 10,
     lineHeight: 28,
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   body: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#6F7478",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 22,
     marginBottom: 28,

@@ -147,12 +147,12 @@ export default function KitchenSetupScreen() {
             onPress={() => router.push(routeOf(task.key) as never)}
             style={[styles.row, index > 0 && styles.rowLine]}
           >
-            <Ionicons name={task.done ? "checkmark-circle" : "ellipse-outline"} size={24} color={task.done ? "#076B51" : "#A7A7A7"} />
+            <Ionicons name={task.done ? "checkmark-circle" : "ellipse-outline"} size={24} color={task.done ? "#076B51" : "#5F6B66"} />
             <View style={styles.flex}>
               <Text style={styles.rowTitle}>{task.title}</Text>
               <Text style={styles.rowBody}>{task.done ? "Done" : task.key === "OFFERING" && sellsMeals ? "Start with one dish you're known for. About 3 min" : `About ${task.minutes} min`}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#858585" />
+            <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
           </TouchableOpacity>
         ))}
       </View>
@@ -214,7 +214,7 @@ export default function KitchenSetupScreen() {
                   <Text style={styles.rowTitle}>{tool.title}</Text>
                   <Text style={styles.rowBody}>{tool.body}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#858585" />
+                <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
               </TouchableOpacity>
             ))}
           </View>
@@ -232,7 +232,7 @@ export default function KitchenSetupScreen() {
                   <Text style={styles.rowTitle}>{tool.title}</Text>
                   <Text style={styles.rowBody}>{tool.body}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#858585" />
+                <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
               </TouchableOpacity>
             ))}
           </View>
@@ -248,9 +248,9 @@ export default function KitchenSetupScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", paddingHorizontal: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", paddingHorizontal: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: 12 },
-  rowLine: { borderTopWidth: 1, borderTopColor: "#F0F0F0" },
-  rowTitle: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15 },
-  rowBody: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, marginTop: 2 },
+  rowLine: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  rowTitle: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15 },
+  rowBody: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 13, marginTop: 2 },
 });

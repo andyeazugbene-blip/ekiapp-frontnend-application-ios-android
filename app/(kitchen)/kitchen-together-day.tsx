@@ -159,10 +159,10 @@ export default function KitchenTogetherDayScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: "Manrope-Bold", fontSize: 17, color: "#282828" },
+  title: { fontFamily: "Manrope-Bold", fontSize: 17, color: "#1F2A26" },
   big: { fontFamily: "Manrope-Bold", fontSize: 24, color: "#076B51" },
-  text: { fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, color: "#4B5157" },
-  name: { flexShrink: 1, fontFamily: "Manrope-Bold", fontSize: 15, color: "#282828" },
+  text: { fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, color: "#5F6B66" },
+  name: { flexShrink: 1, fontFamily: "Manrope-Bold", fontSize: 15, color: "#1F2A26" },
   meal: { paddingVertical: 6 },
   line: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
 });

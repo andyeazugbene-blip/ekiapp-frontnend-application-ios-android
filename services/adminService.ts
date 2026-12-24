@@ -5,7 +5,22 @@ import { Order, OrderStatus } from "../types/order";
 import { Product } from "../types/product";
 import { AdminDashboardData, VendorAdminStatus, VendorSummary } from "../types/vendor";
 import { apiClient } from "./api";
-import { normalizeOrder, normalizeOrders, normalizeProduct, normalizeProducts, toBackendOrderStatus } from "./api/normalizers";
+import { normalizeOrder, normalizeOrders, normalizeProducts, toBackendOrderStatus } from "./api/normalizers";
+
+/** Totals behind the phone Admin's analytics screen. Money is in `currency`. */
+export interface AdminInsights {
+  totalVendors: number;
+  activeVendors30d: number;
+  newVendors30d: number;
+  totalBuyers: number;
+  newBuyers30d: number;
+  paidValue: number;
+  averageOrder: number;
+  buyersWhoReturn: number;
+  currency: string;
+  categories: { name: string; revenue: number }[];
+  countries: { name: string; orders: number }[];
+}
 
 export interface AdminAnalytics {
   revenue: { total: number; change: number; currency: string };
@@ -298,6 +313,27 @@ export const adminService = {
       totalOrders: raw.totalOrders ?? 0,
       totalRevenue: centsToUnit(raw.totalRevenue),
       newVendorsThisWeek: raw.newVendorsThisWeek ?? 0,
+    };
+  },
+
+  async getInsights(): Promise<AdminInsights> {
+    const [overview, orders, geography] = await Promise.all([
+      apiClient.get<any>("/api/admin/analytics/overview"),
+      apiClient.get<any>("/api/admin/analytics/orders?range=90d"),
+      apiClient.get<any>("/api/admin/analytics/geography?range=90d"),
+    ]);
+    return {
+      totalVendors: overview.totalVendors ?? 0,
+      activeVendors30d: overview.activeVendors30d ?? 0,
+      newVendors30d: overview.newVendors ?? 0,
+      totalBuyers: overview.totalBuyers ?? 0,
+      newBuyers30d: overview.newBuyers ?? 0,
+      paidValue: centsToUnit(overview.gmv),
+      averageOrder: centsToUnit(overview.avgOrderValue),
+      buyersWhoReturn: overview.buyerRetentionRate ?? 0,
+      currency: (overview.currency ?? "GBP").toUpperCase(),
+      categories: (orders.topCategories ?? []).map((row: any) => ({ name: row.category, revenue: centsToUnit(row.totalRevenue) })),
+      countries: (geography.ordersByCountry ?? []).map((row: any) => ({ name: row.country, orders: row.count })),
     };
   },
 

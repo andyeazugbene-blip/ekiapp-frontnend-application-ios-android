@@ -16,7 +16,7 @@ import { vendorService, type VendorMarket } from "../../services/vendorService";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import { COUNTRIES } from "../../utils/countries";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function VendorMarketsScreen() {
   const router = useRouter();
@@ -104,14 +104,8 @@ export default function VendorMarketsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Markets You Serve</Text>
-          <Text style={styles.headerSubtitle}>Each market resolves its own currency and eligibility — adding one never changes another.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Markets You Serve" subtitle="Choose the countries you sell to." back="/(vendor)/settings" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
         {loading ? (
@@ -136,7 +130,7 @@ export default function VendorMarketsScreen() {
                         thumbColor="#FFFFFF"
                       />
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => handleRemove(market)} activeOpacity={0.75} style={styles.removeButton}>
-                        <Ionicons name="trash-outline" size={18} color="#E53935" />
+                        <Ionicons name="trash-outline" size={18} color="#B42318" />
                       </TouchableOpacity>
                     </>
                   )}
@@ -169,7 +163,7 @@ export default function VendorMarketsScreen() {
             <View style={styles.notice}>
               <Ionicons name="information-circle-outline" size={16} color="#076B51" />
               <Text style={styles.noticeText}>
-                Only Eki's approved launch markets are selectable. Each market must resolve independently — your products, delivery zones, and Community Buy eligibility never mix currencies across markets.
+                You can add any country where Eki is open. Each one keeps its own currency, prices and delivery areas.
               </Text>
             </View>
           </>
@@ -180,19 +174,16 @@ export default function VendorMarketsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
   centerBlock: { paddingVertical: 60, alignItems: "center" },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 8, marginBottom: 16 },
-  marketRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: "#F4F4F4" },
-  marketName: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#282828" },
-  marketMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 8, marginBottom: 16 },
+  marketRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
+  marketName: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  marketMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   removeButton: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", padding: 16, textAlign: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginBottom: 12 },
-  notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#EAF5F0", borderRadius: 16, padding: 14, marginTop: 4 },
-  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#24564A" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", padding: 16, textAlign: "center" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 12 },
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#E7F4EE", borderRadius: 16, padding: 14, marginTop: 4 },
+  noticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#076B51" },
 });

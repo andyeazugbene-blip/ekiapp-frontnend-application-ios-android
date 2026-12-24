@@ -9,6 +9,7 @@ import { KIND_NAMES, myBookingsService, type BookingStatus, type MyBooking } fro
 import { shortDay } from "../../services/kitchenService";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 
 const TITLE = "My bookings";
 const LOOK: Record<BookingStatus, { text: string; tone: PillTone }> = {
@@ -42,7 +43,7 @@ export default function MyBookingsScreen() {
   if (!items) return <SetupScreen title={TITLE} onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
   return (
     <SetupScreen title={TITLE} subtitle="Parties and private chefs" onBack={back}>
-      {items.length === 0 ? <Hint>When you ask a cook for a quote, it shows up here.</Hint> : null}
+      {items.length === 0 ? <EmptyState icon="calendar-outline" title="No bookings yet" body="When you ask a cook for a quote, it shows up here." actionLabel="Open Your kitchens" onAction={() => router.push("/(kitchens)/your-kitchens" as never)} /> : null}
       {items.map((item) => (
         <Row
           key={item.id}

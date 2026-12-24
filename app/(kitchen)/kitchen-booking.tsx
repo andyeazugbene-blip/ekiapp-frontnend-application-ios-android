@@ -217,7 +217,7 @@ export default function KitchenBookingScreen() {
               <TextField label={`Price (${sign})`} value={line.amount} onChange={(value) => setLines((all) => all.map((entry) => (entry.key === line.key ? { ...entry, amount: value } : entry)))} keyboardType="decimal-pad" placeholder="0.00" maxLength={10} />
               {lines.length > 1 ? (
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Remove ${line.name || "this line"}`} onPress={() => setLines((all) => all.filter((entry) => entry.key !== line.key))} style={styles.remove}>
-                  <Ionicons name="trash-outline" size={16} color="#9B2C2C" />
+                  <Ionicons name="trash-outline" size={16} color="#B42318" />
                   <Text style={styles.removeText}>Remove</Text>
                 </TouchableOpacity>
               ) : null}
@@ -305,12 +305,12 @@ function addHours(time: string, hours: number): string {
 
 const styles = StyleSheet.create({
   remove: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingVertical: 8 },
-  removeText: { color: "#9B2C2C", fontFamily: "Manrope-SemiBold", fontSize: 14 },
-  total: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 17, textAlign: "right", marginVertical: 8 },
+  removeText: { color: "#B42318", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  total: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 17, textAlign: "right", marginVertical: 8 },
   bubble: { borderRadius: 14, padding: 12, marginVertical: 4, maxWidth: "88%" },
-  mine: { backgroundColor: "#EAF6F2", alignSelf: "flex-end" },
-  theirs: { backgroundColor: "#F2F2F2", alignSelf: "flex-start" },
-  who: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 12, marginBottom: 2 },
-  body: { color: "#282828", fontFamily: "Outfit-Regular", fontSize: 15 },
-  error: { color: "#9B2C2C", fontFamily: "Outfit-Regular", fontSize: 14, marginTop: 8 },
+  mine: { backgroundColor: "#E7F4EE", alignSelf: "flex-end" },
+  theirs: { backgroundColor: "#F1F4F2", alignSelf: "flex-start" },
+  who: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 12, marginBottom: 2 },
+  body: { color: "#1F2A26", fontFamily: "Outfit-Regular", fontSize: 15 },
+  error: { color: "#B42318", fontFamily: "Outfit-Regular", fontSize: 14, marginTop: 8 },
 });

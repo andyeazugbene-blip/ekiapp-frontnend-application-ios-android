@@ -17,7 +17,18 @@ export function ReviewPhotoRow({ uris }: { uris?: string[] }) {
   );
 }
 
-export function ReviewPhotoPicker({ photos, onChange, onBusy }: { photos: ReviewPhoto[]; onChange: (photos: ReviewPhoto[]) => void; onBusy: (busy: boolean) => void }) {
+interface PickerProps {
+  photos: ReviewPhoto[];
+  onChange: (photos: ReviewPhoto[]) => void;
+  onBusy: (busy: boolean) => void;
+  /** Sends one photo and gives back what the page should keep for it. */
+  upload?: (uri: string, name: string, type: string) => Promise<string>;
+  disabled?: boolean;
+}
+
+const uploadReview = async (uri: string, name: string, type: string) => (await uploadService.uploadReviewPhoto(uri, name, type)).assetId;
+
+export function ReviewPhotoPicker({ photos, onChange, onBusy, upload = uploadReview, disabled }: PickerProps) {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const pick = async () => {
@@ -32,8 +43,8 @@ export function ReviewPhotoPicker({ photos, onChange, onBusy }: { photos: Review
     try {
       for (const asset of result.assets.slice(0, MAX_REVIEW_PHOTOS - photos.length)) {
         const type = asset.mimeType ?? "image/jpeg";
-        const { assetId } = await uploadService.uploadReviewPhoto(asset.uri, asset.fileName ?? `review-${Date.now()}.${type.split("/")[1] ?? "jpg"}`, type);
-        kept = [...kept, { id: assetId, uri: asset.uri }];
+        const id = await upload(asset.uri, asset.fileName ?? `photo-${Date.now()}.${type.split("/")[1] ?? "jpg"}`, type);
+        kept = [...kept, { id, uri: asset.uri }];
         onChange(kept);
       }
     } catch (err) {
@@ -50,14 +61,16 @@ export function ReviewPhotoPicker({ photos, onChange, onBusy }: { photos: Review
           {photos.map((photo, at) => (
             <View key={photo.id}>
               <Image source={{ uri: photo.uri }} style={styles.small} accessibilityLabel={`Your photo ${at + 1}`} />
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Remove photo ${at + 1}`} hitSlop={8} onPress={() => onChange(photos.filter((entry) => entry.id !== photo.id))} style={styles.remove}>
-                <Ionicons name="close" size={16} color="#FFFFFF" />
-              </TouchableOpacity>
+              {disabled ? null : (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Remove photo ${at + 1}`} hitSlop={8} onPress={() => onChange(photos.filter((entry) => entry.id !== photo.id))} style={styles.remove}>
+                  <Ionicons name="close" size={16} color="#FFFFFF" />
+                </TouchableOpacity>
+              )}
             </View>
           ))}
         </View>
       ) : null}
-      {photos.length < MAX_REVIEW_PHOTOS ? (
+      {photos.length < MAX_REVIEW_PHOTOS && !disabled ? (
         <TouchableOpacity accessibilityRole="button" activeOpacity={0.8} disabled={adding} onPress={() => void pick()} style={styles.add}>
           {adding ? <ActivityIndicator color="#076B51" /> : <Ionicons name="camera-outline" size={20} color="#076B51" />}
           <Text style={styles.addText}>{adding ? "Adding..." : "Add photos"}</Text>
@@ -71,7 +84,7 @@ export function ReviewPhotoPicker({ photos, onChange, onBusy }: { photos: Review
 const styles = StyleSheet.create({
   box: { marginTop: 14, gap: 12 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 8 },
-  small: { width: 68, height: 68, borderRadius: 12, backgroundColor: "#EAF6F2" },
+  small: { width: 68, height: 68, borderRadius: 12, backgroundColor: "#E7F4EE" },
   remove: { position: "absolute", top: -8, right: -8, width: 28, height: 28, borderRadius: 14, backgroundColor: "#282828", alignItems: "center", justifyContent: "center" },
   add: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 12, borderWidth: 1, borderStyle: "dashed", borderColor: "#076B51" },
   addText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },

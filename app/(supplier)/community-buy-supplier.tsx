@@ -15,7 +15,6 @@ import {
   StatusPill,
   premiumStyles,
   type Tone,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import {
   communityBuyService,
@@ -372,7 +371,7 @@ function VendorCommunityBuySupplierScreenInner() {
           <TextInput
             style={styles.input}
             placeholder="e.g. Ade Foods Ltd"
-            placeholderTextColor="#8AA194"
+            placeholderTextColor="#6F7C76"
             value={formBusinessName}
             onChangeText={setFormBusinessName}
             accessibilityLabel="Business name"
@@ -381,7 +380,7 @@ function VendorCommunityBuySupplierScreenInner() {
           <TextInput
             style={styles.input}
             placeholder="If your business has one"
-            placeholderTextColor="#8AA194"
+            placeholderTextColor="#6F7C76"
             value={formRegistration}
             onChangeText={setFormRegistration}
             accessibilityLabel="Company registration number, optional"
@@ -405,7 +404,7 @@ function VendorCommunityBuySupplierScreenInner() {
           <TextInput
             style={styles.input}
             placeholder="e.g. Rice, Oil, Household staples"
-            placeholderTextColor="#8AA194"
+            placeholderTextColor="#6F7C76"
             value={formCategories}
             onChangeText={setFormCategories}
             accessibilityLabel="Categories, comma separated"
@@ -427,7 +426,7 @@ function VendorCommunityBuySupplierScreenInner() {
                   accessibilityLabel={option.label}
                   accessibilityState={{ checked: selected }}
                 >
-                  <Ionicons name={selected ? "checkbox" : "square-outline"} size={18} color={selected ? "#076B51" : "#8AA194"} />
+                  <Ionicons name={selected ? "checkbox" : "square-outline"} size={18} color={selected ? "#076B51" : "#5F6B66"} />
                   <Text style={styles.methodText}>{option.label}</Text>
                 </TouchableOpacity>
               );
@@ -437,7 +436,7 @@ function VendorCommunityBuySupplierScreenInner() {
           <TextInput
             style={styles.input}
             placeholder="e.g. 50"
-            placeholderTextColor="#8AA194"
+            placeholderTextColor="#6F7C76"
             keyboardType="number-pad"
             value={formCapacity}
             onChangeText={setFormCapacity}
@@ -534,7 +533,7 @@ function VendorCommunityBuySupplierScreenInner() {
                 <Text style={styles.stepText}>Application submitted</Text>
               </View>
               <View style={styles.stepRow}>
-                <Ionicons name={stripeDone ? "checkmark-circle" : "ellipse-outline"} size={20} color={stripeDone ? "#076B51" : "#B7791F"} />
+                <Ionicons name={stripeDone ? "checkmark-circle" : "ellipse-outline"} size={20} color={stripeDone ? "#076B51" : "#8A5A00"} />
                 <View style={{ flex: 1, gap: 8 }}>
                   <Text style={styles.stepText}>{stripeDone ? "Stripe verification complete" : "Verify your business with Stripe"}</Text>
                   {!stripeDone ? (
@@ -556,7 +555,7 @@ function VendorCommunityBuySupplierScreenInner() {
                 </View>
               </View>
               <View style={styles.stepRow}>
-                <Ionicons name="time-outline" size={20} color="#B7791F" />
+                <Ionicons name="time-outline" size={20} color="#8A5A00" />
                 <Text style={styles.stepText}>Eki is reviewing your application. We'll notify you when it's decided.</Text>
               </View>
             </FloatingCard>
@@ -629,7 +628,7 @@ function VendorCommunityBuySupplierScreenInner() {
             ) : null}
             {state === "PAUSED" ? (
               <FloatingCard style={styles.bannerCard}>
-                <Ionicons name="pause-circle-outline" size={18} color="#B7791F" />
+                <Ionicons name="pause-circle-outline" size={18} color="#8A5A00" />
                 <View style={{ flex: 1, gap: 6 }}>
                   <Text style={styles.bannerText}>Your supplier account is paused{account?.reasonCode ? `: ${account.reasonCode}` : ""}. New campaign assignments are on hold.</Text>
                   <TouchableOpacity
@@ -648,7 +647,7 @@ function VendorCommunityBuySupplierScreenInner() {
             ) : null}
             {state === "RESTRICTED" ? (
               <FloatingCard style={styles.bannerCard}>
-                <Ionicons name="warning-outline" size={18} color="#D6552F" />
+                <Ionicons name="warning-outline" size={18} color="#B42318" />
                 <Text style={styles.bannerText}>Your supplier account is restricted{account?.reasonCode ? `: ${account.reasonCode}` : ""}. You can't take on new campaigns, but existing ones are unaffected.</Text>
               </FloatingCard>
             ) : null}
@@ -762,7 +761,7 @@ function VendorCommunityBuySupplierScreenInner() {
                             {INVENTORY_OPTIONS.map(([value, label]) => {
                               const on = (inventoryChoice[c.id] ?? c.supplierInventoryStatus) === value;
                               return (
-                                <TouchableOpacity key={value} onPress={() => setInventoryChoice((p) => ({ ...p, [c.id]: value }))} activeOpacity={0.85} style={[styles.declineBtn, on && { borderColor: "#076B51", backgroundColor: "#EBF5F0" }]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+                                <TouchableOpacity key={value} onPress={() => setInventoryChoice((p) => ({ ...p, [c.id]: value }))} activeOpacity={0.85} style={[styles.declineBtn, on && { borderColor: "#076B51", backgroundColor: "#E7F4EE" }]} accessibilityRole="radio" accessibilityState={{ selected: on }}>
                                   <Text style={[styles.declineBtnText, on && { color: "#076B51" }]}>{label}</Text>
                                 </TouchableOpacity>
                               );
@@ -783,7 +782,7 @@ function VendorCommunityBuySupplierScreenInner() {
                       ) : null}
                       {questionOpenId === c.id ? (
                         <View style={styles.inlineForm}>
-                          <TextInput style={styles.input} placeholder="What would you like to know?" placeholderTextColor="#8AA194" value={questionText} onChangeText={setQuestionText} multiline accessibilityLabel="Your question" />
+                          <TextInput style={styles.input} placeholder="What would you like to know?" placeholderTextColor="#6F7C76" value={questionText} onChangeText={setQuestionText} multiline accessibilityLabel="Your question" />
                           <TouchableOpacity onPress={() => void sendQuestion(c.id)} disabled={!questionText.trim()} activeOpacity={0.88} style={[styles.acceptBtn, { marginTop: 0 }, !questionText.trim() && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel="Send question">
                             <Text style={styles.acceptBtnText}>Send question</Text>
                           </TouchableOpacity>
@@ -832,7 +831,7 @@ function VendorCommunityBuySupplierScreenInner() {
                                   <Ionicons
                                     name={declineReasonChoiceById[c.id] === reason ? "radio-button-on" : "radio-button-off"}
                                     size={16}
-                                    color={declineReasonChoiceById[c.id] === reason ? "#076B51" : "#8AA194"}
+                                    color={declineReasonChoiceById[c.id] === reason ? "#076B51" : "#5F6B66"}
                                   />
                                   <Text style={styles.declineReasonText}>{reason}</Text>
                                 </TouchableOpacity>
@@ -840,7 +839,7 @@ function VendorCommunityBuySupplierScreenInner() {
                               <TextInput
                                 style={[styles.input, styles.inputMultiline]}
                                 placeholder="Add a note (optional)"
-                                placeholderTextColor="#8AA194"
+                                placeholderTextColor="#6F7C76"
                                 value={declineReasonById[c.id] ?? ""}
                                 onChangeText={(text) => setDeclineReasonById((prev) => ({ ...prev, [c.id]: text }))}
                                 multiline
@@ -861,14 +860,14 @@ function VendorCommunityBuySupplierScreenInner() {
                                 accessibilityLabel="Confirm decline"
                                 accessibilityState={{ busy: declining === c.id, disabled: declining === c.id || !declineReasonChoiceById[c.id] }}
                               >
-                                {declining === c.id ? <ActivityIndicator size="small" color="#D6552F" /> : <Text style={styles.declineBtnText}>Confirm decline</Text>}
+                                {declining === c.id ? <ActivityIndicator size="small" color="#B42318" /> : <Text style={styles.declineBtnText}>Confirm decline</Text>}
                               </TouchableOpacity>
                             </View>
                           ) : null}
                         </>
                       ) : c.supplierDeclinedAt ? (
                         <View style={styles.declinedRow}>
-                          <Ionicons name="close-circle-outline" size={14} color="#6A7B72" />
+                          <Ionicons name="close-circle-outline" size={14} color="#5F6B66" />
                           <Text style={styles.declinedText}>You declined this campaign{c.supplierDeclineReason ? `: ${c.supplierDeclineReason}` : ""}</Text>
                         </View>
                       ) : c.supplierCommitted ? (
@@ -933,7 +932,7 @@ function VendorCommunityBuySupplierScreenInner() {
                               <TextInput
                                 style={styles.input}
                                 placeholder="e.g. Dispatching Thursday"
-                                placeholderTextColor="#8AA194"
+                                placeholderTextColor="#6F7C76"
                                 value={updateTitleById[c.id] ?? ""}
                                 onChangeText={(text) => setUpdateTitleById((prev) => ({ ...prev, [c.id]: text }))}
                                 maxLength={140}
@@ -942,7 +941,7 @@ function VendorCommunityBuySupplierScreenInner() {
                               <TextInput
                                 style={[styles.input, styles.inputMultiline]}
                                 placeholder="What do participants need to know?"
-                                placeholderTextColor="#8AA194"
+                                placeholderTextColor="#6F7C76"
                                 value={updateMessageById[c.id] ?? ""}
                                 onChangeText={(text) => setUpdateMessageById((prev) => ({ ...prev, [c.id]: text }))}
                                 multiline
@@ -982,7 +981,7 @@ function VendorCommunityBuySupplierScreenInner() {
     <View style={premiumStyles.page}>
       <PremiumHeader title="Supplier Centre" subtitle="Wholesale Supply" onBack={() => goBackOrReplace(router, "/launcher" as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? <LoadingBlock /> : error ? (
           <View style={premiumStyles.block}><ErrorState message={error} onRetry={() => void load()} /></View>
         ) : renderByState()}
@@ -992,70 +991,69 @@ function VendorCommunityBuySupplierScreenInner() {
 }
 
 const styles = StyleSheet.create({
-  formSection: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#12221A" },
+  formSection: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   methodRow: { flexDirection: "row", gap: 10 },
-  methodChip: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: 12, backgroundColor: "#F4F6F5", borderWidth: 1, borderColor: "transparent" },
-  methodChipActive: { borderColor: "#076B51", backgroundColor: "#EFF7F3" },
-  methodText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
+  methodChip: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: 12, backgroundColor: "#F1F4F2", borderWidth: 1, borderColor: "transparent" },
+  methodChipActive: { borderColor: "#076B51", backgroundColor: "#E7F4EE" },
+  methodText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  stepText: { flex: 1, fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B", lineHeight: 19 },
+  stepText: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", lineHeight: 19 },
   sectionRow: { gap: 8, paddingRight: 8 },
-  sectionTab: { minHeight: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: "#EEF2F0", alignItems: "center", justifyContent: "center" },
+  sectionTab: { minHeight: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   sectionTabActive: { backgroundColor: "#076B51" },
-  sectionTabText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#3E5148" },
+  sectionTabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   sectionTabTextActive: { color: "#FFFFFF" },
   tileRow: { flexDirection: "row", gap: 8 },
   tile: { alignItems: "center", gap: 4, paddingHorizontal: 6 },
-  tileCount: { fontSize: 22, fontFamily: "Inter_700Bold", color: "#076B51" },
-  tileLabel: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#5B6D64", textAlign: "center" },
-  wholesaleCard: { gap: 6, backgroundColor: "#F4F6F5" },
-  wholesaleTitle: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#12221A" },
+  tileCount: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#076B51" },
+  tileLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
+  wholesaleCard: { gap: 6, backgroundColor: "#F1F4F2" },
+  wholesaleTitle: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   previewRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  fieldHint: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72" },
-  previewValue: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
-  wholesaleTotalRow: { borderTopWidth: 1, borderTopColor: "#E1E7E3", paddingTop: 6, marginTop: 2 },
-  wholesaleTotalLabel: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  wholesaleTotalValue: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#076B51" },
+  fieldHint: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  previewValue: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  wholesaleTotalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 6, marginTop: 2 },
+  wholesaleTotalLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  wholesaleTotalValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
   introCard: { alignItems: "center", gap: 8 },
-  introTitle: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  introBody: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72", textAlign: "center", lineHeight: 19 },
-  formLabel: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#4A5A52" },
+  introTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  introBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", lineHeight: 19 },
+  formLabel: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#5F6B66" },
   bannerCard: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  bannerText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#4A5A52", lineHeight: 17 },
-  errorText: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#D6552F", textAlign: "center" },
-  emptyText: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72", textAlign: "center", paddingVertical: 8 },
-  section: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#12221A" },
+  bannerText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  errorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 8 },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  cardDescription: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#4A5A52", lineHeight: 17 },
-  cardMeta: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72" },
+  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardDescription: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   acceptBtn: { minHeight: 42, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 6 },
-  acceptBtnText: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
+  acceptBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   proposeBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 38, borderRadius: 12, borderWidth: 1, borderColor: "#076B51", marginTop: 6 },
-  proposeBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  proposeBtnText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   committedRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   acceptedCard: { gap: 4, marginTop: 6 },
-  acceptedMeta: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#6A7B72" },
-  committedText: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#076B51" },
+  acceptedMeta: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  committedText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#076B51" },
   declinedRow: { flexDirection: "row", alignItems: "flex-start", gap: 6, marginTop: 4 },
-  declinedText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 16 },
+  declinedText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 16 },
   decisionRow: { flexDirection: "row", gap: 8, marginTop: 6 },
-  declineBtn: { flex: 1, minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#D6552F", alignItems: "center", justifyContent: "center" },
-  declineBtnText: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#D6552F" },
-  declineConfirmBtn: { minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#D6552F", alignItems: "center", justifyContent: "center" },
-  inlineForm: { gap: 8, marginTop: 6, borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 10 },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Inter_400Regular", color: "#151E1B" },
+  declineBtn: { flex: 1, minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  declineBtnText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#B42318" },
+  declineConfirmBtn: { minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  inlineForm: { gap: 8, marginTop: 6, borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 10 },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 60, textAlignVertical: "top" },
-  hint: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#8AA194" },
+  hint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   declineReasonRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  declineReasonText: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#151E1B" },
-  linkText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  declineReasonText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  linkText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });
 
 export default function VendorCommunityBuySupplierScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <VendorCommunityBuySupplierScreenInner />
-    </InterScope>
+    </>
   );
 }

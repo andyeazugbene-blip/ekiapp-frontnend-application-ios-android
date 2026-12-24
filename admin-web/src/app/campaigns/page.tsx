@@ -207,7 +207,7 @@ export default function CampaignsPage() {
     <ProtectedRoute><AdminLayout><div className="space-y-6">
       <PageHeader
         title="Campaigns"
-        subtitle="Admin-controlled Hot Deals & Gift Cards eligibility engine — enforced server-side"
+        subtitle="Hot Deals and gift card offers, and who can use each one."
         actions={canMutate ? <Button onClick={openCreate}><Icon name="plus" /> New Campaign</Button> : null}
       />
 
@@ -237,7 +237,7 @@ export default function CampaignsPage() {
           </div>
 
           <h3 className="mt-6 text-sm font-bold uppercase text-slate-500">Eligibility rules</h3>
-          <p className="text-xs text-slate-400">Leave blank to skip a rule. All rules enforced server-side — buyer never decides eligibility.</p>
+          <p className="text-xs text-slate-400">Leave a rule blank to skip it. Eki checks every rule at checkout.</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <input type="number" min="0" step="0.01" className={inputClass} placeholder="Minimum cart amount (e.g. 50.00)" value={form.minimumCartAmountCents} onChange={(e) => setForm({ ...form, minimumCartAmountCents: e.target.value })} />
             <input type="number" min="0" step="0.01" className={inputClass} placeholder="Minimum lifetime spend" value={form.minimumSpendCents} onChange={(e) => setForm({ ...form, minimumSpendCents: e.target.value })} />

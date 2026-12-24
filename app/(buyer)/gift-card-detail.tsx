@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function GiftCardDetailScreen() {
   const router = useRouter();
@@ -45,21 +45,14 @@ export default function GiftCardDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafe}>
-        <BackButton fallback="/(buyer)" />
-        <Text style={styles.headerTitle}>Gift Card</Text>
-        <View style={styles.headerButton} />
-      </SafeAreaView>
+      <PageHeader title="Gift Card" back="/(buyer)" />
 
       {loading ? (
         <View style={styles.centerFill}>
           <ActivityIndicator color="#076B51" />
         </View>
       ) : !card ? (
-        <View style={styles.centerFill}>
-          <Ionicons name="gift-outline" size={40} color="#B0B0B0" />
-          <Text style={styles.errorText}>{error || "Gift card not found."}</Text>
-        </View>
+        <EmptyState icon="gift-outline" title="We can't show this gift card" body={error || "It may have been removed."} actionLabel="See gift cards" onAction={() => router.replace("/(buyer)/gift-cards" as any)} />
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.imageWrap}>
@@ -89,41 +82,13 @@ export default function GiftCardDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7F5F0" },
-  headerSafe: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-  },
-  headerButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    color: "#2B2B2B",
-    fontSize: 17,
-    fontFamily: "Manrope-Bold",
-  },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   centerFill: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
     paddingHorizontal: 24,
-  },
-  errorText: {
-    color: "#7A7F84",
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: "Outfit-Regular",
-    textAlign: "center",
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -140,25 +105,25 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   title: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 22,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   price: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 26,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     marginTop: 6,
   },
   description: {
-    color: "#6E7377",
+    color: "#5F6B66",
     fontSize: 15,
     lineHeight: 22,
     fontFamily: "Outfit-Regular",
     marginTop: 14,
   },
   inlineError: {
-    color: "#D6552F",
+    color: "#B42318",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
@@ -167,12 +132,12 @@ const styles = StyleSheet.create({
   rewardBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F0F7F4",
+    backgroundColor: "#E7F4EE",
     borderRadius: 16,
     padding: 16,
     marginTop: 20,
     borderWidth: 1,
-    borderColor: "#D6EDE5",
+    borderColor: "#E2E9E5",
   },
   rewardBannerTitle: {
     fontSize: 15,
@@ -182,29 +147,8 @@ const styles = StyleSheet.create({
   rewardBannerText: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginTop: 4,
     lineHeight: 18,
-  },
-  buyButton: {
-    height: 58,
-    borderRadius: 18,
-    backgroundColor: "#0A6C52",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 28,
-  },
-  buyButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontFamily: "Manrope-Bold",
-  },
-  inlineHint: {
-    color: "#7A7F84",
-    fontSize: 12,
-    lineHeight: 18,
-    fontFamily: "Outfit-Regular",
-    marginTop: 12,
-    textAlign: "center",
   },
 });

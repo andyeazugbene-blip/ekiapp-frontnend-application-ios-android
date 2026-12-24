@@ -82,7 +82,7 @@ export function ReportModal({ visible, onClose, targetType, targetId, targetLabe
           <View style={styles.header}>
             <Text style={styles.title}>Report {typeLabel}</Text>
             <TouchableOpacity onPress={handleClose} activeOpacity={0.7} accessibilityLabel="Close report dialog" accessibilityRole="button" style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#282828" />
+              <Ionicons name="close" size={20} color="#1F2A26" />
             </TouchableOpacity>
           </View>
 
@@ -103,7 +103,7 @@ export function ReportModal({ visible, onClose, targetType, targetId, targetLabe
                 <Ionicons
                   name={r.icon as any}
                   size={20}
-                  color={selected === r.key ? "#076B51" : "#858585"}
+                  color={selected === r.key ? "#076B51" : "#5F6B66"}
                 />
                 <Text style={[styles.reasonLabel, selected === r.key && styles.reasonLabelSelected]}>
                   {r.label}
@@ -117,7 +117,7 @@ export function ReportModal({ visible, onClose, targetType, targetId, targetLabe
             <TextInput
               style={styles.detailsInput}
               placeholder="Add more details (optional)"
-              placeholderTextColor="#B0B0B0"
+              placeholderTextColor="#6F7C76"
               value={details}
               onChangeText={setDetails}
               multiline
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: "#E2E9E5",
     marginTop: 12,
     marginBottom: 16,
   },
@@ -172,26 +172,26 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
   },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   targetLabel: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginTop: 6,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: "Outfit-Medium",
-    color: "#555555",
+    color: "#5F6B66",
     marginTop: 18,
     marginBottom: 12,
   },
@@ -206,10 +206,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 14,
     marginBottom: 6,
-    backgroundColor: "#F9F9F9",
+    backgroundColor: "#F1F4F2",
   },
   reasonRowSelected: {
-    backgroundColor: "#E8F4ED",
+    backgroundColor: "#E7F4EE",
     borderWidth: 1,
     borderColor: "#076B51",
   },
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
   reasonLabelSelected: {
     fontFamily: "Outfit-Medium",
@@ -227,19 +227,19 @@ const styles = StyleSheet.create({
     marginTop: 12,
     minHeight: 80,
     borderRadius: 14,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 14,
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
     textAlignVertical: "top",
   },
   submitBtn: {
     height: 52,
     borderRadius: 14,
-    backgroundColor: "#D32F2F",
+    backgroundColor: "#B42318",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 16,

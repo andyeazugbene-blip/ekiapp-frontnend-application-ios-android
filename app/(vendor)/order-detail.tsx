@@ -23,7 +23,7 @@ import { SellerGiftNote } from "../../components/home-cook/GiftCard";
 import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 function timelineIcon(key: string): React.ComponentProps<typeof Ionicons>["name"] {
   if (key === "paid" || key === "placed") return "calendar-outline";
@@ -160,18 +160,8 @@ export default function OrderDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={["#0B6C52", "#0A7B5D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-          <SafeAreaView edges={["top"]}>
-            <View style={styles.headerRow}>
-              <BackButton fallback="/(vendor)/orders" />
-              <Text style={styles.headerTitle}>Order Details</Text>
-              <TouchableOpacity onPress={() => router.push("/(vendor)/notifications" as any)} activeOpacity={0.86} style={styles.heroButton}>
-                <Ionicons name="notifications" size={18} color="#FFFFFF" />
-                <View style={styles.heroBell} />
-              </TouchableOpacity>
-            </View>
-
+      <PageHeader title="Order details" back="/(vendor)/orders" right={<HeaderIcon icon="notifications-outline" label="Notifications" onPress={() => router.push("/(vendor)/notifications" as any)} />}>
+        <View style={styles.hero}>
             <View style={styles.heroSummary}>
               <View style={styles.heroSummaryIcon}>
                 <Ionicons name="cube-outline" size={24} color="#FFFFFF" />
@@ -189,8 +179,9 @@ export default function OrderDetailScreen() {
               <Text style={styles.heroFooterLabel}>Order Date</Text>
               <Text style={styles.heroFooterValue}>{new Date(order.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</Text>
             </View>
-          </SafeAreaView>
-        </LinearGradient>
+        </View>
+      </PageHeader>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         {order.renewal ? (
           <View style={styles.card}>
@@ -227,7 +218,7 @@ export default function OrderDetailScreen() {
             <View style={styles.cookWhen}><HandoverCard handover={order.handover} /></View>
           ) : (
             <View style={styles.infoRow}>
-              <Ionicons name="location-outline" size={18} color="#0A6C52" />
+              <Ionicons name="location-outline" size={18} color="#076B51" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.infoTitle}>Delivery Address</Text>
                 <Text style={styles.infoValue}>{order.deliveryAddress || order.deliveryDetails.address || "Address unavailable"}</Text>
@@ -253,7 +244,7 @@ export default function OrderDetailScreen() {
                 {item.product.images?.[0] ? (
                   <RemoteImage uri={item.product.images[0]} style={{ width: 50, height: 50, borderRadius: 16 }} />
                 ) : (
-                  <Ionicons name="cube-outline" size={18} color="#0A6C52" />
+                  <Ionicons name="cube-outline" size={18} color="#076B51" />
                 )}
               </View>
               <View style={{ flex: 1 }}>
@@ -356,7 +347,7 @@ export default function OrderDetailScreen() {
           ))}
         </View>
 
-        {order.handover && order.status !== "disputed" && !order.dispute ? null : <LinearGradient colors={["#173D33", "#0D5B46"]} style={styles.actionCard}>
+        {order.handover && order.status !== "disputed" && !order.dispute ? null : <LinearGradient colors={["#076B51", "#0D5B46"]} style={styles.actionCard}>
           <View style={styles.actionHeader}>
             <Text style={styles.actionTitle}>Action Required</Text>
             <View style={styles.actionTimer}>
@@ -426,7 +417,7 @@ export default function OrderDetailScreen() {
               activeOpacity={0.86}
               style={[styles.secondaryAction, submitting && styles.buttonDisabled]}
             >
-              <Text style={[styles.secondaryActionText, { color: "#e55353" }]}>{submitting ? "Cancelling..." : "Cancel Order"}</Text>
+              <Text style={[styles.secondaryActionText, { color: "#B42318" }]}>{submitting ? "Cancelling..." : "Cancel Order"}</Text>
             </TouchableOpacity>
           ) : null}
         </LinearGradient>}
@@ -460,7 +451,7 @@ function InfoTile({
   return (
     <View style={[styles.tile, dark && styles.tileDark]}>
       <View style={[styles.tileIcon, dark && styles.tileIconDark]}>
-        <Ionicons name={icon} size={18} color={dark ? "#FFFFFF" : "#0A6C52"} />
+        <Ionicons name={icon} size={18} color={dark ? "#FFFFFF" : "#076B51"} />
       </View>
       <Text style={[styles.tileLabel, dark && styles.tileLabelDark]}>{label}</Text>
       <Text style={[styles.tileValue, dark && styles.tileValueDark]}>{value}</Text>
@@ -469,60 +460,56 @@ function InfoTile({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F5F5F2" },
-  stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F5F2", paddingHorizontal: 24 },
-  errorText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center" },
-  hero: { paddingHorizontal: 16, paddingBottom: 26, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, marginBottom: 18 },
-  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 10 },
-  heroButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
-  headerTitle: { color: "#FFFFFF", fontSize: 20, fontFamily: "Manrope-Bold" },
-  heroSummary: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 26 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
+  stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F7F8F7", paddingHorizontal: 24 },
+  errorText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center" },
+  hero: { paddingHorizontal: 20 },
+  heroSummary: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 14 },
   heroSummaryIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
   heroLabel: { color: "rgba(255,255,255,0.8)", fontSize: 14, fontFamily: "Outfit-Regular" },
-  heroOrderNumber: { color: "#FFFFFF", fontSize: 28, fontFamily: "Manrope-ExtraBold", marginTop: 4 },
+  heroOrderNumber: { color: "#FFFFFF", fontSize: 20, fontFamily: "Manrope-Bold", marginTop: 4 },
   heroBadge: { borderRadius: 999, backgroundColor: "rgba(255,255,255,0.16)", paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
   heroBadgeText: { color: "#FFFFFF", fontSize: 12, fontFamily: "Manrope-SemiBold" },
-  heroFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 22 },
+  heroFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 14 },
   heroFooterLabel: { color: "rgba(255,255,255,0.74)", fontSize: 13, fontFamily: "Outfit-Regular" },
   heroFooterValue: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold", marginTop: 6 },
   scrollContent: { paddingHorizontal: 14, paddingBottom: 30 },
-  card: { borderRadius: 26, backgroundColor: "#FFFFFF", padding: 18, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 14 },
+  card: { borderRadius: 20, backgroundColor: "#FFFFFF", padding: 18, marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 14 },
   buyerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#E8F1ED", alignItems: "center", justifyContent: "center" },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
   avatarText: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#076B51" },
-  buyerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  buyerMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
+  buyerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   infoRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 16 },
-  infoTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  infoValue: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  primaryAction: { height: 54, borderRadius: 16, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 18 },
-  primaryActionText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  infoTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  infoValue: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  primaryAction: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, marginTop: 18 },
+  primaryActionText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   hintPill: { alignSelf: "center", borderRadius: 999, backgroundColor: "#F1F3F2", paddingHorizontal: 14, paddingVertical: 9, marginTop: 12 },
-  hintPillText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#7A7F84" },
+  hintPillText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   lineItem: { flexDirection: "row", alignItems: "center", minHeight: 74, gap: 12 },
-  lineItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#DADADA" },
+  lineItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E9E5" },
   lineItemThumb: { width: 50, height: 50, borderRadius: 16, backgroundColor: "#EEF7F3", alignItems: "center", justifyContent: "center" },
-  lineItemName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  lineItemName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   cookPanel: { marginBottom: 16 },
   cookWhen: { marginTop: 14 },
-  lineItemMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
-  lineItemTotal: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  lineItemMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  lineItemTotal: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   summaryRows: { marginTop: 8 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
-  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#687076" },
-  summaryValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
+  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  summaryValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   totalBar: { marginTop: 12, borderRadius: 18, backgroundColor: "#2B2B2B", paddingHorizontal: 18, paddingVertical: 16, flexDirection: "row", justifyContent: "space-between" },
   totalBarLabel: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
-  totalBarValue: { color: "#FFFFFF", fontSize: 18, fontFamily: "Manrope-ExtraBold" },
+  totalBarValue: { color: "#FFFFFF", fontSize: 18, fontFamily: "Manrope-Bold" },
   tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: { width: "47.5%", borderRadius: 18, backgroundColor: "#F4F8F6", padding: 14 },
+  tile: { width: "47.5%", borderRadius: 18, backgroundColor: "#E7F4EE", padding: 14 },
   tileDark: { backgroundColor: "#2B2B2B" },
-  tileIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#E8F1ED", alignItems: "center", justifyContent: "center", marginBottom: 12 },
+  tileIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center", marginBottom: 12 },
   tileIconDark: { backgroundColor: "rgba(255,255,255,0.14)" },
-  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#7A7F84" },
+  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   tileLabelDark: { color: "rgba(255,255,255,0.66)" },
-  tileValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 8 },
+  tileValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 8 },
   tileValueDark: { color: "#FFFFFF" },
   paymentCard: { borderRadius: 26, padding: 18, marginBottom: 16 },
   paymentTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
@@ -531,30 +518,25 @@ const styles = StyleSheet.create({
   paymentIcon: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   paymentNotice: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "rgba(255,255,255,0.08)", padding: 14, marginTop: 16 },
   paymentNoticeText: { color: "rgba(255,255,255,0.86)", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular" },
-  shipmentGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 16 },
-  shipmentMetaCard: { width: "47.5%", borderRadius: 16, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", padding: 12 },
-  shipmentMetaLabel: { color: "rgba(255,255,255,0.66)", fontSize: 12, fontFamily: "Outfit-Regular" },
-  shipmentMetaValue: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-SemiBold", marginTop: 6 },
   timelineRow: { flexDirection: "row", minHeight: 68 },
   timelineRail: { width: 26, alignItems: "center" },
-  timelineDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#D6E3DD", marginTop: 4, alignItems: "center", justifyContent: "center" },
-  heroBell: { position: "absolute", top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: "#FB6363" },
+  timelineDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E2E9E5", marginTop: 4, alignItems: "center", justifyContent: "center" },
   timelineDotDone: { backgroundColor: "#076B51" },
   timelineDotCurrent: { backgroundColor: "#D97706" },
-  timelineLine: { width: 2, flex: 1, marginTop: 4, backgroundColor: "#D6E3DD" },
+  timelineLine: { width: 2, flex: 1, marginTop: 4, backgroundColor: "#E2E9E5" },
   timelineLineActive: { backgroundColor: "#076B51" },
-  timelineLabel: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  timelineCaption: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4, paddingBottom: 14 },
-  shipmentEventBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E4E7E5", paddingTop: 14 },
+  timelineLabel: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  timelineCaption: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, paddingBottom: 14 },
+  shipmentEventBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#E2E9E5", paddingTop: 14 },
   actionCard: { borderRadius: 26, padding: 18 },
   actionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   actionTitle: { color: "#FFFFFF", fontSize: 18, fontFamily: "Manrope-Bold" },
   actionTimer: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
   actionBody: { color: "rgba(255,255,255,0.84)", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", marginTop: 12 },
-  acceptButton: { height: 54, borderRadius: 16, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 18 },
-  acceptButtonText: { color: "#173D33", fontSize: 16, fontFamily: "Manrope-Bold" },
-  secondaryAction: { height: 54, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", alignItems: "center", justifyContent: "center", marginTop: 12 },
-  secondaryActionText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-SemiBold" },
+  acceptButton: { height: 52, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: 18 },
+  acceptButtonText: { color: "#076B51", fontSize: 16, fontFamily: "Manrope-Bold" },
+  secondaryAction: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", alignItems: "center", justifyContent: "center", marginTop: 12 },
+  secondaryActionText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   buttonDisabled: { opacity: 0.65 },
-  footerError: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginTop: 14 },
+  footerError: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginTop: 14 },
 });

@@ -71,7 +71,7 @@ export default function RegularDeliveryDetailScreen() {
   const [cards, setCards] = useState<BuyerPaymentMethod[]>([]);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -247,12 +247,12 @@ export default function RegularDeliveryDetailScreen() {
           />
         </View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 16 }]}>
             {needsPriceApproval && latestRenewal ? (
               <FloatingCard style={styles.alertCardWarning}>
                 <View style={styles.alertRow}>
-                  <Ionicons name="pricetag-outline" size={18} color="#B48A00" />
+                  <Ionicons name="pricetag-outline" size={18} color="#8A5A00" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.alertTitle}>A price has changed</Text>
                     <Text style={styles.alertBody}>Your payment is paused until you decide.</Text>
@@ -305,7 +305,7 @@ export default function RegularDeliveryDetailScreen() {
                     })}
                     style={styles.alertBtnGhost}
                   >
-                    {actionBusy === "price-decline" ? <ActivityIndicator size="small" color="#516A60" /> : <Text style={styles.alertBtnGhostText}>Skip this renewal</Text>}
+                    {actionBusy === "price-decline" ? <ActivityIndicator size="small" color="#5F6B66" /> : <Text style={styles.alertBtnGhostText}>Skip this renewal</Text>}
                   </TouchableOpacity>
                 </View>
               </FloatingCard>
@@ -321,13 +321,13 @@ export default function RegularDeliveryDetailScreen() {
             {pausedForPayment ? (
               <FloatingCard style={styles.alertCardError}>
                 <View style={styles.alertRow}>
-                  <Ionicons name="card-outline" size={18} color="#D6552F" />
+                  <Ionicons name="card-outline" size={18} color="#B42318" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.alertTitle}>Paused: we couldn't collect payment</Text>
                     <Text style={styles.alertBody}>After several attempts the payment didn't go through, so this Foodstuff Subscription is paused and nothing more will be charged. Choose a working card to restart it.</Text>
                   </View>
                 </View>
-                <TouchableOpacity onPress={() => void openCardSheet()} style={[styles.alertBtnPrimary, { backgroundColor: "#D6552F", alignSelf: "flex-start", marginTop: 10 }]} accessibilityRole="button" accessibilityLabel="Update payment method">
+                <TouchableOpacity onPress={() => void openCardSheet()} style={[styles.alertBtnPrimary, { backgroundColor: "#B42318", alignSelf: "flex-start", marginTop: 10 }]} accessibilityRole="button" accessibilityLabel="Update payment method">
                   <Text style={styles.alertBtnPrimaryText}>Update payment method</Text>
                 </TouchableOpacity>
               </FloatingCard>
@@ -336,7 +336,7 @@ export default function RegularDeliveryDetailScreen() {
             {needsPaymentRetry && latestRenewal ? (
               <FloatingCard style={styles.alertCardError}>
                 <View style={styles.alertRow}>
-                  <Ionicons name="card-outline" size={18} color="#D6552F" />
+                  <Ionicons name="card-outline" size={18} color="#B42318" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.alertTitle}>Your payment was not completed</Text>
                     <Text style={styles.alertBody}>We could not complete payment for your upcoming Foodstuff Subscription. Your order has not been created. Update your payment method and try again.</Text>
@@ -345,7 +345,7 @@ export default function RegularDeliveryDetailScreen() {
                 <TouchableOpacity
                   disabled={actionBusy === "retry-payment"}
                   onPress={() => void runRenewalAction("retry-payment", () => regularDeliveriesService.retryRenewalPayment(latestRenewal.id))}
-                  style={[styles.alertBtnPrimary, { backgroundColor: "#D6552F", alignSelf: "flex-start", marginTop: 10 }]}
+                  style={[styles.alertBtnPrimary, { backgroundColor: "#B42318", alignSelf: "flex-start", marginTop: 10 }]}
                 >
                   {actionBusy === "retry-payment" ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.alertBtnPrimaryText}>Retry payment</Text>}
                 </TouchableOpacity>
@@ -358,7 +358,7 @@ export default function RegularDeliveryDetailScreen() {
             {isAwaitingStock ? (
               <FloatingCard style={styles.alertCardNeutral}>
                 <View style={styles.alertRow}>
-                  <Ionicons name="cube-outline" size={18} color="#516A60" />
+                  <Ionicons name="cube-outline" size={18} color="#5F6B66" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.alertTitle}>Confirming stock for your next delivery</Text>
                     <Text style={styles.alertBody}>
@@ -499,7 +499,7 @@ export default function RegularDeliveryDetailScreen() {
             {showFrequencySheet ? (
               <FloatingCard style={{ gap: 14 }}>
                 <Text style={styles.sectionTitle}>Change delivery frequency</Text>
-                <Text style={{ fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", lineHeight: 17 }}>
+                <Text style={{ fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 }}>
                   Your new frequency will apply to future unpaid renewals. Any renewal already being processed won't change.
                 </Text>
                 {(["WEEKLY", "BIWEEKLY", "EVERY_4_WEEKS", "MONTHLY"] as const).filter(
@@ -513,7 +513,7 @@ export default function RegularDeliveryDetailScreen() {
                       flexDirection: "row", alignItems: "center", gap: 10,
                       paddingVertical: 12, paddingHorizontal: 14,
                       borderRadius: 12,
-                      backgroundColor: draftFrequency === freq ? "#EBF5F0" : "#F7F9F8",
+                      backgroundColor: draftFrequency === freq ? "#E7F4EE" : "#F1F4F2",
                       borderWidth: 1.5,
                       borderColor: draftFrequency === freq ? "#076B51" : "transparent",
                     }}
@@ -529,14 +529,14 @@ export default function RegularDeliveryDetailScreen() {
                       {draftFrequency === freq ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#076B51" }} /> : null}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" }}>{FREQUENCY_LABELS[freq]}</Text>
+                      <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" }}>{FREQUENCY_LABELS[freq]}</Text>
                       {freq === sub.frequency ? (
-                        <Text style={{ fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194" }}>Current frequency</Text>
+                        <Text style={{ fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" }}>Current frequency</Text>
                       ) : null}
                     </View>
                   </TouchableOpacity>
                 ))}
-                {frequencyError ? <Text style={{ fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F" }}>{frequencyError}</Text> : null}
+                {frequencyError ? <Text style={{ fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318" }}>{frequencyError}</Text> : null}
                 <View style={{ flexDirection: "row", gap: 10 }}>
                   <TouchableOpacity
                     onPress={() => { setShowFrequencySheet(false); setFrequencyError(""); }}
@@ -594,8 +594,8 @@ export default function RegularDeliveryDetailScreen() {
                 {cards.length === 0 ? (
                   <Text style={styles.alertBody}>No saved cards found. Add a card from your payment methods, then come back here.</Text>
                 ) : cards.map((c) => (
-                  <TouchableOpacity key={c.id} activeOpacity={0.85} disabled={actionBusy === "card"} onPress={() => void useCard(c.id)} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#F7F9F8" }} accessibilityRole="button" accessibilityLabel={`Use ${paymentMethodLabel(c)}`}>
-                    <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" }}>{paymentMethodLabel(c)}{c.isDefault ? "  (default)" : ""}</Text>
+                  <TouchableOpacity key={c.id} activeOpacity={0.85} disabled={actionBusy === "card"} onPress={() => void useCard(c.id)} style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "#F1F4F2" }} accessibilityRole="button" accessibilityLabel={`Use ${paymentMethodLabel(c)}`}>
+                    <Text style={{ fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" }}>{paymentMethodLabel(c)}{c.isDefault ? "  (default)" : ""}</Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity onPress={() => setShowCardSheet(false)} activeOpacity={0.85} style={styles.editCancelBtn}>
@@ -614,8 +614,8 @@ export default function RegularDeliveryDetailScreen() {
                     const on = cancelReason === r;
                     return (
                       <TouchableOpacity key={r} activeOpacity={0.85} onPress={() => setCancelReason(on ? null : r)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={r}
-                        style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? "#EBF5F0" : "#F7F9F8", borderWidth: 1.5, borderColor: on ? "#076B51" : "transparent" }}>
-                        <Text style={{ fontSize: 13, fontFamily: "Manrope-Bold", color: on ? "#076B51" : "#516A60" }}>{r}</Text>
+                        style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? "#E7F4EE" : "#F1F4F2", borderWidth: 1.5, borderColor: on ? "#076B51" : "transparent" }}>
+                        <Text style={{ fontSize: 13, fontFamily: "Manrope-Bold", color: on ? "#076B51" : "#5F6B66" }}>{r}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -624,7 +624,7 @@ export default function RegularDeliveryDetailScreen() {
                   <TouchableOpacity onPress={() => setShowCancelSheet(false)} disabled={actionBusy === "cancel"} activeOpacity={0.85} style={styles.editCancelBtn}>
                     <Text style={styles.editCancelBtnText}>Keep it active</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => void submitCancel()} disabled={actionBusy === "cancel"} activeOpacity={0.85} style={[styles.editSaveBtn, { backgroundColor: "#D6552F" }]}>
+                  <TouchableOpacity onPress={() => void submitCancel()} disabled={actionBusy === "cancel"} activeOpacity={0.85} style={[styles.editSaveBtn, { backgroundColor: "#B42318" }]}>
                     {actionBusy === "cancel" ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.editSaveBtnText}>Cancel Foodstuff Subscription</Text>}
                   </TouchableOpacity>
                 </View>
@@ -728,59 +728,59 @@ function ActionButton({
     <TouchableOpacity disabled={busy} onPress={onPress} activeOpacity={0.85} style={{ flex: 1 }}>
       <FloatingCard style={styles.actionButton}>
         {busy ? (
-          <ActivityIndicator size="small" color={tone === "danger" ? "#D6552F" : "#076B51"} />
+          <ActivityIndicator size="small" color={tone === "danger" ? "#B42318" : "#076B51"} />
         ) : (
-          <Ionicons name={icon} size={18} color={tone === "danger" ? "#D6552F" : "#076B51"} />
+          <Ionicons name={icon} size={18} color={tone === "danger" ? "#B42318" : "#076B51"} />
         )}
-        <Text style={[styles.actionButtonText, tone === "danger" && { color: "#D6552F" }]}>{label}</Text>
+        <Text style={[styles.actionButtonText, tone === "danger" && { color: "#B42318" }]}>{label}</Text>
       </FloatingCard>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  alertCardWarning: { backgroundColor: "#FFFBEF" },
-  alertCardError: { backgroundColor: "#FFF6F3" },
-  alertCardNeutral: { backgroundColor: "#F4F6F5" },
+  alertCardWarning: { backgroundColor: "#FFF6E0" },
+  alertCardError: { backgroundColor: "#FDECEC" },
+  alertCardNeutral: { backgroundColor: "#F1F4F2" },
   alertRow: { flexDirection: "row", gap: 10 },
-  alertTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  alertBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2, lineHeight: 17 },
+  alertTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  alertBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2, lineHeight: 17 },
   alertActions: { flexDirection: "row", gap: 8, marginTop: 10 },
   alertBtnPrimary: { backgroundColor: "#076B51", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, alignItems: "center", justifyContent: "center" },
   alertBtnPrimaryText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  alertBtnGhost: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: "#DCE3DF", alignItems: "center", justifyContent: "center" },
-  alertBtnGhostText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#516A60" },
+  alertBtnGhost: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  alertBtnGhostText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#5F6B66" },
   summaryTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summaryFrequency: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#6A7B72" },
-  nextRenewalLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", marginTop: 14 },
-  nextRenewalValue: { fontSize: 20, fontFamily: "Manrope-ExtraBold", color: "#151E1B", marginTop: 2, textTransform: "capitalize" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
+  summaryFrequency: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
+  nextRenewalLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 14 },
+  nextRenewalValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 2, textTransform: "capitalize" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
   detailRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  detailNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", lineHeight: 16 },
+  detailLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  detailNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 16 },
   sectionTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   editLink: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51", marginBottom: 10 },
   editQuantityRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   editStepperBtn: { width: 28, height: 28, borderRadius: 9, backgroundColor: "rgba(7,107,81,0.08)", alignItems: "center", justifyContent: "center" },
-  editQuantityValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B", minWidth: 18, textAlign: "center" },
-  editHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", marginBottom: 10 },
-  itemsErrorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#D6552F", marginBottom: 8 },
+  editQuantityValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26", minWidth: 18, textAlign: "center" },
+  editHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginBottom: 10 },
+  itemsErrorText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 8 },
   editActionsRow: { flexDirection: "row", gap: 10 },
-  editCancelBtn: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "#DCE3DF", alignItems: "center", justifyContent: "center" },
-  editCancelBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  editCancelBtn: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  editCancelBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   editSaveBtn: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   editSaveBtnText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   itemRow: { flexDirection: "row", justifyContent: "space-between", padding: 14, alignItems: "center" },
-  itemRowBorder: { borderTopWidth: 1, borderTopColor: "#F0F0F0" },
-  itemTitle: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  itemPausedNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#B48A00", marginTop: 2 },
+  itemRowBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  itemTitle: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  itemMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  itemPausedNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A5A00", marginTop: 2 },
   actionsGrid: { flexDirection: "row", gap: 10 },
   actionButton: { alignItems: "center", gap: 6, paddingVertical: 6 },
   actionButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
-  emptyRenewals: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", paddingVertical: 12, textAlign: "center" },
+  emptyRenewals: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", paddingVertical: 12, textAlign: "center" },
   renewalRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  renewalDate: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  renewalAmount: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
+  renewalDate: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  renewalAmount: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 });

@@ -133,7 +133,7 @@ export default function AutomationCenterScreen() {
         onBack={() => goBackOrReplace(router, "/(vendor)" as any)}
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -296,7 +296,7 @@ export default function AutomationCenterScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Close"
                   >
-                    <Ionicons name="close" size={18} color="#282828" />
+                    <Ionicons name="close" size={18} color="#1F2A26" />
                   </TouchableOpacity>
                 </View>
                 <StatusPill
@@ -310,13 +310,13 @@ export default function AutomationCenterScreen() {
                 {selectedRun.status === "FAILED" && selectedRun.failureReason ? (
                   <>
                     <Text style={styles.modalDetailLabel}>Why it failed</Text>
-                    <Text style={[styles.modalDetailText, { color: "#D6552F" }]}>{selectedRun.failureReason}</Text>
+                    <Text style={[styles.modalDetailText, { color: "#B42318" }]}>{selectedRun.failureReason}</Text>
                   </>
                 ) : null}
                 {selectedRun.status === "SUPPRESSED" && selectedRun.suppressedReason ? (
                   <>
                     <Text style={styles.modalDetailLabel}>Why it wasn't sent</Text>
-                    <Text style={[styles.modalDetailText, { color: "#8A6D1D" }]}>{selectedRun.suppressedReason}</Text>
+                    <Text style={[styles.modalDetailText, { color: "#8A5A00" }]}>{selectedRun.suppressedReason}</Text>
                   </>
                 ) : null}
                 <Text style={styles.modalHint}>
@@ -332,27 +332,27 @@ export default function AutomationCenterScreen() {
 }
 
 const styles = StyleSheet.create({
-  categoryTitle: { fontSize: 13, fontFamily: "Manrope-ExtraBold", color: "#8AA194", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 2 },
+  categoryTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#5F6B66", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 2 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   automationRow: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12 },
   automationCopy: { flex: 1 },
-  automationTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  automationBody: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  automationTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  automationBody: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   viewAllLink: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
   notifBanner: { flexDirection: "row", alignItems: "center", gap: 12 },
-  notifBannerTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  notifBannerBody: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2, lineHeight: 15 },
+  notifBannerTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  notifBannerBody: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2, lineHeight: 15 },
   activityCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
   activityCopy: { flex: 1 },
-  activityTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  activityMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
+  activityTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  activityMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   modalScrim: { flex: 1, backgroundColor: "rgba(11,33,25,0.55)", justifyContent: "center", padding: 24 },
-  modalCard: { backgroundColor: "#FFFFFF", borderRadius: 26, padding: 22, gap: 4 },
+  modalCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 22, gap: 4 },
   modalHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  modalTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#151E1B", flex: 1 },
-  modalClose: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
-  modalDetailLabel: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#8AA194", marginTop: 14, marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.4 },
-  modalDetailText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#282828", lineHeight: 18 },
-  modalHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#B0B0B0", marginTop: 16, lineHeight: 15 },
+  modalTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26", flex: 1 },
+  modalClose: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
+  modalDetailLabel: { fontSize: 11, fontFamily: "Manrope-SemiBold", color: "#5F6B66", marginTop: 14, marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.4 },
+  modalDetailText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 18 },
+  modalHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 16, lineHeight: 15 },
 });

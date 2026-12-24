@@ -38,7 +38,7 @@ const COUNTRY_ORDER: DeliveryCountry[] = ["UK", "US", "Canada", "Europe"];
 const DEFAULT_DELIVERY: DeliverySettings = {
   standardRate: "",
   freeThreshold: "",
-  estimatedDays: "5–10 days",
+  estimatedDays: "",
 };
 
 interface OnboardingStore {

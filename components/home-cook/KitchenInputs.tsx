@@ -15,7 +15,7 @@ export function Card({ children }: { children: ReactNode }) {
 export function Tick({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
     <TouchableOpacity accessibilityRole="checkbox" aria-checked={on} activeOpacity={0.8} onPress={() => onChange(!on)} style={styles.tick}>
-      <Ionicons name={on ? "checkbox" : "square-outline"} size={24} color={on ? "#076B51" : "#A7A7A7"} />
+      <Ionicons name={on ? "checkbox" : "square-outline"} size={24} color={on ? "#076B51" : "#5F6B66"} />
       <Text style={styles.tickText}>{label}</Text>
     </TouchableOpacity>
   );
@@ -194,32 +194,32 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   stack: { gap: 12 },
   stackSmall: { gap: 8 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", padding: 16, gap: 12 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", padding: 16, gap: 12 },
   row: { flexDirection: "row", gap: 12 },
-  small: { color: "#687076", fontFamily: "Outfit-Medium", fontSize: 13, marginBottom: 6 },
+  small: { color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 13, marginBottom: 6 },
   tick: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
-  tickText: { flex: 1, color: "#282828", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
-  stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 12, borderWidth: 1, borderColor: "#DADADA", backgroundColor: "#FFFFFF" },
+  tickText: { flex: 1, color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 14, lineHeight: 20 },
+  stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 12, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   step: { width: 44, height: 46, alignItems: "center", justifyContent: "center" },
-  time: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
-  add: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: "#076B51", backgroundColor: "#F3FAF7", paddingHorizontal: 16 },
+  time: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15 },
+  add: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: "#076B51", backgroundColor: "#E7F4EE", paddingHorizontal: 16 },
   addText: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14 },
-  photo: { width: "100%", aspectRatio: 4 / 3, maxHeight: 280, borderRadius: 16, overflow: "hidden", borderWidth: 1.5, borderColor: "#DADADA", backgroundColor: "#FFFFFF" },
+  photo: { width: "100%", aspectRatio: 4 / 3, maxHeight: 280, borderRadius: 16, overflow: "hidden", borderWidth: 1.5, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   photoImage: { width: "100%", height: "100%" },
   photoCover: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.4)", alignItems: "center", justifyContent: "center" },
   photoTag: { position: "absolute", right: 12, bottom: 12, backgroundColor: "rgba(0,0,0,0.65)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   photoTagText: { color: "#FFFFFF", fontFamily: "Manrope-SemiBold", fontSize: 13 },
   photoEmpty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   monthTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  month: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16 },
+  month: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16 },
   week: { flexDirection: "row" },
-  head: { flex: 1, textAlign: "center", color: "#687076", fontFamily: "Outfit-Medium", fontSize: 12 },
+  head: { flex: 1, textAlign: "center", color: "#5F6B66", fontFamily: "Outfit-Medium", fontSize: 12 },
   day: { flex: 1, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 12, gap: 3 },
   dayOn: { backgroundColor: "#076B51" },
   dayToday: { borderWidth: 1.5, borderColor: "#076B51" },
-  dayText: { color: "#282828", fontFamily: "Outfit-Medium", fontSize: 15 },
+  dayText: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 15 },
   dayTextOn: { color: "#FFFFFF" },
-  dayMuted: { color: "#A7A7A7" },
+  dayMuted: { color: "#5F6B66" },
   dayNote: { color: "#076B51", fontFamily: "Outfit-Medium", fontSize: 10 },
   dot: { width: 6, height: 6, borderRadius: 3 },
 });

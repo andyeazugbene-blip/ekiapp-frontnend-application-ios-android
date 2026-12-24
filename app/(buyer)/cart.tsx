@@ -10,7 +10,7 @@ import { useCartStore, deliveryEligibilityMessage } from "../../stores/cartStore
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 export default function CartScreen() {
   const router = useRouter();
@@ -66,14 +66,8 @@ export default function CartScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)" />
-        <Text style={styles.headerTitle}>Your cart</Text>
-        <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Your cart" back="/(buyer)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       {isMultiCurrency ? (
         <View style={styles.checkoutCurrencyRow}>
@@ -102,7 +96,7 @@ export default function CartScreen() {
           </View>
         ) : items.length === 0 ? (
           <View style={styles.stateWrap}>
-            <Ionicons name="cart-outline" size={48} color="#858585" />
+            <Ionicons name="cart-outline" size={48} color="#5F6B66" />
             <Text style={styles.emptyTitle}>Your cart is empty</Text>
             <Text style={styles.emptyBody}>Browse foodstuff and add items to get started.</Text>
             <TouchableOpacity
@@ -128,7 +122,7 @@ export default function CartScreen() {
 
             {ineligibleVendors.length > 0 ? (
               <View style={styles.eligibilityBanner}>
-                <Ionicons name="alert-circle-outline" size={16} color="#B3261E" />
+                <Ionicons name="alert-circle-outline" size={16} color="#B42318" />
                 <Text style={styles.eligibilityBannerText}>{deliveryEligibilityMessage(ineligibleVendors)}</Text>
               </View>
             ) : null}
@@ -260,64 +254,60 @@ export default function CartScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  headerTitle: { flex: 1, fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  currencyButton: { minWidth: 58, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
   checkoutCurrencyRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-  checkoutCurrencyLabel: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#858585" },
-  checkoutCurrencyPill: { backgroundColor: "#F4F8F6", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: "#E0EDE7" },
+  checkoutCurrencyLabel: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  checkoutCurrencyPill: { backgroundColor: "#E7F4EE", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: "#E2E9E5" },
   checkoutCurrencyPillActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
   checkoutCurrencyPillText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },
   checkoutCurrencyPillTextActive: { color: "#FFFFFF" },
   stateWrap: { paddingVertical: 60, alignItems: "center" },
-  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 16 },
-  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 6 },
+  emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 16 },
+  emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6 },
   browseButton: { marginTop: 20, height: 44, borderRadius: 12, backgroundColor: "#076B51", paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   browseButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  vendorSummaryCard: { backgroundColor: "#F4F8F6", borderRadius: 16, padding: 16, marginBottom: 14 },
-  vendorSummaryTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  vendorSummaryBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 6, lineHeight: 19 },
-  eligibilityBanner: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#FDEDED", borderRadius: 12, padding: 12, marginBottom: 14 },
-  eligibilityBannerText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#B3261E", lineHeight: 18 },
+  vendorSummaryCard: { backgroundColor: "#E7F4EE", borderRadius: 16, padding: 16, marginBottom: 14 },
+  vendorSummaryTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  vendorSummaryBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 6, lineHeight: 19 },
+  eligibilityBanner: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#FDECEC", borderRadius: 12, padding: 12, marginBottom: 14 },
+  eligibilityBannerText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", lineHeight: 18 },
   vendorSection: { marginBottom: 18 },
-  vendorName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  vendorMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4, marginBottom: 10 },
-  vendorIneligibleText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#B3261E", marginTop: -4, marginBottom: 10 },
-  cartItem: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 16, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "#F0F0F0" },
+  vendorName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  vendorMeta: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, marginBottom: 10 },
+  vendorIneligibleText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#B42318", marginTop: -4, marginBottom: 10 },
+  cartItem: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 16, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: "#E2E9E5" },
   itemImage: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#F0E6D4", marginRight: 14 },
   itemInfo: { flex: 1 },
-  itemName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  itemCategory: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  itemName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  itemCategory: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   itemTrade: { marginTop: 2, fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
-  itemPrice: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 6 },
+  itemPrice: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 6 },
   qtyControl: { flexDirection: "row", alignItems: "center", gap: 10 },
-  qtyBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
-  qtyBtnText: { fontSize: 14, color: "#282828" },
-  qtyValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", minWidth: 20, textAlign: "center" },
+  qtyBtn: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: "#E2E9E5", alignItems: "center", justifyContent: "center" },
+  qtyBtnText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  qtyValue: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", minWidth: 20, textAlign: "center" },
   qtyBtnPlus: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  summaryCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "#F0F0F0", marginTop: 8 },
+  summaryCard: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: "#E2E9E5", marginTop: 8 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 7 },
-  summaryRowBorder: { borderBottomWidth: 1, borderBottomColor: "#F0F0F0", paddingBottom: 12 },
-  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585" },
-  summaryValue: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
+  summaryRowBorder: { borderBottomWidth: 1, borderBottomColor: "#E2E9E5", paddingBottom: 12 },
+  summaryLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  summaryValue: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   totalRow: { flexDirection: "row", justifyContent: "space-between", paddingTop: 12 },
-  totalLabel: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
+  totalLabel: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   totalValue: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#076B51" },
-  bottomBar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#F0F0F0", backgroundColor: "#FFFFFF" },
+  bottomBar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   bottomSummaryRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F4F8F6",
+    backgroundColor: "#E7F4EE",
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 12,
   },
-  bottomSummaryLabel: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#687076" },
-  bottomSummaryValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 4 },
-  checkoutBtn: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  checkoutText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  bottomSummaryLabel: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  bottomSummaryValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
+  checkoutBtn: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  checkoutText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

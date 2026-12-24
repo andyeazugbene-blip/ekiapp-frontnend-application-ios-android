@@ -116,7 +116,7 @@ export default function PublicStoreProductScreen() {
   if (loading) {
     return (
       <View style={styles.stateScreen}>
-        <ActivityIndicator color="#174C3A" />
+        <ActivityIndicator color="#076B51" />
       </View>
     );
   }
@@ -124,7 +124,7 @@ export default function PublicStoreProductScreen() {
   if (!product || !vendor) {
     return (
       <SafeAreaView style={styles.stateScreen}>
-        <Ionicons name="basket-outline" size={38} color="#9AA3A0" />
+        <Ionicons name="basket-outline" size={38} color="#5F6B66" />
         <Text style={styles.stateTitle}>{error || "Product not found."}</Text>
         <TouchableOpacity
           onPress={() => slug && router.replace({ pathname: "/store/[slug]", params: { slug } } as any)}
@@ -174,19 +174,19 @@ export default function PublicStoreProductScreen() {
             </TouchableOpacity>
 
             <View style={styles.vendorChip}>
-              <Ionicons name="checkmark-circle" size={12} color="#0A6C52" />
+              <Ionicons name="checkmark-circle" size={12} color="#076B51" />
               <Text style={styles.vendorChipText}>Sold by {vendor.storeName}</Text>
             </View>
 
             <Text style={styles.title}>{product.name}</Text>
             <Text style={styles.meta}>
-              {productUnitLabel(product)} · Ships from {vendor.city || vendor.country || "this vendor"} · Delivery 2-4 days
+              {[productUnitLabel(product), vendor.city || vendor.country ? `Ships from ${vendor.city || vendor.country}` : "", vendor.deliveryTime ? `Delivery ${vendor.deliveryTime}` : ""].filter(Boolean).join(" · ")}
             </Text>
             <Text style={styles.price}>{formatMoney(product.price, product.currency)}</Text>
 
             <View style={styles.descriptionBox}>
               <Text style={styles.description}>
-                {product.description || "Freshly dried and packed premium foodstuff sourced from trusted farms and vendors."}
+                {product.description || "No description has been added for this product yet."}
               </Text>
             </View>
 
@@ -198,11 +198,11 @@ export default function PublicStoreProductScreen() {
                   activeOpacity={0.88}
                   style={styles.quantityButton}
                 >
-                  <Ionicons name="remove" size={16} color="#174C3A" />
+                  <Ionicons name="remove" size={16} color="#076B51" />
                 </TouchableOpacity>
                 <Text style={styles.quantityValue}>{Math.max(quantityInCart, 1)}</Text>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => handleAddToCart(1)} activeOpacity={0.88} style={styles.quantityButton}>
-                  <Ionicons name="add" size={16} color="#174C3A" />
+                  <Ionicons name="add" size={16} color="#076B51" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -244,7 +244,7 @@ export default function PublicStoreProductScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#F8FAF8",
+    backgroundColor: "#F7F8F7",
   },
   topRibbon: {
     marginHorizontal: 16,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 18,
     lineHeight: 22,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   topRibbonCaption: {
     flex: 1,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   mediaPanel: {
     flex: 1,
     minHeight: 540,
-    backgroundColor: "#E9F3EA",
+    backgroundColor: "#E7F4EE",
     borderTopLeftRadius: 10,
     borderBottomLeftRadius: 10,
     position: "relative",
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 10,
     borderBottomRightRadius: 10,
     borderWidth: 1,
-    borderColor: "#E2EAE5",
+    borderColor: "#E2E9E5",
     padding: 24,
   },
   stockPill: {
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   productImage: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#E9F3EA",
+    backgroundColor: "#E7F4EE",
   },
   productCodeBadge: {
     position: "absolute",
@@ -354,13 +354,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   productCodeBadgeText: {
-    color: "#2B6A56",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-Bold",
   },
   backToProducts: {
-    color: "#6C816F",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Outfit-Medium",
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     marginTop: 12,
     borderRadius: 999,
-    backgroundColor: "#EAF7F1",
+    backgroundColor: "#E7F4EE",
     paddingHorizontal: 10,
     paddingVertical: 6,
     flexDirection: "row",
@@ -377,27 +377,27 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   vendorChipText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 11,
     lineHeight: 14,
     fontFamily: "Manrope-Bold",
   },
   title: {
-    color: "#1F1B16",
+    color: "#1F2A26",
     fontSize: 34,
     lineHeight: 40,
     fontFamily: "Manrope-Bold",
     marginTop: 14,
   },
   meta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
     marginTop: 6,
   },
   price: {
-    color: "#174C3A",
+    color: "#076B51",
     fontSize: 34,
     lineHeight: 40,
     fontFamily: "Manrope-Bold",
@@ -406,11 +406,11 @@ const styles = StyleSheet.create({
   descriptionBox: {
     marginTop: 16,
     borderRadius: 6,
-    backgroundColor: "#F7F9F8",
+    backgroundColor: "#F1F4F2",
     padding: 14,
   },
   description: {
-    color: "#52625A",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   qtyLabel: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Outfit-Medium",
@@ -435,14 +435,14 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#D4DDD8",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#FFFFFF",
   },
   quantityValue: {
     minWidth: 18,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 16,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
@@ -452,9 +452,9 @@ const styles = StyleSheet.create({
     marginTop: 18,
     minHeight: 38,
     borderRadius: 6,
-    backgroundColor: "#F3FBF6",
+    backgroundColor: "#E7F4EE",
     borderWidth: 1,
-    borderColor: "#CFE3D8",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   securityRailText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 11,
     lineHeight: 14,
     fontFamily: "Manrope-SemiBold",
@@ -476,15 +476,15 @@ const styles = StyleSheet.create({
   primaryAction: {
     marginTop: 14,
     minHeight: 52,
-    borderRadius: 8,
-    backgroundColor: "#174C3A",
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
   primaryActionText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
   },
@@ -498,14 +498,14 @@ const styles = StyleSheet.create({
     minHeight: 42,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#D7E1DD",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",
   },
   secondaryActionText: {
-    color: "#174C3A",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-SemiBold",
@@ -518,11 +518,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
-    backgroundColor: "#F8FAF8",
+    backgroundColor: "#F7F8F7",
     gap: 12,
   },
   stateTitle: {
-    color: "#1F1B16",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",

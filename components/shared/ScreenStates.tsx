@@ -52,7 +52,9 @@ export function FailureState({
   const own = failure.kind === "auth" ? { label: "Log in", to: "/(auth)/login" } : failure.kind === "kitchen" ? { label: "Set up your kitchen", to: "/(vendor-onboarding)/kitchen" } : null;
   return (
     <View style={styles.block}>
-      <Ionicons name={ICON[failure.kind]} size={44} color="#858585" />
+      <View style={styles.iconWrap}>
+        <Ionicons name={ICON[failure.kind]} size={30} color="#076B51" />
+      </View>
       <Text style={styles.title}>
         {TITLE[failure.kind]}
       </Text>
@@ -83,8 +85,9 @@ export function FailureState({
 
 const styles = StyleSheet.create({
   block: { paddingVertical: 60, paddingHorizontal: 28, alignItems: "center", gap: 10 },
-  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 8, textAlign: "center" },
-  body: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076", textAlign: "center" },
+  iconWrap: { width: 64, height: 64, borderRadius: 20, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 8, textAlign: "center" },
+  body: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
   button: { marginTop: 12, height: 44, borderRadius: 12, backgroundColor: "#076B51", paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   buttonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   linkButton: { marginTop: 6, paddingVertical: 8 },

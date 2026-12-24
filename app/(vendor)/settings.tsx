@@ -18,8 +18,7 @@ import { KitchenEntry, useKitchen } from "../../components/home-cook/KitchenEntr
 import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import type { VendorProfile } from "../../types/auth";
-import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 // How a vendor (or we, debugging a "is this live yet" question) confirms
 // which OTA update is actually running on this device — no guesswork.
@@ -55,7 +54,7 @@ function SettingRow({ icon, label, description, value, onPress, danger }: Settin
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={styles.row}>
       <View style={[styles.iconContainer, danger ? styles.iconContainerDanger : styles.iconContainerPrimary]}>
-        <Ionicons name={icon} size={18} color={danger ? "#FB6363" : "#076B51"} />
+        <Ionicons name={icon} size={18} color={danger ? "#B42318" : "#076B51"} />
       </View>
       <View style={styles.rowTextContainer}>
         <Text style={[styles.rowLabel, danger && styles.rowLabelDanger]}>{label}</Text>
@@ -112,11 +111,11 @@ export default function VendorSettingsScreen() {
       case "verified":
         return "#076B51";
       case "under_review":
-        return "#D97706";
+        return "#8A5A00";
       case "rejected":
-        return "#FB6363";
+        return "#B42318";
       default:
-        return "#858585";
+        return "#5F6B66";
     }
   };
 
@@ -134,12 +133,10 @@ export default function VendorSettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Settings" back="/(vendor)" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)" style={{ marginRight: 12 }} />
-          <Text style={styles.headerTitle}>Settings</Text>
-        </View>
+        
 
         <View style={styles.profileCard}>
           <View style={styles.profileRow}>
@@ -175,7 +172,7 @@ export default function VendorSettingsScreen() {
           </View>
         </View>
 
-        <KitchenEntry state={kitchen} invite />
+        <View style={styles.kitchen}><KitchenEntry state={kitchen} invite /></View>
 
         <Text style={styles.sectionTitle}>Store Management</Text>
         <View style={styles.card}>
@@ -307,7 +304,7 @@ export default function VendorSettingsScreen() {
         <View style={styles.signOutContainer}>
           <TouchableOpacity onPress={handleLogout} disabled={signingOut} style={styles.signOutButton} activeOpacity={0.75}>
             <View style={styles.signOutIconContainer}>
-              {signingOut ? <ActivityIndicator size="small" color="#FB6363" /> : <Ionicons name="log-out-outline" size={18} color="#FB6363" />}
+              {signingOut ? <ActivityIndicator size="small" color="#B42318" /> : <Ionicons name="log-out-outline" size={18} color="#B42318" />}
             </View>
             <Text style={styles.signOutText}>Sign Out</Text>
           </TouchableOpacity>
@@ -318,10 +315,9 @@ export default function VendorSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingBottom: 120 },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
+  kitchen: { marginTop: 14, marginHorizontal: 16 },
   profileCard: {
     marginHorizontal: 16,
     marginTop: 12,
@@ -368,13 +364,13 @@ const styles = StyleSheet.create({
     borderColor: "#FFFFFF",
   },
   profileDetails: { marginLeft: 16, flex: 1 },
-  storeName: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
-  ownerText: { fontSize: 12, color: "#858585", fontFamily: "Outfit-Regular", marginTop: 2 },
-  emailText: { fontSize: 12, color: "#858585", fontFamily: "Outfit-Regular", marginTop: 2 },
+  storeName: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  ownerText: { fontSize: 12, color: "#5F6B66", fontFamily: "Outfit-Regular", marginTop: 2 },
+  emailText: { fontSize: 12, color: "#5F6B66", fontFamily: "Outfit-Regular", marginTop: 2 },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   planBadge: {
     borderRadius: 999,
-    backgroundColor: "#F0F7F4",
+    backgroundColor: "#E7F4EE",
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
@@ -393,7 +389,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontFamily: "Manrope-Bold",
-    color: "#858585",
+    color: "#5F6B66",
     paddingHorizontal: 16,
     marginTop: 20,
     marginBottom: 8,
@@ -405,7 +401,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#F0F2F1",
+    borderColor: "#E2E9E5",
   },
   row: {
     flexDirection: "row",
@@ -413,7 +409,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E9EEEC",
+    borderBottomColor: "#E2E9E5",
   },
   iconContainer: {
     width: 38,
@@ -422,20 +418,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  iconContainerPrimary: { backgroundColor: "#EDF7F3" },
-  iconContainerDanger: { backgroundColor: "#FFF2F2" },
+  iconContainerPrimary: { backgroundColor: "#E7F4EE" },
+  iconContainerDanger: { backgroundColor: "#FDECEC" },
   rowTextContainer: { flex: 1, marginLeft: 12, marginRight: 10 },
-  rowLabel: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#282828" },
-  rowLabelDanger: { color: "#FB6363" },
-  rowDescription: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4 },
+  rowLabel: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  rowLabelDanger: { color: "#B42318" },
+  rowDescription: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   rowValue: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51", marginRight: 8 },
   signOutContainer: { paddingHorizontal: 16, marginTop: 24 },
   signOutButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    height: 56,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#F2D7D7",
@@ -444,10 +440,10 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#FFF2F2",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
   },
-  signOutText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
+  signOutText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
 });

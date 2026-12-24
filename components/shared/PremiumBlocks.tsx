@@ -1,11 +1,7 @@
-import React, { createContext, useContext } from "react";
+import React from "react";
 import { ActivityIndicator, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BackButton } from "./BackButton";
-
-const HERO_BG = "#076B51";
-const PAGE_BG = "#F4F4F4";
+import { CANVAS, PageHeader } from "./PageHeader";
 
 /**
  * Shared visual language for every "new feature" screen (Vendor Marketing,
@@ -18,10 +14,10 @@ export type Tone = "success" | "warning" | "error" | "info" | "neutral";
 
 const TONE_COLORS: Record<Tone, { fg: string; bg: string }> = {
   success: { fg: "#076B51", bg: "rgba(7,107,81,0.10)" },
-  warning: { fg: "#B48A00", bg: "rgba(255,197,0,0.16)" },
-  error: { fg: "#D6552F", bg: "rgba(214,85,47,0.12)" },
-  info: { fg: "#2E6957", bg: "#E8F4ED" },
-  neutral: { fg: "#6A7B72", bg: "#F0F0F0" },
+  warning: { fg: "#8A5A00", bg: "rgba(255,197,0,0.16)" },
+  error: { fg: "#B42318", bg: "rgba(214,85,47,0.12)" },
+  info: { fg: "#076B51", bg: "#E7F4EE" },
+  neutral: { fg: "#5F6B66", bg: "#F1F4F2" },
 };
 
 export function StatusPill({ label, tone = "neutral" }: { label: string; tone?: Tone }) {
@@ -55,10 +51,6 @@ export function IconAvatar({
   );
 }
 
-/** Phase 1's design rule: its new screens use Inter. Wrap a screen in this and the shared pieces follow. */
-const InterContext = createContext(false);
-export const InterScope = InterContext.Provider;
-
 export function PrimaryButton({
   label,
   onPress,
@@ -75,7 +67,6 @@ export function PrimaryButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const isDisabled = disabled || loading;
-  const inter = useContext(InterContext);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -91,7 +82,7 @@ export function PrimaryButton({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={16} color="#FFFFFF" style={{ marginRight: 8 }} /> : null}
-          <Text style={[btnStyles.primaryText, inter && { fontFamily: "Inter_700Bold" }]}>{label}</Text>
+          <Text style={btnStyles.primaryText}>{label}</Text>
         </>
       )}
     </TouchableOpacity>
@@ -116,8 +107,7 @@ export function OutlineButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const isDisabled = disabled || loading;
-  const color = tone === "error" ? "#D6552F" : "#076B51";
-  const inter = useContext(InterContext);
+  const color = tone === "error" ? "#B42318" : "#076B51";
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -133,7 +123,7 @@ export function OutlineButton({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={16} color={color} style={{ marginRight: 8 }} /> : null}
-          <Text style={[btnStyles.outlineText, { color }, inter && { fontFamily: "Inter_700Bold" }]}>{label}</Text>
+          <Text style={[btnStyles.outlineText, { color }]}>{label}</Text>
         </>
       )}
     </TouchableOpacity>
@@ -141,10 +131,10 @@ export function OutlineButton({
 }
 
 const btnStyles = StyleSheet.create({
-  primary: { flexDirection: "row", minHeight: 52, borderRadius: 16, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
-  primaryText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-Bold" },
-  outline: { flexDirection: "row", minHeight: 48, borderRadius: 16, borderWidth: 1.5, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
-  outlineText: { fontSize: 13, fontFamily: "Manrope-Bold" },
+  primary: { flexDirection: "row", minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
+  primaryText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
+  outline: { flexDirection: "row", minHeight: 52, borderRadius: 14, borderWidth: 1.5, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
+  outlineText: { fontSize: 16, fontFamily: "Manrope-Bold" },
   disabled: { opacity: 0.5 },
 });
 
@@ -179,9 +169,9 @@ export function EmptyState({
 
 const emptyStyles = StyleSheet.create({
   wrap: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 28, gap: 6 },
-  iconWrap: { width: 64, height: 64, borderRadius: 20, backgroundColor: "#E7F2EB", alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  title: { color: "#102118", fontSize: 15, fontFamily: "Manrope-Bold", textAlign: "center" },
-  body: { color: "#6A7B72", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", textAlign: "center", marginTop: 2 },
+  iconWrap: { width: 64, height: 64, borderRadius: 20, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  title: { color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-Bold", textAlign: "center" },
+  body: { color: "#5F6B66", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", textAlign: "center", marginTop: 2 },
   action: { marginTop: 14, minHeight: 42, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
   actionText: { color: "#076B51", fontSize: 13, fontFamily: "Manrope-Bold" },
 });
@@ -190,7 +180,7 @@ export function ErrorState({ title, message, onRetry }: { title?: string; messag
   return (
     <View style={emptyStyles.wrap}>
       <View style={[emptyStyles.iconWrap, { backgroundColor: "rgba(214,85,47,0.12)" }]}>
-        <Ionicons name="alert-circle-outline" size={30} color="#D6552F" />
+        <Ionicons name="alert-circle-outline" size={30} color="#B42318" />
       </View>
       <Text style={emptyStyles.title}>{title ?? "We hit a snag"}</Text>
       <Text style={emptyStyles.body}>{message}</Text>
@@ -248,7 +238,7 @@ const progressStyles = StyleSheet.create({
   fill: { height: 10, borderRadius: 5 },
   marker: { position: "absolute", top: 0, bottom: 0, width: 2, backgroundColor: "rgba(16,33,24,0.28)" },
   labelsRow: { flexDirection: "row", justifyContent: "space-between" },
-  labelText: { fontSize: 10, fontFamily: "Outfit-Medium", color: "#8AA194" },
+  labelText: { fontSize: 10, fontFamily: "Outfit-Medium", color: "#5F6B66" },
 });
 
 export function PremiumHeader({
@@ -264,26 +254,7 @@ export function PremiumHeader({
   right?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  const inter = useContext(InterContext);
-  return (
-    <SafeAreaView edges={["top"]} style={{ backgroundColor: HERO_BG }}>
-      <View style={styles.hero}>
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroTitleWrap}>
-            {onBack ? (
-              <BackButton onPress={onBack} style={{ marginRight: 12 }} />
-            ) : null}
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.heroTitle, inter && { fontFamily: "Inter_700Bold" }]}>{title}</Text>
-              {subtitle ? <Text style={[styles.heroSubtitle, inter && { fontFamily: "Inter_500Medium" }]}>{subtitle}</Text> : null}
-            </View>
-          </View>
-          {right}
-        </View>
-        {children}
-      </View>
-    </SafeAreaView>
-  );
+  return <PageHeader title={title} subtitle={subtitle} onBack={onBack} right={right}>{children ? <View style={styles.under}>{children}</View> : null}</PageHeader>;
 }
 
 export function PremiumSectionTitle({
@@ -328,67 +299,37 @@ export function Pill({
 export const premiumStyles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: CANVAS,
   },
   scrollContent: {
     paddingBottom: 128,
   },
   block: {
-    marginTop: 22,
+    marginTop: 14,
     paddingHorizontal: 16,
   },
 });
 
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: HERO_BG,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  },
-  heroTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  heroTitleWrap: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    lineHeight: 32,
-    fontFamily: "Manrope-Bold",
-  },
-  heroSubtitle: {
-    marginTop: 4,
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: "Outfit-Medium",
-  },
+  under: { paddingHorizontal: 20, paddingTop: 12 },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   sectionTitle: {
-    color: "#12221A",
-    fontSize: 20,
-    fontFamily: "Manrope-ExtraBold",
+    color: "#1F2A26",
+    fontSize: 18,
+    fontFamily: "Manrope-Bold",
   },
   sectionAction: {
-    color: "#2E6957",
+    color: "#076B51",
     fontSize: 13,
     fontFamily: "Manrope-Bold",
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 30,
+    borderRadius: 20,
     padding: 16,
     shadowColor: "#282828",
     shadowOffset: { width: 0, height: 14 },
@@ -401,13 +342,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    backgroundColor: "#E8F4ED",
+    backgroundColor: "#E7F4EE",
   },
   pillDark: {
     backgroundColor: "rgba(255,255,255,0.12)",
   },
   pillText: {
-    color: "#2E6957",
+    color: "#076B51",
     fontSize: 11,
     fontFamily: "Manrope-Bold",
   },

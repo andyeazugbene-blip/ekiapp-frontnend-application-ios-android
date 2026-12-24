@@ -1,3 +1,5 @@
+import { ReviewPhotoPicker, type ReviewPhoto } from "../../components/home-cook/ReviewPhotos";
+import { uploadService } from "../../services/uploadService";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -21,7 +23,6 @@ import {
   RangeProgressBar,
   StatusPill,
   premiumStyles,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import { DatePickerField } from "../../components/shared/DatePickerField";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
@@ -164,7 +165,8 @@ function CommunityBuyOrganiserCampaignScreenInner() {
   // Community Buy Workstream 2 — Product step (spec §7 step 1). One image
   // URL per line — no media-upload pipeline exists yet, so this stores
   // real URLs the organiser provides rather than fabricating an uploader.
-  const [imagesText, setImagesText] = useState("");
+  const [photos, setPhotos] = useState<ReviewPhoto[]>([]);
+  const [photosBusy, setPhotosBusy] = useState(false);
   const [unit, setUnit] = useState("");
   const [quantityPerOrder, setQuantityPerOrder] = useState("");
   const [qualityNotes, setQualityNotes] = useState("");
@@ -287,10 +289,10 @@ function CommunityBuyOrganiserCampaignScreenInner() {
         setCollectionPostcode(existing.collectionPostcode ?? "");
         setDeliveryCoverageAreasText((existing.deliveryCoverageAreas ?? []).join(", "));
         setDeliveryFeeAmount(existing.deliveryFeeAmountMinor != null ? String(existing.deliveryFeeAmountMinor / 100) : "");
-        setImagesText((existing.images ?? []).join("\n"));
         setUnit(existing.unit ?? "");
         setQuantityPerOrder(existing.quantityPerOrder != null ? String(existing.quantityPerOrder) : "");
         setQualityNotes(existing.qualityNotes ?? "");
+        setPhotos((existing.images ?? []).map((url) => ({ id: url, uri: url })));
         setDeliveryPreference(existing.deliveryPreference ?? "COLLECTION");
         setDeliveryResponsibility(existing.deliveryResponsibility ?? "ORGANISER");
         pendingBaseline.current = true;
@@ -392,7 +394,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
   const formSnapshot = JSON.stringify([
     country, title, description, minimumShares, goalShares, maximumShares, perBuyerMinShares, perBuyerMaxShares,
     pricePerShare, deadline, scheduledOpenAt, collectionAddressLine1, collectionAddressLine2, collectionCity,
-    collectionPostcode, deliveryCoverageAreasText, deliveryFeeAmount, imagesText, unit, quantityPerOrder,
+    collectionPostcode, deliveryCoverageAreasText, deliveryFeeAmount, photos.map((photo) => photo.id), unit, quantityPerOrder,
     qualityNotes, deliveryPreference, deliveryResponsibility, fulfilmentOwner, supplierAccountId,
   ]);
   useEffect(() => {
@@ -521,6 +523,10 @@ function CommunityBuyOrganiserCampaignScreenInner() {
     // campaign. A ref (not the `saving` state) so it holds even between two
     // taps landing before React re-renders.
     if (savingRef.current) return false;
+    if (photosBusy) {
+      Alert.alert("Photo still uploading", "Wait a moment, then save.");
+      return false;
+    }
     if (!title.trim()) {
       Alert.alert("Title required", "Give this campaign a name.");
       return false;
@@ -563,7 +569,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
       return false;
     }
 
-    const images = imagesText.split("\n").map((s) => s.trim()).filter(Boolean);
+    const images = photos.map((photo) => photo.id);
     const sharedFields = {
       // On an existing draft, a text field the organiser deliberately emptied
       // must be sent as "" — `undefined` is dropped from the PATCH body, so
@@ -988,7 +994,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     <TextInput
                       style={[styles.input, styles.inputMultiline]}
                       placeholder="Explain why this campaign should remain open"
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       value={extensionReason}
                       onChangeText={setExtensionReason}
                       multiline
@@ -1110,7 +1116,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
         <ScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
-          contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]}
+          contentContainerStyle={premiumStyles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -1137,7 +1143,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                       accessibilityRole="button"
                       accessibilityLabel={`${step.label}, ${step.done ? "complete" : "still needed"}. Jump to this section`}
                     >
-                      <Ionicons name={step.done ? "checkmark-circle" : "ellipse-outline"} size={14} color={step.done ? "#076B51" : "#8AA194"} />
+                      <Ionicons name={step.done ? "checkmark-circle" : "ellipse-outline"} size={14} color={step.done ? "#076B51" : "#5F6B66"} />
                       <Text style={[styles.resumeStepText, step.done && styles.resumeStepTextDone]}>{step.label}</Text>
                     </TouchableOpacity>
                   ))}
@@ -1146,7 +1152,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
             ) : null}
             {campaign?.status === "CHANGES_REQUIRED" && campaign.reviewNotes ? (
               <FloatingCard style={styles.noticeCard}>
-                <Ionicons name="alert-circle-outline" size={18} color="#B48A00" />
+                <Ionicons name="alert-circle-outline" size={18} color="#8A5A00" />
                 <Text style={styles.noticeText}>{campaign.reviewNotes}</Text>
               </FloatingCard>
             ) : null}
@@ -1205,7 +1211,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     value={topUpQuantity}
                     onChangeText={setTopUpQuantity}
                     placeholder="1"
-                    placeholderTextColor="#8AA194"
+                    placeholderTextColor="#6F7C76"
                     accessibilityLabel="Number of shares to pledge"
                   />
                   <TouchableOpacity
@@ -1242,7 +1248,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     accessibilityLabel="End campaign"
                     accessibilityState={{ busy: decisionBusy === "end", disabled: decisionBusy !== null }}
                   >
-                    {decisionBusy === "end" ? <ActivityIndicator size="small" color="#D6552F" /> : <Text style={styles.cancelBtnText}>End Campaign</Text>}
+                    {decisionBusy === "end" ? <ActivityIndicator size="small" color="#B42318" /> : <Text style={styles.cancelBtnText}>End Campaign</Text>}
                   </TouchableOpacity>
                 </View>
 
@@ -1280,7 +1286,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     <TextInput
                       style={styles.input}
                       placeholder="123456"
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       value={organiserCollectionCode}
                       onChangeText={setOrganiserCollectionCode}
                       keyboardType="number-pad"
@@ -1303,12 +1309,12 @@ function CommunityBuyOrganiserCampaignScreenInner() {
               </FloatingCard>
             ) : campaign?.status === "FAILED" ? (
               <FloatingCard style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
-                <Ionicons name="time-outline" size={18} color="#B48A00" />
+                <Ionicons name="time-outline" size={18} color="#8A5A00" />
                 <Text style={styles.outcomeHint}>This campaign did not reach its minimum requirement. No supplier order will be created — no participant was ever charged, so there is nothing to refund. Any saved pledges have been cancelled.</Text>
               </FloatingCard>
             ) : campaign?.status === "CANCELLED" ? (
               <FloatingCard style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
-                <Ionicons name="return-down-back-outline" size={18} color="#6A7B72" />
+                <Ionicons name="return-down-back-outline" size={18} color="#5F6B66" />
                 <Text style={styles.outcomeHint}>{campaign.paymentMode === "AUTHORISE_THEN_CAPTURE" ? "This campaign was ended. Every hold has been released and nobody was charged." : "This campaign was ended. Contributions are being refunded."}</Text>
               </FloatingCard>
             ) : campaign && HOLD_OUTCOME_STATUSES.includes(campaign.status) ? (
@@ -1358,7 +1364,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 <Text style={styles.outcomeTitle}>Refund progress</Text>
                 <View style={styles.outcomeRow}><Text style={styles.outcomeLabel}>Completed</Text><Text style={styles.outcomeValue}>{refundProgress.completed} of {refundProgress.total}</Text></View>
                 {refundProgress.pending > 0 ? <View style={styles.outcomeRow}><Text style={styles.outcomeLabel}>In progress</Text><Text style={styles.outcomeValue}>{refundProgress.pending}</Text></View> : null}
-                {refundProgress.failed > 0 ? <View style={styles.outcomeRow}><Text style={[styles.outcomeLabel, { color: "#D6552F" }]}>Needs attention</Text><Text style={[styles.outcomeValue, { color: "#D6552F" }]}>{refundProgress.failed}</Text></View> : null}
+                {refundProgress.failed > 0 ? <View style={styles.outcomeRow}><Text style={[styles.outcomeLabel, { color: "#B42318" }]}>Needs attention</Text><Text style={[styles.outcomeValue, { color: "#B42318" }]}>{refundProgress.failed}</Text></View> : null}
               </FloatingCard>
             ) : null}
 
@@ -1384,41 +1390,41 @@ function CommunityBuyOrganiserCampaignScreenInner() {
               <Text style={styles.sectionOutside}>Product</Text>
               <View ref={(node) => { sectionRefs.current.product = node; }}>
                 <Text style={styles.label}>Title</Text>
-                <TextInput style={styles.input} editable={!isLocked} placeholder="Campaign title" placeholderTextColor="#8AA194" value={title} onChangeText={setTitle} accessibilityLabel="Campaign title" />
+                <TextInput style={styles.input} editable={!isLocked} placeholder="Campaign title" placeholderTextColor="#6F7C76" value={title} onChangeText={setTitle} accessibilityLabel="Campaign title" />
               </View>
 
               <View>
                 <Text style={styles.label}>Description (optional)</Text>
-                <TextInput style={[styles.input, styles.inputMultiline]} editable={!isLocked} placeholder="What is this campaign for?" placeholderTextColor="#8AA194" value={description} onChangeText={setDescription} multiline accessibilityLabel="Description" />
+                <TextInput style={[styles.input, styles.inputMultiline]} editable={!isLocked} placeholder="What is this campaign for?" placeholderTextColor="#6F7C76" value={description} onChangeText={setDescription} multiline accessibilityLabel="Description" />
               </View>
 
               <View>
-                <Text style={styles.label}>Images (optional — one URL per line)</Text>
-                <TextInput style={[styles.input, styles.inputMultiline]} editable={!isLocked} placeholder={"https://...\nhttps://..."} placeholderTextColor="#8AA194" value={imagesText} onChangeText={setImagesText} multiline autoCapitalize="none" keyboardType="url" accessibilityLabel="Image URLs, one per line" />
+                <Text style={styles.label}>Photos (optional)</Text>
+                <ReviewPhotoPicker photos={photos} onChange={setPhotos} onBusy={setPhotosBusy} disabled={isLocked} upload={uploadCampaignPhoto} />
               </View>
 
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.label}>Unit</Text>
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="e.g. bag, kg, box" placeholderTextColor="#8AA194" value={unit} onChangeText={setUnit} accessibilityLabel="Unit" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="e.g. bag, kg, box" placeholderTextColor="#6F7C76" value={unit} onChangeText={setUnit} accessibilityLabel="Unit" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.label}>Quantity per order</Text>
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="1" placeholderTextColor="#8AA194" keyboardType="number-pad" value={quantityPerOrder} onChangeText={setQuantityPerOrder} accessibilityLabel="Quantity per order" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="1" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={quantityPerOrder} onChangeText={setQuantityPerOrder} accessibilityLabel="Quantity per order" />
                 </View>
               </View>
 
               <View>
                 <Text style={styles.label}>Quality / substitution notes (optional)</Text>
-                <TextInput style={[styles.input, styles.inputMultiline]} editable={!financialFieldsLocked} placeholder="e.g. brand may vary by availability" placeholderTextColor="#8AA194" value={qualityNotes} onChangeText={setQualityNotes} multiline accessibilityLabel="Quality or substitution notes" />
+                <TextInput style={[styles.input, styles.inputMultiline]} editable={!financialFieldsLocked} placeholder="e.g. brand may vary by availability" placeholderTextColor="#6F7C76" value={qualityNotes} onChangeText={setQualityNotes} multiline accessibilityLabel="Quality or substitution notes" />
               </View>
 
               <View ref={(node) => { sectionRefs.current.quantities = node; }} style={styles.thresholdGroup}>
                 <View style={styles.thresholdRow}>
-                  <View style={[styles.thresholdDot, { backgroundColor: "#D6552F" }]} />
+                  <View style={[styles.thresholdDot, { backgroundColor: "#B42318" }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>Minimum shares required</Text>
-                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="3" placeholderTextColor="#8AA194" keyboardType="number-pad" value={minimumShares} onChangeText={setMinimumShares} accessibilityLabel="Minimum shares required" />
+                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="3" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={minimumShares} onChangeText={setMinimumShares} accessibilityLabel="Minimum shares required" />
                     <Text style={styles.fieldHint}>Below this, the campaign does not proceed.</Text>
                   </View>
                 </View>
@@ -1426,7 +1432,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   <View style={[styles.thresholdDot, { backgroundColor: "#B48A00" }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>Campaign goal</Text>
-                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="6" placeholderTextColor="#8AA194" keyboardType="number-pad" value={goalShares} onChangeText={setGoalShares} accessibilityLabel="Campaign goal" />
+                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="6" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={goalShares} onChangeText={setGoalShares} accessibilityLabel="Campaign goal" />
                     <Text style={styles.fieldHint}>A milestone, not a requirement — the campaign proceeds at the minimum even if the goal isn't reached.</Text>
                   </View>
                 </View>
@@ -1434,7 +1440,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   <View style={[styles.thresholdDot, { backgroundColor: "#076B51" }]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>Maximum capacity</Text>
-                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="6" placeholderTextColor="#8AA194" keyboardType="number-pad" value={maximumShares} onChangeText={setMaximumShares} accessibilityLabel="Maximum capacity" />
+                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="6" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={maximumShares} onChangeText={setMaximumShares} accessibilityLabel="Maximum capacity" />
                     <Text style={styles.fieldHint}>Contributions stop being accepted once this is reached. Never required for success.</Text>
                   </View>
                 </View>
@@ -1445,10 +1451,10 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 <Text style={styles.fieldHint}>Cap how many shares any single buyer may pledge. Leave blank for no limit.</Text>
                 <View style={{ flexDirection: "row", gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Min" placeholderTextColor="#8AA194" keyboardType="number-pad" value={perBuyerMinShares} onChangeText={setPerBuyerMinShares} accessibilityLabel="Minimum shares per buyer" />
+                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Min" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={perBuyerMinShares} onChangeText={setPerBuyerMinShares} accessibilityLabel="Minimum shares per buyer" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Max" placeholderTextColor="#8AA194" keyboardType="number-pad" value={perBuyerMaxShares} onChangeText={setPerBuyerMaxShares} accessibilityLabel="Maximum shares per buyer" />
+                    <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Max" placeholderTextColor="#6F7C76" keyboardType="number-pad" value={perBuyerMaxShares} onChangeText={setPerBuyerMaxShares} accessibilityLabel="Maximum shares per buyer" />
                   </View>
                 </View>
               </View>
@@ -1463,7 +1469,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
 
               <View>
                 <Text style={styles.label}>Price per share ({currency})</Text>
-                <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="0.00" placeholderTextColor="#8AA194" keyboardType="decimal-pad" value={pricePerShare} onChangeText={setPricePerShare} accessibilityLabel={`Price per share in ${currency}`} />
+                <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="0.00" placeholderTextColor="#6F7C76" keyboardType="decimal-pad" value={pricePerShare} onChangeText={setPricePerShare} accessibilityLabel={`Price per share in ${currency}`} />
                 <Text style={styles.fieldHint}>The price per share cannot change after the first confirmed contribution.</Text>
               </View>
 
@@ -1512,7 +1518,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 accessibilityState={{ selected: deliveryPreference === "COLLECTION" }}
               >
                 <FloatingCard style={[styles.optionRow, deliveryPreference === "COLLECTION" && styles.optionRowActive]}>
-                  <Ionicons name={deliveryPreference === "COLLECTION" ? "radio-button-on" : "radio-button-off"} size={18} color={deliveryPreference === "COLLECTION" ? "#076B51" : "#8AA194"} />
+                  <Ionicons name={deliveryPreference === "COLLECTION" ? "radio-button-on" : "radio-button-off"} size={18} color={deliveryPreference === "COLLECTION" ? "#076B51" : "#5F6B66"} />
                   <Text style={styles.optionText}>Collection point (default)</Text>
                 </FloatingCard>
               </TouchableOpacity>
@@ -1530,7 +1536,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 accessibilityState={{ selected: deliveryPreference === "DELIVERY", disabled: !marketConfig?.individualDeliveryEnabled }}
               >
                 <FloatingCard style={[styles.optionRow, deliveryPreference === "DELIVERY" && styles.optionRowActive, !marketConfig?.individualDeliveryEnabled && styles.optionRowDisabled]}>
-                  <Ionicons name={deliveryPreference === "DELIVERY" ? "radio-button-on" : "radio-button-off"} size={18} color={!marketConfig?.individualDeliveryEnabled ? "#C7CFC9" : deliveryPreference === "DELIVERY" ? "#076B51" : "#8AA194"} />
+                  <Ionicons name={deliveryPreference === "DELIVERY" ? "radio-button-on" : "radio-button-off"} size={18} color={!marketConfig?.individualDeliveryEnabled ? "#C7CFC9" : deliveryPreference === "DELIVERY" ? "#076B51" : "#5F6B66"} />
                   <Text style={[styles.optionText, !marketConfig?.individualDeliveryEnabled && styles.optionTextDisabled]}>Individual delivery — not available yet</Text>
                 </FloatingCard>
               </TouchableOpacity>
@@ -1540,14 +1546,14 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 <FloatingCard style={{ gap: 10 }}>
                   <Text style={styles.label}>Collection point address</Text>
                   <Text style={styles.fieldHint}>Shown to every buyer once this campaign is live.</Text>
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Address line 1" placeholderTextColor="#8AA194" value={collectionAddressLine1} onChangeText={setCollectionAddressLine1} accessibilityLabel="Collection address line 1" />
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Address line 2 (optional)" placeholderTextColor="#8AA194" value={collectionAddressLine2} onChangeText={setCollectionAddressLine2} accessibilityLabel="Collection address line 2" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Address line 1" placeholderTextColor="#6F7C76" value={collectionAddressLine1} onChangeText={setCollectionAddressLine1} accessibilityLabel="Collection address line 1" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Address line 2 (optional)" placeholderTextColor="#6F7C76" value={collectionAddressLine2} onChangeText={setCollectionAddressLine2} accessibilityLabel="Collection address line 2" />
                   <View style={{ flexDirection: "row", gap: 12 }}>
                     <View style={{ flex: 1 }}>
-                      <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="City" placeholderTextColor="#8AA194" value={collectionCity} onChangeText={setCollectionCity} accessibilityLabel="Collection city" />
+                      <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="City" placeholderTextColor="#6F7C76" value={collectionCity} onChangeText={setCollectionCity} accessibilityLabel="Collection city" />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Postcode" placeholderTextColor="#8AA194" value={collectionPostcode} onChangeText={setCollectionPostcode} autoCapitalize="characters" accessibilityLabel="Collection postcode" />
+                      <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="Postcode" placeholderTextColor="#6F7C76" value={collectionPostcode} onChangeText={setCollectionPostcode} autoCapitalize="characters" accessibilityLabel="Collection postcode" />
                     </View>
                   </View>
                 </FloatingCard>
@@ -1555,10 +1561,10 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 <FloatingCard style={{ gap: 10 }}>
                   <Text style={styles.label}>Delivery coverage areas</Text>
                   <Text style={styles.fieldHint}>Postcode areas this campaign can deliver to, comma-separated (e.g. SW1, E14). A buyer's address must match one of these.</Text>
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="SW1, E14, NW3" placeholderTextColor="#8AA194" value={deliveryCoverageAreasText} onChangeText={setDeliveryCoverageAreasText} accessibilityLabel="Delivery coverage areas" autoCapitalize="characters" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder="SW1, E14, NW3" placeholderTextColor="#6F7C76" value={deliveryCoverageAreasText} onChangeText={setDeliveryCoverageAreasText} accessibilityLabel="Delivery coverage areas" autoCapitalize="characters" />
                   <Text style={styles.label}>Delivery fee</Text>
                   <Text style={styles.fieldHint}>Charged once per pledge, on top of Eki's service fee — never included inside it. Enter 0 for free delivery.</Text>
-                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder={`0.00 ${currency}`} placeholderTextColor="#8AA194" value={deliveryFeeAmount} onChangeText={setDeliveryFeeAmount} keyboardType="decimal-pad" accessibilityLabel="Delivery fee" />
+                  <TextInput style={styles.input} editable={!financialFieldsLocked} placeholder={`0.00 ${currency}`} placeholderTextColor="#6F7C76" value={deliveryFeeAmount} onChangeText={setDeliveryFeeAmount} keyboardType="decimal-pad" accessibilityLabel="Delivery fee" />
 
                   {fulfilmentOwner === "SUPPLIER" ? (
                     <>
@@ -1579,7 +1585,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                           accessibilityState={{ selected: deliveryResponsibility === value }}
                         >
                           <FloatingCard style={[styles.optionRow, deliveryResponsibility === value && styles.optionRowActive]}>
-                            <Ionicons name={deliveryResponsibility === value ? "radio-button-on" : "radio-button-off"} size={18} color={deliveryResponsibility === value ? "#076B51" : "#8AA194"} />
+                            <Ionicons name={deliveryResponsibility === value ? "radio-button-on" : "radio-button-off"} size={18} color={deliveryResponsibility === value ? "#076B51" : "#5F6B66"} />
                             <Text style={styles.optionText}>{label}</Text>
                           </FloatingCard>
                         </TouchableOpacity>
@@ -1608,7 +1614,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   accessibilityState={{ selected: fulfilmentOwner === "SELF" }}
                 >
                   <FloatingCard style={[styles.optionRow, fulfilmentOwner === "SELF" && styles.optionRowActive]}>
-                    <Ionicons name={fulfilmentOwner === "SELF" ? "radio-button-on" : "radio-button-off"} size={18} color={fulfilmentOwner === "SELF" ? "#076B51" : "#8AA194"} />
+                    <Ionicons name={fulfilmentOwner === "SELF" ? "radio-button-on" : "radio-button-off"} size={18} color={fulfilmentOwner === "SELF" ? "#076B51" : "#5F6B66"} />
                     <Text style={styles.optionText}>I will supply this Community Buy</Text>
                   </FloatingCard>
                 </TouchableOpacity>
@@ -1620,7 +1626,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   accessibilityState={{ selected: fulfilmentOwner === "SUPPLIER" }}
                 >
                   <FloatingCard style={[styles.optionRow, fulfilmentOwner === "SUPPLIER" && styles.optionRowActive]}>
-                    <Ionicons name={fulfilmentOwner === "SUPPLIER" ? "radio-button-on" : "radio-button-off"} size={18} color={fulfilmentOwner === "SUPPLIER" ? "#076B51" : "#8AA194"} />
+                    <Ionicons name={fulfilmentOwner === "SUPPLIER" ? "radio-button-on" : "radio-button-off"} size={18} color={fulfilmentOwner === "SUPPLIER" ? "#076B51" : "#5F6B66"} />
                     <Text style={styles.optionText}>Use a verified Eki supplier</Text>
                   </FloatingCard>
                 </TouchableOpacity>
@@ -1646,7 +1652,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                             accessibilityState={{ selected: supplierAccountId === s.id }}
                           >
                             <FloatingCard style={[styles.optionRow, supplierAccountId === s.id && styles.optionRowActive]}>
-                              <Ionicons name={supplierAccountId === s.id ? "radio-button-on" : "radio-button-off"} size={18} color={supplierAccountId === s.id ? "#076B51" : "#8AA194"} />
+                              <Ionicons name={supplierAccountId === s.id ? "radio-button-on" : "radio-button-off"} size={18} color={supplierAccountId === s.id ? "#076B51" : "#5F6B66"} />
                               <Text style={styles.optionText}>{s.displayName ?? "Supplier"}</Text>
                             </FloatingCard>
                           </TouchableOpacity>
@@ -1663,7 +1669,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                           <TextInput
                             style={[styles.input, { flex: 1 }]}
                             placeholder="supplier@example.com"
-                            placeholderTextColor="#8AA194"
+                            placeholderTextColor="#6F7C76"
                             value={inviteEmail}
                             onChangeText={setInviteEmail}
                             autoCapitalize="none"
@@ -1794,7 +1800,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                       <TextInput
                         style={[styles.input, { flex: 1 }]}
                         placeholder="supplier@example.com"
-                        placeholderTextColor="#8AA194"
+                        placeholderTextColor="#6F7C76"
                         value={inviteEmail}
                         onChangeText={setInviteEmail}
                         autoCapitalize="none"
@@ -1841,7 +1847,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 <Text style={styles.sectionOutside}>Choose a new supplier</Text>
                 <FloatingCard style={{ gap: 10 }}>
                   <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
-                    <Ionicons name="close-circle-outline" size={18} color="#D6552F" />
+                    <Ionicons name="close-circle-outline" size={18} color="#B42318" />
                     <Text style={styles.noticeText}>
                       The supplier declined this campaign{campaign.supplierDeclineReason ? `: ${campaign.supplierDeclineReason}` : ""}. Choose a different supplier to continue.
                     </Text>
@@ -1861,7 +1867,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                           accessibilityState={{ busy: reassigning, disabled: reassigning }}
                         >
                           <FloatingCard style={styles.optionRow}>
-                            {reassigning ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="radio-button-off" size={18} color="#8AA194" />}
+                            {reassigning ? <ActivityIndicator size="small" color="#076B51" /> : <Ionicons name="radio-button-off" size={18} color="#5F6B66" />}
                             <Text style={styles.optionText}>{s.displayName ?? "Supplier"}</Text>
                           </FloatingCard>
                         </TouchableOpacity>
@@ -1879,7 +1885,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   <TextInput
                     style={styles.input}
                     placeholder="Search participants"
-                    placeholderTextColor="#8AA194"
+                    placeholderTextColor="#6F7C76"
                     value={participantSearch}
                     onChangeText={setParticipantSearch}
                     accessibilityLabel="Search participants"
@@ -1931,9 +1937,9 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 {showUpdateForm ? (
                   <FloatingCard style={{ gap: 8 }}>
                     <Text style={styles.label}>Title</Text>
-                    <TextInput style={styles.input} placeholder="e.g. Shipping this week" placeholderTextColor="#8AA194" value={updateTitleInput} onChangeText={setUpdateTitleInput} maxLength={140} accessibilityLabel="Update title" />
+                    <TextInput style={styles.input} placeholder="e.g. Shipping this week" placeholderTextColor="#6F7C76" value={updateTitleInput} onChangeText={setUpdateTitleInput} maxLength={140} accessibilityLabel="Update title" />
                     <Text style={styles.label}>Message</Text>
-                    <TextInput style={[styles.input, styles.inputMultiline]} placeholder="What do participants need to know?" placeholderTextColor="#8AA194" value={updateMessageInput} onChangeText={setUpdateMessageInput} multiline maxLength={2000} accessibilityLabel="Update message" />
+                    <TextInput style={[styles.input, styles.inputMultiline]} placeholder="What do participants need to know?" placeholderTextColor="#6F7C76" value={updateMessageInput} onChangeText={setUpdateMessageInput} multiline maxLength={2000} accessibilityLabel="Update message" />
                     <Text style={styles.outcomeHint}>Every participant is notified. This is for messages only — it can never change price, minimum, goal or maximum.</Text>
                     <TouchableOpacity
                       onPress={() => void handlePostUpdate()}
@@ -1980,7 +1986,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     ) : (
                       <Text style={styles.fieldHint}>Your commission and net payout are calculated when this campaign is released for settlement.</Text>
                     )}
-                    {organiserPayout.holdReason ? <Text style={[styles.fieldHint, { color: "#D6552F" }]}>{organiserPayout.holdReason}</Text> : null}
+                    {organiserPayout.holdReason ? <Text style={[styles.fieldHint, { color: "#B42318" }]}>{organiserPayout.holdReason}</Text> : null}
                   </FloatingCard>
                 ) : (
                   <FloatingCard><Text style={styles.emptyText}>No payout record yet — this appears once the campaign succeeds.</Text></FloatingCard>
@@ -1994,7 +2000,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   <FloatingCard style={[styles.optionRow, { marginTop: 10 }]}>
                     <Ionicons name="card-outline" size={16} color="#076B51" />
                     <Text style={styles.optionText}>Manage Stripe Connect payout setup</Text>
-                    <Ionicons name="chevron-forward" size={16} color="#8AA194" style={{ marginLeft: "auto" }} />
+                    <Ionicons name="chevron-forward" size={16} color="#5F6B66" style={{ marginLeft: "auto" }} />
                   </FloatingCard>
                 </TouchableOpacity>
               </View>
@@ -2044,7 +2050,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                 </View>
                 {submitMissing && submitMissing.length > 0 ? (
                   <FloatingCard style={styles.noticeCard}>
-                    <Ionicons name="alert-circle-outline" size={18} color="#B48A00" />
+                    <Ionicons name="alert-circle-outline" size={18} color="#8A5A00" />
                     <Text style={styles.noticeText}>
                       Still needed before this can be submitted: {submitMissing.map((m) => MISSING_FIELD_LABELS[m] ?? m).join(", ")}
                     </Text>
@@ -2070,7 +2076,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                   accessibilityLabel="Delete this draft"
                   accessibilityState={{ busy: deletingDraft, disabled: deletingDraft || saving || submitting }}
                 >
-                  {deletingDraft ? <ActivityIndicator size="small" color="#D6552F" /> : <Ionicons name="trash-outline" size={16} color="#D6552F" />}
+                  {deletingDraft ? <ActivityIndicator size="small" color="#B42318" /> : <Ionicons name="trash-outline" size={16} color="#B42318" />}
                   <Text style={styles.deleteDraftText}>{deletingDraft ? "Deleting draft" : "Delete draft"}</Text>
                 </TouchableOpacity>
               </View>
@@ -2078,7 +2084,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
 
             {campaign?.status === "CANCELLATION_UNDER_REVIEW" ? (
               <FloatingCard style={styles.noticeCard}>
-                <Ionicons name="alert-circle-outline" size={18} color="#B48A00" />
+                <Ionicons name="alert-circle-outline" size={18} color="#8A5A00" />
                 <Text style={styles.noticeText}>
                   Your request to cancel this campaign is under review. Funds already collected are being kept safe while Eki decides — you'll be notified either way.
                 </Text>
@@ -2129,7 +2135,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     <TextInput
                       style={[styles.input, styles.inputMultiline]}
                       placeholder="Describe the change you're requesting"
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       value={changeRequestText}
                       onChangeText={setChangeRequestText}
                       multiline
@@ -2174,7 +2180,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                     <TextInput
                       style={[styles.input, styles.inputMultiline]}
                       placeholder="Explain why this campaign should be cancelled"
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       value={cancellationReason}
                       onChangeText={setCancellationReason}
                       multiline
@@ -2192,7 +2198,7 @@ function CommunityBuyOrganiserCampaignScreenInner() {
                       accessibilityLabel="Confirm cancellation request"
                       accessibilityState={{ busy: cancellationBusy, disabled: cancellationBusy }}
                     >
-                      {cancellationBusy ? <ActivityIndicator size="small" color="#D6552F" /> : <Text style={styles.cancelBtnText}>Confirm cancellation request</Text>}
+                      {cancellationBusy ? <ActivityIndicator size="small" color="#B42318" /> : <Text style={styles.cancelBtnText}>Confirm cancellation request</Text>}
                     </TouchableOpacity>
                   </View>
                 ) : null}
@@ -2210,78 +2216,81 @@ function CommunityBuyOrganiserCampaignScreenInner() {
 
 const styles = StyleSheet.create({
   headerIconBtn: { width: 38, height: 38, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
-  tabBar: { flexGrow: 0, borderBottomWidth: 1, borderBottomColor: "#EEF2EF", backgroundColor: "#FFFFFF" },
+  tabBar: { flexGrow: 0, borderBottomWidth: 1, borderBottomColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   tabBarRow: { flexDirection: "row", paddingHorizontal: 16, gap: 4 },
   tabItem: { paddingVertical: 12, paddingHorizontal: 10, borderBottomWidth: 2, borderBottomColor: "transparent" },
   tabItemActive: { borderBottomColor: "#076B51" },
-  tabLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#8AA194" },
+  tabLabel: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   tabLabelActive: { color: "#076B51" },
-  payoutTotalRow: { borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 8, marginTop: 2 },
+  payoutTotalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 8, marginTop: 2 },
   thresholdGroup: { gap: 14 },
   thresholdRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
   thresholdDot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
-  outcomeExplainerCard: { gap: 4, backgroundColor: "#F4F6F5" },
-  outcomeExplainerTitle: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#12221A", marginBottom: 2 },
-  outcomeExplainerText: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#4A5A52", lineHeight: 16 },
+  outcomeExplainerCard: { gap: 4, backgroundColor: "#F1F4F2" },
+  outcomeExplainerTitle: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 2 },
+  outcomeExplainerText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 16 },
   feeCard: { gap: 4 },
-  feeValue: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#151E1B" },
+  feeValue: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   previewRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  previewValue: { flex: 1, fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#151E1B", textAlign: "right" },
+  previewValue: { flex: 1, fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "right" },
   noticeCard: { flexDirection: "row", gap: 8, backgroundColor: "rgba(255,197,0,0.14)" },
-  noticeText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#151E1B", lineHeight: 17 },
-  outcomeTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#151E1B" },
+  noticeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 17 },
+  outcomeTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   outcomeRow: { flexDirection: "row", justifyContent: "space-between" },
-  outcomeLabel: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72" },
-  outcomeValue: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#151E1B" },
-  outcomeHint: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#6A7B72", lineHeight: 17 },
+  outcomeLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  outcomeValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  outcomeHint: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
   decisionRow: { flexDirection: "row", gap: 8 },
   addRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 },
-  addRowText: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#076B51" },
-  fulfilBtn: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  fulfilBtnText: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
-  cancelBtn: { flex: 1, minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: "#D6552F", alignItems: "center", justifyContent: "center" },
-  cancelBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#D6552F" },
-  label: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#516A60", marginBottom: 8 },
-  fieldHint: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#8AA194", marginTop: 4 },
-  rescueSectionLabel: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
+  addRowText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
+  fulfilBtn: { flex: 1, minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  fulfilBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  cancelBtn: { flex: 1, minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  cancelBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
+  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66", marginBottom: 8 },
+  fieldHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  rescueSectionLabel: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   quantityRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  quantityInput: { width: 70, backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, fontSize: 15, fontFamily: "Inter_700Bold", color: "#151E1B", textAlign: "center" },
-  extensionForm: { gap: 6, borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 10 },
+  quantityInput: { width: 70, backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center" },
+  extensionForm: { gap: 6, borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 10 },
   checkboxRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 6 },
-  checkboxText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", color: "#151E1B", lineHeight: 17 },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Inter_400Regular", color: "#151E1B" },
+  checkboxText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 17 },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 70, textAlignVertical: "top" },
-  sectionOutside: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#12221A", marginBottom: 10 },
+  sectionOutside: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
   resumeHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  resumeTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#12221A" },
+  resumeTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   resumeSteps: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  resumeStep: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: "#F4F6F5", borderWidth: 1, borderColor: "transparent" },
-  resumeStepDone: { backgroundColor: "#EFF7F3", borderColor: "#CFE6DB" },
-  resumeStepText: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#6A7B72" },
+  resumeStep: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: "#F1F4F2", borderWidth: 1, borderColor: "transparent" },
+  resumeStepDone: { backgroundColor: "#E7F4EE", borderColor: "#E2E9E5" },
+  resumeStepText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   resumeStepTextDone: { color: "#076B51" },
   deleteDraftBtn: { minHeight: 46, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#F2D7D7", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  deleteDraftText: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#D6552F" },
-  linkText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#076B51" },
-  updateTitle: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#151E1B" },
-  updateDate: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#8AA194", marginTop: 2 },
-  emptyText: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#6A7B72" },
+  deleteDraftText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#B42318" },
+  linkText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  updateTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  updateDate: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   optionRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "transparent" },
   optionRowActive: { borderColor: "#076B51" },
   optionRowDisabled: { opacity: 0.5 },
-  optionText: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#151E1B" },
-  optionTextDisabled: { color: "#8AA194" },
+  optionText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  optionTextDisabled: { color: "#5F6B66" },
   participantRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, gap: 8 },
-  participantRowBorder: { borderTopWidth: 1, borderTopColor: "#F0F0F0" },
-  primaryBtnInline: { minHeight: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 4 },
-  primaryBtnText: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
+  participantRowBorder: { borderTopWidth: 1, borderTopColor: "#E2E9E5" },
+  primaryBtnInline: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 4 },
+  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryBtn: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  secondaryBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#076B51" },
+  secondaryBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });
+
+/** A campaign keeps the photo's public address. */
+const uploadCampaignPhoto = (uri: string, name: string, type: string) => uploadService.uploadImage(uri, name, type);
 
 export default function CommunityBuyOrganiserCampaignScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <CommunityBuyOrganiserCampaignScreenInner />
-    </InterScope>
+    </>
   );
 }

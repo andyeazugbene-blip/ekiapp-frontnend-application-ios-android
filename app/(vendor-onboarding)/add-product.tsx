@@ -194,7 +194,7 @@ export default function AddProductScreen() {
               ) : (
                 <>
                   <View style={styles.uploadIcon}>
-                    <Ionicons name="cloud-upload-outline" size={20} color="#0A8062" />
+                    <Ionicons name="cloud-upload-outline" size={20} color="#076B51" />
                   </View>
                   <Text style={styles.uploadText}>Upload Image</Text>
                 </>
@@ -206,7 +206,7 @@ export default function AddProductScreen() {
               <TextInput
                 onChangeText={setName}
                 placeholder="e.g. Garri (Yellow)"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.input}
                 value={name}
               />
@@ -231,11 +231,11 @@ export default function AddProductScreen() {
                     keyboardType="decimal-pad"
                     onChangeText={setPrice}
                     placeholder="0.00"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     style={styles.priceInput}
                     value={price}
                   />
-                  <Ionicons name="chevron-down" size={18} color="#334653" />
+                  <Ionicons name="chevron-down" size={18} color="#1F2A26" />
                 </View>
               </View>
               <View style={styles.stockField}>
@@ -256,7 +256,7 @@ export default function AddProductScreen() {
                 keyboardType="decimal-pad"
                 onChangeText={setCostPrice}
                 placeholder="What this item costs you"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.input}
                 value={costPrice}
               />
@@ -268,7 +268,7 @@ export default function AddProductScreen() {
               <TextInput
                 onChangeText={setWeight}
                 placeholder="e.g. 5kg"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.input}
                 value={weight}
               />
@@ -281,7 +281,7 @@ export default function AddProductScreen() {
                 multiline
                 onChangeText={setDescription}
                 placeholder="Add a short description buyers can understand..."
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.description}
                 textAlignVertical="top"
                 value={description}
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     minHeight: "100%",
   },
-  sectionTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 16 },
+  sectionTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 16 },
   uploadArea: {
     height: 130,
     borderRadius: 14,
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 8,
   },
-  uploadText: { color: "#1A1A1A", fontFamily: "Outfit-Regular", fontSize: 14 },
+  uploadText: { color: "#1F2A26", fontFamily: "Outfit-Regular", fontSize: 14 },
   uploadedImage: {
     ...StyleSheet.absoluteFill,
     width: "100%",
@@ -358,8 +358,8 @@ const styles = StyleSheet.create({
   input: {
     height: 50,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   priceInputWrap: {
     height: 50,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     flexDirection: "row",
     alignItems: "center",
     paddingLeft: 18,
@@ -378,13 +378,13 @@ const styles = StyleSheet.create({
   },
   priceInput: {
     flex: 1,
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingVertical: 0,
   },
   helper: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 12,
     marginTop: 6,
@@ -392,8 +392,8 @@ const styles = StyleSheet.create({
   description: {
     minHeight: 110,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,

@@ -72,7 +72,7 @@ export default function CommunityBuyCampaignScreen() {
   const [reportingProblem, setReportingProblem] = useState(false);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     setNeedsCountry(false);
@@ -234,7 +234,7 @@ export default function CommunityBuyCampaignScreen() {
         }
       />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 10 }}>
             <View style={styles.statusRow}>
@@ -324,7 +324,7 @@ export default function CommunityBuyCampaignScreen() {
             </FloatingCard>
           ) : campaign.status === "RESCUE_WINDOW" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-              <Ionicons name="time-outline" size={20} color="#B48A00" />
+              <Ionicons name="time-outline" size={20} color="#8A5A00" />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={styles.outcomeText}>The campaign needs more time. {Math.max(0, (campaign.minimumShares ?? 0) - campaign.confirmedShares)} more shares are needed.</Text>
                 <Text style={styles.outcomeText}>The organiser may purchase missing shares, invite another participant or request an approved extension.</Text>
@@ -333,12 +333,12 @@ export default function CommunityBuyCampaignScreen() {
             </FloatingCard>
           ) : campaign.status === "FAILED" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-              <Ionicons name="time-outline" size={20} color="#B48A00" />
+              <Ionicons name="time-outline" size={20} color="#8A5A00" />
               <Text style={styles.outcomeText}>The campaign did not reach its minimum. {contribution?.refund ? "We are preparing the applicable refund for your contribution." : "No supplier order will be created, and you were not charged."}</Text>
             </FloatingCard>
           ) : campaign.status === "REFUNDING" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-              <Ionicons name="return-down-back-outline" size={20} color="#B48A00" />
+              <Ionicons name="return-down-back-outline" size={20} color="#8A5A00" />
               <View style={{ flex: 1 }}>
                 {/* B15 — the real refund state from the backend, not an
                     invented generic message. contribution.refund is only
@@ -359,12 +359,12 @@ export default function CommunityBuyCampaignScreen() {
             </FloatingCard>
           ) : campaign.status === "CANCELLATION_UNDER_REVIEW" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-              <Ionicons name="alert-circle-outline" size={20} color="#B48A00" />
+              <Ionicons name="alert-circle-outline" size={20} color="#8A5A00" />
               <Text style={styles.outcomeText}>The organiser has requested to end this campaign. Because payments have already been captured, Eki is reviewing the request before anything happens — you'll be notified once a decision is made.</Text>
             </FloatingCard>
           ) : campaign.status === "CANCELLED" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardError]}>
-              <Ionicons name="return-down-back-outline" size={20} color="#D6552F" />
+              <Ionicons name="return-down-back-outline" size={20} color="#B42318" />
               <View style={{ flex: 1 }}>
                 {contribution?.refund ? (
                   <View style={{ gap: 4 }}>
@@ -381,7 +381,7 @@ export default function CommunityBuyCampaignScreen() {
             </FloatingCard>
           ) : campaign.status === "PAUSED" ? (
             <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-              <Ionicons name="pause-circle-outline" size={20} color="#B48A00" />
+              <Ionicons name="pause-circle-outline" size={20} color="#8A5A00" />
               <Text style={styles.outcomeText}>This campaign is temporarily paused — new contributions aren't being accepted right now. Check back soon, or contact support if you have a question about a pledge you already made.</Text>
             </FloatingCard>
           ) : null}
@@ -440,7 +440,7 @@ export default function CommunityBuyCampaignScreen() {
                 </FloatingCard>
               ) : contribution?.status === "PLEDGED" && (contribution.paymentAuthorisation?.holdStatus === "REQUIRES_ACTION" || contribution.paymentAuthorisation?.holdStatus === "HOLD_DECLINED") ? (
                 <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-                  <Ionicons name="alert-circle-outline" size={20} color="#B48A00" />
+                  <Ionicons name="alert-circle-outline" size={20} color="#8A5A00" />
                   <View style={{ flex: 1, gap: 8 }}>
                     <Text style={styles.outcomeText}>
                       {contribution.paymentAuthorisation.holdStatus === "REQUIRES_ACTION"
@@ -474,7 +474,7 @@ export default function CommunityBuyCampaignScreen() {
                 </FloatingCard>
               ) : contribution?.status === "CHARGE_FAILED" ? (
                 <FloatingCard style={[styles.outcomeCard, styles.outcomeCardWarning]}>
-                  <Ionicons name="alert-circle-outline" size={20} color="#B48A00" />
+                  <Ionicons name="alert-circle-outline" size={20} color="#8A5A00" />
                   <View style={{ flex: 1, gap: 8 }}>
                     <Text style={styles.outcomeText}>Your payment was not completed. You can try again using an available payment method.</Text>
                     <TouchableOpacity
@@ -492,7 +492,7 @@ export default function CommunityBuyCampaignScreen() {
                 </FloatingCard>
               ) : contribution?.status === "CANCELLED" ? (
                 <FloatingCard style={styles.outcomeCard}>
-                  <Ionicons name="close-circle-outline" size={20} color="#6A7B72" />
+                  <Ionicons name="close-circle-outline" size={20} color="#5F6B66" />
                   <Text style={styles.outcomeText}>This pledge was cancelled — the campaign didn't proceed. Your saved payment method was never charged.</Text>
                 </FloatingCard>
               ) : (
@@ -592,7 +592,7 @@ export default function CommunityBuyCampaignScreen() {
                     <TextInput
                       style={styles.problemInput}
                       placeholder="Describe what went wrong"
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       value={problemDescription}
                       onChangeText={setProblemDescription}
                       multiline
@@ -644,7 +644,7 @@ export default function CommunityBuyCampaignScreen() {
             accessibilityRole="button"
             accessibilityLabel="Report an issue with this campaign"
           >
-            <Ionicons name="flag-outline" size={16} color="#6A7B72" />
+            <Ionicons name="flag-outline" size={16} color="#5F6B66" />
             <Text style={styles.reportIssueText}>Report an issue with this campaign</Text>
           </TouchableOpacity>
         </View>
@@ -657,46 +657,46 @@ const styles = StyleSheet.create({
   holdActionText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
   headerIconBtn: { width: 38, height: 38, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
   statusRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  countryPill: { backgroundColor: "#F4F6F5", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#6A7B72" },
-  description: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 19 },
+  countryPill: { backgroundColor: "#F1F4F2", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#5F6B66" },
+  description: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
   infoRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  infoLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  infoValue: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B", textAlign: "right" },
+  infoLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  infoValue: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "right" },
   progressMetaRow: { flexDirection: "row", justifyContent: "space-between" },
-  progressMetaText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  progressMetaSub: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  progressMetaText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  progressMetaSub: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   outcomeCard: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: "rgba(7,107,81,0.06)" },
   outcomeCardWarning: { backgroundColor: "rgba(255,197,0,0.10)" },
   outcomeCardError: { backgroundColor: "rgba(214,85,47,0.06)" },
-  outcomeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#151E1B", lineHeight: 17 },
-  section: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginTop: 4 },
+  outcomeText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 17 },
+  section: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
   primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryBtn: { minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
   secondaryBtnText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   receiptToggle: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51", marginTop: 6 },
-  receiptCard: { marginTop: 8, backgroundColor: "#F4F6F5", borderRadius: 12, padding: 12, gap: 6 },
+  receiptCard: { marginTop: 8, backgroundColor: "#F1F4F2", borderRadius: 12, padding: 12, gap: 6 },
   receiptRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  receiptLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  receiptValue: { flex: 1, fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B", textAlign: "right" },
-  receiptTotalRow: { borderTopWidth: 1, borderTopColor: "#E1E7E3", paddingTop: 6, marginTop: 2 },
-  receiptTotalLabel: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  receiptTotalValue: { flex: 1, fontSize: 13, fontFamily: "Manrope-ExtraBold", color: "#076B51", textAlign: "right" },
-  updateTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  updateBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 17 },
-  updateDate: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194", marginTop: 2 },
-  updateAuthorPill: { backgroundColor: "#E7F0EB", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  updateAuthorPillText: { fontSize: 10, fontFamily: "Manrope-SemiBold", color: "#3A6B52" },
+  receiptLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  receiptValue: { flex: 1, fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26", textAlign: "right" },
+  receiptTotalRow: { borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 6, marginTop: 2 },
+  receiptTotalLabel: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  receiptTotalValue: { flex: 1, fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51", textAlign: "right" },
+  updateTitle: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  updateBody: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  updateDate: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  updateAuthorPill: { backgroundColor: "#E7F4EE", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  updateAuthorPillText: { fontSize: 10, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   reportIssueRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 14 },
-  reportIssueText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
+  reportIssueText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   howItWorksRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  howItWorksText: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
-  fulfilmentText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52" },
+  howItWorksText: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  fulfilmentText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   fulfilmentStatusText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  reportProblemLink: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#D6552F", textAlign: "center" },
-  problemInput: { backgroundColor: "#F4F6F5", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B", minHeight: 70, textAlignVertical: "top" },
+  reportProblemLink: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#B42318", textAlign: "center" },
+  problemInput: { backgroundColor: "#F1F4F2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26", minHeight: 70, textAlignVertical: "top" },
   collectionCodeBox: { alignItems: "center", backgroundColor: "rgba(7,107,81,0.08)", borderRadius: 14, paddingVertical: 14 },
-  collectionCodeHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#516A60", marginBottom: 4 },
-  collectionCodeText: { fontSize: 28, fontFamily: "Manrope-ExtraBold", color: "#076B51", letterSpacing: 4 },
+  collectionCodeHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginBottom: 4 },
+  collectionCodeText: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#076B51", letterSpacing: 4 },
 });

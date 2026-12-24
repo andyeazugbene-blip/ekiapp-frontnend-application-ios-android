@@ -4,6 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import {
+  EmptyState,
   ErrorState,
   FloatingCard,
   LoadingBlock,
@@ -85,7 +86,7 @@ export default function CommunityBuySupportCasesScreen() {
     <View style={premiumStyles.page}>
       <PremiumHeader title="Support cases" onBack={() => goBackOrReplace(router, "/(buyer)/community-buy" as any)} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {campaignId ? (
             <FloatingCard style={{ gap: 10 }}>
@@ -99,7 +100,7 @@ export default function CommunityBuySupportCasesScreen() {
                   accessibilityLabel={showForm ? "Collapse report form" : "Expand report form"}
                   accessibilityState={{ expanded: showForm }}
                 >
-                  <Ionicons name={showForm ? "chevron-up" : "chevron-down"} size={18} color="#151E1B" />
+                  <Ionicons name={showForm ? "chevron-up" : "chevron-down"} size={18} color="#1F2A26" />
                 </TouchableOpacity>
               </View>
               {showForm ? (
@@ -124,7 +125,7 @@ export default function CommunityBuySupportCasesScreen() {
                   <TextInput
                     style={[styles.input, styles.inputMultiline]}
                     placeholder="Describe the issue in detail"
-                    placeholderTextColor="#8AA194"
+                    placeholderTextColor="#6F7C76"
                     value={description}
                     onChangeText={setDescription}
                     multiline
@@ -152,7 +153,7 @@ export default function CommunityBuySupportCasesScreen() {
           ) : error ? (
             <ErrorState message={error} onRetry={() => void load()} />
           ) : cases.length === 0 ? (
-            <Text style={styles.emptyText}>No reports yet.</Text>
+            <EmptyState icon="chatbox-ellipses-outline" title="No reports yet" body="Problems you report about a Community Buy show here, with Eki's answer." />
           ) : (
             <View style={{ gap: 8 }}>
               {cases.map((c) => {
@@ -200,24 +201,23 @@ export default function CommunityBuySupportCasesScreen() {
 
 const styles = StyleSheet.create({
   formHeaderRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  formTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#516A60" },
+  formTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  label: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   typeRow: { gap: 8, paddingVertical: 4 },
-  typeChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: "#F4F6F5" },
+  typeChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: "#F1F4F2" },
   typeChipActive: { backgroundColor: "#076B51" },
-  typeChipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  typeChipText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   typeChipTextActive: { color: "#FFFFFF" },
-  input: { backgroundColor: "#F4F6F5", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  input: { backgroundColor: "#F1F4F2", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   inputMultiline: { minHeight: 80, textAlignVertical: "top" },
-  primaryBtn: { minHeight: 48, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  section: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A" },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", paddingVertical: 12, textAlign: "center" },
+  primaryBtn: { minHeight: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  section: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  expandedBlock: { marginTop: 8, borderTopWidth: 1, borderTopColor: "#F0F0F0", paddingTop: 8, gap: 4 },
-  expandedLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#8AA194", textTransform: "uppercase", letterSpacing: 0.3 },
-  expandedText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B", lineHeight: 18, marginBottom: 6 },
-  expandedHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#8AA194" },
+  cardTitle: { flex: 1, fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  expandedBlock: { marginTop: 8, borderTopWidth: 1, borderTopColor: "#E2E9E5", paddingTop: 8, gap: 4 },
+  expandedLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66", textTransform: "uppercase", letterSpacing: 0.3 },
+  expandedText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26", lineHeight: 18, marginBottom: 6 },
+  expandedHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

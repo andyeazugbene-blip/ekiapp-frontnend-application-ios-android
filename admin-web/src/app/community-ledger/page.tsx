@@ -4,16 +4,12 @@ import { Fragment, useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { Badge, Button, Card, downloadCsv, ErrorPanel, Icon, LoadingPanel, MetricCard, PageHeader, TextLink } from "@/components/AdminUI";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { formatDateTime } from "@/components/AdminKit";
+import { formatDateTime, formatMinor as money } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
 import { communityBuyAdminAPI, type CampaignLedger, type CampaignStatus, type FundingOutcome, type LedgerSummaryRow } from "@/lib/services/communityBuy.api";
 
 function centsToUnit(value: unknown): number {
   return typeof value === "number" ? value / 100 : 0;
-}
-
-function money(valueMinor: number, currency: string): string {
-  return `${centsToUnit(valueMinor).toFixed(2)} ${currency}`;
 }
 
 const STATUS_LABEL: Record<CampaignStatus, string> = {
@@ -113,7 +109,7 @@ export default function CommunityLedgerPage() {
         <div className="space-y-8">
           <PageHeader
             title="Community Buy Financial Ledger"
-            subtitle="A read-only reconciliation of money that has actually moved through Community Buy — contributions received, refunds issued, and supplier payments released. Eki holds no custody of these funds; Stripe settles every row shown here."
+            subtitle="Money that has moved through Community Buy: what buyers paid, what was refunded and what suppliers received. Stripe moves the money; Eki never holds it."
             actions={
               <>
                 <Button variant="ghost" disabled={refreshing} onClick={() => void load(true)}><Icon name="refresh" className="h-4 w-4" />{refreshing ? "Refreshing..." : "Refresh"}</Button>

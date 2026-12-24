@@ -58,6 +58,7 @@ export function deriveEscrowStatus(order?: Partial<Order> | null): EscrowStatus 
 
   if (statuses.has("REFUNDED") || statuses.has("RESOLVED_BUYER")) return "REFUNDED";
   if (statuses.has("DISPUTED") || statuses.has("OPEN")) return "DISPUTED";
+  if (statuses.has("CANCELLED") || statuses.has("FAILED")) return "CANCELLED";
   if (statuses.has("AUTO_RELEASED") || statuses.has("COMPLETED") || statuses.has("RESOLVED_VENDOR") || statuses.has("RESOLVED_PARTIAL")) {
     return "RELEASED";
   }
@@ -98,6 +99,8 @@ export function getEscrowStatusLabel(status: EscrowStatus): string {
       return "Disputed";
     case "REFUNDED":
       return "Refunded";
+    case "CANCELLED":
+      return "Cancelled";
     default:
       return "Payment status unavailable";
   }
@@ -120,6 +123,7 @@ export function getEscrowStatusColor(status: EscrowStatus): string {
     case "DISPUTED":
       return "#FB6363";
     case "REFUNDED":
+    case "CANCELLED":
       return "#B42318";
     default:
       return "#8A8F94";
@@ -146,6 +150,14 @@ function stepIndex(status: EscrowStatus): number {
     default:
       return -1;
   }
+}
+
+/** What happened to the money, in words. */
+export function paymentStatusText(order: Partial<Order>): string {
+  if (order.paymentStatus === "refunded" || (order.food && order.status === "cancelled" && order.paymentStatus === "paid")) return "Refunded";
+  if (order.paymentStatus === "paid") return "Paid";
+  if (order.paymentStatus === "failed") return "Payment failed";
+  return order.status === "cancelled" ? "Not paid" : "Not paid yet";
 }
 
 /** Where a food order stands, in food words. Null for everything else. */
@@ -176,21 +188,34 @@ export function getEscrowTimeline(order?: Partial<Order> | null, forSeller = fal
   function has(v: string): boolean { return s === v || bs === v; }
   let ci = 0;
 
+  // A closed order never went through the later steps, so they aren't shown as done.
+  if (!order.handover && (has("REFUNDED") || has("CANCELLED") || has("FAILED"))) {
+    const paid = has("REFUNDED") || ps === "SUCCEEDED" || ps === "PAID" || ps === "REFUNDED";
+    const end = has("REFUNDED")
+      ? { label: "Refunded", caption: "The money went back to the way it was paid" }
+      : has("CANCELLED")
+        ? { label: "Cancelled", caption: "" }
+        : { label: "Payment failed", caption: "Nothing was charged" };
+    return [
+      ...(paid ? [{ key: "paid", label: "Paid", caption: formatMoment(order.createdAt), done: true, current: false }] : []),
+      { key: "released", ...end, done: true, current: false },
+    ];
+  }
+
   if (isEscrow) {
-    if (has("COMPLETED") || has("AUTO_RELEASED") || has("REFUNDED")) ci = 5;
+    if (has("COMPLETED") || has("AUTO_RELEASED")) ci = 5;
     else if (has("DELIVERED")) ci = 4;
     else if (has("DISPATCHED") || has("IN_TRANSIT")) ci = 3;
     else if (has("VENDOR_CONFIRMED") || has("CONFIRMED") || has("PROCESSING")) ci = 2;
     else if (has("PAYMENT_SECURED") || has("PAID") || ps === "SUCCEEDED") ci = 1;
-    const rc = has("REFUNDED") ? "Refund completed"
-      : order?.autoReleasedAt ? `Auto-released ${formatMoment(order.autoReleasedAt)}`
+    const rc = order?.autoReleasedAt ? `Auto-released ${formatMoment(order.autoReleasedAt)}`
       : order?.deliveredAt ? `Released after confirmation ${formatMoment(order.deliveredAt)}` : "Protected until confirmation";
     const sts = [
       { key: "paid", label: "Payment secured", caption: formatMoment(order.createdAt) },
       { key: "accepted", label: "Vendor accepted", caption: order?.vendorConfirmedAt ? formatMoment(order.vendorConfirmedAt) : "Waiting for vendor" },
-      { key: "shipped", label: "Shipped", caption: order?.updatedAt ? formatMoment(order.updatedAt) : "Waiting for dispatch" },
+      { key: "shipped", label: "Shipped", caption: ci > 2 ? "" : "Waiting for dispatch" },
       { key: "delivered", label: "Delivered", caption: order?.deliveredAt ? formatMoment(order.deliveredAt) : "Awaiting confirmation" },
-      { key: "released", label: has("REFUNDED") ? "Refunded" : "Released", caption: rc },
+      { key: "released", label: "Released", caption: rc },
     ];
     return sts.map((st, i) => ({ ...st, done: i < ci, current: i === ci }));
   }
@@ -220,24 +245,21 @@ export function getEscrowTimeline(order?: Partial<Order> | null, forSeller = fal
   }
 
   // STANDARD: 7 steps
-  if (has("COMPLETED") || has("REFUNDED")) ci = 7;
+  if (has("COMPLETED")) ci = 7;
   else if (has("DELIVERED")) ci = 6;
   else if (has("IN_TRANSIT")) ci = 5;
   else if (has("DISPATCHED")) ci = 4;
   else if (has("PROCESSING")) ci = 3;
   else if (has("CONFIRMED")) ci = 2;
   else if (has("PAID") || ps === "SUCCEEDED") ci = 1;
+  // Only the step the order is waiting on says what is happening; the rest show real dates or nothing.
+  const WAITING = ["Waiting for payment", forSeller ? "Waiting for you" : "Waiting for the seller", "Being prepared", "Waiting to be sent", "Handed to the courier", "On the way", "Waiting to be completed"];
+  const order7 = ["paid", "confirmed", "processing", "dispatched", "in_transit", "delivered", "completed"];
   const gc = (k: string) => {
-    switch (k) {
-      case "paid": return order?.createdAt ? formatMoment(order.createdAt) : "Payment confirmed";
-      case "confirmed": return "Vendor is reviewing";
-      case "processing": return "Preparing order";
-      case "dispatched": return "In transit";
-      case "in_transit": return "On the way";
-      case "delivered": return order?.deliveredAt ? formatMoment(order.deliveredAt) : "Awaiting delivery";
-      case "completed": return order?.deliveredAt ? `Completed ${formatMoment(order.deliveredAt)}` : "Waiting";
-      default: return "";
-    }
+    if (k === "paid" && ci > 0) return formatMoment(order.createdAt);
+    if (k === "delivered" && order.deliveredAt) return formatMoment(order.deliveredAt);
+    const i = order7.indexOf(k);
+    return i === ci ? WAITING[i] : "";
   };
   const sts = [
     { key: "paid", label: "Paid", caption: gc("paid") },

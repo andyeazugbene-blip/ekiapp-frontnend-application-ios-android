@@ -23,7 +23,7 @@ import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
 import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
 import { COUNTRY_NAMES } from "../../utils/countries";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function EditVendorPersonalProfileScreen() {
   const router = useRouter();
@@ -99,14 +99,8 @@ export default function EditVendorPersonalProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Edit Personal Profile</Text>
-          <Text style={styles.headerSubtitle}>Update your name, contact details, and avatar.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Edit Personal Profile" subtitle="Update your name, contact details, and avatar." back="/(vendor)/settings" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -169,7 +163,7 @@ function Field({ label, value, onChangeText, placeholder, keyboardType = "defaul
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#8A8F94"
+        placeholderTextColor="#6F7C76"
         keyboardType={keyboardType}
         style={styles.input}
       />
@@ -178,23 +172,20 @@ function Field({ label, value, onChangeText, placeholder, keyboardType = "defaul
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16 },
   avatarSection: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 18 },
-  avatarButton: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center" },
+  avatarButton: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
   avatarImage: { width: "100%", height: "100%", borderRadius: 48 },
   avatarBadge: { position: "absolute", right: 0, bottom: 0, width: 25, height: 25, borderRadius: 13, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFFFFF" },
-  avatarTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  avatarCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 3 },
+  avatarTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  avatarCopy: { fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 3 },
   fieldGroup: { marginBottom: 14 },
-  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#687076", marginBottom: 6 },
-  input: { minHeight: 52, borderRadius: 14, backgroundColor: "#F6F7F7", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginTop: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  fieldLabel: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  input: { minHeight: 52, borderRadius: 14, backgroundColor: "#F1F4F2", paddingHorizontal: 14, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: 12 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   buttonDisabled: { opacity: 0.65 },
 });

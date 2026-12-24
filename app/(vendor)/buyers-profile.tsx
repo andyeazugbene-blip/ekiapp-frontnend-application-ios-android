@@ -16,7 +16,8 @@ import { buyerService, type VendorBuyerProfile } from "../../services/buyerServi
 import { Order } from "../../types/order";
 import { openConversationThread } from "../../utils/messaging";
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 
 function formatDate(value: string | null | undefined, fallback = "No date"): string {
   if (!value) return fallback;
@@ -139,11 +140,8 @@ export default function BuyerProfileScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/buyers" />
-          <Text style={styles.headerTitle}>Buyer profile</Text>
-        </View>
+      <SafeAreaView style={styles.container} edges={[]}>
+        <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
         <View style={styles.placeholder}>
           <ActivityIndicator color="#076B51" />
         </View>
@@ -153,24 +151,18 @@ export default function BuyerProfileScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/buyers" />
-          <Text style={styles.headerTitle}>Buyer profile</Text>
-        </View>
+      <SafeAreaView style={styles.container} edges={[]}>
+        <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
         <View style={styles.placeholder}>
-          <Text style={styles.errorText}>{error || "Buyer not found."}</Text>
+          <EmptyState icon="person-outline" title="We can't show this buyer" body={error || "Open them again from your buyers."} actionLabel="Back to buyers" onAction={() => router.replace("/(vendor)/buyers" as any)} />
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/buyers" />
-        <Text style={styles.headerTitle}>Buyer profile</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -278,11 +270,8 @@ export default function BuyerProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAFAF8" },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  headerTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   placeholder: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 132 },
   heroCard: {
     backgroundColor: "#1E2421",
@@ -344,7 +333,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   heroPillText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Regular", color: "#D8E6E0" },
-  sectionTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 12 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 12 },
   statsGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 12, marginBottom: 24 },
   statCard: {
     width: "48%",
@@ -353,7 +342,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     padding: 16,
     borderWidth: 1,
-    borderColor: "#EEF1EF",
+    borderColor: "#E2E9E5",
   },
   statCardGreen: { backgroundColor: "#076B51", borderColor: "#076B51" },
   statCardDark: { backgroundColor: "#202320", borderColor: "#202320" },
@@ -368,26 +357,26 @@ const styles = StyleSheet.create({
   },
   statIconWrapGreen: { backgroundColor: "rgba(255,255,255,0.16)" },
   statIconWrapDark: { backgroundColor: "rgba(255,255,255,0.12)" },
-  statLabel: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076" },
+  statLabel: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   statLabelInverse: { color: "rgba(255,255,255,0.72)" },
-  statValue: { fontSize: 22, lineHeight: 28, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 6 },
+  statValue: { fontSize: 22, lineHeight: 28, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 6 },
   statValueInverse: { color: "#FFFFFF" },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EEF1EF",
+    borderColor: "#E2E9E5",
     padding: 18,
     alignItems: "flex-start",
     gap: 10,
   },
-  emptyCardTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  emptyCardBody: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076" },
+  emptyCardTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  emptyCardBody: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   orderCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EEF1EF",
+    borderColor: "#E2E9E5",
     padding: 18,
     marginBottom: 12,
   },
@@ -396,11 +385,11 @@ const styles = StyleSheet.create({
     borderColor: "#111111",
   },
   orderCardHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
-  orderLabel: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
+  orderLabel: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   orderLabelInverse: { color: "#FFFFFF" },
-  orderDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  orderDate: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   orderDateInverse: { color: "rgba(255,255,255,0.68)" },
-  orderAmount: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
+  orderAmount: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   orderAmountInverse: { color: "#FFFFFF" },
   orderItemsWrap: {
     marginTop: 16,
@@ -410,7 +399,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   orderItemsWrapFeatured: { backgroundColor: "rgba(255,255,255,0.08)" },
-  orderItemsText: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#394047" },
+  orderItemsText: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   orderItemsTextInverse: { color: "#E7ECEA" },
   bottomBar: {
     position: "absolute",
@@ -423,8 +412,8 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     flex: 1,
-    height: 56,
-    borderRadius: 18,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     flexDirection: "row",
     alignItems: "center",
@@ -432,16 +421,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonDisabled: { opacity: 0.65 },
-  primaryButtonText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondaryButton: {
-    height: 56,
+    height: 52,
     paddingHorizontal: 18,
-    borderRadius: 18,
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#DCE5E0",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
-  secondaryButtonText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
+  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 });

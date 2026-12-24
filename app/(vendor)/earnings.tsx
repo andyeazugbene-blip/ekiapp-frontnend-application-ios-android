@@ -1,8 +1,7 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { KitchenButton, Row, type PillTone } from "../../components/home-cook/KitchenRows";
 import { Chips } from "../../components/home-cook/SetupUI";
@@ -12,7 +11,7 @@ import { VendorEarnings } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const TYPES = [
   { value: "ALL", label: "All" }, { value: "FOODSTUFF", label: "Foodstuffs" }, { value: "MEALS", label: "Meals" }, { value: "PARTY", label: "Party" },
@@ -94,28 +93,20 @@ export default function EarningsScreen() {
   }, [earnings?.currency, ensureCurrency]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <BackButton fallback="/(vendor)" />
-          <View style={styles.earningsLabel}>
-            <Text style={styles.earningsLabelText}>Your earnings</Text>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <TouchableOpacity activeOpacity={0.85} style={styles.walletButton} onPress={() => setCurrencyOpen(true)}>
-              <Text style={styles.walletButtonText}>{selectedCurrency}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" activeOpacity={0.85} onPress={() => router.push("/(vendor)/settings" as any)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="settings-outline" size={18} color="#202124" />
-            </TouchableOpacity>
-          </View>
-        </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader
+        title="Your earnings"
+        back="/(vendor)"
+        right={<><HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} /><HeaderIcon icon="settings-outline" label="Settings" onPress={() => router.push("/(vendor)/settings" as any)} /></>}
+      >
+        <View style={styles.balance}>
         <Text style={styles.balanceLabel}>Ready to pay out</Text>
         <Text style={styles.balanceValue}>{shown(available)}</Text>
         <View style={styles.readyBadge}>
           <Text style={styles.readyBadgeText}>{payoutEligible ? "You can request a payout" : "Nothing to pay out yet"}</Text>
         </View>
-      </View>
+        </View>
+      </PageHeader>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading && !earnings ? (
@@ -174,27 +165,22 @@ export default function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: { backgroundColor: "#121212", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 26, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  earningsLabel: { backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
-  earningsLabelText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
-  walletButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  walletButtonText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  balanceLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.55)" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
+  balance: { paddingHorizontal: 20, paddingTop: 16 },
+  balanceLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#D7EBE2" },
   balanceValue: { fontSize: 34, fontFamily: "Manrope-Bold", color: "#FFFFFF", marginTop: 4 },
-  readyBadge: { backgroundColor: "rgba(7,107,81,0.18)", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 5, alignSelf: "flex-start", marginTop: 10 },
-  readyBadgeText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#00E6A6" },
+  readyBadge: { backgroundColor: "rgba(255,255,255,0.16)", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 5, alignSelf: "flex-start", marginTop: 10 },
+  readyBadgeText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 130 },
   placeholder: { paddingVertical: 80, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 16 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
-  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#EAEAEA", padding: 14 },
-  tileValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
-  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4B5157", marginTop: 2 },
-  note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 8, lineHeight: 19 },
+  tile: { flexGrow: 1, flexBasis: "46%", backgroundColor: "#FFFFFF", borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", padding: 14 },
+  tileValue: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  tileLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  note: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8, lineHeight: 19 },
   list: { gap: 8, marginTop: 10 },
   listLoading: { marginVertical: 24 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 24, marginBottom: 10 },
-  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 12 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 24, marginBottom: 10 },
+  emptyText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 12 },
 });

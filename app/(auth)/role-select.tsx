@@ -226,8 +226,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontFamily: "Manrope-ExtraBold",
-    color: "#1A1A1A",
+    fontFamily: "Manrope-Bold",
+    color: "#1F2A26",
     lineHeight: 34,
     marginBottom: 24,
   },
@@ -262,12 +262,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.10)",
   },
   cardIconUnselected: {
-    backgroundColor: "#F4F8F6",
+    backgroundColor: "#E7F4EE",
   },
   cardTitle: {
     fontSize: 17,
     fontFamily: "Manrope-Bold",
-    color: "#1A1A1A",
+    color: "#1F2A26",
   },
   cardTitleSelected: {
     color: "#FFFFFF",
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   cardSubtitle: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginTop: 4,
     lineHeight: 18,
   },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   },
   checkOuterUnselected: {
     borderWidth: 1.5,
-    borderColor: "#D0D0D0",
+    borderColor: "#E2E9E5",
     backgroundColor: "transparent",
   },
 
@@ -305,13 +305,13 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   cta: {
-    height: 56,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
-  ctaText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-SemiBold" },
+  ctaText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   links: { flexDirection: "row", justifyContent: "center", gap: 28, marginTop: 6 },
   link: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
   linkText: { color: "#076B51", fontSize: 15, fontFamily: "Manrope-SemiBold" },

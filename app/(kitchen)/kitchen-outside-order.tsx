@@ -123,7 +123,7 @@ function Line({ name, value }: { name: string; value: string }) {
 
 const styles = StyleSheet.create({
   stack: { gap: 12 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
   line: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
-  value: { flexShrink: 1, textAlign: "right", color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 15 },
+  value: { flexShrink: 1, textAlign: "right", color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15 },
 });

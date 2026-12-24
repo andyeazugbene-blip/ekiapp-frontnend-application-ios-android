@@ -61,7 +61,7 @@ export default function VendorFunnelPage() {
       <AdminLayout>
         <PageHeader
           title="Vendor onboarding funnel"
-          subtitle="Where new vendors drop off between registering and getting a store people can actually buy from — so marketing spend isn't acquiring vendors who are then lost silently."
+          subtitle="Where new vendors drop off between registering and getting a store that is open for buyers."
         />
 
         <div className="mb-3 flex flex-wrap items-center gap-2">

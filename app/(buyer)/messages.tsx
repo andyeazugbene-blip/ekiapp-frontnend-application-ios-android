@@ -5,7 +5,6 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
@@ -18,10 +17,9 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
 ];
 const tabOf = (conversation: Conversation): Tab => (conversation.participantRole === "admin" ? "support" : conversation.orderId ? "order" : "enquiry");
 
-export default function BuyerMessagesScreen() {
+/** `kitchens`: the same screen on the bottom bar of "Your kitchens", so without a back button. */
+export default function BuyerMessagesScreen({ kitchens = false }: { kitchens?: boolean }) {
   const router = useRouter();
-  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(newBuyerBar);
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations: rawConversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
   const conversations = rawConversations ?? [];
@@ -67,7 +65,7 @@ export default function BuyerMessagesScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <SheetHeader title="Messages" left={tab ? null : <BackButton fallback="/(buyer)" />} />
+      <SheetHeader title="Messages" left={kitchens ? null : <BackButton fallback="/(buyer)" />} />
       <View style={styles.page}>
       <View style={styles.tabs}>
         {TABS.map((entry) => {
@@ -158,29 +156,28 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: GREEN },
   page: { flex: 1, backgroundColor: "#FFFFFF" },
   tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 20, paddingBottom: 12 },
-  tab: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, backgroundColor: "#F4F4F4" },
+  tab: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, backgroundColor: "#F1F4F2" },
   tabOn: { backgroundColor: "#076B51" },
-  tabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#4B5157" },
+  tabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   tabTextOn: { color: "#FFFFFF" },
-  safety: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 20, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: "#EAF6F2" },
+  safety: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 20, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: "#E7F4EE" },
   safetyText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Medium", color: "#076B51" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 100 },
   placeholder: { paddingVertical: 40, alignItems: "center" },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 40 },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 40 },
   convoItem: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 14, marginBottom: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: LINE },
   avatar: { width: 56, height: 56, borderRadius: 28, marginRight: 14 },
   convoContent: { flex: 1 },
-  convoName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
+  convoName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   messageTypePill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 5 },
-  vendorTypePill: { backgroundColor: "#EEF8F3" },
-  orderTypePill: { backgroundColor: "#FFF6E7" },
+  vendorTypePill: { backgroundColor: "#E7F4EE" },
+  orderTypePill: { backgroundColor: "#FFF6E0" },
   messageTypeText: { fontSize: 10, fontFamily: "Outfit-Medium" },
   vendorTypeText: { color: "#076B51" },
-  orderTypeText: { color: "#A05A00" },
-  convoMessage: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 3 },
-  orderMeta: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#076B51", marginTop: 4 },
+  orderTypeText: { color: "#8A5A00" },
+  convoMessage: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 3 },
   convoRight: { alignItems: "flex-end", gap: 4 },
-  convoTime: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585" },
+  convoTime: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   unreadBadge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   unreadText: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

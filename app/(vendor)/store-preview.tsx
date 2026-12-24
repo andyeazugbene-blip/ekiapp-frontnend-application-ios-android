@@ -1,12 +1,11 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 /**
@@ -44,15 +43,7 @@ export default function StorePreviewScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/activation" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Preview your store</Text>
-          <Text style={styles.headerSubtitle}>
-            {pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."}
-          </Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Preview your store" subtitle={pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."} back="/(vendor)/activation" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
@@ -77,7 +68,7 @@ export default function StorePreviewScreen() {
 
             {pendingCount > 0 ? (
               <View style={styles.noticeBox}>
-                <Ionicons name="time-outline" size={16} color="#B07C00" />
+                <Ionicons name="time-outline" size={16} color="#8A5A00" />
                 <Text style={styles.noticeText}>
                   {pendingCount} of {data.products.length} listing{data.products.length === 1 ? "" : "s"} {pendingCount === 1 ? "is" : "are"} awaiting activation — not visible to buyers yet.
                 </Text>
@@ -115,32 +106,28 @@ export default function StorePreviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F4F4F4" },
-  headerSafeArea: { backgroundColor: "#076B51" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.8)", marginTop: 6, lineHeight: 18 },
+  page: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { padding: 16, paddingBottom: 40 },
   placeholder: { paddingVertical: 60, alignItems: "center" },
-  errorText: { color: "#FB6363", fontFamily: "Outfit-Regular", fontSize: 14, textAlign: "center", marginTop: 20 },
-  emptyText: { color: "#858585", fontFamily: "Outfit-Regular", fontSize: 14, textAlign: "center", marginTop: 20 },
+  errorText: { color: "#B42318", fontFamily: "Outfit-Regular", fontSize: 14, textAlign: "center", marginTop: 20 },
+  emptyText: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, textAlign: "center", marginTop: 20 },
   storeCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, marginBottom: 14 },
-  storeAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#F4F4F4", overflow: "hidden" },
+  storeAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#F1F4F2", overflow: "hidden" },
   storeAvatarInner: { width: "100%", height: "100%" },
-  storeName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
-  storeLocation: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  storeName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  storeLocation: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   noticeBox: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FFF6E0", borderRadius: 14, padding: 14, marginBottom: 14 },
-  noticeText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#B07C00", lineHeight: 18 },
+  noticeText: { flex: 1, fontSize: 13, fontFamily: "Outfit-Medium", color: "#8A5A00", lineHeight: 18 },
   productCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 16, padding: 12, marginBottom: 10 },
-  productImage: { width: 52, height: 52, borderRadius: 12, backgroundColor: "#F4F4F4", overflow: "hidden" },
+  productImage: { width: 52, height: 52, borderRadius: 12, backgroundColor: "#F1F4F2", overflow: "hidden" },
   productImageInner: { width: "100%", height: "100%" },
   productInfo: { flex: 1 },
-  productName: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#282828" },
-  productPrice: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  productName: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  productPrice: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   statusBadge: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
   statusLive: { backgroundColor: "rgba(7,107,81,0.1)" },
   statusPending: { backgroundColor: "rgba(176,124,0,0.1)" },
   statusText: { fontSize: 11, fontFamily: "Outfit-Medium" },
   statusTextLive: { color: "#076B51" },
-  statusTextPending: { color: "#B07C00" },
+  statusTextPending: { color: "#8A5A00" },
 });

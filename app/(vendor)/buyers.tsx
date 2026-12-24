@@ -7,7 +7,7 @@ import { buyerService, type BuyerFilter, type VendorBuyerSummary } from "../../s
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const FILTERS: { key: BuyerFilter | null; label: string; empty: string }[] = [
   { key: null, label: "All", empty: "Your buyers will appear here after their first order." },
@@ -75,27 +75,18 @@ export default function BuyersScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <BackButton fallback="/(vendor)" />
-          <Text style={styles.headerTitle}>Your buyers</Text>
-          <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-            <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={styles.headerSubtitle}>View your buyers, track orders, and understand their purchase behavior.</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Your buyers" subtitle="Who bought from you, and what they order." back="/(vendor)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Buyers List</Text>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#858585" />
+          <Ionicons name="search-outline" size={18} color="#5F6B66" />
           <TextInput
             style={styles.searchInput}
             placeholder="Search buyers, order.."
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             value={search}
             onChangeText={setSearch}
           />
@@ -135,7 +126,7 @@ export default function BuyersScreen() {
                   <Image source={{ uri: buyer.avatar }} style={styles.buyerAvatarImage} />
                 ) : (
                   <View style={styles.buyerAvatar}>
-                    <Ionicons name="person" size={24} color="#858585" />
+                    <Ionicons name="person" size={24} color="#5F6B66" />
                   </View>
                 )}
                 <View style={styles.buyerInfo}>
@@ -189,40 +180,34 @@ export default function BuyersScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 4 },
-  currencyButton: { width: 58, height: 30, borderRadius: 15, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center", marginLeft: "auto" },
-  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)", marginTop: 6, lineHeight: 18 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 100 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 12 },
-  searchBar: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 48, paddingHorizontal: 14, gap: 10, marginBottom: 16, borderWidth: 1, borderColor: "#E8E8E8" },
-  searchInput: { flex: 1, fontSize: 14, color: "#282828" },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 12 },
+  searchBar: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, height: 48, paddingHorizontal: 14, gap: 10, marginBottom: 16, borderWidth: 1, borderColor: "#E2E9E5" },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   placeholder: { paddingVertical: 30, alignItems: "center" },
   filters: { gap: 8, paddingBottom: 14 },
-  filter: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC" },
+  filter: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   filterOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  filterText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#4B5157" },
+  filterText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
   filterTextOn: { color: "#FFFFFF" },
-  count: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#4B5157", paddingBottom: 12 },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 30 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
+  count: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#5F6B66", paddingBottom: 12 },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", paddingVertical: 30 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 16 },
   buyerCard: { backgroundColor: "#FFFFFF", borderRadius: 18, padding: 16, marginBottom: 14, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
   buyerTop: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  buyerAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  buyerAvatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center", marginRight: 12 },
   buyerAvatarImage: { width: 52, height: 52, borderRadius: 26, marginRight: 12 },
   buyerInfo: { flex: 1 },
   buyerNameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  buyerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", flex: 1, marginRight: 8 },
-  countryBadge: { borderWidth: 1, borderColor: "#E0E0E0", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 },
-  countryText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#282828" },
+  buyerName: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", flex: 1, marginRight: 8 },
+  countryBadge: { borderWidth: 1, borderColor: "#E2E9E5", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3 },
+  countryText: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   buyerEmail: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#076B51", marginTop: 2 },
   buyerDetails: { marginBottom: 12 },
   detailRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
-  detailLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  detailLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  detailValue: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   viewButton: { height: 44, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   viewButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
 });

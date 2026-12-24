@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: "#FFFFFF",
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 30,
     lineHeight: 38,
     marginTop: 1,

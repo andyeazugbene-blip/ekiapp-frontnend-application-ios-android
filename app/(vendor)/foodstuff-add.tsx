@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
@@ -25,7 +25,7 @@ import { deliveryService } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 
@@ -207,13 +207,7 @@ export default function FoodstuffAddScreen() {
   allowance.keepDraft.current = () => void handleSave(false, true);
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Add Foodstuff</Text>
-          <Text style={styles.headerSubtitle}>Fill in the details to create a new listing.</Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Add Foodstuff" subtitle="Fill in the details to create a new listing." back="/(vendor)/foodstuff" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView
@@ -230,7 +224,7 @@ export default function FoodstuffAddScreen() {
               <Ionicons
                 name={imageUri ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={imageUri ? "#076B51" : "#858585"}
+                color={imageUri ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, imageUri && styles.checklistTextDone]}>Image added</Text>
             </View>
@@ -239,7 +233,7 @@ export default function FoodstuffAddScreen() {
               <Ionicons
                 name={parseMoneyInput(price) > 0 ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={parseMoneyInput(price) > 0 ? "#076B51" : "#858585"}
+                color={parseMoneyInput(price) > 0 ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, parseMoneyInput(price) > 0 && styles.checklistTextDone]}>Price added</Text>
             </View>
@@ -248,7 +242,7 @@ export default function FoodstuffAddScreen() {
               <Ionicons
                 name={Number(weight) > 0 ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={Number(weight) > 0 ? "#076B51" : "#858585"}
+                color={Number(weight) > 0 ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, Number(weight) > 0 && styles.checklistTextDone]}>Weight added</Text>
             </View>
@@ -257,7 +251,7 @@ export default function FoodstuffAddScreen() {
               <Ionicons
                 name={hasDelivery ? "checkmark-circle" : "ellipse-outline"}
                 size={18}
-                color={hasDelivery ? "#076B51" : "#858585"}
+                color={hasDelivery ? "#076B51" : "#5F6B66"}
               />
               <Text style={[styles.checklistText, hasDelivery && styles.checklistTextDone]}>Delivery set</Text>
             </View>
@@ -303,14 +297,14 @@ export default function FoodstuffAddScreen() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Foodstuff name</Text>
-              <TextInput value={name} onChangeText={setName} placeholder="e.g. Garri (Yellow)" placeholderTextColor="#858585" style={styles.input} />
+              <TextInput value={name} onChangeText={setName} placeholder="e.g. Garri (Yellow)" placeholderTextColor="#6F7C76" style={styles.input} />
             </View>
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Category</Text>
               <TouchableOpacity onPress={() => setShowCategories((v) => !v)} style={styles.selectInput}>
                 <Text style={styles.selectText}>{category || "Select"}</Text>
-                <Ionicons name={showCategories ? "chevron-up" : "chevron-down"} size={16} color="#858585" />
+                <Ionicons name={showCategories ? "chevron-up" : "chevron-down"} size={16} color="#5F6B66" />
               </TouchableOpacity>
             </View>
 
@@ -326,7 +320,7 @@ export default function FoodstuffAddScreen() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Store Description</Text>
-              <TextInput value={description} onChangeText={setDescription} placeholder="high recommend product" placeholderTextColor="#858585" multiline textAlignVertical="top" style={[styles.input, styles.textArea]} />
+              <TextInput value={description} onChangeText={setDescription} placeholder="high recommend product" placeholderTextColor="#6F7C76" multiline textAlignVertical="top" style={[styles.input, styles.textArea]} />
             </View>
           </View>
 
@@ -353,26 +347,26 @@ export default function FoodstuffAddScreen() {
                 <View style={styles.currencyBadge}>
                   <Text style={styles.currencyBadgeText}>{getCurrencySymbol(vendorCurrency)}</Text>
                 </View>
-                <TextInput value={price} onChangeText={setPrice} placeholder="0.00" placeholderTextColor="#858585" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
+                <TextInput value={price} onChangeText={setPrice} placeholder="0.00" placeholderTextColor="#6F7C76" keyboardType="decimal-pad" style={[styles.input, { flex: 1 }]} />
               </View>
             </View>
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Product cost (optional)</Text>
-              <TextInput value={costPrice} onChangeText={setCostPrice} placeholder="What this item costs you" placeholderTextColor="#858585" keyboardType="decimal-pad" style={styles.input} />
+              <TextInput value={costPrice} onChangeText={setCostPrice} placeholder="What this item costs you" placeholderTextColor="#6F7C76" keyboardType="decimal-pad" style={styles.input} />
               <Text style={styles.helperText}>Used only for your estimated profit. Buyers never see this.</Text>
             </View>
 
             <View style={styles.rowFields}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>Weight</Text>
-                <TextInput value={weight} onChangeText={setWeight} placeholder="1kg" placeholderTextColor="#858585" keyboardType="numeric" style={styles.input} />
+                <TextInput value={weight} onChangeText={setWeight} placeholder="1kg" placeholderTextColor="#6F7C76" keyboardType="numeric" style={styles.input} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.fieldLabel}>Unit</Text>
                 <TouchableOpacity onPress={() => setShowUnits((v) => !v)} style={styles.selectInput}>
                   <Text style={styles.selectText}>{unit}</Text>
-                  <Ionicons name={showUnits ? "chevron-up" : "chevron-down"} size={16} color="#858585" />
+                  <Ionicons name={showUnits ? "chevron-up" : "chevron-down"} size={16} color="#5F6B66" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -401,7 +395,7 @@ export default function FoodstuffAddScreen() {
                       value={customUnitText}
                       onChangeText={setCustomUnitText}
                       placeholder="e.g. crate, sack, dozen"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       autoFocus
                       maxLength={20}
                       style={[styles.input, { flex: 1 }]}
@@ -424,7 +418,7 @@ export default function FoodstuffAddScreen() {
 
             <View style={styles.fieldGroup}>
               <Text style={styles.fieldLabel}>Stock quantity</Text>
-              <TextInput value={stock} onChangeText={setStock} placeholder="10" placeholderTextColor="#858585" keyboardType="numeric" style={styles.input} />
+              <TextInput value={stock} onChangeText={setStock} placeholder="10" placeholderTextColor="#6F7C76" keyboardType="numeric" style={styles.input} />
             </View>
 
             {/* Not an editable per-product setting: the "Low stock" badge
@@ -468,30 +462,7 @@ export default function FoodstuffAddScreen() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: "#F4F4F4",
-  },
-  headerSafeArea: {
-    backgroundColor: "#076B51",
-  },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-  },
-  headerTitle: {
-    fontSize: 30,
-    fontFamily: "Manrope-Bold",
-    lineHeight: 30,
-    color: "#FFFFFF",
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    fontFamily: "Outfit-Light",
-    color: "#FFFFFF",
-    marginTop: 6,
+    backgroundColor: "#F7F8F7",
   },
   scrollContent: {
     padding: 20,
@@ -499,14 +470,14 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 30,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 20,
   },
   sectionTitle: {
     fontSize: 18,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
     marginBottom: 16,
   },
   photoArea: {
@@ -574,24 +545,24 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 14,
     fontFamily: "Outfit-Medium",
-    color: "#858585",
+    color: "#5F6B66",
     marginBottom: 6,
   },
   input: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 55,
     paddingHorizontal: 15,
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
   textArea: {
     height: 100,
     paddingVertical: 14,
   },
   selectInput: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 55,
     paddingHorizontal: 15,
@@ -605,14 +576,14 @@ const styles = StyleSheet.create({
   selectText: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
   optionsList: {
     gap: 6,
     marginBottom: 16,
   },
   optionItem: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 44,
     paddingHorizontal: 15,
@@ -621,7 +592,7 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
   customUnitRow: {
     flexDirection: "row",
@@ -636,15 +607,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  optionItemActive: {
-    backgroundColor: "#E8F5EE",
-    borderWidth: 1,
-    borderColor: "#076B51",
-  },
-  optionTextActive: {
-    color: "#076B51",
-    fontFamily: "Outfit-Medium",
-  },
   rowFields: {
     flexDirection: "row",
     gap: 10,
@@ -658,12 +620,12 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontSize: 14,
     fontFamily: "Outfit-Medium",
-    color: "#282828",
+    color: "#1F2A26",
   },
   errorText: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#FB6363",
+    color: "#B42318",
     marginBottom: 12,
     textAlign: "center",
   },
@@ -673,7 +635,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     flex: 1,
-    height: 56,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -681,12 +643,12 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     fontSize: 16,
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     color: "#FFFFFF",
   },
   secondaryButton: {
     flex: 1,
-    height: 56,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "#076B51",
@@ -696,28 +658,28 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     fontSize: 16,
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     color: "#076B51",
   },
   // ── Checklist banner styling (Figma) ──────────────────────────────────
   checklistCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 30,
+    borderRadius: 20,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1.5,
-    borderColor: "#E8F5EE",
+    borderColor: "#E2E9E5",
   },
   checklistTitle: {
     fontSize: 18,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
     marginBottom: 4,
   },
   checklistSubtitle: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginBottom: 16,
   },
   checklistItem: {
@@ -729,7 +691,7 @@ const styles = StyleSheet.create({
   checklistText: {
     fontSize: 14,
     fontFamily: "Outfit-Medium",
-    color: "#858585",
+    color: "#5F6B66",
   },
   checklistTextDone: {
     color: "#076B51",
@@ -755,14 +717,14 @@ const styles = StyleSheet.create({
   inputWarning: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#FB6363",
+    color: "#B42318",
     marginTop: -8,
     marginBottom: 12,
   },
   helperText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     marginTop: 6,
   },
 });

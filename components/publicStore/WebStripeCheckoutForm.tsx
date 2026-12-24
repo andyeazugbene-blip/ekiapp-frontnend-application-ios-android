@@ -17,12 +17,12 @@ export function WebStripeCheckoutForm(_props: WebStripeCheckoutFormProps) {
       style={{
         borderRadius: 18,
         borderWidth: 1,
-        borderColor: "#E7EAE8",
+        borderColor: "#E2E9E5",
         backgroundColor: "#F7F8F7",
         padding: 16,
       }}
     >
-      <Text style={{ color: "#687076", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular" }}>
+      <Text style={{ color: "#5F6B66", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular" }}>
         Card payments are available on the web storefront.
       </Text>
     </View>

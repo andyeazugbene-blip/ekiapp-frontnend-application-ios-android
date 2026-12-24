@@ -14,7 +14,7 @@ export default function AdminLayout() {
 
   if (isInitializing) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F9F9F9" }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F1F4F2" }}>
         <ActivityIndicator color="#076B51" />
       </View>
     );
@@ -37,13 +37,13 @@ export default function AdminLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: "#076B51",
-        tabBarInactiveTintColor: "#9AA3A0",
+        tabBarInactiveTintColor: "#5F6B66",
         tabBarStyle: {
           position: "absolute",
           left: 0,
           right: 0,
           bottom: 0,
-          height: TAB_BAR_HEIGHT + Math.max(insets.bottom - 4, 0),
+          height: TAB_BAR_HEIGHT + 8 + Math.max(insets.bottom - 4, 0),
           paddingTop: 8,
           paddingBottom: Math.max(insets.bottom, 10),
           backgroundColor: "#FFFFFF",
@@ -62,7 +62,7 @@ export default function AdminLayout() {
         tabBarLabelStyle: {
           fontSize: 11,
           fontFamily: "Manrope-SemiBold",
-          marginTop: 3,
+          lineHeight: 15,
         },
       }}
     >

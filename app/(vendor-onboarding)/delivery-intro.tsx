@@ -74,7 +74,7 @@ export default function DeliveryIntroScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
-  sectionTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 22 },
+  sectionTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, marginBottom: 22 },
   bullets: { gap: 14, marginBottom: 22 },
   bulletRow: { flexDirection: "row", alignItems: "center" },
   bulletDot: {
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#D8D8D8",
     marginRight: 12,
   },
-  bulletText: { color: "#858585", fontFamily: "Outfit-Regular", fontSize: 14 },
+  bulletText: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14 },
   infoCard: {
     minHeight: 76,
     borderRadius: 16,

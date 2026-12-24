@@ -86,9 +86,9 @@ export function RestockCard({ order }: { order: Order }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 16, marginBottom: 14 },
-  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#12221A", marginBottom: 12 },
-  primary: { height: 48, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  primaryText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 12 },
+  primary: { height: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  primaryText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   secondary: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 14 },
   secondaryText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });

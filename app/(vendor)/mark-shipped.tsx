@@ -8,7 +8,11 @@ import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
+
+const SENT = ["dispatched", "in_transit", "delivered", "completed"];
+const SENDABLE = ["paid", "confirmed", "processing"];
 
 export default function MarkShippedScreen() {
   const router = useRouter();
@@ -94,17 +98,9 @@ export default function MarkShippedScreen() {
     try {
       await orderService.updateOrderStatus(order.id, "dispatched", shipmentPayload());
     } catch (dispatchErr) {
-      const message = dispatchErr instanceof Error ? dispatchErr.message.toLowerCase() : "";
-      const alreadyDispatched =
-        message.includes("already dispatched") ||
-        message.includes("already shipped") ||
-        message.includes("invalid transition") ||
-        message.includes("current status") ||
-        message.includes("cannot transition");
-
-      if (!alreadyDispatched) {
-        throw dispatchErr;
-      }
+      // A second tap can lose the race to the first one. Only the order itself can say it was sent.
+      const latest = await orderService.getVendorOrderById(order.id).catch(() => null);
+      if (!latest || !SENT.includes(latest.status)) throw dispatchErr;
     }
   };
 
@@ -144,12 +140,8 @@ export default function MarkShippedScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback={{ pathname: "/(vendor)/order-detail", params: { id } } as never} style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Mark as Shipped</Text>
-        <Text style={styles.headerSubtitle}>Add shipping details for this order</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Mark as Shipped" subtitle="Add shipping details for this order" back={{ pathname: "/(vendor)/order-detail", params: { id } } as never} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {loading ? (
@@ -157,7 +149,15 @@ export default function MarkShippedScreen() {
             <ActivityIndicator color="#076B51" />
           </View>
         ) : !order ? (
-          <Text style={styles.errorText}>{error || "Order not found."}</Text>
+          <EmptyState icon="cube-outline" title="We can't show this order" body={error || "Open it again from your orders."} actionLabel="Back to orders" onAction={() => router.replace("/(vendor)/orders" as any)} />
+        ) : !SENDABLE.includes(order.status) ? (
+          <EmptyState
+            icon="cube-outline"
+            title={SENT.includes(order.status) ? "This order was already sent" : "This order can't be sent"}
+            body={SENT.includes(order.status) ? "Open the order to see its tracking." : "Only a paid order that is still open can be sent."}
+            actionLabel="Open the order"
+            onAction={() => router.replace({ pathname: "/(vendor)/order-detail", params: { id: order.id } } as any)}
+          />
         ) : (
           <>
             <View style={styles.card}>
@@ -186,7 +186,7 @@ export default function MarkShippedScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="DHL, FedEx"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     value={carrier}
                     onChangeText={(value) => {
                       setCarrier(value);
@@ -202,7 +202,7 @@ export default function MarkShippedScreen() {
                   <TextInput
                     style={styles.input}
                     placeholder="Enter tracking number"
-                    placeholderTextColor="#858585"
+                    placeholderTextColor="#6F7C76"
                     value={trackingNumber}
                     onChangeText={setTrackingNumber}
                   />
@@ -210,7 +210,7 @@ export default function MarkShippedScreen() {
               </View>
 
               <View style={styles.noteCard}>
-                <Ionicons name="information-circle-outline" size={16} color="#D97706" />
+                <Ionicons name="information-circle-outline" size={16} color="#8A5A00" />
                 <Text style={styles.noteText}>
                   {isEscrowOrder
                     ? "The buyer gets a delivery code from Eki to confirm they have it."
@@ -236,30 +236,27 @@ export default function MarkShippedScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
   placeholder: { paddingVertical: 60, alignItems: "center" },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16 },
-  orderBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#E8F4ED", borderRadius: 12, padding: 12, marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16 },
+  orderBanner: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#E7F4EE", borderRadius: 12, padding: 12, marginBottom: 16 },
   orderBannerText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51", flex: 1 },
   statusCard: { backgroundColor: "#F7F8F8", borderRadius: 14, padding: 14, marginBottom: 18 },
-  statusLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585" },
-  statusValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 4 },
-  statusHint: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 8 },
+  statusLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  statusValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
+  statusHint: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 8 },
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
-  inputWrap: { backgroundColor: "#F4F4F4", borderRadius: 10 },
-  input: { height: 55, paddingHorizontal: 15, fontSize: 14, fontFamily: "Outfit-Regular", color: "#282828" },
-  noteCard: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#FFF8E8", borderRadius: 12, padding: 12 },
-  noteText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#B8860B", lineHeight: 18 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 12 },
-  primaryButton: { height: 56, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  secondaryButton: { height: 56, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 12 },
-  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#076B51" },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
+  inputWrap: { backgroundColor: "#F1F4F2", borderRadius: 10 },
+  input: { height: 55, paddingHorizontal: 15, fontSize: 14, fontFamily: "Outfit-Regular", color: "#1F2A26" },
+  noteCard: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#FFF6E0", borderRadius: 12, padding: 12 },
+  noteText: { flex: 1, fontSize: 12, fontFamily: "Outfit-Regular", color: "#8A5A00", lineHeight: 18 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 12 },
+  primaryButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  secondaryButton: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", marginTop: 12 },
+  secondaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
   disabled: { opacity: 0.6 },
 });

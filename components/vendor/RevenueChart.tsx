@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, Animated } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { formatMoney } from "../../utils/currency";
 
 export interface RevenueDataPoint {
   day: string;
@@ -9,21 +9,18 @@ export interface RevenueDataPoint {
 
 interface RevenueChartProps {
   data: RevenueDataPoint[];
-  currencySymbol?: string;
-  trendPercent?: number;
+  currency: string;
 }
 
 const BAR_HEIGHT = 100;
 
 export function RevenueChart({
   data,
-  currencySymbol = "£",
-  trendPercent = 12,
+  currency,
 }: RevenueChartProps) {
   const maxAmount = Math.max(...data.map((d) => d.amount), 1);
   const total = data.reduce((acc, d) => acc + d.amount, 0);
   const todayIdx = data.length - 1;
-  const trend = trendPercent >= 0;
 
   const animValues = useRef(data.map(() => new Animated.Value(0))).current;
 
@@ -53,37 +50,9 @@ export function RevenueChart({
         }}
       >
         <View>
-          <Text style={{ fontSize: 11, color: "#6B7280", fontWeight: "500" }}>Total this week</Text>
-          <Text style={{ fontSize: 26, fontWeight: "800", color: "#111827", marginTop: 2 }}>
-            {currencySymbol}
-            {total.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
-          </Text>
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            backgroundColor: trend ? "#DCFCE7" : "#FEE2E2",
-            borderRadius: 20,
-            paddingHorizontal: 10,
-            paddingVertical: 5,
-          }}
-        >
-          <Ionicons
-            name={trend ? "trending-up" : "trending-down"}
-            size={13}
-            color={trend ? "#16A34A" : "#DC2626"}
-          />
-          <Text
-            style={{
-              fontSize: 12,
-              fontWeight: "700",
-              color: trend ? "#16A34A" : "#DC2626",
-              marginLeft: 4,
-            }}
-          >
-            {trend ? "+" : ""}
-            {trendPercent}% vs last week
+          <Text style={{ fontSize: 13, color: "#5F6B66", fontFamily: "Outfit-Medium" }}>Paid in the last 7 days</Text>
+          <Text style={{ fontSize: 26, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 2 }}>
+            {formatMoney(total, currency)}
           </Text>
         </View>
       </View>
@@ -109,17 +78,17 @@ export function RevenueChart({
                   style={{
                     width: "100%",
                     height: animValues[i],
-                    backgroundColor: isHighest ? "#076B51" : i === todayIdx ? "#3F967C" : "#EAF6F2",
+                    backgroundColor: isHighest ? "#076B51" : i === todayIdx ? "#3F967C" : "#E7F4EE",
                     borderRadius: 6,
                   }}
                 />
               </View>
               <Text
                 style={{
-                  fontSize: 9,
-                  color: isHighest ? "#076B51" : "#858585",
+                  fontSize: 12,
+                  color: isHighest ? "#076B51" : "#5F6B66",
                   marginTop: 5,
-                  fontWeight: isHighest ? "700" : "400",
+                  fontFamily: "Manrope-Bold",
                 }}
               >
                 {point.day}
@@ -130,8 +99,9 @@ export function RevenueChart({
       </View>
 
       {/* Amount labels (top 3) */}
-      <View style={{ flexDirection: "row", marginTop: 10, gap: 8 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 10, gap: 8 }}>
         {[...data]
+          .filter((p) => p.amount > 0)
           .sort((a, b) => b.amount - a.amount)
           .slice(0, 3)
           .map((p) => (
@@ -140,15 +110,15 @@ export function RevenueChart({
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                backgroundColor: "#F9FAFB",
+                backgroundColor: "#F1F4F2",
                 borderRadius: 8,
                 paddingHorizontal: 8,
                 paddingVertical: 4,
               }}
             >
-              <Text style={{ fontSize: 9, color: "#6B7280" }}>{p.day}</Text>
-              <Text style={{ fontSize: 10, fontWeight: "700", color: "#111827", marginLeft: 4 }}>
-                {currencySymbol}{p.amount}
+              <Text style={{ fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" }}>{p.day}</Text>
+              <Text style={{ fontSize: 12, fontFamily: "Manrope-Bold", color: "#1F2A26", marginLeft: 4 }}>
+                {formatMoney(p.amount, currency)}
               </Text>
             </View>
           ))}

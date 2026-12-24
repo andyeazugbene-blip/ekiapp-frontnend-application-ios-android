@@ -22,7 +22,7 @@ export default function CommunityBuyShareScreen() {
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
-    if (!id) return;
+    if (!id) { setLoading(false); return; }
     setLoading(true);
     setError("");
     try {
@@ -100,7 +100,7 @@ export default function CommunityBuyShareScreen() {
   return (
     <View style={premiumStyles.page}>
       <PremiumHeader title="Share campaign" subtitle={campaign.title} onBack={backToCampaign} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[premiumStyles.block, { gap: 14 }]}>
           <FloatingCard style={{ gap: 12 }}>
             <Text style={styles.title}>Share this Community Buy</Text>
@@ -154,11 +154,11 @@ function ShareButton({
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 16, fontFamily: "Manrope-ExtraBold", color: "#151E1B" },
-  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: -6 },
-  footerNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8AA194" },
+  title: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: -6 },
+  footerNote: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  linkText: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "#F4F6F5", paddingHorizontal: 12, paddingVertical: 12, fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
+  linkText: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: "#F1F4F2", paddingHorizontal: 12, paddingVertical: 12, fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
   copyButton: { minWidth: 72, height: 44, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   copyButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-Bold" },
   shareGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

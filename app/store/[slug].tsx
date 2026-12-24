@@ -90,7 +90,7 @@ function derivePublicEstimatedDeliveryLabel(order: Order): string {
   if (order.status === "dispatched" || order.status === "in_transit") {
     return "In transit";
   }
-  return order.deliveryDetails?.estimatedDays || "2-4 days";
+  return order.deliveryDetails?.estimatedDays || "Waiting to be sent";
 }
 
 function productUnitLabel(product: Product): string {
@@ -107,12 +107,6 @@ function deliveryCodeFor(country: string): "UK" | "US" | "CA" | "EU" {
   return "EU";
 }
 
-function buildOrderNumberFallback(): string {
-  const year = new Date().getFullYear();
-  const suffix = String(Math.floor(10000 + Math.random() * 90000));
-  return `EKI-${year}-${suffix}`;
-}
-
 function buildContactLabel(contact: CheckoutState): string {
   return `${contact.addressLine1}, ${contact.city} ${contact.postcode}`.replace(/\s+/g, " ").trim();
 }
@@ -125,7 +119,6 @@ function buildOrderItems(items: { product: Product; quantity: number }[]): Publi
     quantity: item.quantity,
     price: item.product.price,
     unitLabel: productUnitLabel(item.product),
-    etaLabel: "2-4 days",
   }));
 }
 
@@ -143,7 +136,7 @@ function mapBackendOrderToPublicOrder(
 ): PublicStoreOrder {
   return {
     id: order.id,
-    orderNumber: order.orderNumber || buildOrderNumberFallback(),
+    orderNumber: order.orderNumber || order.id,
     vendorId: vendor.id,
     vendorName: vendor.storeName,
     vendorCity: vendor.city || vendor.country,
@@ -595,7 +588,7 @@ export default function PublicStoreScreen() {
       addressLine1: order.deliveryDetails?.address ?? order.deliveryAddress ?? checkout.addressLine1,
       city: order.deliveryDetails?.city ?? checkout.city,
       postcode: order.deliveryDetails?.postalCode ?? checkout.postcode,
-      country: order.deliveryDetails?.country ?? checkout.country,
+      country: order.deliveryDetails?.country || checkout.country,
     };
   };
 
@@ -1023,7 +1016,7 @@ export default function PublicStoreScreen() {
   if (!vendor) {
     return (
       <SafeAreaView style={styles.stateScreen}>
-        <Ionicons name="storefront-outline" size={38} color="#9AA3A0" />
+        <Ionicons name="storefront-outline" size={38} color="#5F6B66" />
         <Text style={styles.stateTitle}>{error || "Store not found."}</Text>
         <TouchableOpacity onPress={() => router.replace("/" as any)} activeOpacity={0.88} style={styles.primaryCta}>
           <Text style={styles.primaryCtaText}>Open Eki</Text>
@@ -1142,7 +1135,7 @@ export default function PublicStoreScreen() {
                     <Text style={styles.storeOverviewTitle}>{vendor.storeName}</Text>
                     {vendor.verificationStatus === "verified" ? (
                       <View style={styles.verifiedBadge}>
-                        <Ionicons name="checkmark-circle" size={14} color="#0A6C52" />
+                        <Ionicons name="checkmark-circle" size={14} color="#076B51" />
                         <Text style={styles.verifiedBadgeText}>Verified Vendor</Text>
                       </View>
                     ) : null}
@@ -1195,12 +1188,12 @@ export default function PublicStoreScreen() {
                   </View>
 
                   <View style={styles.searchRow}>
-                    <Ionicons name="search-outline" size={18} color="#8A8F94" />
+                    <Ionicons name="search-outline" size={18} color="#5F6B66" />
                     <TextInput
                       value={search}
                       onChangeText={setSearch}
                       placeholder="Search products..."
-                      placeholderTextColor="#8A8F94"
+                      placeholderTextColor="#6F7C76"
                       style={styles.searchInput}
                     />
                   </View>
@@ -1213,7 +1206,7 @@ export default function PublicStoreScreen() {
                   ) : null}
                   {sharedProductId ? (
                     <View style={styles.focusBanner}>
-                      <Ionicons name="pricetag-outline" size={18} color="#0A6C52" />
+                      <Ionicons name="pricetag-outline" size={18} color="#076B51" />
                       <Text style={styles.focusBannerText}>This link opens a specific shared product first.</Text>
                     </View>
                   ) : null}
@@ -1222,7 +1215,7 @@ export default function PublicStoreScreen() {
                   <View style={[styles.productGrid, isDesktop && styles.productGridDesktop]}>
                     {filteredProducts.length === 0 ? (
                       <View style={styles.emptyPanelCard}>
-                        <Ionicons name="storefront-outline" size={24} color="#687076" />
+                        <Ionicons name="storefront-outline" size={24} color="#5F6B66" />
                         <Text style={styles.emptyPanelTitle}>No products available right now</Text>
                         <Text style={styles.emptyPanelCopy}>
                           This vendor has not published live products for this shared storefront yet.
@@ -1253,7 +1246,7 @@ export default function PublicStoreScreen() {
                                 {product.name}
                               </Text>
                               <Text style={styles.productCardMeta}>
-                                {productUnitLabel(product)} · 2-4 days
+                                {[productUnitLabel(product), vendor.deliveryTime].filter(Boolean).join(" · ")}
                               </Text>
                             </TouchableOpacity>
 
@@ -1262,7 +1255,7 @@ export default function PublicStoreScreen() {
                               {quantity > 0 ? (
                                 <View style={styles.quantityControl}>
                                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Less" onPress={() => decrementCart(product.id)} activeOpacity={0.88} style={styles.quantityButton}>
-                                    <Ionicons name="remove" size={16} color="#0A6C52" />
+                                    <Ionicons name="remove" size={16} color="#076B51" />
                                   </TouchableOpacity>
                                   <Text style={styles.quantityValue}>{quantity}</Text>
                                   <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.quantityButtonFilled}>
@@ -1296,7 +1289,7 @@ export default function PublicStoreScreen() {
                 <Text style={styles.subSectionTitle}>Reviews</Text>
                 {reviews.length === 0 ? (
                   <View style={styles.emptyPanelCard}>
-                    <Ionicons name="chatbubble-ellipses-outline" size={20} color="#687076" />
+                    <Ionicons name="chatbubble-ellipses-outline" size={20} color="#5F6B66" />
                     <Text style={styles.emptyPanelTitle}>No reviews yet</Text>
                     <Text style={styles.emptyPanelCopy}>
                       Reviews will appear here after buyers complete and review their orders.
@@ -1421,12 +1414,12 @@ export default function PublicStoreScreen() {
                       activeOpacity={0.88}
                       style={styles.productModalClose}
                     >
-                      <Ionicons name="close" size={18} color="#687076" />
+                      <Ionicons name="close" size={18} color="#5F6B66" />
                     </TouchableOpacity>
                   </View>
 
                   <Text style={styles.productModalDescription}>
-                    {selectedProduct.description || "Freshly packed and ready for secure checkout on Culinary Tales."}
+                    {selectedProduct.description || "No description has been added for this product yet."}
                   </Text>
 
                   <View style={styles.productModalSummary}>
@@ -1474,7 +1467,7 @@ function FeatureItem({ icon, title, body }: { icon: keyof typeof Ionicons.glyphM
   return (
     <View style={styles.featureCard}>
       <View style={styles.featureIcon}>
-        <Ionicons name={icon} size={18} color="#0A6C52" />
+        <Ionicons name={icon} size={18} color="#076B51" />
       </View>
       <Text style={styles.featureTitle}>{title}</Text>
       <Text style={styles.featureBody}>{body}</Text>
@@ -1500,7 +1493,7 @@ function StatusStep({
           <Ionicons
             name={done ? "checkmark" : current ? "cube-outline" : "ellipse-outline"}
             size={done || current ? 14 : 12}
-            color={done ? "#FFFFFF" : current ? "#0A6C52" : "#A0A8A4"}
+            color={done ? "#FFFFFF" : current ? "#076B51" : "#A0A8A4"}
           />
         </View>
       </View>
@@ -1612,7 +1605,7 @@ function StorePanel(props: {
           </Text>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={props.onClose} activeOpacity={0.88} style={styles.panelClose}>
-          <Ionicons name="close" size={18} color="#687076" />
+          <Ionicons name="close" size={18} color="#5F6B66" />
         </TouchableOpacity>
       </View>
 
@@ -1623,7 +1616,7 @@ function StorePanel(props: {
 
           {props.cartItems.length === 0 ? (
             <View style={styles.emptyPanelCard}>
-              <Ionicons name="bag-handle-outline" size={26} color="#9AA3A0" />
+              <Ionicons name="bag-handle-outline" size={26} color="#5F6B66" />
               <Text style={styles.emptyPanelTitle}>Your cart is empty</Text>
               <Text style={styles.emptyPanelCopy}>Add products from this store to start a secure Eki checkout.</Text>
             </View>
@@ -1711,7 +1704,7 @@ function StorePanel(props: {
       {props.mode === "confirmed" && order ? (
         <ScrollView style={styles.panelBody} showsVerticalScrollIndicator={false}>
           <View style={styles.successBadge}>
-            <Ionicons name="checkmark" size={24} color="#0A6C52" />
+            <Ionicons name="checkmark" size={24} color="#076B51" />
           </View>
           <Text style={styles.confirmedTitle}>Your order is now in Eki.</Text>
           <Text style={styles.confirmedBody}>Order {order.orderNumber}</Text>
@@ -1722,7 +1715,7 @@ function StorePanel(props: {
             <SummaryRow label="Order number" value={order.orderNumber} />
             <SummaryRow label="Placed" value={formatOrderDateTime(order.createdAt)} />
             <SummaryRow label="Total" value={formatMoney(order.total, order.currency)} />
-            <SummaryRow label="Estimated delivery" value={order.estimatedDeliveryLabel} />
+            <SummaryRow label="Delivery" value={order.estimatedDeliveryLabel} />
           </View>
 
           <TouchableOpacity onPress={props.onBackToTracking} activeOpacity={0.88} style={styles.primaryCta}>
@@ -1800,7 +1793,7 @@ function StorePanel(props: {
       {props.mode === "syncing" ? (
         <View style={styles.panelBody}>
           <View style={styles.successBadge}>
-            <Ionicons name="time-outline" size={24} color="#0A6C52" />
+            <Ionicons name="time-outline" size={24} color="#076B51" />
           </View>
           <Text style={styles.confirmedTitle}>Payment received</Text>
           <Text style={styles.confirmedBody}>
@@ -1851,7 +1844,7 @@ function StorePanel(props: {
       {props.mode === "tracking" && order ? (
         <ScrollView style={styles.panelBody} showsVerticalScrollIndicator={false}>
           <Text style={styles.panelTitle}>Track your order</Text>
-          <Text style={styles.panelCopy}>{order.orderNumber} · {formatStatusLabel(order.status)} · Est. {order.estimatedDeliveryLabel}</Text>
+          <Text style={styles.panelCopy}>{order.orderNumber} · {formatStatusLabel(order.status)} · {order.estimatedDeliveryLabel}</Text>
 
           <View style={styles.trackingCard}>
             {steps.map((step) => (
@@ -1900,7 +1893,7 @@ function InputField(props: React.ComponentProps<typeof TextInput> & { label: str
       <TextInput
         {...props}
         placeholder={props.placeholder ?? props.label}
-        placeholderTextColor="#8A8F94"
+        placeholderTextColor="#6F7C76"
         style={[styles.input, props.style]}
       />
     </View>
@@ -1910,7 +1903,7 @@ function InputField(props: React.ComponentProps<typeof TextInput> & { label: str
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#F8FAF8",
+    backgroundColor: "#F7F8F7",
   },
   screenBody: {
     paddingBottom: 112,
@@ -1920,11 +1913,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
-    backgroundColor: "#F4F6F5",
+    backgroundColor: "#F7F8F7",
   },
   stateTitle: {
     marginTop: 12,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
@@ -1947,7 +1940,7 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 18,
     lineHeight: 22,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   topRibbonCaption: {
     flex: 1,
@@ -1992,14 +1985,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   previewBannerTitle: {
-    color: "#C96A15",
+    color: "#8A5A00",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-Bold",
     textTransform: "uppercase",
   },
   previewBannerBody: {
-    color: "#9A6332",
+    color: "#8A5A00",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
@@ -2015,7 +2008,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 14,
     borderWidth: 1,
-    borderColor: "#E2EAE5",
+    borderColor: "#E2E9E5",
     flexDirection: "row",
     alignItems: "flex-start",
   },
@@ -2030,7 +2023,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   storeOverviewTitle: {
-    color: "#1F211F",
+    color: "#1F2A26",
     fontSize: 24,
     lineHeight: 30,
     fontFamily: "Manrope-Bold",
@@ -2043,28 +2036,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: "#EEF8F3",
+    backgroundColor: "#E7F4EE",
   },
   verifiedBadgeText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 11,
     lineHeight: 14,
     fontFamily: "Manrope-Bold",
   },
   ratingInline: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Outfit-Medium",
   },
   storeOverviewLocation: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
   },
   storeOverviewDescription: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2073,9 +2066,9 @@ const styles = StyleSheet.create({
   infoRail: {
     minHeight: 40,
     borderRadius: 6,
-    backgroundColor: "#F3FBF6",
+    backgroundColor: "#E7F4EE",
     borderWidth: 1,
-    borderColor: "#CFE3D8",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
@@ -2083,7 +2076,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   infoRailText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-SemiBold",
@@ -2095,87 +2088,10 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-Bold",
   },
   infoRailLink: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-Bold",
-  },
-  storeOverviewMetaRow: {
-    gap: 10,
-    paddingTop: 4,
-    borderTopWidth: 1,
-    borderTopColor: "#EEF1EF",
-  },
-  storeOverviewMetaLabel: {
-    color: "#687076",
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: "Outfit-Medium",
-    textTransform: "uppercase",
-  },
-  storeOverviewStats: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-  },
-  summaryStat: {
-    minWidth: 120,
-    borderRadius: 18,
-    backgroundColor: "#F8FAF9",
-    borderWidth: 1,
-    borderColor: "#E7ECE9",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 4,
-  },
-  summaryStatValue: {
-    color: "#0A6C52",
-    fontSize: 20,
-    lineHeight: 24,
-    fontFamily: "Manrope-ExtraBold",
-  },
-  summaryStatLabel: {
-    color: "#687076",
-    fontSize: 12,
-    lineHeight: 17,
-    fontFamily: "Outfit-Regular",
-  },
-  storeOverviewActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-  },
-  primaryHeroAction: {
-    minHeight: 52,
-    borderRadius: 18,
-    backgroundColor: "#0A6C52",
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 10,
-  },
-  primaryHeroActionText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    lineHeight: 19,
-    fontFamily: "Manrope-Bold",
-  },
-  secondaryHeroAction: {
-    minHeight: 52,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#D9E3DE",
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryHeroActionText: {
-    color: "#1F211F",
-    fontSize: 14,
-    lineHeight: 19,
-    fontFamily: "Manrope-SemiBold",
   },
   sideColumn: {
     width: 380,
@@ -2183,79 +2099,6 @@ const styles = StyleSheet.create({
   sideSticky: {
     position: "sticky" as any,
     top: 18,
-  },
-  heroCard: {
-    borderRadius: 28,
-    overflow: "hidden",
-    backgroundColor: "#173B31",
-    minHeight: 320,
-  },
-  heroImage: {
-    width: "100%",
-    height: 320,
-  },
-  heroOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(12,18,16,0.38)",
-  },
-  heroTopBar: {
-    position: "absolute",
-    top: 18,
-    left: 18,
-    right: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  securePill: {
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.92)",
-    paddingHorizontal: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 8,
-  },
-  securePillText: {
-    color: "#0A6C52",
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: "Manrope-Bold",
-  },
-  heroCopy: {
-    position: "absolute",
-    left: 22,
-    right: 22,
-    bottom: 22,
-    gap: 10,
-  },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    lineHeight: 36,
-    fontFamily: "Manrope-ExtraBold",
-  },
-  heroSubtitle: {
-    color: "rgba(255,255,255,0.9)",
-    fontSize: 15,
-    lineHeight: 22,
-    fontFamily: "Outfit-Regular",
-    maxWidth: 620,
-  },
-  heroMetaRow: {
-    marginTop: 6,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
   },
   vendorAvatar: {
     width: 46,
@@ -2278,22 +2121,10 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   vendorAvatarText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 15,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
-  },
-  vendorMetaTitle: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: "Manrope-Bold",
-  },
-  vendorMetaBody: {
-    color: "rgba(255,255,255,0.84)",
-    fontSize: 13,
-    lineHeight: 19,
-    fontFamily: "Outfit-Regular",
   },
   storeCard: {
     borderRadius: 12,
@@ -2301,7 +2132,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 14,
     borderWidth: 1,
-    borderColor: "#E2EAE5",
+    borderColor: "#E2E9E5",
   },
   storeCardHeader: {
     flexDirection: "row",
@@ -2310,8 +2141,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   sectionTitle: {
-    color: "#2B2B2B",
-    fontSize: 20,
+    color: "#1F2A26",
+    fontSize: 18,
     lineHeight: 26,
     fontFamily: "Manrope-Bold",
   },
@@ -2319,12 +2150,12 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 999,
     paddingHorizontal: 10,
-    backgroundColor: "#F6F8F7",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   metricPillText: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 11,
     lineHeight: 14,
     fontFamily: "Outfit-Medium",
@@ -2333,7 +2164,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E4E8E6",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 12,
     flexDirection: "row",
     alignItems: "center",
@@ -2341,14 +2172,14 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
   },
   promoBanner: {
     borderRadius: 18,
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: "row",
@@ -2366,7 +2197,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: "#F2FBF7",
     borderWidth: 1,
-    borderColor: "#D7ECE3",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: "row",
@@ -2375,7 +2206,7 @@ const styles = StyleSheet.create({
   },
   focusBannerText: {
     flex: 1,
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Medium",
@@ -2393,7 +2224,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E7ECE9",
+    borderColor: "#E2E9E5",
     overflow: "hidden",
   },
   productCardDesktop: {
@@ -2418,7 +2249,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   productCodeBadgeText: {
-    color: "#2B6A56",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-Bold",
@@ -2428,13 +2259,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   productCardTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-Bold",
   },
   productCardMeta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 10,
     lineHeight: 14,
     fontFamily: "Outfit-Regular",
@@ -2450,7 +2281,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#174C3A",
   },
   focusStockChip: {
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
   },
   stockChipText: {
     color: "#FFFFFF",
@@ -2468,7 +2299,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   productPrice: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 22,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
@@ -2477,7 +2308,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2497,7 +2328,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#D4DDD8",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#FFFFFF",
@@ -2508,11 +2339,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#0A6C52",
+    backgroundColor: "#076B51",
   },
   quantityValue: {
     minWidth: 16,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 12,
     lineHeight: 16,
     fontFamily: "Manrope-Bold",
@@ -2522,55 +2353,38 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   subSectionTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 20,
     lineHeight: 26,
     fontFamily: "Manrope-Bold",
-  },
-  chipWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  countryChip: {
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: "#F4F6F5",
-  },
-  countryChipText: {
-    color: "#2B2B2B",
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: "Outfit-Medium",
   },
   featureGrid: {
     gap: 12,
   },
   featureCard: {
     borderRadius: 20,
-    backgroundColor: "#F7FAF8",
+    backgroundColor: "#E7F4EE",
     borderWidth: 1,
-    borderColor: "#E7ECE9",
+    borderColor: "#E2E9E5",
     padding: 16,
   },
   featureIcon: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#EAF7F1",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
   featureTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   featureBody: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2584,7 +2398,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#EEF1EF",
+    borderColor: "#E2E9E5",
     padding: 16,
     gap: 10,
   },
@@ -2593,14 +2407,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   reviewBody: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 14,
     lineHeight: 21,
     fontFamily: "Outfit-Regular",
     minHeight: 80,
   },
   reviewAuthor: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-SemiBold",
@@ -2635,7 +2449,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   lookupCalloutButtonText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-Bold",
@@ -2644,7 +2458,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E2EAE5",
+    borderColor: "#E2E9E5",
     overflow: "hidden",
   },
   panelHeader: {
@@ -2654,16 +2468,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1,
-    borderBottomColor: "#EEF1EF",
+    borderBottomColor: "#E2E9E5",
   },
   panelBrand: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 18,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
   },
   panelSubtitle: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 11,
     lineHeight: 16,
     fontFamily: "Outfit-Regular",
@@ -2674,19 +2488,19 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F5F7F6",
+    backgroundColor: "#F1F4F2",
   },
   panelBody: {
     padding: 16,
   },
   panelTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 18,
     lineHeight: 24,
     fontFamily: "Manrope-Bold",
   },
   panelCopy: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2695,19 +2509,19 @@ const styles = StyleSheet.create({
   },
   emptyPanelCard: {
     borderRadius: 22,
-    backgroundColor: "#F6F8F7",
+    backgroundColor: "#F1F4F2",
     padding: 18,
     alignItems: "center",
     gap: 8,
   },
   emptyPanelTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 16,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
   },
   emptyPanelCopy: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2723,30 +2537,30 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F2F1",
+    borderBottomColor: "#E2E9E5",
   },
   summaryItemTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   summaryItemMeta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
     marginTop: 4,
   },
   summaryItemPrice: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   summaryCard: {
     borderRadius: 20,
-    backgroundColor: "#F7F9F8",
+    backgroundColor: "#F1F4F2",
     padding: 16,
     gap: 10,
   },
@@ -2756,65 +2570,65 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   summaryLabel: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
   },
   summaryLabelStrong: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
   },
   summaryValue: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Manrope-SemiBold",
     textAlign: "right",
   },
   summaryValueStrong: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 16,
     lineHeight: 22,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   primaryCta: {
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: "#0A6C52",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
   primaryCtaText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   secondaryCta: {
-    height: 50,
-    borderRadius: 18,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#D7E1DD",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
   secondaryCtaText: {
-    color: "#0A6C52",
-    fontSize: 14,
+    color: "#076B51",
+    fontSize: 16,
     lineHeight: 19,
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
   },
   errorText: {
-    color: "#D92D20",
+    color: "#B42318",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
   },
   statusText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2829,7 +2643,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   inputLabel: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 17,
     fontFamily: "Outfit-Medium",
@@ -2839,16 +2653,16 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E3E8E5",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 14,
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
   },
   formSectionTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
@@ -2864,13 +2678,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   signInTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
   },
   signInCopy: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2884,7 +2698,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   ghostActionText: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-SemiBold",
@@ -2900,15 +2714,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   confirmedTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 24,
     lineHeight: 30,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
     textAlign: "center",
     marginTop: 16,
   },
   confirmedBody: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Manrope-SemiBold",
@@ -2918,19 +2732,19 @@ const styles = StyleSheet.create({
   },
   confirmedCard: {
     borderRadius: 20,
-    backgroundColor: "#F7F9F8",
+    backgroundColor: "#F1F4F2",
     padding: 16,
     gap: 10,
     marginBottom: 16,
   },
   confirmedStore: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 16,
     lineHeight: 22,
     fontFamily: "Manrope-Bold",
   },
   confirmedMeta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2939,20 +2753,20 @@ const styles = StyleSheet.create({
   accountCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#D9E7E0",
+    borderColor: "#E2E9E5",
     backgroundColor: "#F5FBF8",
     padding: 16,
     gap: 8,
     marginTop: 4,
   },
   accountCardTitle: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
   },
   accountCardBody: {
-    color: "#4B5563",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
@@ -2962,7 +2776,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CFE3D8",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 14,
     alignItems: "center",
     justifyContent: "center",
@@ -2970,7 +2784,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   secondaryActionChipText: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     lineHeight: 18,
     fontFamily: "Manrope-Bold",
@@ -2978,40 +2792,40 @@ const styles = StyleSheet.create({
   orderCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E6EBE8",
+    borderColor: "#E2E9E5",
     padding: 16,
     flexDirection: "row",
     gap: 12,
     marginBottom: 12,
   },
   orderCardTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   orderCardBody: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
     marginTop: 4,
   },
   orderCardMeta: {
-    color: "#8A8F94",
+    color: "#5F6B66",
     fontSize: 11,
     lineHeight: 16,
     fontFamily: "Outfit-Regular",
     marginTop: 6,
   },
   orderCardPrice: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Manrope-Bold",
   },
   orderCardStatus: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 11,
     lineHeight: 16,
     fontFamily: "Outfit-Medium",
@@ -3020,7 +2834,7 @@ const styles = StyleSheet.create({
   },
   trackingCard: {
     borderRadius: 22,
-    backgroundColor: "#F7F9F8",
+    backgroundColor: "#F1F4F2",
     padding: 16,
     marginBottom: 16,
     gap: 14,
@@ -3039,27 +2853,27 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#D8E3DE",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
   timelineDotDone: {
-    backgroundColor: "#0A6C52",
-    borderColor: "#0A6C52",
+    backgroundColor: "#076B51",
+    borderColor: "#076B51",
   },
   timelineDotCurrent: {
-    backgroundColor: "#EAF7F1",
+    backgroundColor: "#E7F4EE",
     borderColor: "#A9D6C2",
   },
   timelineTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 15,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
   timelineBody: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
@@ -3075,12 +2889,12 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
     backgroundColor: "rgba(244,246,245,0.96)",
     borderTopWidth: 1,
-    borderTopColor: "#E4E8E6",
+    borderTopColor: "#E2E9E5",
   },
   mobileBottomButton: {
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: "#0A6C52",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     paddingHorizontal: 18,
     alignItems: "center",
     justifyContent: "center",
@@ -3089,7 +2903,7 @@ const styles = StyleSheet.create({
   },
   mobileBottomButtonText: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 21,
     fontFamily: "Manrope-Bold",
   },
@@ -3102,7 +2916,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E2EAE5",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 18,
     paddingVertical: 14,
     flexDirection: "row",
@@ -3115,13 +2929,13 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   desktopBottomMeta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 11,
     lineHeight: 14,
     fontFamily: "Outfit-Regular",
   },
   desktopBottomTotal: {
-    color: "#1F211F",
+    color: "#1F2A26",
     fontSize: 22,
     lineHeight: 26,
     fontFamily: "Manrope-Bold",
@@ -3186,25 +3000,25 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#F5F7F6",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
   productModalTitle: {
-    color: "#2B2B2B",
+    color: "#1F2A26",
     fontSize: 26,
     lineHeight: 32,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   productModalMeta: {
-    color: "#687076",
+    color: "#5F6B66",
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
     marginTop: 6,
   },
   productModalDescription: {
-    color: "#4B5563",
+    color: "#5F6B66",
     fontSize: 15,
     lineHeight: 22,
     fontFamily: "Outfit-Regular",
@@ -3216,13 +3030,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   productModalPrice: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 28,
     lineHeight: 34,
-    fontFamily: "Manrope-ExtraBold",
+    fontFamily: "Manrope-Bold",
   },
   productModalStock: {
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 12,
     lineHeight: 17,
     fontFamily: "Manrope-Bold",

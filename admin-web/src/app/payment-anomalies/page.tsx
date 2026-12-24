@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { Card, EmptyState, ErrorPanel, LoadingPanel, PageHeader } from "@/components/AdminUI";
-import { Banner, formatDateTime, useConfirm } from "@/components/AdminKit";
+import { Banner, EvidenceList, formatDateTime, useConfirm } from "@/components/AdminKit";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
@@ -77,7 +77,7 @@ export default function PaymentAnomaliesPage() {
         <div className="space-y-5">
           <PageHeader
             title="Payment Anomalies"
-            subtitle="Real findings from actual payment and ledger rows: duplicate references, double charges and missing ledger entries."
+            subtitle="Payments that look wrong: the same reference twice, a double charge or a missing ledger entry."
             actions={
               <>
                 <label className="flex items-center gap-2 text-[13px] text-slate-600">
@@ -112,7 +112,7 @@ export default function PaymentAnomaliesPage() {
                           <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${a.status === "OPEN" ? "bg-amber-50 text-amber-600" : a.status === "ESCALATED" ? "bg-red-50 text-red-500" : "bg-emerald-50 text-emerald-600"}`}>{a.status.toLowerCase()}</span>
                         </div>
                         <p className="mt-1 text-[12px] text-slate-500">{a.businessRefType}: {a.businessRefId}</p>
-                        <pre className="mt-2 max-w-xl overflow-x-auto rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">{JSON.stringify(a.evidence, null, 1)}</pre>
+                        <EvidenceList evidence={a.evidence} />
                         <p className="mt-1 text-[11px] text-slate-400">Last seen {formatDateTime(a.lastSeenAt)}</p>
                         {a.note && <p className="mt-1 text-[12px] italic text-slate-500">Note: {a.note}</p>}
                       </div>

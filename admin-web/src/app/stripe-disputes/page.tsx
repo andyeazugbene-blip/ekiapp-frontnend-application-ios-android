@@ -58,7 +58,7 @@ export default function StripeDisputesPage() {
         <div className="space-y-5">
           <PageHeader
             title="Chargebacks"
-            subtitle="Real Stripe disputes. Respond to evidence deadlines directly in the Stripe Dashboard."
+            subtitle="Payments a buyer disputed with their bank. Send your evidence in the Stripe Dashboard before the deadline."
             actions={
               <label className="flex items-center gap-2 text-[13px] text-slate-600">
                 <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />

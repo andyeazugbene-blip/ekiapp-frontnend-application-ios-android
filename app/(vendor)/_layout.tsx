@@ -54,7 +54,7 @@ export default function VendorLayout() {
 
   if (isInitializing) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F9F9F9" }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F1F4F2" }}>
         <ActivityIndicator color="#076B51" />
       </View>
     );
@@ -92,7 +92,7 @@ export default function VendorLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: "#076B51",
-        tabBarInactiveTintColor: "#9AA3A0",
+        tabBarInactiveTintColor: "#5F6B66",
         tabBarStyle: {
           position: "absolute",
           left: 14,
@@ -180,11 +180,7 @@ export default function VendorLayout() {
       <Tabs.Screen name="payout-history" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="subscription-plans" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="escrow-guide" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-free" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-growth" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-pro" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="payment-details" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-active" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="paywall-limit" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="membership" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="foodstuff-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />

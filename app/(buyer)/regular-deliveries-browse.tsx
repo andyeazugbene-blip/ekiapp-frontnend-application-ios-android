@@ -87,7 +87,7 @@ export default function RegularDeliveriesBrowseScreen() {
         ) : null}
       </PremiumHeader>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
           <LoadingBlock />
         ) : error ? (
@@ -137,10 +137,10 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
   clearFilter: { width: 44, height: 44, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#151E1B" },
-  countryPill: { backgroundColor: "#F4F6F5", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#6A7B72" },
-  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72" },
-  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#151E1B" },
+  cardTitle: { flex: 1, fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  countryPill: { backgroundColor: "#F1F4F2", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  countryPillText: { fontSize: 10, fontFamily: "Manrope-Bold", color: "#5F6B66" },
+  cardVendor: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  cardMetaText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   cardPrice: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
 });

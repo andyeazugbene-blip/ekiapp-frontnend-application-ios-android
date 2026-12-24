@@ -129,7 +129,7 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
 
 const styles = StyleSheet.create({
   stack: { gap: 12, marginBottom: 16 },
-  code: { color: "#076B51", fontFamily: "Manrope-ExtraBold", fontSize: 40, letterSpacing: 10 },
-  strong: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 16 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  code: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 40, letterSpacing: 10 },
+  strong: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
 });

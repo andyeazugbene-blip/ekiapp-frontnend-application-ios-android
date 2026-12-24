@@ -27,16 +27,16 @@ function InnerCheckoutForm(props: InnerProps) {
       hidePostalCode: true,
       style: {
         base: {
-          color: "#1F2937",
+          color: "#1F2A26",
           fontFamily: "Inter, system-ui, sans-serif",
           fontSize: "16px",
           iconColor: "#076B51",
           "::placeholder": {
-            color: "#8A8F94",
+            color: "#5F6B66",
           },
         },
         invalid: {
-          color: "#E11D48",
+          color: "#B42318",
           iconColor: "#E11D48",
         },
       },
@@ -88,17 +88,17 @@ function InnerCheckoutForm(props: InnerProps) {
       style={{
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: "#D8E7E0",
+        borderColor: "#E2E9E5",
         backgroundColor: "#FFFFFF",
         padding: 16,
         gap: 14,
       }}
     >
       <View>
-        <Text style={{ color: "#2B2B2B", fontSize: 15, lineHeight: 21, fontFamily: "Manrope-Bold" }}>
+        <Text style={{ color: "#1F2A26", fontSize: 15, lineHeight: 21, fontFamily: "Manrope-Bold" }}>
           Credit / Debit Card
         </Text>
-        <Text style={{ color: "#687076", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", marginTop: 4 }}>
+        <Text style={{ color: "#5F6B66", fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", marginTop: 4 }}>
           Visa, Mastercard, Amex
         </Text>
       </View>
@@ -107,7 +107,7 @@ function InnerCheckoutForm(props: InnerProps) {
         style={{
           borderRadius: 16,
           borderWidth: 1,
-          borderColor: "#E7EAE8",
+          borderColor: "#E2E9E5",
           backgroundColor: "#FAFBFA",
           paddingHorizontal: 14,
           paddingVertical: 18,
@@ -121,8 +121,8 @@ function InnerCheckoutForm(props: InnerProps) {
         disabled={props.disabled || submitting}
         onPress={handlePress}
         style={{
-          height: 56,
-          borderRadius: 18,
+          height: 52,
+          borderRadius: 14,
           backgroundColor: "#076B51",
           alignItems: "center",
           justifyContent: "center",

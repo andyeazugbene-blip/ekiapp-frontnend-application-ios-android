@@ -20,7 +20,7 @@ import {
   type DeliveryCountryCode,
 } from "../../services/deliveryService";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -133,7 +133,7 @@ export default function DeliveryScreen() {
         costPerKg: 4.0,
         minimumFee: 12.0,
         maxWeightKg: 0,
-        estimatedDays: "3-5 days",
+        estimatedDays: "",
         active: true,
       };
       const created = await deliveryService.createZone(payload);
@@ -149,16 +149,8 @@ export default function DeliveryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-          <BackButton fallback="/(vendor)/settings" />
-          <Text style={styles.headerTitle}>Manage delivery</Text>
-        </View>
-        <Text style={styles.headerSubtitle}>
-          Update where you sell and how delivery works for buyers
-        </Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Manage delivery" subtitle="Update where you sell and how delivery works for buyers" back="/(vendor)/settings" />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -175,7 +167,7 @@ export default function DeliveryScreen() {
 
         {!loading && !error && zones.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Ionicons name="airplane-outline" size={48} color="#858585" style={{ marginBottom: 12 }} />
+            <Ionicons name="airplane-outline" size={48} color="#5F6B66" style={{ marginBottom: 12 }} />
             <Text style={styles.emptyText}>No delivery countries set yet.</Text>
             <Text style={styles.emptySubtitle}>
               Tap the button below to add your first delivery destination.
@@ -191,7 +183,7 @@ export default function DeliveryScreen() {
                 {/* Header */}
                 <View style={styles.zoneCardHeader}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Text style={{ fontSize: 24 }}>{flagFor(zone)}</Text>
+                    <Text style={{ fontSize: 24, fontFamily: "Outfit-Regular" }}>{flagFor(zone)}</Text>
                     <Text style={styles.zoneCountryName}>
                       {zone.countryCode === "EU" ? "Europe (EU countries)" : zone.country}
                     </Text>
@@ -330,7 +322,7 @@ export default function DeliveryScreen() {
                   <Text style={styles.countryOptionText}>
                     {code === "EU" ? "Europe (France, Spain, Italy and more)" : COUNTRY_LABEL[code]}
                   </Text>
-                  <Ionicons name="chevron-forward" size={16} color="#858585" />
+                  <Ionicons name="chevron-forward" size={16} color="#5F6B66" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -350,34 +342,18 @@ export default function DeliveryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  },
-  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: {
-    fontSize: 14,
-    fontFamily: "Outfit-Light",
-    color: "rgba(255,255,255,0.8)",
-    marginTop: 4,
-    lineHeight: 18,
-  },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 100 },
   placeholder: { paddingVertical: 50, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", margin: 16 },
-  emptyCard: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 30, alignItems: "center", marginBottom: 16 },
-  emptyText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 4 },
-  emptySubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", margin: 16 },
+  emptyCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 30, alignItems: "center", marginBottom: 16 },
+  emptyText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 4 },
+  emptySubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
 
   // Zone Card structure matching Figma 043
   zoneCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 18,
     marginBottom: 16,
     shadowColor: "#000",
@@ -391,29 +367,29 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#F4F4F4",
+    borderBottomColor: "#E2E9E5",
     paddingBottom: 12,
     marginBottom: 12,
   },
-  zoneCountryName: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#282828" },
-  statusBadge: { backgroundColor: "#E8F5EE", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  statusBadgePaused: { backgroundColor: "#FFF3CD" },
+  zoneCountryName: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  statusBadge: { backgroundColor: "#E7F4EE", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  statusBadgePaused: { backgroundColor: "#FFF6E0" },
   statusText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },
-  statusTextPaused: { color: "#856B0E" },
+  statusTextPaused: { color: "#8A5A00" },
 
   zoneGrid: { gap: 10, marginBottom: 16 },
   gridRow: { flexDirection: "row", justifyContent: "space-between" },
   gridItem: { flex: 1 },
-  gridLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginBottom: 2 },
-  gridValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1A1A1A" },
+  gridLabel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginBottom: 2 },
+  gridValue: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
 
   zoneActionsRow: { flexDirection: "row", gap: 10 },
-  actionBtn: { flex: 1, height: 46, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  actionBtnPause: { backgroundColor: "#F4F4F4" },
-  actionBtnPauseText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  actionBtn: { flex: 1, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  actionBtnPause: { backgroundColor: "#F1F4F2" },
+  actionBtnPauseText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   actionBtnEdit: { backgroundColor: "#076B51" },
   actionBtnEditText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  actionBtnDelete: { backgroundColor: "#FFF1F1" },
+  actionBtnDelete: { backgroundColor: "#FDECEC" },
   actionBtnDeleteText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#B42318" },
 
   // Add Country trigger button
@@ -423,9 +399,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1.5,
-    borderColor: "#E8F5EE",
-    borderRadius: 16,
-    height: 56,
+    borderColor: "#E2E9E5",
+    borderRadius: 14,
+    height: 52,
     gap: 8,
     marginTop: 8,
   },
@@ -452,11 +428,11 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
-  modalTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1A1A1A", textAlign: "center", marginBottom: 10 },
+  modalTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", textAlign: "center", marginBottom: 10 },
   modalBody: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 18,
     marginBottom: 20,
@@ -476,11 +452,11 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E8E8E8",
+    borderColor: "#E2E9E5",
     alignItems: "center",
     justifyContent: "center",
   },
-  modalCancelBtnText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#858585" },
+  modalCancelBtnText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#5F6B66" },
 
   // Dropdown list in country options
   countryOptionsList: { width: "100%", gap: 6 },
@@ -488,10 +464,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  countryOptionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1A1A1A" },
+  countryOptionText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
 });

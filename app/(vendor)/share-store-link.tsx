@@ -21,7 +21,7 @@ import { getPublicStoreUrl, toCompactStoreSlug, withSharePlace } from "../../uti
 import { publicStoreService } from "../../services/publicStoreService";
 import { StoreOptionsCards } from "../../components/vendor/StoreOptions";
 import { ShareResultsCard } from "../../components/vendor/ShareResultsCard";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function ShareStoreLinkScreen() {
   const router = useRouter();
@@ -95,15 +95,9 @@ export default function ShareStoreLinkScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <PageHeader title="Your store" back="/(vendor)/grow-sales" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.topBar}>
-          <View style={styles.brandPill}>
-            <Text style={styles.brandPillText}>eki</Text>
-          </View>
-          <Text style={styles.topTitle}>Your store</Text>
-          <BackButton fallback="/(vendor)/grow-sales" />
-        </View>
 
         <View style={styles.storeCard}>
           <View style={{ flex: 1 }}>
@@ -147,11 +141,11 @@ export default function ShareStoreLinkScreen() {
         <View style={styles.secondaryRow}>
           <TouchableOpacity onPress={() => router.push(storePreviewParams)} activeOpacity={0.85} style={styles.previewCard}>
             <View style={styles.previewIconWrap}>
-              <Ionicons name="phone-portrait-outline" size={20} color="#0A6C52" />
+              <Ionicons name="phone-portrait-outline" size={20} color="#076B51" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.previewTitle}>Store preview</Text>
-              <Text style={styles.previewBody}>Open the buyer-facing store page and verify the live slug.</Text>
+              <Text style={styles.previewBody}>See your store the way buyers see it.</Text>
             </View>
           </TouchableOpacity>
 
@@ -161,7 +155,7 @@ export default function ShareStoreLinkScreen() {
             style={styles.previewCard}
           >
             <View style={styles.previewIconWrap}>
-              <Ionicons name="bar-chart-outline" size={20} color="#0A6C52" />
+              <Ionicons name="bar-chart-outline" size={20} color="#076B51" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.previewTitle}>View analytics</Text>
@@ -222,7 +216,7 @@ function ShareButton({
 }
 
 const styles = StyleSheet.create({
-  qrCard: { flexDirection: "row", alignItems: "center", gap: 16, backgroundColor: "#FFFFFF", borderRadius: 18, borderWidth: 1, borderColor: "#E7ECEA", padding: 16, marginBottom: 12 },
+  qrCard: { flexDirection: "row", alignItems: "center", gap: 16, backgroundColor: "#FFFFFF", borderRadius: 18, borderWidth: 1, borderColor: "#E2E9E5", padding: 16, marginBottom: 12 },
   qrButton: { minHeight: 44, borderRadius: 22, borderWidth: 1, borderColor: "#076B51", alignItems: "center", justifyContent: "center", paddingHorizontal: 12, marginTop: 10 },
   qrButtonText: { color: "#076B51", fontSize: 14, fontFamily: "Manrope-Bold" },
   qrBox: { padding: 8, borderRadius: 12, backgroundColor: "#FFFFFF" },
@@ -239,7 +233,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   brandPillText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-Bold" },
-  topTitle: { flex: 1, color: "#202124", fontSize: 16, fontFamily: "Manrope-Bold" },
+  topTitle: { flex: 1, color: "#1F2A26", fontSize: 16, fontFamily: "Manrope-Bold" },
   storeCard: {
     borderRadius: 18,
     backgroundColor: "#174F3D",
@@ -266,11 +260,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     marginBottom: 12,
   },
-  cardTitle: { color: "#202124", fontSize: 16, fontFamily: "Manrope-Bold" },
-  cardBody: { color: "#7A8188", fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", marginTop: 6 },
+  cardTitle: { color: "#1F2A26", fontSize: 16, fontFamily: "Manrope-Bold" },
+  cardBody: { color: "#5F6B66", fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", marginTop: 6 },
   linkRow: {
     marginTop: 14,
     flexDirection: "row",
@@ -283,23 +277,23 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#F2FAF5",
     borderWidth: 1,
-    borderColor: "#E0EEE7",
+    borderColor: "#E2E9E5",
     paddingHorizontal: 12,
     paddingVertical: 14,
-    color: "#0A6C52",
+    color: "#076B51",
     fontSize: 13,
     fontFamily: "Outfit-Medium",
   },
   copyButton: {
     minWidth: 72,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: "#174F3D",
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 14,
   },
-  copyButtonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-Bold" },
+  copyButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   shareGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14 },
   shareButton: {
     width: "47%",
@@ -321,7 +315,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
@@ -330,20 +324,20 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    backgroundColor: "#EEF8F3",
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
-  previewTitle: { color: "#202124", fontSize: 15, fontFamily: "Manrope-Bold" },
-  previewBody: { color: "#7A8188", fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", marginTop: 4 },
+  previewTitle: { color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-Bold" },
+  previewBody: { color: "#5F6B66", fontSize: 12, lineHeight: 17, fontFamily: "Outfit-Regular", marginTop: 4 },
   primaryCta: {
     height: 52,
-    borderRadius: 16,
-    backgroundColor: "#174F3D",
+    borderRadius: 14,
+    backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
-  primaryCtaText: { color: "#FFFFFF", fontSize: 15, fontFamily: "Manrope-Bold" },
+  primaryCtaText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
 });

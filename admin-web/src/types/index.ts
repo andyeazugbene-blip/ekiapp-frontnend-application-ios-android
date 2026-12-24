@@ -623,6 +623,7 @@ export interface PaymentAnalytics {
       storeName: string;
       amount: number;
       netAmount: number;
+      currency: string;
       status: string;
       paidAt: string | null;
       createdAt: string;

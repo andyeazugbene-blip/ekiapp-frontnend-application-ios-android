@@ -9,7 +9,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
 import { Product } from "../../types/product";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 function parseMoneyInput(value: string): number {
   const normalized = (value ?? "").replace(",", ".").replace(/[^\d.]/g, "");
@@ -52,12 +52,12 @@ export default function PublishCheckScreen() {
   const stock = Number(params.stock) || 0;
 
   const CHECKS = [
-    { label: "Image added", done: !!imageUrl },
-    { label: "Name added", done: !!name.trim() },
-    { label: "Category selected", done: !!category.trim() },
-    { label: "Price added", done: price > 0 },
-    { label: "Stock available", done: stock > 0 },
-    { label: "Delivery set", done: hasDelivery },
+    { label: "Image added", need: "a photo", done: !!imageUrl },
+    { label: "Name added", need: "a name", done: !!name.trim() },
+    { label: "Category selected", need: "a category", done: !!category.trim() },
+    { label: "Price added", need: "a price", done: price > 0 },
+    { label: "Stock available", need: "stock", done: stock > 0 },
+    { label: "Delivery set", need: "delivery", done: hasDelivery },
   ];
   const allDone = CHECKS.every((item) => item.done);
 
@@ -182,13 +182,7 @@ export default function PublishCheckScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/foodstuff-add" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Before This Foodstuff Goes Live</Text>
-          <Text style={styles.headerSubtitle}>Review the checklist to ensure a perfect listing.</Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Before This Foodstuff Goes Live" subtitle="Review the checklist to ensure a perfect listing." back="/(vendor)/foodstuff-add" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
@@ -200,7 +194,7 @@ export default function PublishCheckScreen() {
                   <Ionicons
                     name={check.done ? "checkmark" : "close"}
                     size={13}
-                    color={check.done ? "#076B51" : "#FF5F5F"}
+                    color={check.done ? "#076B51" : "#B42318"}
                   />
                 </View>
               </View>
@@ -209,9 +203,9 @@ export default function PublishCheckScreen() {
 
           {!allDone ? (
             <View style={styles.warningBox}>
-              <Ionicons name="warning-outline" size={17} color="#FF5F5F" />
+              <Ionicons name="warning-outline" size={17} color="#B42318" />
               <Text style={styles.warningText}>
-                Complete {CHECKS.filter((c) => !c.done).map((c) => c.label).join(", ")} before buyers can order this foodstuff
+                Add {CHECKS.filter((c) => !c.done).map((c) => c.need).join(", ")} before buyers can order this.
               </Text>
             </View>
           ) : null}
@@ -253,30 +247,7 @@ export default function PublishCheckScreen() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: "#F4F4F4",
-  },
-  headerSafeArea: {
-    backgroundColor: "#076B51",
-  },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 26,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontFamily: "Manrope-Bold",
-    lineHeight: 27,
-    color: "#FFFFFF",
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    fontFamily: "Outfit-Regular",
-    color: "rgba(255,255,255,0.78)",
-    marginTop: 6,
+    backgroundColor: "#F7F8F7",
   },
   scrollContent: {
     padding: 20,
@@ -284,7 +255,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     padding: 20,
   },
   checkList: {
@@ -294,8 +265,8 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
-    backgroundColor: "#F4F4F4",
+    borderColor: "#E2E9E5",
+    backgroundColor: "#F1F4F2",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -303,7 +274,7 @@ const styles = StyleSheet.create({
     paddingRight: 15,
   },
   checkLabel: {
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 14,
   },
@@ -318,12 +289,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#DCEBE7",
   },
   missingBadge: {
-    backgroundColor: "#FFEAEA",
+    backgroundColor: "#FDECEC",
   },
   warningBox: {
     minHeight: 56,
     borderRadius: 9,
-    backgroundColor: "#FFEAEA",
+    backgroundColor: "#FDECEC",
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
@@ -331,7 +302,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
-    color: "#FF5F5F",
+    color: "#B42318",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     lineHeight: 18,
@@ -342,11 +313,11 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 12,
     gap: 12,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
   },
   publishButton: {
-    height: 58,
-    borderRadius: 12,
+    height: 52,
+    borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
@@ -356,12 +327,12 @@ const styles = StyleSheet.create({
   },
   publishText: {
     color: "#FFFFFF",
-    fontFamily: "Manrope-SemiBold",
-    fontSize: 17,
+    fontFamily: "Manrope-Bold",
+    fontSize: 16,
   },
   fixButton: {
-    height: 58,
-    borderRadius: 12,
+    height: 52,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: "#076B51",
     flexDirection: "row",
@@ -370,7 +341,7 @@ const styles = StyleSheet.create({
   },
   fixText: {
     color: "#076B51",
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 16,
     marginLeft: 10,
   },
@@ -394,7 +365,7 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   successTitle: {
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 22,
     lineHeight: 28,
@@ -402,7 +373,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   successSubtitle: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     lineHeight: 20,
@@ -419,7 +390,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   pendingBadgeText: {
-    color: "#B07C00",
+    color: "#8A5A00",
     fontFamily: "Outfit-Medium",
     fontSize: 13,
     textAlign: "center",
@@ -430,7 +401,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   linkButtonText: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Manrope-SemiBold",
     fontSize: 14,
   },

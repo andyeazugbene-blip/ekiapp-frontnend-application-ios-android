@@ -211,7 +211,7 @@ export default function AutomationDetailScreen() {
           />
         </View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={[premiumStyles.scrollContent, { paddingTop: 18 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={premiumStyles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={[premiumStyles.block, { gap: 16 }]}>
             <FloatingCard style={{ gap: 14 }}>
               <View style={styles.headRow}>
@@ -290,7 +290,7 @@ export default function AutomationDetailScreen() {
                       value={customConfigValue}
                       onChangeText={(text) => { setCustomConfigValue(text); setCustomConfigError(""); }}
                       placeholder={`Custom ${preset.unit}`}
-                      placeholderTextColor="#8AA194"
+                      placeholderTextColor="#6F7C76"
                       keyboardType="number-pad"
                       editable={savingConfigKey !== preset.key}
                       accessibilityLabel={`Custom ${preset.label.toLowerCase()} value`}
@@ -321,7 +321,7 @@ export default function AutomationDetailScreen() {
                     value={words}
                     onChangeText={(text) => { setWords(text); setWordsNote(null); }}
                     placeholder="Leave empty to use Eki's message"
-                    placeholderTextColor="#6A7B72"
+                    placeholderTextColor="#6F7C76"
                     multiline
                     maxLength={160}
                     editable={!savingWords}
@@ -364,29 +364,29 @@ export default function AutomationDetailScreen() {
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  explainer: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#4A5A52", lineHeight: 19 },
-  eligibilityBlock: { backgroundColor: "#F0F3F1", borderRadius: 12, padding: 12, gap: 4 },
-  eligibilityLabel: { fontSize: 11, fontFamily: "Manrope-ExtraBold", color: "#076B51", textTransform: "uppercase", letterSpacing: 0.4 },
-  eligibilityText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#516A60", lineHeight: 17 },
-  managedNote: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#516A60", lineHeight: 17, backgroundColor: "#F0F3F1", borderRadius: 12, padding: 12 },
+  explainer: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 19 },
+  eligibilityBlock: { backgroundColor: "#F1F4F2", borderRadius: 12, padding: 12, gap: 4 },
+  eligibilityLabel: { fontSize: 11, fontFamily: "Manrope-Bold", color: "#076B51", textTransform: "uppercase", letterSpacing: 0.4 },
+  eligibilityText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17 },
+  managedNote: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", lineHeight: 17, backgroundColor: "#F1F4F2", borderRadius: 12, padding: 12 },
   toggleBtn: { minHeight: 50, borderRadius: 16, borderWidth: 1.5, borderColor: "#076B51", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   toggleBtnActive: { backgroundColor: "#076B51" },
   toggleBtnText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
   toggleBtnTextActive: { color: "#FFFFFF" },
-  sectionTitle: { fontSize: 15, fontFamily: "Manrope-ExtraBold", color: "#12221A", marginBottom: 10 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
   configOptions: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" },
-  configChip: { paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: "#F0F3F1", alignItems: "center", justifyContent: "center" },
+  configChip: { paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   configChipActive: { backgroundColor: "#076B51" },
-  configChipText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#6A7B72" },
+  configChipText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#5F6B66" },
   configChipTextActive: { color: "#FFFFFF" },
-  wordsInput: { minHeight: 88, borderRadius: 16, backgroundColor: "#F0F3F1", paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#151E1B", textAlignVertical: "top" },
+  wordsInput: { minHeight: 88, borderRadius: 16, backgroundColor: "#F1F4F2", paddingHorizontal: 16, paddingVertical: 12, fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Regular", color: "#1F2A26", textAlignVertical: "top" },
   wordsSaved: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#076B51" },
   customConfigRow: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 12 },
-  customConfigInput: { flex: 1, height: 38, borderRadius: 19, backgroundColor: "#F0F3F1", paddingHorizontal: 16, fontSize: 13, fontFamily: "Outfit-Regular", color: "#151E1B" },
+  customConfigInput: { flex: 1, height: 38, borderRadius: 19, backgroundColor: "#F1F4F2", paddingHorizontal: 16, fontSize: 13, fontFamily: "Outfit-Regular", color: "#1F2A26" },
   customConfigBtn: { paddingHorizontal: 16, height: 38, borderRadius: 19, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
   customConfigBtnDisabled: { opacity: 0.5 },
   customConfigBtnText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  customConfigErrorText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#D6552F", marginTop: 6 },
+  customConfigErrorText: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: 6 },
   activityLinkRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  activityLinkText: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#151E1B" },
+  activityLinkText: { flex: 1, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
 });

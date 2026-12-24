@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,7 +8,7 @@ import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { referralService, type ReferralInfo } from "../../services/referralService";
 import { rewardService, type Reward } from "../../services/rewardService";
 import { useAuthStore } from "../../stores/authStore";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function InviteFriendScreen() {
   const router = useRouter();
@@ -82,12 +82,8 @@ export default function InviteFriendScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/wallet" />
-        <Text style={styles.headerTitle}>Invite a Friend</Text>
-        <View style={{ width: 36 }} />
-      </View>
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <PageHeader title="Invite a Friend" back="/(buyer)/wallet" />
 
       <View style={styles.content}>
         <View style={styles.heroIcon}>
@@ -102,7 +98,7 @@ export default function InviteFriendScreen() {
         <View style={styles.ruleBanner}>
           <Ionicons name="shield-checkmark-outline" size={18} color="#076B51" />
           <Text style={styles.ruleBannerText}>
-            Referral code, invite count, and earned credit on this screen are loaded from your live Eki account.
+            Your invites and earned credit update here as soon as a friend orders.
           </Text>
         </View>
 
@@ -173,15 +169,7 @@ export default function InviteFriendScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  headerTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   content: { flex: 1, paddingHorizontal: 24, paddingTop: 32, alignItems: "center" },
   heroIcon: {
     width: 96,
@@ -195,14 +183,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
     textAlign: "center",
     marginBottom: 10,
   },
   body: {
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#858585",
+    color: "#5F6B66",
     textAlign: "center",
     lineHeight: 21,
     marginBottom: 18,
@@ -223,7 +211,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     fontFamily: "Outfit-Regular",
-    color: "#24564A",
+    color: "#076B51",
   },
   loaderWrap: {
     width: "100%",
@@ -233,7 +221,7 @@ const styles = StyleSheet.create({
   codeLabel: {
     fontSize: 12,
     fontFamily: "Outfit-Medium",
-    color: "#858585",
+    color: "#5F6B66",
     alignSelf: "flex-start",
     marginBottom: 8,
   },
@@ -247,13 +235,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderWidth: 1,
-    borderColor: "#E5E5E5",
+    borderColor: "#E2E9E5",
     marginBottom: 4,
   },
   codeText: {
     fontSize: 16,
     fontFamily: "Manrope-Bold",
-    color: "#282828",
+    color: "#1F2A26",
     letterSpacing: 1.2,
   },
   copyIcon: {
@@ -274,7 +262,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 13,
     fontFamily: "Outfit-Regular",
-    color: "#FB6363",
+    color: "#B42318",
     marginBottom: 20,
   },
   errorBlock: { width: "100%", alignItems: "center", marginBottom: 20 },
@@ -291,7 +279,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 24,
   },
-  shareBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  shareBtnText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   copyBtn: {
     width: "100%",
     height: 52,
@@ -307,11 +295,11 @@ const styles = StyleSheet.create({
   },
   copyBtnText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   rewardSection: { width: "100%", marginTop: 24 },
-  rewardSectionTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 10 },
-  rewardCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: "#F0F0F0" },
+  rewardSectionTitle: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 10 },
+  rewardCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 14, padding: 14, marginBottom: 8, borderWidth: 1, borderColor: "#E2E9E5" },
   rewardIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "rgba(7,107,81,0.1)", alignItems: "center", justifyContent: "center" },
   rewardInfo: { flex: 1 },
-  rewardName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828" },
-  rewardDesc: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  rewardName: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  rewardDesc: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   rewardValue: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
 });

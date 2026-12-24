@@ -25,7 +25,7 @@ export default function SupplierLayout() {
 
   if (isInitializing) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F9F9F9" }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F1F4F2" }}>
         <ActivityIndicator color="#076B51" />
       </View>
     );

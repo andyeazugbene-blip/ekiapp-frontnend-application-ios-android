@@ -170,7 +170,7 @@ export default function OtpScreen() {
             maxLength={6}
             onChangeText={setCode}
             placeholder="Enter code"
-            placeholderTextColor="#858585"
+            placeholderTextColor="#6F7C76"
             style={styles.codeInput}
             value={code}
           />
@@ -210,7 +210,7 @@ export default function OtpScreen() {
             onPress={() => void close()}
             style={styles.closeButtonInline}
           >
-            <Ionicons name="close" size={22} color="#1A1A1A" />
+            <Ionicons name="close" size={22} color="#1F2A26" />
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   ghostTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     marginBottom: 22,
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   fakeInput: {
     height: 52,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
   },
   dimLayer: {
     ...StyleSheet.absoluteFill,
@@ -254,20 +254,20 @@ const styles = StyleSheet.create({
   },
   modal: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     paddingHorizontal: 28,
     paddingTop: 28,
     paddingBottom: 26,
     alignItems: "center",
   },
   modalTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     textAlign: "center",
   },
   modalSubtitle: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 13,
     textAlign: "center",
@@ -278,15 +278,15 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     height: 52,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,
   },
   verifyButton: {
     alignSelf: "stretch",
-    height: 54,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   },
   verifyText: {
     color: "#FFFFFF",
-    fontFamily: "Manrope-SemiBold",
+    fontFamily: "Manrope-Bold",
     fontSize: 16,
   },
   linkButton: { marginTop: 14 },
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   editText: {
-    color: "#858585",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 13,
     marginTop: 12,
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },

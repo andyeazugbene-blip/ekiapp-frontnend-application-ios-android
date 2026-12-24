@@ -12,13 +12,15 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { deliveryService, type DeliveryZone } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { DELIVERY_TIME_OPTIONS } from "../../components/vendor/DeliveryCountryForm";
+import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
+import { PageHeader } from "../../components/shared/PageHeader";
+import { EmptyState } from "../../components/shared/PremiumBlocks";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -34,6 +36,8 @@ export default function DeliveryZoneScreen() {
   const [costPerKg, setCostPerKg] = useState("");
   const [minimumFee, setMinimumFee] = useState("");
   const [maxWeight, setMaxWeight] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+  const [notes, setNotes] = useState("");
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
@@ -50,6 +54,8 @@ export default function DeliveryZoneScreen() {
           setCostPerKg(String(found.costPerKg));
           setMinimumFee(String(found.minimumFee));
           setMaxWeight(found.maxWeightKg > 0 ? String(found.maxWeightKg) : "");
+          setDeliveryTime(found.estimatedDays);
+          setNotes(found.notes ?? "");
           setIsActive(found.active);
         } else {
           setError("Delivery zone not found.");
@@ -71,6 +77,8 @@ export default function DeliveryZoneScreen() {
         costPerKg: parseFloat(costPerKg) || 0,
         minimumFee: parseFloat(minimumFee) || 0,
         maxWeightKg: parseFloat(maxWeight) || 0,
+        estimatedDays: deliveryTime,
+        notes: notes.trim(),
         active: isActive,
       });
       Alert.alert("Success", "Delivery settings updated successfully.", [
@@ -113,12 +121,7 @@ export default function DeliveryZoneScreen() {
   if (loading) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Edit delivery</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Edit delivery" back="/(vendor)/delivery" />
         <View style={styles.placeholder}>
           <ActivityIndicator color="#076B51" size="large" />
         </View>
@@ -129,14 +132,9 @@ export default function DeliveryZoneScreen() {
   if (error || !zone) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Edit delivery</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Edit delivery" back="/(vendor)/delivery" />
         <View style={styles.placeholder}>
-          <Text style={styles.errorText}>{error || "No zone selected."}</Text>
+          <EmptyState icon="location-outline" title="We can't show this delivery area" body={error || "Open it again from your delivery areas."} actionLabel="Back to delivery" onAction={() => router.replace("/(vendor)/delivery" as any)} />
         </View>
       </View>
     );
@@ -146,15 +144,7 @@ export default function DeliveryZoneScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Edit delivery</Text>
-          <Text style={styles.headerSubtitle}>
-            Update settings for {zone.country}
-          </Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Edit delivery" subtitle={`Update settings for ${zone.country}`} back="/(vendor)/delivery" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -185,7 +175,7 @@ export default function DeliveryZoneScreen() {
                 value={costPerKg}
                 onChangeText={setCostPerKg}
                 placeholder="4.00"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 keyboardType="decimal-pad"
                 style={styles.input}
               />
@@ -197,7 +187,7 @@ export default function DeliveryZoneScreen() {
                 value={minimumFee}
                 onChangeText={setMinimumFee}
                 placeholder="12.00"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 keyboardType="decimal-pad"
                 style={styles.input}
               />
@@ -208,10 +198,28 @@ export default function DeliveryZoneScreen() {
                 value={maxWeight}
                 onChangeText={setMaxWeight}
                 placeholder="No limit"
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 keyboardType="decimal-pad"
                 style={styles.input}
                 accessibilityLabel="Maximum order weight in kilograms"
+              />
+            </View>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>Estimated delivery time</Text>
+              <SelectBox value={deliveryTime} options={DELIVERY_TIME_OPTIONS} onChange={setDeliveryTime} title="Select delivery time" placeholder="Not set" />
+            </View>
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>Note for buyers</Text>
+              <TextInput
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="Optional, for example: we send on Mondays"
+                placeholderTextColor="#6F7C76"
+                multiline
+                maxLength={300}
+                textAlignVertical="top"
+                style={[styles.input, styles.note]}
+                accessibilityLabel="Note for buyers"
               />
             </View>
             <View style={styles.liveNotice}>
@@ -249,55 +257,45 @@ export default function DeliveryZoneScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F4F4F4" },
-  headerSafeArea: { backgroundColor: "#076B51" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-  },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },
+  page: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { padding: 20, paddingBottom: 40 },
   placeholder: { flex: 1, paddingVertical: 100, alignItems: "center", justifyContent: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingHorizontal: 20 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", paddingHorizontal: 20 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16 },
   fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585", marginBottom: 6 },
+  fieldLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66", marginBottom: 6 },
   input: {
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     borderRadius: 10,
     height: 55,
     paddingHorizontal: 15,
     fontSize: 14,
     fontFamily: "Outfit-Regular",
-    color: "#282828",
+    color: "#1F2A26",
   },
-  liveNotice: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#E8F4ED", borderRadius: 14, padding: 12 },
-  liveNoticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#24564A" },
+  note: { height: 88, paddingTop: 12 },
+  liveNotice: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: "#E7F4EE", borderRadius: 14, padding: 12 },
+  liveNoticeText: { flex: 1, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#076B51" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  toggleLabel: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#282828" },
-  toggleSubLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  toggleLabel: { fontSize: 15, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  toggleSubLabel: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   primaryButton: {
-    height: 56,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  primaryButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   deleteButton: {
-    height: 56,
+    height: 52,
     borderRadius: 14,
-    backgroundColor: "#FFF1F1",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 12,
   },
-  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#B42318" },
+  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
 });
 

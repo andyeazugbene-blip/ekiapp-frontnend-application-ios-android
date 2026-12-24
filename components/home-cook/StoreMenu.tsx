@@ -90,7 +90,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
                       </TouchableOpacity>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
           ))}
           <TouchableOpacity accessibilityRole="link" activeOpacity={0.85} onPress={() => open("#meals")} style={styles.button}>
@@ -103,7 +103,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
                 <Text style={styles.name} numberOfLines={2}>{box.title}</Text>
                 <Text style={styles.price}>{`${money(box.priceInCents, box.currency)} ${box.every}`}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+              <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
             </TouchableOpacity>
           ))}
         </>
@@ -116,7 +116,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
             <Text style={styles.price}>{shortDay(day.date)}</Text>
             <Text style={styles.plain}>Two menus, one payment</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+          <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
         </TouchableOpacity>
       ))}
       {stalls.length > 0 ? <Text style={[styles.title, (menu || together.length > 0) && styles.next]}>Find us at</Text> : null}
@@ -127,7 +127,7 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
             <Text style={styles.price}>{`${shortDay(stall.date)}, ${stall.from} to ${stall.to}`}</Text>
             <Text style={styles.plain}>{stall.phase === "PREORDER" ? "Pre-order and skip the queue" : stall.phase === "OPEN" ? "Open now. Order from your phone" : "See what they're selling"}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+          <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
         </TouchableOpacity>
       ))}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -136,23 +136,23 @@ export function StoreMenu({ storeSlug, onLoad }: { storeSlug: string; onLoad: (m
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginVertical: 14, borderWidth: 1, borderColor: "#E5EAE6" },
-  title: { fontSize: 18, fontWeight: "700", color: "#111827" },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginVertical: 14, borderWidth: 1, borderColor: "#E2E9E5" },
+  title: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   next: { marginTop: 18 },
-  note: { marginTop: 6, fontSize: 14, color: "#6B5200" },
-  trust: { marginTop: 6, fontSize: 14, fontWeight: "600", color: "#076B51" },
+  note: { marginTop: 6, fontSize: 14, fontFamily: "Outfit-Regular", color: "#8A5A00" },
+  trust: { marginTop: 6, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   link: { textDecorationLine: "underline", paddingVertical: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#EEF2EF" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#E2E9E5" },
   photo: { width: 56, height: 56, borderRadius: 10, backgroundColor: "#EEF8EE" },
   about: { flex: 1, minWidth: 0 },
-  name: { fontSize: 15, fontWeight: "600", color: "#111827" },
-  price: { marginTop: 3, fontSize: 14, fontWeight: "700", color: "#076B51" },
-  plain: { marginTop: 3, fontSize: 13, color: "#4B5157" },
-  off: { marginTop: 3, fontSize: 13, fontWeight: "600", color: "#B42318" },
-  button: { marginTop: 14, minHeight: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
-  buttonText: { fontSize: 15, fontWeight: "700", color: "#FFFFFF" },
-  error: { marginTop: 10, fontSize: 14, color: "#B42318" },
+  name: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  price: { marginTop: 3, fontSize: 14, fontFamily: "Manrope-Bold", color: "#076B51" },
+  plain: { marginTop: 3, fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  off: { marginTop: 3, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#B42318" },
+  button: { marginTop: 14, minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
+  buttonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  error: { marginTop: 10, fontSize: 14, fontFamily: "Outfit-Regular", color: "#B42318" },
   tell: { alignSelf: "flex-start", marginTop: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: "#076B51", justifyContent: "center" },
-  tellText: { fontSize: 13, fontWeight: "700", color: "#076B51" },
-  waiting: { marginTop: 6, fontSize: 13, fontWeight: "600", color: "#076B51" },
+  tellText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51" },
+  waiting: { marginTop: 6, fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
 });

@@ -11,7 +11,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import { uploadService } from "../../services/uploadService";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
 import { BackButton } from "../../components/shared/BackButton";
@@ -25,6 +25,7 @@ interface MenuItem {
 }
 
 const SELLING = "My business";
+const SHOP = "Shop on Eki";
 
 // Same helper as (vendor)/settings.tsx — lets anyone confirm on-device
 // whether a given OTA update actually landed, instead of inferring it
@@ -44,10 +45,10 @@ function showAppVersionDetails() {
   Alert.alert("App version", lines.join("\n"));
 }
 
-export default function ProfileScreen() {
+/** `kitchens`: the same screen on the bottom bar of "Your kitchens", so without a back button. */
+export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean }) {
   const router = useRouter();
-  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(newBuyerBar);
+  const homeCook = useFeatureStore((s) => s.homeCook);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -128,8 +129,8 @@ export default function ProfileScreen() {
     {
       title: "Your account",
       items: [
-        go("receipt-outline", "My orders", "/(buyer)/orders"),
-        go("storefront-outline", "Following", "/(buyer)/following"),
+        go("receipt-outline", "My orders", kitchens ? "/(kitchens)/kitchens-orders" : "/(buyer)/orders"),
+        go("storefront-outline", "Following", kitchens ? "/(kitchens)/kitchens-following" : "/(buyer)/following"),
         go("location-outline", "Saved addresses", "/(buyer)/saved-addresses"),
         go("card-outline", "Payment methods", "/(buyer)/payment-methods"),
         go("notifications-outline", "Notifications and contact", "/(buyer)/notifications"),
@@ -137,9 +138,20 @@ export default function ProfileScreen() {
         user?.hasVendor ? go("storefront-outline", SELLING, "/(vendor)") : go("apps-outline", "My business · Start selling", "/launcher"),
       ],
     },
-    {
+    kitchens ? {
+      title: "Meals and events",
+      items: [
+        go("calendar-outline", "My bookings", "/(buyer)/my-bookings"),
+        go("cube-outline", "Your regular meals", "/(buyer)/my-meal-boxes"),
+        go("gift-outline", "Gift cards", "/(buyer)/gift-cards"),
+        go("ribbon-outline", "Stamp cards", "/(buyer)/rewards"),
+        go("people-outline", "Refer a friend", "/(buyer)/referral-program"),
+        go("basket-outline", SHOP, "/(buyer)"),
+      ],
+    } : {
       title: "Shopping and rewards",
       items: [
+        ...(homeCook ? [go("restaurant-outline", "Your kitchens", "/(kitchens)/your-kitchens")] : []),
         go("basket-outline", "Shop foodstuffs", "/(buyer)/explore"),
         go("pricetags-outline", "Deals and bundles", "/(buyer)/deals"),
         ...(hasBookings ? [go("calendar-outline", "My bookings", "/(buyer)/my-bookings")] : []),
@@ -157,7 +169,7 @@ export default function ProfileScreen() {
       title: "More",
       items: [
         ...(user?.hasVendor ? [go("apps-outline", "Supply or organise", "/launcher")] : []),
-        go("chatbubble-ellipses-outline", "Messages", "/(buyer)/messages"),
+        go("chatbubble-ellipses-outline", "Messages", kitchens ? "/(kitchens)/kitchens-messages" : "/(buyer)/messages"),
         go("chatbubbles-outline", "Message support", "/(buyer)/contact-support"),
         go("warning-outline", "Report an issue", "/(buyer)/report-issue"),
         go("help-circle-outline", "How Eki works", "/how-eki-works"),
@@ -193,6 +205,9 @@ export default function ProfileScreen() {
         router.replace("/(vendor)" as any);
         return;
       }
+      if (item.label === SHOP) { router.dismissTo(item.target as any); return; }
+      // Another screen on the same bar is a move, not a new page to come back from.
+      if (item.target.startsWith("/(kitchens)") && kitchens) { router.navigate(item.target as any); return; }
       router.push(item.target as any);
       return;
     }
@@ -204,8 +219,8 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: tab ? TAB_BAR_RESERVED_SPACE + 40 : 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <SheetHeader title="Your account" left={tab ? null : <BackButton fallback="/(buyer)" />}>
+      <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: kitchens ? TAB_BAR_RESERVED_SPACE + 40 : 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <SheetHeader title="Your account" left={kitchens ? null : <BackButton fallback="/(buyer)" />}>
         <View style={styles.profileRow}>
           <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatar}>
             {user?.avatar ? (
@@ -291,7 +306,7 @@ export default function ProfileScreen() {
                 >
                   <Ionicons name={item.icon} size={20} color={GREEN} />
                   <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#858585" />
+                  <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -299,7 +314,7 @@ export default function ProfileScreen() {
         ))}
 
         <TouchableOpacity onPress={handleLogout} activeOpacity={0.85} style={styles.logoutButton}>
-          <Ionicons name="log-out-outline" size={20} color="#FB6363" />
+          <Ionicons name="log-out-outline" size={20} color="#B42318" />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
 
@@ -337,7 +352,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#076B51",
   },
-  avatarText: { fontSize: 22, fontWeight: "700", color: "#FFFFFF" },
+  avatarText: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   profileInfo: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   nameEditRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
@@ -363,23 +378,23 @@ const styles = StyleSheet.create({
   groupTitle: { marginBottom: 12, color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   card: { gap: 10, marginBottom: 28 },
   menuItem: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
-  menuLabel: { flex: 1, fontSize: 16, fontFamily: "Outfit-Medium", color: "#282828" },
+  menuLabel: { flex: 1, fontSize: 16, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   logoutButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    height: 56,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: LINE,
     gap: 8,
     marginBottom: 16,
   },
-  logoutText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
+  logoutText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
   versionText: {
     fontSize: 12,
     fontFamily: "Outfit-Regular",
-    color: "#A0A0A0",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
   },

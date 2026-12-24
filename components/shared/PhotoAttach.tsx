@@ -40,7 +40,7 @@ export function PhotoAttach({ state, onPick, onPickPdf, onRetry, onRemove, maxLa
               <Text style={[styles.status, { color: "#076B51" }]}>{state.fileName ? "Document" : "Photo"} ready to submit</Text>
             ) : state.status === "failed" ? (
               <>
-                <Text style={[styles.status, { color: "#FB6363" }]}>{state.error ?? "Upload failed."}</Text>
+                <Text style={[styles.status, { color: "#B42318" }]}>{state.error ?? "Upload failed."}</Text>
                 <TouchableOpacity onPress={onRetry} activeOpacity={0.85} style={styles.retry} accessibilityRole="button" accessibilityLabel="Retry upload">
                   <Ionicons name="refresh" size={14} color="#076B51" />
                   <Text style={styles.retryText}>Retry upload</Text>
@@ -73,7 +73,7 @@ export function PhotoAttach({ state, onPick, onPickPdf, onRetry, onRemove, maxLa
           <Text style={styles.pickText}>Choose a PDF</Text>
         </TouchableOpacity>
       ) : null}
-      {!state.previewUri && state.error ? <Text style={[styles.status, { color: "#C62828" }]}>{state.error}</Text> : null}
+      {!state.previewUri && state.error ? <Text style={[styles.status, { color: "#B42318" }]}>{state.error}</Text> : null}
 
       {state.permissionDenied ? (
         <View style={styles.denied}>
@@ -98,19 +98,19 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: "row", gap: 10 },
   pickBtn: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   pdfBtn: { height: 48, borderRadius: 14, borderWidth: 1.5, borderColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  file: { alignItems: "center", justifyContent: "center", backgroundColor: "#EAF6F2" },
-  fileName: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  file: { alignItems: "center", justifyContent: "center", backgroundColor: "#E7F4EE" },
+  fileName: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   pickText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
   disabled: { opacity: 0.5 },
   previewRow: { flexDirection: "row", gap: 12, alignItems: "center" },
   preview: { width: 84, height: 84, borderRadius: 14, backgroundColor: "#F0E6D4" },
-  status: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#282828" },
+  status: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#1F2A26" },
   track: { height: 6, borderRadius: 3, backgroundColor: "#E5E7EB", overflow: "hidden" },
   fill: { height: 6, backgroundColor: "#076B51" },
   retry: { flexDirection: "row", alignItems: "center", gap: 6 },
   retryText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  remove: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#687076" },
-  denied: { backgroundColor: "#FEF3C7", borderRadius: 12, padding: 12, gap: 6 },
-  deniedText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#92400E" },
-  hint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#8A8F94" },
+  remove: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  denied: { backgroundColor: "#FFF6E0", borderRadius: 12, padding: 12, gap: 6 },
+  deniedText: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#8A5A00" },
+  hint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 });

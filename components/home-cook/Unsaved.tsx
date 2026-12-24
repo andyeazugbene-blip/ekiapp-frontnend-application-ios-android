@@ -68,10 +68,10 @@ export function useUnsaved(values: unknown[]): { loaded: (filled: boolean) => vo
 const styles = StyleSheet.create({
   shade: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "rgba(0,0,0,0.45)" },
   card: { width: "100%", maxWidth: 420, alignSelf: "center", borderRadius: 20, padding: 22, backgroundColor: "#FFFFFF" },
-  title: { fontSize: 19, fontFamily: "Manrope-Bold", color: "#282828" },
-  body: { marginTop: 6, marginBottom: 18, fontSize: 15, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#4B5157" },
-  stay: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
-  stayText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  title: { fontSize: 19, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  body: { marginTop: 6, marginBottom: 18, fontSize: 15, lineHeight: 21, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  stay: { minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "#076B51" },
+  stayText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   leave: { minHeight: 48, marginTop: 6, alignItems: "center", justifyContent: "center" },
   leaveText: { fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#B42318" },
 });

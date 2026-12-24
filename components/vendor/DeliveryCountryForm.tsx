@@ -49,7 +49,7 @@ interface Props {
 const COST_PER_KG_OPTIONS = ["2", "3", "4", "5", "6", "7", "8", "10", "12", "15"];
 const FLAT_FEE_OPTIONS = ["5", "7", "10", "12", "15", "20", "25", "30"];
 const MAX_WEIGHT_OPTIONS = ["5", "10", "15", "20", "25", "30"];
-const DELIVERY_TIME_OPTIONS = ["1-2 days", "2-3 days", "3-5 days", "5-7 days", "7-10 days", "10-14 days"];
+export const DELIVERY_TIME_OPTIONS = ["1-2 days", "2-3 days", "3-5 days", "5-7 days", "7-10 days", "10-14 days"];
 
 type PricingModel = "weight" | "flat";
 
@@ -70,7 +70,7 @@ export default function DeliveryCountryForm({
   const [flatFee, setFlatFee] = useState("");
   const [minFee, setMinFee] = useState("");
   const [maxWeight, setMaxWeight] = useState("");
-  const [deliveryTime, setDeliveryTime] = useState("3-5 days");
+  const [deliveryTime, setDeliveryTime] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -115,7 +115,6 @@ export default function DeliveryCountryForm({
         estimatedDays: deliveryTime,
         notes:
           [
-            pricingModel === "flat" ? "Flat delivery fee enabled." : "Weight-based delivery fee enabled.",
             notes.trim(),
           ]
             .filter(Boolean)
@@ -201,7 +200,7 @@ export default function DeliveryCountryForm({
                       keyboardType="decimal-pad"
                       onChangeText={setMinFee}
                       placeholder="0.00"
-                      placeholderTextColor="#858585"
+                      placeholderTextColor="#6F7C76"
                       style={styles.inputText}
                       value={minFee}
                     />
@@ -246,7 +245,7 @@ export default function DeliveryCountryForm({
                 multiline
                 onChangeText={setNotes}
                 placeholder="Optional note for buyers..."
-                placeholderTextColor="#858585"
+                placeholderTextColor="#6F7C76"
                 style={styles.notes}
                 textAlignVertical="top"
                 value={notes}
@@ -294,7 +293,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
   sectionTitle: {
-    color: "#1A1A1A",
+    color: "#1F2A26",
     fontFamily: "Manrope-Bold",
     fontSize: 18,
     marginBottom: 22,
@@ -306,8 +305,8 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDE3DF",
-    backgroundColor: "#F4F4F4",
+    borderColor: "#E2E9E5",
+    backgroundColor: "#F1F4F2",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -316,7 +315,7 @@ const styles = StyleSheet.create({
     borderColor: "#076B51",
   },
   modeChipText: {
-    color: "#4A4F54",
+    color: "#5F6B66",
     fontFamily: "Outfit-Medium",
     fontSize: 14,
   },
@@ -328,12 +327,12 @@ const styles = StyleSheet.create({
   input: {
     height: 50,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: "#F1F4F2",
     paddingHorizontal: 18,
     justifyContent: "center",
   },
   inputText: {
-    color: "#282828",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
   },
@@ -345,22 +344,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   disabledFieldText: {
-    color: "#7A8084",
+    color: "#5F6B66",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
   },
   notes: {
     minHeight: 110,
     borderRadius: 12,
-    backgroundColor: "#F4F4F4",
-    color: "#282828",
+    backgroundColor: "#F1F4F2",
+    color: "#1F2A26",
     fontFamily: "Outfit-Regular",
     fontSize: 14,
     paddingHorizontal: 18,
     paddingTop: 14,
   },
   errorText: {
-    color: "#FB6363",
+    color: "#B42318",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     marginTop: -4,

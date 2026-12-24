@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { formatCurrency } from "../../utils/formatters";
@@ -18,7 +17,7 @@ import { Product, ProductStatus } from "../../types/product";
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const STATUS_LABEL: Record<ProductStatus, string> = {
   active: "Active",
@@ -219,13 +218,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
   if (loading || !product) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Foodstuff detail</Text>
-            <Text style={styles.headerSubtitle}>{loading ? "Loading..." : "No product selected."}</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Foodstuff detail" subtitle={loading ? "Loading..." : "No product selected."} back="/(vendor)/foodstuff" />
         <View style={styles.placeholder}>{loading ? <ActivityIndicator color="#076B51" /> : null}</View>
       </View>
     );
@@ -237,31 +230,12 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <Animated.View style={[styles.header, animatedHeaderStyle]}>
-          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle} numberOfLines={2}>
-            {product.name}
-          </Text>
-          <Animated.Text style={[styles.headerSubtitle, { opacity: subtitleOpacity }]} numberOfLines={1}>
-            {product.category}
-          </Animated.Text>
-          <Animated.View style={[styles.headerMeta, { opacity: headerMetaOpacity }]}>
-            <Text style={styles.headerPrice}>{formatCurrency(product.price)}</Text>
-            <View style={styles.statusBadge}>
-              <Text style={styles.statusBadgeText}>{STATUS_LABEL[product.status]}</Text>
-            </View>
-          </Animated.View>
-          <Animated.View style={{ transform: [{ translateY: editTranslateY }], opacity: headerMetaOpacity }}>
-            <TouchableOpacity
-              onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)}
-              style={styles.editButton}
-            >
-              <Text style={styles.editButtonText}>Edit</Text>
-            </TouchableOpacity>
-          </Animated.View>
-        </Animated.View>
-      </SafeAreaView>
+      <PageHeader
+        title={product.name}
+        subtitle={[product.category, formatCurrency(product.price), STATUS_LABEL[product.status]].filter(Boolean).join(" · ")}
+        back="/(vendor)/foodstuff"
+        right={<HeaderPill text="Edit" onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)} />}
+      />
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
@@ -307,7 +281,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
             <Text style={styles.toggleHint}>Awaiting activation — Not yet visible to buyers.</Text>
           ) : null}
           {product.status === "rejected" ? (
-            <Text style={styles.toggleHintWarn}>Unpublished by Eki — contact support to resolve before this can go live again.</Text>
+            <Text style={styles.toggleHintWarn}>Eki took this off sale. Contact support to put it back on sale.</Text>
           ) : null}
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>Available for sale</Text>
@@ -334,7 +308,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
                 style={styles.stepperButton}
                 disabled={savingStock || product.stock <= 0}
               >
-                <Ionicons name="remove" size={16} color="#282828" />
+                <Ionicons name="remove" size={16} color="#1F2A26" />
               </TouchableOpacity>
               <Text style={styles.stepperValue}>{product.stock}</Text>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add"
@@ -376,59 +350,36 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F4F4F4" },
-  headerSafeArea: { backgroundColor: "#076B51" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-  },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 34, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },
-  headerMeta: { flexDirection: "row", alignItems: "center", marginTop: 12, gap: 10 },
-  headerPrice: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF" },
-  statusBadge: { backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
-  statusBadgeText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#FFFFFF" },
-  editButton: {
-    alignSelf: "flex-start",
-    marginTop: 12,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    paddingHorizontal: 16,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  editButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
+  page: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { padding: 20, paddingBottom: 40 },
   placeholder: { paddingVertical: 40, alignItems: "center" },
-  photoCard: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 14, marginBottom: 20, marginTop: 2 },
+  photoCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 14, marginBottom: 20, marginTop: 2 },
   photo: { width: "100%", height: 220, borderRadius: 20 },
-  productCodeRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#E8F4ED", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, alignSelf: "flex-start" },
+  productCodeRow: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#E7F4EE", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, alignSelf: "flex-start" },
   productCodeText: { fontSize: 13, fontFamily: "Manrope-Bold", color: "#076B51", letterSpacing: 0.5 },
   statsRow: { flexDirection: "row", gap: 12, marginBottom: 20 },
-  statCard: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20 },
-  statLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585" },
-  statValue: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 8 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20, marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828", marginBottom: 16 },
+  statCard: { flex: 1, backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20 },
+  statLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  statValue: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 8 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginBottom: 16 },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#282828" },
-  toggleHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B07C00", marginTop: -4, marginBottom: 12, lineHeight: 17 },
-  toggleHintWarn: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#C0392B", marginTop: -4, marginBottom: 12, lineHeight: 17 },
-  bodyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 4, lineHeight: 20 },
+  toggleLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#1F2A26" },
+  toggleHint: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#8A5A00", marginTop: -4, marginBottom: 12, lineHeight: 17 },
+  toggleHintWarn: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#B42318", marginTop: -4, marginBottom: 12, lineHeight: 17 },
+  bodyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4, lineHeight: 20 },
   stockRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 },
   stockInfo: { flex: 1 },
   stepperRow: { flexDirection: "row", alignItems: "center" },
-  stepperButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
+  stepperButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#F1F4F2", alignItems: "center", justifyContent: "center" },
   stepperButtonActive: { backgroundColor: "#076B51" },
-  stepperValue: { width: 44, textAlign: "center", fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
+  stepperValue: { width: 44, textAlign: "center", fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   infoRow: { marginBottom: 12 },
-  infoLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585" },
-  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 4 },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", marginBottom: 12, textAlign: "center" },
-  deleteButton: { height: 56, borderRadius: 14, borderWidth: 1, borderColor: "#FB6363", backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
-  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FB6363" },
+  infoLabel: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66" },
+  infoValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 4 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", marginBottom: 12, textAlign: "center" },
+  deleteButton: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: "#B42318", backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
+  deleteButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
   disabled: { opacity: 0.6 },
 });
 

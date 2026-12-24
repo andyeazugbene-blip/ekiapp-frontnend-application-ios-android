@@ -118,7 +118,7 @@ export default function CommunityOrganiserFeesPage() {
         <div className="space-y-6">
           <PageHeader
             title="Organiser Fees & Attribution"
-            subtitle="CommunityBuyOrganiserFee — an accrual/accounting record, not a payout mechanism. Cash settlement (STRIPE_CONNECT_TRANSFER) is disabled until a provider-approved settlement route is confirmed (spec §26); the two non-cash routes spec §1.3 allows for v1 work today."
+            subtitle="What organisers have earned, and how each amount was settled. Paying organisers in cash through Stripe is not open yet."
             actions={<Button variant="ghost" onClick={() => void load()}>Refresh</Button>}
           />
 
@@ -132,7 +132,7 @@ export default function CommunityOrganiserFeesPage() {
               <Card>
                 <h2 className="text-base font-bold text-[#101820]">Organiser fees</h2>
                 {fees.length === 0 ? (
-                  <p className="mt-4 text-sm text-slate-400">No organiser fee records exist yet — a market needs organiserFeeBps configured and a third-party-supply campaign needs a captured order.</p>
+                  <p className="mt-4 text-sm text-slate-400">No organiser fees yet. They appear once a market has an organiser fee and a campaign with an outside supplier takes a payment.</p>
                 ) : (
                   <div className="mt-4 overflow-x-auto">
                     <table className="min-w-full divide-y divide-slate-200">
@@ -179,7 +179,7 @@ export default function CommunityOrganiserFeesPage() {
 
               <Card>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-base font-bold text-[#101820]">Attribution review queue (spec §14.5)</h2>
+                  <h2 className="text-base font-bold text-[#101820]">Campaigns to check</h2>
                   <select value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value as AttributionStatus)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#096B4A]">
                     <option value="UNDER_REVIEW">Under review</option>
                     <option value="INVALIDATED">Invalidated</option>
@@ -235,11 +235,11 @@ export default function CommunityOrganiserFeesPage() {
               ) : null}
               {feeModal.kind === "settle" ? (
                 <>
-                  <p className="mt-2 text-sm text-slate-500">EXTERNAL_SUPPLIER_ARRANGEMENT and NON_CASH_REWARD record settlement with no Stripe call. STRIPE_CONNECT_TRANSFER will refuse (503) until a settlement route is confirmed server-side.</p>
+                  <p className="mt-2 text-sm text-slate-500">The first two only record how it was settled; no money moves on Stripe. A Stripe transfer is not open yet, so Eki refuses it.</p>
                   <select value={settlementMethod} onChange={(e) => setSettlementMethod(e.target.value as typeof settlementMethod)} className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none">
                     <option value="EXTERNAL_SUPPLIER_ARRANGEMENT">External supplier arrangement</option>
                     <option value="NON_CASH_REWARD">Non-cash reward</option>
-                    <option value="STRIPE_CONNECT_TRANSFER">Stripe Connect transfer (blocked)</option>
+                    <option value="STRIPE_CONNECT_TRANSFER">Stripe transfer (not open yet)</option>
                   </select>
                   <input value={providerReference} onChange={(e) => setProviderReference(e.target.value)} placeholder="Reference (invoice #, note)" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none" />
                 </>

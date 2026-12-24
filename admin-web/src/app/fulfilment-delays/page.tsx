@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { Card, ErrorPanel, LoadingPanel } from "@/components/AdminUI";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { Banner, formatDateTime } from "@/components/AdminKit";
+import { Banner, EvidenceList, formatDateTime } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { fulfilmentDelaysAPI, FulfilmentDelayAlert } from "@/lib/services/fulfilment-delays.api";
 
 const REASON_LABEL: Record<string, string> = {
   PAST_ESTIMATED_READY_DATE: "Past the supplier's own estimated ready date",
-  STALE_NO_PROGRESS: "No progress for longer than the configured threshold",
+  STALE_NO_PROGRESS: "No news for longer than the limit in Settings",
 };
 
 export default function FulfilmentDelaysPage() {
@@ -82,8 +82,8 @@ export default function FulfilmentDelaysPage() {
         <div className="space-y-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-[#101820]">Supplier Fulfilment Delays</h1>
-              <p className="text-[13px] text-slate-400">Real findings from actual fulfilment records — never an invented deadline.</p>
+              <h1 className="text-2xl font-black tracking-tight text-[#101820]">Supplier delays</h1>
+              <p className="text-[13px] text-slate-400">Community Buy orders past the date the supplier gave, or with no news for too long.</p>
             </div>
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-[13px] text-slate-600">
@@ -98,7 +98,7 @@ export default function FulfilmentDelaysPage() {
 
           {staleConfigured === false && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-700">
-              The &ldquo;no progress&rdquo; fallback check is inactive — set FULFILMENT_STALE_THRESHOLD_HOURS to enable it for fulfilments with no estimated-ready date at all. This is a client configuration decision, not a bug.
+              Orders with no ready date aren&apos;t checked yet. Set how many hours without news is too long in Settings, under Operational thresholds.
             </div>
           )}
 
@@ -119,11 +119,11 @@ export default function FulfilmentDelaysPage() {
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-bold text-[#101820]">{a.campaign?.title ?? a.campaignId}</p>
-                            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${a.status === "OPEN" ? "bg-amber-50 text-amber-600" : a.status === "ESCALATED" ? "bg-red-50 text-red-500" : a.status === "CONTACTED" ? "bg-blue-50 text-blue-600" : "bg-emerald-50 text-emerald-600"}`}>{a.status}</span>
+                            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${a.status === "OPEN" ? "bg-amber-50 text-amber-600" : a.status === "ESCALATED" ? "bg-red-50 text-red-500" : a.status === "CONTACTED" ? "bg-blue-50 text-blue-600" : "bg-emerald-50 text-emerald-600"}`}>{a.status.toLowerCase()}</span>
                           </div>
                           <p className="mt-1 text-[12px] text-slate-500">{REASON_LABEL[a.reason] ?? a.reason}</p>
                           {a.campaign?.supplier?.vendor?.storeName && <p className="text-[12px] text-slate-500">Supplier: {a.campaign.supplier.vendor.storeName}</p>}
-                          <pre className="mt-2 max-w-xl overflow-x-auto rounded-lg bg-slate-50 p-2 text-[11px] text-slate-600">{JSON.stringify(a.evidence, null, 1)}</pre>
+                          <EvidenceList evidence={a.evidence} />
                           <p className="mt-1 text-[11px] text-slate-400">Last seen {formatDateTime(a.lastSeenAt)}</p>
                           {a.note && <p className="mt-1 text-[12px] italic text-slate-500">Note: {a.note}</p>}
                         </div>

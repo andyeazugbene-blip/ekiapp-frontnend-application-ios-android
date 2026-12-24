@@ -200,11 +200,11 @@ export default function KitchenStallScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 17 },
-  text: { color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  title: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 17 },
+  text: { color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
   code: { alignItems: "center", paddingVertical: 12 },
-  codeText: { textAlign: "center", color: "#282828", fontFamily: "Manrope-Bold", fontSize: 18 },
+  codeText: { textAlign: "center", color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { flexGrow: 1, flexBasis: "45%", padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF" },
+  tile: { flexGrow: 1, flexBasis: "45%", padding: 14, borderRadius: 14, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
   number: { color: "#076B51", fontFamily: "Manrope-Bold", fontSize: 24 },
 });

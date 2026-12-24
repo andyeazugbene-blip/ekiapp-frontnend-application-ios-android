@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -20,14 +20,14 @@ function statusColor(status: string): string {
     case "pending_docs":
     case "under_review":
     case "setup":
-      return "#D97706";
+      return "#8A5A00";
     case "suspended":
     case "rejected":
     case "closed":
     case "inactive":
-      return "#FB6363";
+      return "#B42318";
     default:
-      return "#858585";
+      return "#5F6B66";
   }
 }
 
@@ -79,14 +79,8 @@ export default function VendorAccountScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Vendor Account</Text>
-          <Text style={styles.headerSubtitle}>Account status, limits, and business details</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Vendor Account" subtitle="Account status, limits, and business details" back="/(vendor)" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (
@@ -127,18 +121,18 @@ export default function VendorAccountScreen() {
               </View>
               {account.platformFeePercent ? (
                 <View style={styles.renewalRow}>
-                  <Ionicons name="cash-outline" size={14} color="#858585" />
+                  <Ionicons name="cash-outline" size={14} color="#5F6B66" />
                   <Text style={styles.renewalText}>Platform Fee: {account.platformFeePercent}</Text>
                 </View>
               ) : null}
               {account.renewalDate ? (
                 <View style={styles.renewalRow}>
-                  <Ionicons name="calendar-outline" size={14} color="#858585" />
+                  <Ionicons name="calendar-outline" size={14} color="#5F6B66" />
                   <Text style={styles.renewalText}>Renewal Date: {formatDate(account.renewalDate)}</Text>
                 </View>
               ) : null}
               <View style={styles.renewalRow}>
-                <Ionicons name="sync-outline" size={14} color="#858585" />
+                <Ionicons name="sync-outline" size={14} color="#5F6B66" />
                 <Text style={styles.renewalText}>Last Sync: {formatDate(account.lastSync)}</Text>
               </View>
             </View>
@@ -150,8 +144,8 @@ export default function VendorAccountScreen() {
               <LimitRow label="Orders" current={account.limits.currentOrders} max={account.limits.maxOrders} />
               {account.limits.ordersRemaining !== null ? (
                 <View style={styles.remainingPill}>
-                  <Ionicons name="alert-circle-outline" size={14} color={account.limits.ordersRemaining <= 5 ? "#FB6363" : "#D97706"} />
-                  <Text style={[styles.remainingText, account.limits.ordersRemaining <= 5 && { color: "#FB6363" }]}>
+                  <Ionicons name="alert-circle-outline" size={14} color={account.limits.ordersRemaining <= 5 ? "#B42318" : "#8A5A00"} />
+                  <Text style={[styles.remainingText, account.limits.ordersRemaining <= 5 && { color: "#B42318" }]}>
                     {account.limits.ordersRemaining} {account.limits.ordersRemaining === 1 ? "order" : "orders"} remaining
                   </Text>
                 </View>
@@ -213,7 +207,7 @@ export default function VendorAccountScreen() {
                   <Text style={styles.serviceName}>View Website</Text>
                   <Text style={styles.serviceLevel}>Open your public store link and sharing tools</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#9CA3AF" />
+                <Ionicons name="chevron-forward" size={16} color="#5F6B66" />
               </View>
             </TouchableOpacity>
           </>
@@ -245,18 +239,17 @@ function StatusTile({ label, value, color }: { label: string; value: string; col
 }
 
 function LimitRow({ label, current, max }: { label: string; current: number; max: number | null }) {
-  const maxDisplay = formatLimit(max);
   const isUnlimited = max === null || max === -1;
   const pct = isUnlimited ? 0 : max > 0 ? Math.min(current / max, 1) : 0;
-  const barColor = pct >= 0.9 ? "#FB6363" : pct >= 0.7 ? "#D97706" : "#076B51";
+  const barColor = pct >= 0.9 ? "#B42318" : pct >= 0.7 ? "#8A5A00" : "#076B51";
 
   return (
     <View style={styles.limitRow}>
       <View style={styles.limitHeader}>
         <Text style={styles.limitLabel}>{label}</Text>
-        <Text style={styles.limitValue}>{current} / {maxDisplay}</Text>
+        <Text style={styles.limitValue}>{max === 0 ? "Not included" : `${current} / ${formatLimit(max)}`}</Text>
       </View>
-      {!isUnlimited ? (
+      {!isUnlimited && max > 0 ? (
         <View style={styles.limitBar}>
           <View style={[styles.limitBarFill, { width: `${Math.max(pct * 100, 2)}%`, backgroundColor: barColor }]} />
         </View>
@@ -269,10 +262,10 @@ function FeatureRow({ label, enabled }: { label: string; enabled: boolean }) {
   return (
     <View style={styles.featureRow}>
       <View style={[styles.featureIcon, !enabled && styles.featureIconDisabled]}>
-        <Ionicons name={enabled ? "checkmark" : "close"} size={12} color={enabled ? "#076B51" : "#858585"} />
+        <Ionicons name={enabled ? "checkmark" : "close"} size={12} color={enabled ? "#076B51" : "#5F6B66"} />
       </View>
       <Text style={[styles.featureLabel, !enabled && styles.featureLabelDisabled]}>{label}</Text>
-      <Text style={[styles.featureStatus, enabled ? { color: "#076B51" } : { color: "#858585" }]}>
+      <Text style={[styles.featureStatus, enabled ? { color: "#076B51" } : { color: "#5F6B66" }]}>
         {enabled ? "Included" : "Not included"}
       </Text>
     </View>
@@ -290,61 +283,57 @@ function UsageTile({ label, value, icon }: { label: string; value: number; icon:
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F9F9F9" },
-
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 18, paddingVertical: 16, gap: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
 
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 140 },
   placeholder: { paddingVertical: 60, alignItems: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingVertical: 30 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", paddingVertical: 30 },
 
-  cardLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#858585", letterSpacing: 1, textTransform: "uppercase", marginBottom: 14 },
+  cardLabel: { fontSize: 11, fontFamily: "Outfit-Medium", color: "#5F6B66", letterSpacing: 1, textTransform: "uppercase", marginBottom: 14 },
 
-  statusCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: "#ECECEC" },
+  statusCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: "#E2E9E5" },
   statusGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  statusTile: { width: "48%", backgroundColor: "#F9FAFB", borderRadius: 14, padding: 14 },
-  statusTileLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585" },
+  statusTile: { width: "48%", backgroundColor: "#F1F4F2", borderRadius: 14, padding: 14 },
+  statusTileLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   statusTileValue: { fontSize: 14, fontFamily: "Manrope-Bold" },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
 
-  sectionCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: "#ECECEC" },
+  sectionCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 20, marginBottom: 14, borderWidth: 1, borderColor: "#E2E9E5" },
 
   serviceRow: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 14 },
-  serviceIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#E8F4ED", alignItems: "center", justifyContent: "center" },
-  serviceName: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1A1A1A" },
-  serviceLevel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
+  serviceIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  serviceName: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  serviceLevel: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   activeBadge: { borderRadius: 999, backgroundColor: "rgba(7,107,81,0.10)", paddingHorizontal: 14, paddingVertical: 7 },
   inactiveBadge: { backgroundColor: "rgba(133,133,133,0.12)" },
   activeBadgeText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  inactiveBadgeText: { color: "#858585" },
+  inactiveBadgeText: { color: "#5F6B66" },
   renewalRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-  renewalText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
+  renewalText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 
   limitRow: { marginBottom: 16 },
   limitHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
-  limitLabel: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1A1A1A" },
-  limitValue: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585" },
-  limitBar: { height: 6, borderRadius: 3, backgroundColor: "#F0F0F0" },
+  limitLabel: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  limitValue: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  limitBar: { height: 6, borderRadius: 3, backgroundColor: "#F1F4F2" },
   limitBarFill: { height: 6, borderRadius: 3 },
-  remainingPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#FFF8F0", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 12, borderWidth: 1, borderColor: "#FFE8CC" },
-  remainingText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#D97706" },
+  remainingPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#FFF6E0", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 12, borderWidth: 1, borderColor: "#FFE8CC" },
+  remainingText: { fontSize: 12, fontFamily: "Manrope-SemiBold", color: "#8A5A00" },
 
   featureRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
-  featureIcon: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#E8F4ED", alignItems: "center", justifyContent: "center" },
-  featureIconDisabled: { backgroundColor: "#F0F0F0" },
-  featureLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1A1A1A" },
-  featureLabelDisabled: { color: "#858585" },
+  featureIcon: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  featureIconDisabled: { backgroundColor: "#F1F4F2" },
+  featureLabel: { flex: 1, fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
+  featureLabelDisabled: { color: "#5F6B66" },
   featureStatus: { fontSize: 12, fontFamily: "Outfit-Regular" },
 
   usageGrid: { flexDirection: "row", gap: 10 },
-  usageTile: { flex: 1, backgroundColor: "#F9FAFB", borderRadius: 14, padding: 14, alignItems: "center", gap: 4 },
-  usageTileValue: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1A1A1A" },
-  usageTileLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585" },
+  usageTile: { flex: 1, backgroundColor: "#F1F4F2", borderRadius: 14, padding: 14, alignItems: "center", gap: 4 },
+  usageTileValue: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  usageTileLabel: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66" },
 
-  bottomBar: { paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: "#F0F0F0", backgroundColor: "#FFFFFF" },
-  ctaButton: { height: 56, borderRadius: 16, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  ctaButtonText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  ctaHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", marginTop: 6 },
+  bottomBar: { paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: "#E2E9E5", backgroundColor: "#FFFFFF" },
+  ctaButton: { height: 52, borderRadius: 14, backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  ctaButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  ctaHint: { fontSize: 11, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center", marginTop: 6 },
 });

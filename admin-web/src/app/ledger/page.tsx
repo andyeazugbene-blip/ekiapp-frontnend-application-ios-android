@@ -178,7 +178,7 @@ export default function LedgerPage() {
         <div className="space-y-8">
           <PageHeader
             title="Ledger Reconciliation"
-            subtitle="The real double-entry ledger — every balance below is summed live from LedgerEntry rows, never a cached or estimated number. Reconciliation compares local records against Stripe's own transaction list for a period. Periods are in UTC."
+            subtitle="Every balance, added up from the ledger as you open this page. Reconciliation compares it with Stripe's own list for a period. Periods are in UTC."
           />
 
           {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}

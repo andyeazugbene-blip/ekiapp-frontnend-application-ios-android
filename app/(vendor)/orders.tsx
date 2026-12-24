@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -13,6 +13,7 @@ import { Order } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 type TabKey = "New" | "Accepted" | "Shipped" | "Completed" | "Disputed" | "Cancelled";
 
 const SIDES = [["FOODSTUFF", "Foodstuffs"], ["MEAL", "Meals"], ["BOOKING", "Party and chef"], ["EVENT", "Experiences"]] as const;
@@ -34,17 +35,17 @@ const TAB_TO_STATUSES: Record<TabKey, string[]> = {
 };
 
 const STANDARD_STATUS_COLOR: Record<string, string> = {
-  pending: "#8A8F94",
+  pending: "#5F6B66",
   paid: "#076B51",
-  confirmed: "#D97706",
-  processing: "#D97706",
+  confirmed: "#8A5A00",
+  processing: "#8A5A00",
   dispatched: "#076B51",
   in_transit: "#076B51",
   delivered: "#1D7A57",
   completed: "#096B4A",
-  disputed: "#FB6363",
+  disputed: "#B42318",
   refunded: "#B42318",
-  cancelled: "#8A8F94",
+  cancelled: "#5F6B66",
 };
 
 function formatStandardStatus(status: string): string {
@@ -117,21 +118,15 @@ export default function OrdersScreen() {
   }, [ensureCurrency, orders]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{cooks ? "Orders & bookings" : "Orders"}</Text>
-        <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerSubtitle}>{cooks ? "Accept orders, hand them over and answer requests." : "Manage paid orders, shipment, and buyer updates."}</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title={cooks ? "Orders & bookings" : "Orders"} subtitle={cooks ? "Accept orders, hand them over and answer requests." : "Manage paid orders, shipment, and buyer updates."} right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
         {cooks ? (
           <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => router.push("/(kitchen)/kitchen-bookings" as any)} style={styles.bookings}>
             <Ionicons name="calendar-outline" size={20} color="#076B51" />
             <Text style={styles.bookingsText}>Requests, quotes and bookings</Text>
-            <Ionicons name="chevron-forward" size={18} color="#858585" />
+            <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
           </TouchableOpacity>
         ) : null}
         {sides.length > 1 ? (
@@ -173,7 +168,7 @@ export default function OrdersScreen() {
             const escrowStatus = deriveEscrowStatus(order);
             const escrowColor = getEscrowStatusColor(escrowStatus);
             const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
-            const statusColor = isEscrowOrder ? escrowColor : STANDARD_STATUS_COLOR[order.status] ?? "#8A8F94";
+            const statusColor = isEscrowOrder ? escrowColor : STANDARD_STATUS_COLOR[order.status] ?? "#5F6B66";
             const statusLabel = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? formatStandardStatus(order.status);
             const canAccept = order.status === "pending" || order.status === "paid";
 
@@ -196,7 +191,7 @@ export default function OrdersScreen() {
                 </View>
                 <View style={styles.orderRow}>
                   <Text style={styles.orderLabel}>{order.food ? (order.food.kind === "COLLECTION" ? "Collection" : "Delivery") : "Country"}</Text>
-                  <Text style={styles.orderValue} numberOfLines={1}>{order.food?.day ? `${shortDay(order.food.day)}, ${order.food.from}` : order.deliveryDetails?.country ?? "-"}</Text>
+                  <Text style={styles.orderValue} numberOfLines={1}>{order.food?.day ? `${shortDay(order.food.day)}, ${order.food.from}` : order.deliveryDetails?.country || "-"}</Text>
                 </View>
                 <View style={styles.orderRow}>
                   <Text style={styles.orderLabel}>Total</Text>
@@ -241,40 +236,35 @@ export default function OrdersScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  currencyButton: { position: "absolute", right: 20, top: 18, minWidth: 58, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
-  currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)", marginTop: 4 },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 100 },
-  bookings: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC", marginBottom: 12 },
-  bookingsText: { flex: 1, fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#282828" },
+  bookings: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5", marginBottom: 12 },
+  bookingsText: { flex: 1, fontSize: 15, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
   side: { minHeight: 36, justifyContent: "center", paddingHorizontal: 14, borderRadius: 18, backgroundColor: "#EFEFEF" },
   sideOn: { backgroundColor: "#D7EFE6" },
-  sideText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#4B5157" },
+  sideText: { fontSize: 13, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   sideTextOn: { color: "#076B51", fontFamily: "Manrope-SemiBold" },
   tabContainer: { marginBottom: 16 },
   tabRow: { flexDirection: "row", gap: 8, paddingVertical: 4 },
-  tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E8E8E8" },
+  tab: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
   tabActive: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#858585" },
+  tabText: { fontSize: 14, fontFamily: "Outfit-Medium", color: "#5F6B66" },
   tabTextActive: { color: "#FFFFFF", fontFamily: "Manrope-SemiBold" },
   placeholder: { paddingVertical: 50, alignItems: "center" },
-  emptyCard: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 24, alignItems: "center", marginVertical: 8 },
-  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 16 },
-  orderCard: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 2 },
-  orderCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14, borderBottomWidth: 1, borderBottomColor: "#F4F4F4", paddingBottom: 10 },
-  orderCardTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#282828" },
+  emptyCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 24, alignItems: "center", marginVertical: 8 },
+  emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66", textAlign: "center" },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginBottom: 16 },
+  orderCard: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 2 },
+  orderCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14, borderBottomWidth: 1, borderBottomColor: "#E2E9E5", paddingBottom: 10 },
+  orderCardTitle: { fontSize: 17, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   statusBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   statusBadgeText: { fontSize: 12, fontFamily: "Outfit-Medium" },
   orderRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5, gap: 12 },
-  orderLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585" },
-  orderValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#282828", maxWidth: "65%", textAlign: "right" },
-  escrowNote: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#24564A", marginTop: 10 },
-  openButton: { marginTop: 16, height: 50, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  disputeButton: { marginTop: 10, height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: "#FB6363", alignItems: "center", justifyContent: "center" },
-  disputeButtonText: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#FB6363" },
-  openButtonText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
+  orderLabel: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#5F6B66" },
+  orderValue: { fontSize: 14, fontFamily: "Manrope-Bold", color: "#1F2A26", maxWidth: "65%", textAlign: "right" },
+  escrowNote: { fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#076B51", marginTop: 10 },
+  openButton: { marginTop: 16, height: 52, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  disputeButton: { marginTop: 10, height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: "#B42318", alignItems: "center", justifyContent: "center" },
+  disputeButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#B42318" },
+  openButtonText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
 });

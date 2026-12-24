@@ -92,8 +92,8 @@ const sizeMap = {
     text: { fontFamily: FontFamily.headingBold, fontSize: 14, letterSpacing: -0.1 },
   },
   lg: {
-    container: { minHeight: 56, borderRadius: 14, paddingHorizontal: 22 },
-    text: { fontFamily: FontFamily.headingBold, fontSize: 15, letterSpacing: -0.1 },
+    container: { minHeight: 52, borderRadius: 14, paddingHorizontal: 22 },
+    text: { fontFamily: FontFamily.headingBold, fontSize: 16, letterSpacing: -0.1 },
   },
 };
 

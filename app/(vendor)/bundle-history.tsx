@@ -17,7 +17,7 @@ import { marketingService, type Bundle } from "../../services/marketingService";
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 
 function formatMinor(minor: number, currency: string): string {
@@ -106,23 +106,8 @@ export default function BundleHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Bundles</Text>
-          <Text style={styles.headerSubtitle}>Manage your product bundles</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a bundle"
-          onPress={() => router.push("/(vendor)/create-bundle" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Bundles" subtitle="Manage your product bundles" back="/(vendor)" right={<HeaderIcon icon="add" label="Create a bundle" onPress={() => router.push("/(vendor)/create-bundle" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>
@@ -161,8 +146,8 @@ export default function BundleHistoryScreen() {
 
                 {bundle.storefront ? (
                   <View style={[styles.storefrontPill, bundle.storefront.live ? styles.storefrontLive : styles.storefrontHidden]}>
-                    <Ionicons name={bundle.storefront.live ? "eye-outline" : "eye-off-outline"} size={15} color={bundle.storefront.live ? "#076B51" : "#B4471F"} />
-                    <Text style={[styles.storefrontText, { color: bundle.storefront.live ? "#076B51" : "#B4471F" }]}>
+                    <Ionicons name={bundle.storefront.live ? "eye-outline" : "eye-off-outline"} size={15} color={bundle.storefront.live ? "#076B51" : "#B42318"} />
+                    <Text style={[styles.storefrontText, { color: bundle.storefront.live ? "#076B51" : "#B42318" }]}>
                       {bundle.storefront.live
                         ? bundle.storefront.audience === "demo"
                           ? "On the storefront for demo buyers"
@@ -231,7 +216,7 @@ export default function BundleHistoryScreen() {
                     activeOpacity={0.85}
                     style={styles.deleteButton}
                   >
-                    <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                    <Ionicons name="trash-outline" size={16} color="#B42318" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -245,28 +230,10 @@ export default function BundleHistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F7F8F7" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  headerCopy: { flex: 1 },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#202124" },
-  headerSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  createButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#076B51",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 16, paddingBottom: 28 },
   errorText: {
-    color: "#DC2626",
+    color: "#B42318",
     fontSize: 13,
     fontFamily: "Outfit-Regular",
     textAlign: "center",
@@ -274,67 +241,67 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 24,
     alignItems: "center",
     marginTop: 24,
   },
-  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124", marginTop: 12 },
+  emptyTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26", marginTop: 12 },
   emptyBody: {
     fontSize: 13,
     lineHeight: 19,
     fontFamily: "Outfit-Regular",
-    color: "#687076",
+    color: "#5F6B66",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 18,
   },
   card: {
     backgroundColor: "#FFFFFF",
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#E7ECEA",
+    borderColor: "#E2E9E5",
     padding: 18,
     marginBottom: 14,
   },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#202124" },
+  cardTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
   storefrontPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-  storefrontLive: { backgroundColor: "#E7F3EE" },
+  storefrontLive: { backgroundColor: "#E7F4EE" },
   storefrontHidden: { backgroundColor: "#FBEDE7" },
   storefrontText: { fontSize: 12, fontFamily: "Outfit-Medium" },
-  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  cardMeta: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   detailRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 12 },
-  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#48505A" },
+  detailText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#5F6B66" },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   primaryButton: {
     minWidth: 180,
-    height: 48,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
   },
-  primaryButtonText: { color: "#FFFFFF", fontSize: 14, fontFamily: "Manrope-SemiBold" },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   secondaryButton: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#DCE5E1",
+    borderColor: "#E2E9E5",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
-  secondaryButtonText: { color: "#076B51", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  secondaryButtonText: { color: "#076B51", fontSize: 16, fontFamily: "Manrope-Bold" },
   actionButton: {
     flex: 1,
-    height: 46,
+    height: 52,
     borderRadius: 14,
     backgroundColor: "#076B51",
     alignItems: "center",
@@ -342,14 +309,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
-  actionButtonText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  actionButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold" },
   deleteButton: {
     width: 46,
     height: 46,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "#FDECEC",
-    backgroundColor: "#FFF5F5",
+    backgroundColor: "#FDECEC",
     alignItems: "center",
     justifyContent: "center",
   },

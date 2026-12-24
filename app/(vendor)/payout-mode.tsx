@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { payoutMethodService, type PayoutMethod } from "../../services/payoutMethodService";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function PayoutModeScreen() {
   const router = useRouter();
@@ -79,11 +79,8 @@ export default function PayoutModeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/earnings" />
-        <Text style={styles.headerTitle}>Payout Settings</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Payout Settings" back="/(vendor)/earnings" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
         <View style={styles.card}>
@@ -171,8 +168,8 @@ export default function PayoutModeScreen() {
                       activeOpacity={0.85}
                       style={styles.methodAction}
                     >
-                      <Ionicons name="trash-outline" size={14} color="#FB6363" />
-                      <Text style={[styles.methodActionText, { color: "#FB6363" }]}>Delete</Text>
+                      <Ionicons name="trash-outline" size={14} color="#B42318" />
+                      <Text style={[styles.methodActionText, { color: "#B42318" }]}>Delete</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -188,28 +185,26 @@ export default function PayoutModeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12, backgroundColor: "#FFFFFF" },
-  headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
+  container: { flex: 1, backgroundColor: "#F7F8F7" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16 },
+  card: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: 18, marginBottom: 16 },
   sectionHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 14 },
-  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#282828" },
-  sectionSubtitle: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
+  sectionTitle: { fontSize: 18, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  sectionSubtitle: { fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
   placeholder: { paddingVertical: 24, alignItems: "center" },
-  addMethodButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#EDF7F3", alignItems: "center", justifyContent: "center" },
-  emptyMethodCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1, borderColor: "#D7E7E3", backgroundColor: "#F8FBFA", padding: 16 },
+  addMethodButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" },
+  emptyMethodCard: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 16, borderWidth: 1, borderColor: "#E2E9E5", backgroundColor: "#F8FBFA", padding: 16 },
   emptyMethodText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  methodCard: { borderRadius: 18, borderWidth: 1, borderColor: "#E9EEEC", padding: 14, marginBottom: 12 },
+  methodCard: { borderRadius: 18, borderWidth: 1, borderColor: "#E2E9E5", padding: 14, marginBottom: 12 },
   methodCardActive: { borderColor: "#076B51", backgroundColor: "rgba(7,107,81,0.04)" },
   methodTop: { flexDirection: "row", alignItems: "center" },
-  methodIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#EDF7F3", alignItems: "center", justifyContent: "center", marginRight: 12 },
-  methodTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },
-  methodSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
-  defaultBadge: { borderRadius: 999, backgroundColor: "#EDF7F3", paddingHorizontal: 10, paddingVertical: 6 },
+  methodIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  methodTitle: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  methodSubtitle: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 4 },
+  defaultBadge: { borderRadius: 999, backgroundColor: "#E7F4EE", paddingHorizontal: 10, paddingVertical: 6 },
   defaultBadgeText: { color: "#076B51", fontSize: 11, fontFamily: "Manrope-Bold" },
   methodActions: { flexDirection: "row", gap: 18, marginTop: 12, paddingLeft: 52, flexWrap: "wrap" },
   methodAction: { flexDirection: "row", alignItems: "center", gap: 6 },
   methodActionText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#076B51" },
-  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginTop: 8 },
+  errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#B42318", textAlign: "center", marginTop: 8 },
 });
