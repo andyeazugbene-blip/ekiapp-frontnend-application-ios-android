@@ -4,16 +4,12 @@ import { Fragment, useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { Badge, Button, Card, downloadCsv, ErrorPanel, Icon, LoadingPanel, MetricCard, PageHeader, TextLink } from "@/components/AdminUI";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { formatDateTime } from "@/components/AdminKit";
+import { formatDateTime, formatMinor as money } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
 import { communityBuyAdminAPI, type CampaignLedger, type CampaignStatus, type FundingOutcome, type LedgerSummaryRow } from "@/lib/services/communityBuy.api";
 
 function centsToUnit(value: unknown): number {
   return typeof value === "number" ? value / 100 : 0;
-}
-
-function money(valueMinor: number, currency: string): string {
-  return `${centsToUnit(valueMinor).toFixed(2)} ${currency}`;
 }
 
 const STATUS_LABEL: Record<CampaignStatus, string> = {
