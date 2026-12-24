@@ -1,6 +1,7 @@
 import React from "react";
-import { ReadOnlyPlanStatus } from "../../components/vendor/ReadOnlyPlanStatus";
+import { Redirect } from "expo-router";
 
+/** Old links land on the real account page, which reads the plan from the server. */
 export default function FreePlanScreen() {
-  return <ReadOnlyPlanStatus targetSlug="starter" />;
+  return <Redirect href={"/(vendor)/subscription-plans" as never} />;
 }

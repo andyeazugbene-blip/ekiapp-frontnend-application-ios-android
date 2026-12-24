@@ -296,11 +296,8 @@ export default function VendorRegularDeliveriesScreen() {
           <View style={[premiumStyles.block, { gap: 10 }]}>
             {tab === "offers" ? (
               offers.length === 0 ? (
-                <FloatingCard style={{ gap: 12 }}>
-                  <EmptyState icon="pricetags-outline" title="Start offering Foodstuff Subscriptions" body="Let buyers subscribe to foodstuff they need regularly." />
-                  <TouchableOpacity onPress={() => router.push("/(vendor)/regular-delivery-offer-edit" as any)} style={styles.smallBtn} accessibilityRole="button">
-                    <Text style={styles.smallBtnText}>Create Foodstuff Subscription offer</Text>
-                  </TouchableOpacity>
+                <FloatingCard>
+                  <EmptyState icon="pricetags-outline" title="Start offering Foodstuff Subscriptions" body="Let buyers subscribe to foodstuff they need regularly." actionLabel="Create an offer" onAction={() => router.push("/(vendor)/regular-delivery-offer-edit" as any)} />
                 </FloatingCard>
               ) : (
                 <>
