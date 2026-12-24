@@ -7,7 +7,7 @@ import { payoutService } from "../../services/payoutService";
 import { payoutMethodService, type PayoutMethod } from "../../services/payoutMethodService";
 import { VendorEarnings } from "../../types/order";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const MIN_WITHDRAWAL = 50;
 
@@ -84,14 +84,8 @@ export default function WithdrawPayoutScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/earnings" />
-        <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle}>Withdraw payout</Text>
-          <Text style={styles.headerSubtitle}>Transfer your earnings to your destination account.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Withdraw payout" subtitle="Transfer your earnings to your destination account." back="/(vendor)/earnings" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {loading ? (

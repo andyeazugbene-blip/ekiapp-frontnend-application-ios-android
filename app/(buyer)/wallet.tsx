@@ -21,9 +21,9 @@ import { isPaymentSheetAvailable, presentPayment } from "../../services/stripePa
 import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
-import { BackButton } from "../../components/shared/BackButton";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDate(value: string): string {
   try {
@@ -148,19 +148,11 @@ export default function WalletScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Eki Wallet" back="/(buyer)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.heroWrap}>
-          <LinearGradient colors={["#084E39", "#076B51", "#085F48"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroCard}>
-            <View style={styles.heroTopRow}>
-              <BackButton fallback="/(buyer)" />
-              <View style={styles.heroChip}>
-                <Text style={styles.heroChipText}>Eki Wallet</Text>
-              </View>
-              <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.86} style={styles.currencyButton}>
-                <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-              </TouchableOpacity>
-            </View>
+          <View style={styles.heroCard}>
             <Text style={styles.heroLabel}>Wallet Balance</Text>
             <Text style={styles.heroBalance}>
               {loading && !wallet ? "..." : formatDisplayMoney(wallet?.balance ?? 0, currency, selectedCurrency)}
@@ -168,7 +160,7 @@ export default function WalletScreen() {
             <Text style={styles.heroCaption}>
               Rewards come from completed referral bonuses and approved wallet credits on your live Eki account.
             </Text>
-          </LinearGradient>
+          </View>
         </View>
 
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -371,10 +363,9 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 120 },
   heroWrap: { paddingHorizontal: 16, paddingTop: 10 },
   heroCard: {
-    borderRadius: 30,
-    paddingHorizontal: 18,
-    paddingTop: 18,
-    paddingBottom: 26,
+    borderRadius: 20,
+    padding: 20,
+    backgroundColor: "#076B51",
   },
   heroChip: {
     alignSelf: "flex-start",
@@ -403,8 +394,8 @@ const styles = StyleSheet.create({
   },
   heroBalance: {
     color: "#FFFFFF",
-    fontSize: 44,
-    lineHeight: 52,
+    fontSize: 34,
+    lineHeight: 42,
     fontFamily: "Manrope-ExtraBold",
     marginTop: 8,
   },
@@ -413,7 +404,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
-    marginTop: 28,
+    marginTop: 12,
   },
   errorText: {
     color: "#FB6363",

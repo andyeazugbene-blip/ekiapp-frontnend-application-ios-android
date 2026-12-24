@@ -18,7 +18,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { deliveryService, type DeliveryZone } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -113,12 +113,7 @@ export default function DeliveryZoneScreen() {
   if (loading) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Edit delivery</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Edit delivery" back="/(vendor)/delivery" />
         <View style={styles.placeholder}>
           <ActivityIndicator color="#076B51" size="large" />
         </View>
@@ -129,12 +124,7 @@ export default function DeliveryZoneScreen() {
   if (error || !zone) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Edit delivery</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Edit delivery" back="/(vendor)/delivery" />
         <View style={styles.placeholder}>
           <Text style={styles.errorText}>{error || "No zone selected."}</Text>
         </View>
@@ -146,15 +136,7 @@ export default function DeliveryZoneScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Edit delivery</Text>
-          <Text style={styles.headerSubtitle}>
-            Update settings for {zone.country}
-          </Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Edit delivery" subtitle={`Update settings for ${zone.country}`} back="/(vendor)/delivery" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>

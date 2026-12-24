@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const STEPS = [
   ["Set up vendor services", "Your vendor services determine product limits, available tools, platform fee, and withdrawal fee."],
@@ -17,14 +17,8 @@ const STEPS = [
 export default function VendorPlanGuideScreen() {
   const router = useRouter();
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>How vendor services work</Text>
-          <Text style={styles.subtitle}>Vendor services are managed through the Business Portal.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="How vendor services work" subtitle="Vendor services are managed through the Business Portal." back="/(vendor)/settings" />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>

@@ -24,7 +24,7 @@ import { convertMoney, formatDisplayMoney, normalizeCurrencyCode } from "../../u
 import { useKitchen } from "../../components/home-cook/KitchenEntry";
 import { Row } from "../../components/home-cook/KitchenRows";
 import { toCompactStoreSlug } from "../../utils/shareLinks";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const RANGE_OPTIONS: { id: VendorAnalyticsRange; label: string }[] = [
   { id: "today", label: "Today" },
@@ -524,14 +524,8 @@ export default function VendorAnalyticsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/grow-sales" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Analytics</Text>
-          <Text style={styles.headerSubtitle}>Revenue, buyers, products, and Eki recommendations.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Analytics" subtitle="Revenue, buyers, products, and Eki recommendations." back="/(vendor)/grow-sales" />
 
       <View style={styles.rangeRail}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rangeContent}>

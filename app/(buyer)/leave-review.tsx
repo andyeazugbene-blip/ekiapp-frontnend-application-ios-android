@@ -7,7 +7,7 @@ import { Tick } from "../../components/home-cook/KitchenInputs";
 import { ReviewPhotoPicker, ReviewPhotoRow, type ReviewPhoto } from "../../components/home-cook/ReviewPhotos";
 import { reviewService, type OrderReview } from "../../services/reviewService";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const REVIEW_STATE = {
   PENDING: "We check every review before it shows.",
@@ -114,16 +114,13 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
   };
 
   const header = (title: string) => (
-    <View style={styles.header}>
-      <BackButton fallback="/(buyer)/orders" />
-      <Text style={styles.headerTitle}>{title}</Text>
-    </View>
+    <PageHeader title={title} back="/(buyer)/orders" />
   );
 
   if (known?.review) {
     const written = known.review;
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <SafeAreaView style={styles.container} edges={[]}>
         {header("Your review")}
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
           <View style={styles.card}>
@@ -142,7 +139,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
       {header("Share a review")}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

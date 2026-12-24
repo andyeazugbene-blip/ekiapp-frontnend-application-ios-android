@@ -17,7 +17,7 @@ import { marketingService, type FlashSale } from "../../services/marketingServic
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 
 function formatMinor(minor: number, currency: string): string {
@@ -124,23 +124,8 @@ export default function FlashSaleHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Flash Sales</Text>
-          <Text style={styles.headerSubtitle}>Manage your flash sale promotions</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a flash sale"
-          onPress={() => router.push("/(vendor)/create-flash-sale" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Flash Sales" subtitle="Manage your flash sale promotions" back="/(vendor)" right={<HeaderIcon icon="add" label="Create a flash sale" onPress={() => router.push("/(vendor)/create-flash-sale" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>

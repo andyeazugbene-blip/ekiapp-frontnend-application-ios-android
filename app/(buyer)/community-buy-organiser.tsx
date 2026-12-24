@@ -16,7 +16,6 @@ import {
   PrimaryButton,
   RangeProgressBar,
   premiumStyles,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import {
   communityBuyService,
@@ -271,8 +270,8 @@ const styles = StyleSheet.create({
 
 export default function CommunityBuyOrganiserScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <CommunityBuyOrganiserScreenInner />
-    </InterScope>
+    </>
   );
 }

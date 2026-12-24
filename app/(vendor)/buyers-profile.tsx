@@ -16,7 +16,7 @@ import { buyerService, type VendorBuyerProfile } from "../../services/buyerServi
 import { Order } from "../../types/order";
 import { openConversationThread } from "../../utils/messaging";
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 function formatDate(value: string | null | undefined, fallback = "No date"): string {
   if (!value) return fallback;
@@ -139,11 +139,8 @@ export default function BuyerProfileScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/buyers" />
-          <Text style={styles.headerTitle}>Buyer profile</Text>
-        </View>
+      <SafeAreaView style={styles.container} edges={[]}>
+        <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
         <View style={styles.placeholder}>
           <ActivityIndicator color="#076B51" />
         </View>
@@ -153,11 +150,8 @@ export default function BuyerProfileScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/buyers" />
-          <Text style={styles.headerTitle}>Buyer profile</Text>
-        </View>
+      <SafeAreaView style={styles.container} edges={[]}>
+        <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
         <View style={styles.placeholder}>
           <Text style={styles.errorText}>{error || "Buyer not found."}</Text>
         </View>
@@ -166,11 +160,8 @@ export default function BuyerProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/buyers" />
-        <Text style={styles.headerTitle}>Buyer profile</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Buyer profile" back="/(vendor)/buyers" />
 
       <ScrollView
         style={{ flex: 1 }}

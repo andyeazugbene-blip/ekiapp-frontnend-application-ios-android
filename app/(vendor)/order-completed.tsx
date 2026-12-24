@@ -7,6 +7,7 @@ import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { goBackOrReplace } from "../../utils/navigation";
 import { formatMoney } from "../../utils/currency";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 export default function OrderCompletedScreen() {
@@ -38,13 +39,8 @@ export default function OrderCompletedScreen() {
   const isDelivered = order?.status === "delivered";
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{isDelivered ? "Order Complete" : "Shipment Confirmed"}</Text>
-        <Text style={styles.headerSubtitle}>
-          {isDelivered ? "This order has been fulfilled" : "Buyer has been notified"}
-        </Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title={isDelivered ? "Order Complete" : "Shipment Confirmed"} subtitle={isDelivered ? "This order has been fulfilled" : "Buyer has been notified"} />
 
       {loading ? (
         <View style={styles.placeholder}>

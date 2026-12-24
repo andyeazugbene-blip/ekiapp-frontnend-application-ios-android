@@ -9,7 +9,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
 import { Product } from "../../types/product";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 function parseMoneyInput(value: string): number {
   const normalized = (value ?? "").replace(",", ".").replace(/[^\d.]/g, "");
@@ -182,13 +182,7 @@ export default function PublishCheckScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/foodstuff-add" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Before This Foodstuff Goes Live</Text>
-          <Text style={styles.headerSubtitle}>Review the checklist to ensure a perfect listing.</Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Before This Foodstuff Goes Live" subtitle="Review the checklist to ensure a perfect listing." back="/(vendor)/foodstuff-add" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>

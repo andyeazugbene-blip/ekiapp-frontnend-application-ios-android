@@ -16,7 +16,7 @@ import { RemoteImage } from "../../components/ui/RemoteImage";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { ekiPath, openEkiLink } from "../../utils/webPages";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const HORIZ_CARD_WIDTH = 150;
 type ExploreView = "all" | "products" | "vendors";
@@ -182,20 +182,15 @@ export default function ExploreScreen() {
     (showVendors ? filteredVendors.length === 0 : true);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title={activeView === "products" ? "Foodstuff" : title} back="/(buyer)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.header}>
-          <BackButton fallback="/(buyer)" />
-          <Text style={styles.headerTitle}>{activeView === "products" ? "Foodstuff" : title}</Text>
-          <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-            <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-          </TouchableOpacity>
-        </View>
+        
 
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={18} color="#858585" />

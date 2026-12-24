@@ -10,7 +10,7 @@ import { adminService, type AdminDispute } from "../../services/adminService";
 import { canAdminResolveDispute } from "../../services/escrowStatus";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDate(iso?: string) {
   if (!iso) return "-";
@@ -131,14 +131,8 @@ export default function DisputeDetailScreen() {
   const disputeCurrency = dispute.order?.currency ?? "GBP";
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <Text style={styles.headerTitle}>Dispute Detail</Text>
-        <TouchableOpacity onPress={() => setCurrencyModalVisible(true)} activeOpacity={0.85} style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Dispute Detail" back="/(admin)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyModalVisible(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>

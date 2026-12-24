@@ -7,7 +7,7 @@ import { adminService, type AdminDispute, type AdminEscrowHealth, type AdminUser
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDateTime(value?: string) {
   if (!value) return "Awaiting review";
@@ -107,20 +107,8 @@ export default function AdminDisputesScreen() {
     0;
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <Text style={styles.headerTitle}>Disputes</Text>
-        <TouchableOpacity
-          onPress={() => setCurrencyModalVisible(true)}
-          activeOpacity={0.85}
-          style={styles.currencyButton}
-          accessibilityRole="button"
-          accessibilityLabel={`Change currency, current currency ${selectedCurrency}`}
-        >
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Disputes" back="/(admin)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyModalVisible(true)} />} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionHeading}>Reported issues</Text>

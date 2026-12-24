@@ -25,7 +25,7 @@ import { deliveryService } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 
@@ -207,13 +207,7 @@ export default function FoodstuffAddScreen() {
   allowance.keepDraft.current = () => void handleSave(false, true);
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Add Foodstuff</Text>
-          <Text style={styles.headerSubtitle}>Fill in the details to create a new listing.</Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Add Foodstuff" subtitle="Fill in the details to create a new listing." back="/(vendor)/foodstuff" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView

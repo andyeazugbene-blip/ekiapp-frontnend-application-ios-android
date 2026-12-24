@@ -19,7 +19,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 // How a vendor (or we, debugging a "is this live yet" question) confirms
 // which OTA update is actually running on this device — no guesswork.
@@ -134,12 +134,10 @@ export default function VendorSettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Settings" back="/(vendor)" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)" style={{ marginRight: 12 }} />
-          <Text style={styles.headerTitle}>Settings</Text>
-        </View>
+        
 
         <View style={styles.profileCard}>
           <View style={styles.profileRow}>

@@ -24,7 +24,7 @@ import { productService } from "../../services/productService";
 import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 
@@ -253,13 +253,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
   if (loading || !product) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Edit Foodstuff</Text>
-            <Text style={styles.headerSubtitle}>{loading ? "Loading..." : "No product selected."}</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Edit Foodstuff" subtitle={loading ? "Loading..." : "No product selected."} back="/(vendor)/foodstuff" />
         <View style={styles.placeholder}>
           {loading ? <ActivityIndicator color="#076B51" /> : null}
         </View>
@@ -269,13 +263,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Edit Foodstuff</Text>
-          <Text style={styles.headerSubtitle}>Update your foodstuff details.</Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Edit Foodstuff" subtitle="Update your foodstuff details." back="/(vendor)/foodstuff" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView

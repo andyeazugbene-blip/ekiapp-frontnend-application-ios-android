@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationService, type AppNotification } from "../../services/notificationService";
 import { notificationRoute } from "../../utils/notificationRoute";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const ICON_FOR_TYPE: Record<AppNotification["type"], React.ComponentProps<typeof Ionicons>["name"]> = {
   order: "cart-outline",
@@ -113,18 +113,8 @@ export default function BuyerNotificationsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)" />
-        <Text style={styles.headerTitle}>Notifications</Text>
-        {hasUnread ? (
-          <TouchableOpacity onPress={handleMarkAllAsRead} activeOpacity={0.85} style={styles.markAllBtn}>
-            <Text style={styles.markAllText}>Mark all read</Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Notifications" back="/(buyer)" right={hasUnread ? <HeaderPill text={"Mark all read"} onPress={handleMarkAllAsRead} /> : null} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.preferenceCard}>

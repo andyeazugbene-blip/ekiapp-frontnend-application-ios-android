@@ -8,11 +8,11 @@ import { vendorService } from "../../services/vendorService";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { useInventoryStore } from "../../stores/inventoryStore";
 import { Product, ProductStatus } from "../../types/product";
-import { BackButton } from "../../components/shared/BackButton";
 import { useAuthStore } from "../../stores/authStore";
 import { useFeatureStore } from "../../stores/featureStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 type TabKey = "All" | "Active" | "Low Stock" | "Pending" | "Draft";
 
@@ -111,19 +111,11 @@ export default function FoodstuffScreen() {
   const handleAdd = () => router.push("/(vendor)/foodstuff-add" as any);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          {/* A cook's bar has no Foodstuffs tab, so this screen needs its own way back. */}
-          {cooks ? <BackButton fallback="/(vendor)" /> : null}
-          <Text style={styles.headerTitle}>Your foodstuff</Text>
-        </View>
-        <Text style={styles.headerSubtitle}>Manage your inventory and listings.</Text>
-        <TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Your foodstuff" subtitle="Manage your inventory and listings." back={cooks ? "/(vendor)" : undefined} right={<TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
           <Text style={styles.addButtonText}>Add Foodstuff</Text>
           <Ionicons name="add-circle-outline" size={22} color="#076B51" />
-        </TouchableOpacity>
-      </View>
+        </TouchableOpacity>} />
 
       {/* Spec E: selling tools that belong to Foodstuff */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.toolScroll} contentContainerStyle={styles.toolRow}>

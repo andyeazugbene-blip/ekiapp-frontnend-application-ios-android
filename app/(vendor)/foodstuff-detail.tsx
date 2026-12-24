@@ -19,6 +19,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const STATUS_LABEL: Record<ProductStatus, string> = {
   active: "Active",
@@ -219,13 +220,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
   if (loading || !product) {
     return (
       <View style={styles.page}>
-        <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-          <View style={styles.header}>
-            <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-            <Text style={styles.headerTitle}>Foodstuff detail</Text>
-            <Text style={styles.headerSubtitle}>{loading ? "Loading..." : "No product selected."}</Text>
-          </View>
-        </SafeAreaView>
+        <PageHeader title="Foodstuff detail" subtitle={loading ? "Loading..." : "No product selected."} back="/(vendor)/foodstuff" />
         <View style={styles.placeholder}>{loading ? <ActivityIndicator color="#076B51" /> : null}</View>
       </View>
     );
@@ -237,31 +232,12 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <Animated.View style={[styles.header, animatedHeaderStyle]}>
-          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle} numberOfLines={2}>
-            {product.name}
-          </Text>
-          <Animated.Text style={[styles.headerSubtitle, { opacity: subtitleOpacity }]} numberOfLines={1}>
-            {product.category}
-          </Animated.Text>
-          <Animated.View style={[styles.headerMeta, { opacity: headerMetaOpacity }]}>
-            <Text style={styles.headerPrice}>{formatCurrency(product.price)}</Text>
-            <View style={styles.statusBadge}>
-              <Text style={styles.statusBadgeText}>{STATUS_LABEL[product.status]}</Text>
-            </View>
-          </Animated.View>
-          <Animated.View style={{ transform: [{ translateY: editTranslateY }], opacity: headerMetaOpacity }}>
-            <TouchableOpacity
-              onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)}
-              style={styles.editButton}
-            >
-              <Text style={styles.editButtonText}>Edit</Text>
-            </TouchableOpacity>
-          </Animated.View>
-        </Animated.View>
-      </SafeAreaView>
+      <PageHeader
+        title={product.name}
+        subtitle={`${product.category} · ${formatCurrency(product.price)} · ${STATUS_LABEL[product.status]}`}
+        back="/(vendor)/foodstuff"
+        right={<HeaderPill text="Edit" onPress={() => router.push((product.isKit ? `/(kitchen)/kitchen-kit?id=${encodeURIComponent(product.id)}` : { pathname: "/(vendor)/foodstuff-edit", params: { id: product.id } }) as any)} />}
+      />
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}

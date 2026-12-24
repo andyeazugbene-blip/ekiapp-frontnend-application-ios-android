@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { adminService, type AdminBroadcastAudience, type AdminBroadcastChannel } from "../../services/adminService";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const AUDIENCES = [
   { id: "all", label: "All Users" },
@@ -51,12 +51,8 @@ export default function CreateMessageScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Broadcast Composer</Text>
-        <Text style={styles.headerSubtitle}>Send admin announcements, push alerts, and in-app notices</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Broadcast Composer" subtitle="Send admin announcements, push alerts, and in-app notices" back="/(admin)" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>

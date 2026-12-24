@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 type MsgTab = "enquiry" | "order" | "support";
 /** Handbook 6a: the seller's inbox. */
@@ -56,12 +56,9 @@ export default function MessagesScreen() {
   }, [deepLinkConversationId, conversations]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
       {/* Header */}
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <Text style={styles.headerTitle}>Messages</Text>
-      </View>
+      <PageHeader title="Messages" back="/(vendor)" />
 
       {/* Tabs */}
       <View style={styles.tabRow}>

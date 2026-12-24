@@ -23,7 +23,7 @@ import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
 import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
 import { COUNTRY_NAMES } from "../../utils/countries";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function EditStoreProfileScreen() {
   const router = useRouter();
@@ -135,14 +135,8 @@ export default function EditStoreProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Edit Store Profile</Text>
-          <Text style={styles.headerSubtitle}>Update how your store appears to buyers before they open your public link.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Edit Store Profile" subtitle="Update how your store appears to buyers before they open your public link." back="/(vendor)/settings" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

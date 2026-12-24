@@ -8,7 +8,7 @@ import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function MarkShippedScreen() {
   const router = useRouter();
@@ -144,12 +144,8 @@ export default function MarkShippedScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback={{ pathname: "/(vendor)/order-detail", params: { id } } as never} style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Mark as Shipped</Text>
-        <Text style={styles.headerSubtitle}>Add shipping details for this order</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Mark as Shipped" subtitle="Add shipping details for this order" back={{ pathname: "/(vendor)/order-detail", params: { id } } as never} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {loading ? (

@@ -20,7 +20,7 @@ import {
   type DeliveryCountryCode,
 } from "../../services/deliveryService";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -149,16 +149,8 @@ export default function DeliveryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-          <BackButton fallback="/(vendor)/settings" />
-          <Text style={styles.headerTitle}>Manage delivery</Text>
-        </View>
-        <Text style={styles.headerSubtitle}>
-          Update where you sell and how delivery works for buyers
-        </Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Manage delivery" subtitle="Update where you sell and how delivery works for buyers" back="/(vendor)/settings" />
 
       <ScrollView
         style={{ flex: 1 }}

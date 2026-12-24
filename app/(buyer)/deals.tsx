@@ -9,7 +9,7 @@ import { marketingService, type PublicBundleDeal, type PublicFlashDeal } from ".
 import { cartService } from "../../services/cartService";
 import { useCartStore } from "../../stores/cartStore";
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const money = (minor: number, currency?: string) => formatMoney(minor / 100, currency);
 
@@ -116,14 +116,8 @@ export default function DealsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <BackButton fallback="/(buyer)" />
-          <Text style={styles.headerTitle}>Deals & Offers</Text>
-        </View>
-        <Text style={styles.headerSubtitle}>Bundles and flash sales from vendors, running now.</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Deals & Offers" subtitle="Bundles and flash sales from vendors, running now." back="/(buyer)" />
 
       <ScrollView
         style={{ flex: 1 }}

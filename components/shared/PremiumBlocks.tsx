@@ -1,11 +1,7 @@
-import React, { createContext, useContext } from "react";
+import React from "react";
 import { ActivityIndicator, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { BackButton } from "./BackButton";
-
-const HERO_BG = "#076B51";
-const PAGE_BG = "#F4F4F4";
+import { CANVAS, PageHeader } from "./PageHeader";
 
 /**
  * Shared visual language for every "new feature" screen (Vendor Marketing,
@@ -55,10 +51,6 @@ export function IconAvatar({
   );
 }
 
-/** Phase 1's design rule: its new screens use Inter. Wrap a screen in this and the shared pieces follow. */
-const InterContext = createContext(false);
-export const InterScope = InterContext.Provider;
-
 export function PrimaryButton({
   label,
   onPress,
@@ -75,7 +67,6 @@ export function PrimaryButton({
   style?: StyleProp<ViewStyle>;
 }) {
   const isDisabled = disabled || loading;
-  const inter = useContext(InterContext);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -91,7 +82,7 @@ export function PrimaryButton({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={16} color="#FFFFFF" style={{ marginRight: 8 }} /> : null}
-          <Text style={[btnStyles.primaryText, inter && { fontFamily: "Inter_700Bold" }]}>{label}</Text>
+          <Text style={btnStyles.primaryText}>{label}</Text>
         </>
       )}
     </TouchableOpacity>
@@ -117,7 +108,6 @@ export function OutlineButton({
 }) {
   const isDisabled = disabled || loading;
   const color = tone === "error" ? "#D6552F" : "#076B51";
-  const inter = useContext(InterContext);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -133,7 +123,7 @@ export function OutlineButton({
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={16} color={color} style={{ marginRight: 8 }} /> : null}
-          <Text style={[btnStyles.outlineText, { color }, inter && { fontFamily: "Inter_700Bold" }]}>{label}</Text>
+          <Text style={[btnStyles.outlineText, { color }]}>{label}</Text>
         </>
       )}
     </TouchableOpacity>
@@ -264,26 +254,7 @@ export function PremiumHeader({
   right?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  const inter = useContext(InterContext);
-  return (
-    <SafeAreaView edges={["top"]} style={{ backgroundColor: HERO_BG }}>
-      <View style={styles.hero}>
-        <View style={styles.heroTopRow}>
-          <View style={styles.heroTitleWrap}>
-            {onBack ? (
-              <BackButton onPress={onBack} style={{ marginRight: 12 }} />
-            ) : null}
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.heroTitle, inter && { fontFamily: "Inter_700Bold" }]}>{title}</Text>
-              {subtitle ? <Text style={[styles.heroSubtitle, inter && { fontFamily: "Inter_500Medium" }]}>{subtitle}</Text> : null}
-            </View>
-          </View>
-          {right}
-        </View>
-        {children}
-      </View>
-    </SafeAreaView>
-  );
+  return <PageHeader title={title} subtitle={subtitle} onBack={onBack} right={right}>{children ? <View style={styles.under}>{children}</View> : null}</PageHeader>;
 }
 
 export function PremiumSectionTitle({
@@ -328,7 +299,7 @@ export function Pill({
 export const premiumStyles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: PAGE_BG,
+    backgroundColor: CANVAS,
   },
   scrollContent: {
     paddingBottom: 128,
@@ -340,37 +311,7 @@ export const premiumStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: HERO_BG,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  },
-  heroTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  heroTitleWrap: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  heroTitle: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    lineHeight: 32,
-    fontFamily: "Manrope-Bold",
-  },
-  heroSubtitle: {
-    marginTop: 4,
-    color: "rgba(255,255,255,0.72)",
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: "Outfit-Medium",
-  },
+  under: { paddingHorizontal: 20, paddingTop: 12 },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",

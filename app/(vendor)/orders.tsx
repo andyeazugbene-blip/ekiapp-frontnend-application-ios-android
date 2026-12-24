@@ -13,6 +13,7 @@ import { Order } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 type TabKey = "New" | "Accepted" | "Shipped" | "Completed" | "Disputed" | "Cancelled";
 
 const SIDES = [["FOODSTUFF", "Foodstuffs"], ["MEAL", "Meals"], ["BOOKING", "Party and chef"], ["EVENT", "Experiences"]] as const;
@@ -117,14 +118,8 @@ export default function OrdersScreen() {
   }, [ensureCurrency, orders]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{cooks ? "Orders & bookings" : "Orders"}</Text>
-        <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerSubtitle}>{cooks ? "Accept orders, hand them over and answer requests." : "Manage paid orders, shipment, and buyer updates."}</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title={cooks ? "Orders & bookings" : "Orders"} subtitle={cooks ? "Accept orders, hand them over and answer requests." : "Manage paid orders, shipment, and buyer updates."} right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
         {cooks ? (

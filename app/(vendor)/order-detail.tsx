@@ -23,7 +23,7 @@ import { SellerGiftNote } from "../../components/home-cook/GiftCard";
 import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 function timelineIcon(key: string): React.ComponentProps<typeof Ionicons>["name"] {
   if (key === "paid" || key === "placed") return "calendar-outline";
@@ -160,18 +160,8 @@ export default function OrderDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={["#0B6C52", "#0A7B5D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-          <SafeAreaView edges={["top"]}>
-            <View style={styles.headerRow}>
-              <BackButton fallback="/(vendor)/orders" />
-              <Text style={styles.headerTitle}>Order Details</Text>
-              <TouchableOpacity onPress={() => router.push("/(vendor)/notifications" as any)} activeOpacity={0.86} style={styles.heroButton}>
-                <Ionicons name="notifications" size={18} color="#FFFFFF" />
-                <View style={styles.heroBell} />
-              </TouchableOpacity>
-            </View>
-
+      <PageHeader title="Order details" back="/(vendor)/orders" right={<HeaderIcon icon="notifications-outline" label="Notifications" onPress={() => router.push("/(vendor)/notifications" as any)} />}>
+        <View style={styles.hero}>
             <View style={styles.heroSummary}>
               <View style={styles.heroSummaryIcon}>
                 <Ionicons name="cube-outline" size={24} color="#FFFFFF" />
@@ -189,8 +179,9 @@ export default function OrderDetailScreen() {
               <Text style={styles.heroFooterLabel}>Order Date</Text>
               <Text style={styles.heroFooterValue}>{new Date(order.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</Text>
             </View>
-          </SafeAreaView>
-        </LinearGradient>
+        </View>
+      </PageHeader>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         {order.renewal ? (
           <View style={styles.card}>
@@ -472,17 +463,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F5F5F2" },
   stateScreen: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F5F2", paddingHorizontal: 24 },
   errorText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center" },
-  hero: { paddingHorizontal: 16, paddingBottom: 26, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, marginBottom: 18 },
+  hero: { paddingHorizontal: 20 },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 10 },
   heroButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
   headerTitle: { color: "#FFFFFF", fontSize: 20, fontFamily: "Manrope-Bold" },
-  heroSummary: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 26 },
+  heroSummary: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 14 },
   heroSummaryIcon: { width: 58, height: 58, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
   heroLabel: { color: "rgba(255,255,255,0.8)", fontSize: 14, fontFamily: "Outfit-Regular" },
-  heroOrderNumber: { color: "#FFFFFF", fontSize: 28, fontFamily: "Manrope-ExtraBold", marginTop: 4 },
+  heroOrderNumber: { color: "#FFFFFF", fontSize: 20, fontFamily: "Manrope-ExtraBold", marginTop: 4 },
   heroBadge: { borderRadius: 999, backgroundColor: "rgba(255,255,255,0.16)", paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
   heroBadgeText: { color: "#FFFFFF", fontSize: 12, fontFamily: "Manrope-SemiBold" },
-  heroFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 22 },
+  heroFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 14 },
   heroFooterLabel: { color: "rgba(255,255,255,0.74)", fontSize: 13, fontFamily: "Outfit-Regular" },
   heroFooterValue: { color: "#FFFFFF", fontSize: 16, fontFamily: "Manrope-Bold", marginTop: 6 },
   scrollContent: { paddingHorizontal: 14, paddingBottom: 30 },

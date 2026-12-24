@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 
 /**
@@ -44,15 +44,7 @@ export default function StorePreviewScreen() {
 
   return (
     <View style={styles.page}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
-        <View style={styles.header}>
-          <BackButton fallback="/(vendor)/activation" style={{ marginBottom: 12 }} />
-          <Text style={styles.headerTitle}>Preview your store</Text>
-          <Text style={styles.headerSubtitle}>
-            {pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."}
-          </Text>
-        </View>
-      </SafeAreaView>
+      <PageHeader title="Preview your store" subtitle={pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."} back="/(vendor)/activation" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (

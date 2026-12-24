@@ -19,7 +19,7 @@ import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatAddress(a: SavedAddress): string {
   return [a.line1, a.line2, a.city, a.postalCode, a.country].filter(Boolean).join(", ");
@@ -390,20 +390,8 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/cart" />
-        <Text style={styles.headerTitle}>Complete your order</Text>
-        {/* This always shows the real currency the buyer is being charged
-            in — it is not an editable display preference. Checkout currency
-            is fixed by what's in the cart, so letting a stale/unrelated
-            "preferred currency" from browsing show here (while every actual
-            amount below was already computed correctly) was the exact
-            confusing-checkout bug this badge used to cause. */}
-        <View style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{checkoutCurrency.toUpperCase()}</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Complete your order" back="/(buyer)/cart" right={<HeaderPill text={checkoutCurrency.toUpperCase()} />} />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

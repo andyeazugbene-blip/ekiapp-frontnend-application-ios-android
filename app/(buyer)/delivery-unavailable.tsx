@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { openConversationThread } from "../../utils/messaging";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function DeliveryUnavailableScreen() {
   const router = useRouter();
@@ -32,10 +32,8 @@ export default function DeliveryUnavailableScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/cart" />
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delivery unavailable" back="/(buyer)/cart" />
 
       <View style={styles.content}>
         <View style={styles.iconWrap}>

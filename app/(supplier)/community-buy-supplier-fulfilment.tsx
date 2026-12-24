@@ -14,7 +14,6 @@ import {
   StatusPill,
   premiumStyles,
   type Tone,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import {
   communityBuyService,
@@ -687,8 +686,8 @@ const styles = StyleSheet.create({
 
 export default function CommunityBuySupplierFulfilmentScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <CommunityBuySupplierFulfilmentScreenInner />
-    </InterScope>
+    </>
   );
 }

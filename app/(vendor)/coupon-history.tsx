@@ -19,7 +19,7 @@ import { useVendorProfile } from "../../hooks/useVendorProfile";
 import type { Product } from "../../types/product";
 import { getPublicStoreUrl } from "../../utils/shareLinks";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 function formatDiscountValue(discount: Discount, currency?: string) {
   if (discount.kind === "percentage") {
@@ -147,23 +147,8 @@ export default function CouponHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/grow-sales" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Coupons Created</Text>
-          <Text style={styles.headerSubtitle}>Review live codes, linked products, and share links.</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a coupon"
-          onPress={() => router.push("/(vendor)/create-discount" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Coupons Created" subtitle="Review live codes, linked products, and share links." back="/(vendor)/grow-sales" right={<HeaderIcon icon="add" label="Create a coupon" onPress={() => router.push("/(vendor)/create-discount" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>

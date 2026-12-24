@@ -21,7 +21,7 @@ import { getPublicStoreUrl, toCompactStoreSlug, withSharePlace } from "../../uti
 import { publicStoreService } from "../../services/publicStoreService";
 import { StoreOptionsCards } from "../../components/vendor/StoreOptions";
 import { ShareResultsCard } from "../../components/vendor/ShareResultsCard";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function ShareStoreLinkScreen() {
   const router = useRouter();
@@ -95,15 +95,9 @@ export default function ShareStoreLinkScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <PageHeader title="Your store" back="/(vendor)/grow-sales" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.topBar}>
-          <View style={styles.brandPill}>
-            <Text style={styles.brandPillText}>eki</Text>
-          </View>
-          <Text style={styles.topTitle}>Your store</Text>
-          <BackButton fallback="/(vendor)/grow-sales" />
-        </View>
 
         <View style={styles.storeCard}>
           <View style={{ flex: 1 }}>

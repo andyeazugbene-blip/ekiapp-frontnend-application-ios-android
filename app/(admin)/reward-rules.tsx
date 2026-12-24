@@ -3,20 +3,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function AdminRewardRulesScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Reward Rules</Text>
-          <Text style={styles.headerSubtitle}>Where rewards are managed</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Reward Rules" subtitle="Where rewards are managed" back="/(admin)" />
 
       <View style={styles.body}>
         <View style={styles.card}>

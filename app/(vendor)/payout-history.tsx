@@ -7,7 +7,7 @@ import { payoutService, type PayoutRequest } from "../../services/payoutService"
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatPayoutDate(value: string): string {
   try {
@@ -57,19 +57,8 @@ export default function PayoutHistoryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <BackButton fallback="/(vendor)/earnings" />
-          <View style={styles.earningsLabel}>
-            <Text style={styles.earningsLabelText}>Payout History</Text>
-          </View>
-          <TouchableOpacity activeOpacity={0.85} style={styles.walletButton} onPress={() => setCurrencyOpen(true)}>
-            <Text style={styles.walletButtonText}>{selectedCurrency}</Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={styles.headerSubtitle}>All your past and pending payout requests</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Payout history" subtitle="All your past and pending payout requests" back="/(vendor)/earnings" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (

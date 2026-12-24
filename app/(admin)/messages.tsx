@@ -7,7 +7,7 @@ import { adminService, type AdminUser } from "../../services/adminService";
 import { messageService } from "../../services/messageService";
 import type { VendorSummary } from "../../types/vendor";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 type AudienceKey =
   | "individual_vendor"
@@ -197,11 +197,8 @@ export default function AdminMessagesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(admin)" />
-        <Text style={styles.headerTitle}>Communication center</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Communication center" back="/(admin)" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (

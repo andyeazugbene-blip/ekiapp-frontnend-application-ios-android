@@ -15,7 +15,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { payoutMethodService, type PayoutMethodType } from "../../services/payoutMethodService";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const TYPES: { id: PayoutMethodType; label: string; icon: any }[] = [
   { id: "bank", label: "Bank Transfer", icon: "business-outline" },
@@ -73,12 +73,8 @@ export default function PaymentDetailsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/payout-mode" style={{ marginBottom: 6 }} />
-        <Text style={styles.headerTitle}>Add payout method</Text>
-        <Text style={styles.headerSubtitle}>This is where Eki will send your earnings.</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Add payout method" subtitle="This is where Eki will send your earnings." back="/(vendor)/payout-mode" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView

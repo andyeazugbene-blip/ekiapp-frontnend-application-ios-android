@@ -23,7 +23,7 @@ import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
 import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
 import { COUNTRY_NAMES } from "../../utils/countries";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function EditVendorPersonalProfileScreen() {
   const router = useRouter();
@@ -99,14 +99,8 @@ export default function EditVendorPersonalProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Edit Personal Profile</Text>
-          <Text style={styles.headerSubtitle}>Update your name, contact details, and avatar.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Edit Personal Profile" subtitle="Update your name, contact details, and avatar." back="/(vendor)/settings" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

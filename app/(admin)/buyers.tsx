@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Avatar } from "../../components/ui/Avatar";
 import { adminService, type AdminUser } from "../../services/adminService";
 import { formatDate } from "../../utils/formatters";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const ROLE_TABS = [
   { id: "all", label: "All" },
@@ -121,11 +122,8 @@ export default function AdminUsersScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>User Management</Text>
-        <Text style={styles.headerSubtitle}>Moderate buyers, vendors, and account access</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="User Management" subtitle="Moderate buyers, vendors, and account access" />
 
       <View style={styles.searchWrap}>
         <Ionicons name="search-outline" size={16} color="#858585" />

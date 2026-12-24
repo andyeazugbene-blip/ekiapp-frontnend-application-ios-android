@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
 import { goBackOrReplace } from "../../utils/navigation";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -40,12 +40,8 @@ export default function UpgradePromptScreen() {
   const active = account?.accountStatus === "active";
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/subscription-plans" style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Business Limit</Text>
-        <Text style={styles.headerSubtitle}>Current account access</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Business Limit" subtitle="Current account access" back="/(vendor)/subscription-plans" />
 
       <View style={styles.content}>
         <View style={styles.card}>

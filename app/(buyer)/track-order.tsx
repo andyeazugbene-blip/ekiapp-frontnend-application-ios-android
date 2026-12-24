@@ -44,7 +44,7 @@ const DISPUTE_OPTIONS: { id: string; label: string; type: DisputeType }[] = [
 ];
 
 import { formatMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 function paymentProviderLabel(order?: Order | null): string {
   const provider = (order?.paymentProvider ?? "").toLowerCase();
@@ -246,7 +246,7 @@ export default function TrackOrderScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <SafeAreaView style={styles.container} edges={[]}>
         <Header onBack={() => goBackOrReplace(router, "/(buyer)/orders" as any)} />
         <View style={styles.stateScreen}>
           <ActivityIndicator color="#076B51" />
@@ -257,7 +257,7 @@ export default function TrackOrderScreen() {
 
   if (!order) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <SafeAreaView style={styles.container} edges={[]}>
         <Header onBack={() => goBackOrReplace(router, "/(buyer)/orders" as any)} />
         <View style={styles.stateScreen}>
           <Text style={styles.errorText}>{error || "Order not found."}</Text>
@@ -267,7 +267,7 @@ export default function TrackOrderScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={[]}>
       <Header onBack={() => goBackOrReplace(router, "/(buyer)/orders" as any)} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -593,10 +593,7 @@ export default function TrackOrderScreen() {
 
 function Header({ onBack }: { onBack: () => void }) {
   return (
-    <View style={styles.header}>
-      <BackButton onPress={onBack} />
-      <Text style={styles.headerTitle}>Track your order</Text>
-    </View>
+    <PageHeader title="Track your order" onBack={onBack} />
   );
 }
 

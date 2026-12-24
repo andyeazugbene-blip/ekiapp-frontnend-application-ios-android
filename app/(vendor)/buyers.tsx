@@ -7,7 +7,7 @@ import { buyerService, type BuyerFilter, type VendorBuyerSummary } from "../../s
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 const FILTERS: { key: BuyerFilter | null; label: string; empty: string }[] = [
   { key: null, label: "All", empty: "Your buyers will appear here after their first order." },
@@ -75,17 +75,8 @@ export default function BuyersScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <BackButton fallback="/(vendor)" />
-          <Text style={styles.headerTitle}>Your buyers</Text>
-          <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-            <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={styles.headerSubtitle}>View your buyers, track orders, and understand their purchase behavior.</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Your buyers" subtitle="View your buyers, track orders, and understand their purchase behavior." back="/(vendor)" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Buyers List</Text>

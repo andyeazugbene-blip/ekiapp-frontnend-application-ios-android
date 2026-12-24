@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -79,14 +79,8 @@ export default function VendorAccountScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Vendor Account</Text>
-          <Text style={styles.headerSubtitle}>Account status, limits, and business details</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Vendor Account" subtitle="Account status, limits, and business details" back="/(vendor)" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {loading ? (

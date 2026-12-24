@@ -8,7 +8,7 @@ import { orderService } from "../../services/orderService";
 import type { Order } from "../../types/order";
 import type { DisputeType } from "../../services/disputeService";
 import { classifyFailure } from "../../utils/disputeHelpers";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const ISSUES: { id: string; type: DisputeType; label: string; detail: string }[] = [
   { id: "not_received", type: "NOT_RECEIVED", label: "Order not received", detail: "The order has not arrived as expected." },
@@ -118,11 +118,8 @@ export default function ReportIssueScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/orders" />
-        <Text style={styles.headerTitle}>Report an issue</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Report an issue" back="/(buyer)/orders" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>

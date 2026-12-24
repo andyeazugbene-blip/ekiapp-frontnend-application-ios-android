@@ -21,7 +21,6 @@ import {
   RangeProgressBar,
   StatusPill,
   premiumStyles,
-  InterScope,
 } from "../../components/shared/PremiumBlocks";
 import { DatePickerField } from "../../components/shared/DatePickerField";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
@@ -2280,8 +2279,8 @@ const styles = StyleSheet.create({
 
 export default function CommunityBuyOrganiserCampaignScreen() {
   return (
-    <InterScope value={true}>
+    <>
       <CommunityBuyOrganiserCampaignScreenInner />
-    </InterScope>
+    </>
   );
 }

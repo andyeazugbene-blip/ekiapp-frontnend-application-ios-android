@@ -17,7 +17,7 @@ import { marketingService, type Bundle } from "../../services/marketingService";
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
 import { getCurrencySymbol } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderIcon, PageHeader } from "../../components/shared/PageHeader";
 
 
 function formatMinor(minor: number, currency: string): string {
@@ -106,23 +106,8 @@ export default function BundleHistoryScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)" />
-        <View style={styles.headerCopy}>
-          <Text style={styles.headerTitle}>Bundles</Text>
-          <Text style={styles.headerSubtitle}>Manage your product bundles</Text>
-        </View>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Create a bundle"
-          onPress={() => router.push("/(vendor)/create-bundle" as any)}
-          activeOpacity={0.85}
-          style={styles.createButton}
-        >
-          <Ionicons name="add" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Bundles" subtitle="Manage your product bundles" back="/(vendor)" right={<HeaderIcon icon="add" label="Create a bundle" onPress={() => router.push("/(vendor)/create-bundle" as any)} />} />
 
       {loading ? (
         <View style={styles.stateScreen}>

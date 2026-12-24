@@ -8,7 +8,7 @@ import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { referralService, type ReferralInfo } from "../../services/referralService";
 import { rewardService, type Reward } from "../../services/rewardService";
 import { useAuthStore } from "../../stores/authStore";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function InviteFriendScreen() {
   const router = useRouter();
@@ -82,12 +82,8 @@ export default function InviteFriendScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/wallet" />
-        <Text style={styles.headerTitle}>Invite a Friend</Text>
-        <View style={{ width: 36 }} />
-      </View>
+    <SafeAreaView style={styles.container} edges={["bottom"]}>
+      <PageHeader title="Invite a Friend" back="/(buyer)/wallet" />
 
       <View style={styles.content}>
         <View style={styles.heroIcon}>

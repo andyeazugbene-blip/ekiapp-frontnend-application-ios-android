@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function GiftCardDetailScreen() {
   const router = useRouter();
@@ -45,11 +45,7 @@ export default function GiftCardDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafe}>
-        <BackButton fallback="/(buyer)" />
-        <Text style={styles.headerTitle}>Gift Card</Text>
-        <View style={styles.headerButton} />
-      </SafeAreaView>
+      <PageHeader title="Gift Card" back="/(buyer)" />
 
       {loading ? (
         <View style={styles.centerFill}>

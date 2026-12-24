@@ -17,7 +17,7 @@ import {
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { PhotoAttach } from "../../components/shared/PhotoAttach";
 import { DeliveryProofList } from "../../components/shared/DeliveryProofList";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 const KINDS: { id: Exclude<DeliveryProofKind, "SIGNATURE">; label: string; hint: string }[] = [
   { id: "DELIVERY_PHOTO", label: "Delivery photo", hint: "A photo of the goods at delivery." },
@@ -124,14 +124,8 @@ export default function VendorDeliveryProofScreen() {
   const allowed = canAddDeliveryProof(order?.status);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback={(orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Delivery proof</Text>
-          {order ? <Text style={styles.headerSub}>Order {order.orderNumber}</Text> : null}
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delivery proof" subtitle={order ? `Order ${order.orderNumber}` : undefined} back={(orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never} />
 
       {loading ? (
         <LoadingState label="Loading delivery proof..." />

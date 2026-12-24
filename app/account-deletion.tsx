@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/authStore";
 import { goToStart } from "../utils/startScreen";
-import { BackButton } from "../components/shared/BackButton";
+import { PageHeader } from "../components/shared/PageHeader";
 
 const PRIVACY_URL = "https://www.culinarytales.app/account-deletion";
 
@@ -73,12 +73,8 @@ export default function AccountDeletionScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/" />
-        <Text style={styles.headerTitle}>Delete Account</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Delete Account" back="/" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>

@@ -16,7 +16,7 @@ import { vendorService, type VendorMarket } from "../../services/vendorService";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import { COUNTRIES } from "../../utils/countries";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
-import { BackButton } from "../../components/shared/BackButton";
+import { PageHeader } from "../../components/shared/PageHeader";
 
 export default function VendorMarketsScreen() {
   const router = useRouter();
@@ -104,14 +104,8 @@ export default function VendorMarketsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(vendor)/settings" />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Markets You Serve</Text>
-          <Text style={styles.headerSubtitle}>Each market resolves its own currency and eligibility — adding one never changes another.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Markets You Serve" subtitle="Each market resolves its own currency and eligibility — adding one never changes another." back="/(vendor)/settings" />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
         {loading ? (

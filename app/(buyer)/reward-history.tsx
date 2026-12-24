@@ -7,7 +7,7 @@ import { walletService, type Wallet, type WalletTransaction } from "../../servic
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { BackButton } from "../../components/shared/BackButton";
+import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 export default function RewardHistoryScreen() {
   const router = useRouter();
@@ -52,15 +52,8 @@ export default function RewardHistoryScreen() {
   }, [ensureCurrency, wallet?.currency]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <BackButton fallback="/(buyer)/wallet" style={{ marginBottom: 8 }} />
-        <Text style={styles.headerTitle}>Reward History</Text>
-        <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
-          <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerSubtitle}>Your earnings and spending</Text>
-      </View>
+    <SafeAreaView style={styles.container} edges={[]}>
+      <PageHeader title="Reward History" subtitle="Your earnings and spending" back="/(buyer)/wallet" right={<HeaderPill text={selectedCurrency} label="Change currency" onPress={() => setCurrencyOpen(true)} />} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Balance summary */}
