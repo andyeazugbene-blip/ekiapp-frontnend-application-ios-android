@@ -6,6 +6,7 @@ import { Badge, Button, Card, ErrorPanel, Icon, LoadingPanel, PageHeader, TextLi
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Banner, Pagination, formatDateTime, useConfirm } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
+import { safeHttpUrl } from "@/lib/safeLink";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import {
   communityBuyAdminAPI,
@@ -167,8 +168,8 @@ export default function CommunitySupportCasesPage() {
                           <div>
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Evidence attached by the reporter</p>
                             <div className="mt-1 flex flex-wrap gap-3">
-                              {c.evidenceUrls.map((url, i) => (
-                                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#096B4A] hover:underline">
+                              {c.evidenceUrls.map((url, i) => !safeHttpUrl(url) ? <span key={i} className="text-sm italic text-slate-400">Unsafe link hidden</span> : (
+                                <a key={url} href={safeHttpUrl(url)!} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#096B4A] hover:underline">
                                   Attachment {i + 1}
                                 </a>
                               ))}

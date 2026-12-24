@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorPanel } from "@/components/AdminUI";
 import { formatDateTime } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
+import { safeHttpUrl } from "@/lib/safeLink";
 import { SUPPORT_CASE_TYPES, subscriptionsAdminAPI, type SubscriptionSupportCase } from "@/lib/services/regularDeliveries.api";
 
 const fieldClass = "mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-[#096B4A]";
@@ -68,7 +69,7 @@ export default function SupportCases({ subscriptionId, buyerName, vendorName, re
             </div>
             <p className="mt-1 text-sm text-slate-600">{c.description}</p>
             {c.renewalId ? <p className="mt-1 font-mono text-xs text-slate-500">Renewal {c.renewalId}</p> : null}
-            {c.evidenceUrls.map((url) => <a key={url} className="mt-1 block truncate text-sm font-bold text-[#096B4A]" href={url} target="_blank" rel="noreferrer">{url}</a>)}
+            {c.evidenceUrls.filter((url) => safeHttpUrl(url)).map((url) => <a key={url} className="mt-1 block truncate text-sm font-bold text-[#096B4A]" href={url} target="_blank" rel="noreferrer">{url}</a>)}
             {c.internalNotes ? <p className="mt-2 text-sm text-slate-500">Internal notes: {c.internalNotes}</p> : null}
             {c.customerVisibleResponse ? <p className="mt-2 text-sm">Customer-visible response: {c.customerVisibleResponse}</p> : null}
             <p className="mt-2 text-xs text-slate-400">Opened {formatDateTime(c.createdAt)}</p>

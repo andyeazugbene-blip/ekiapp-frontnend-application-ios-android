@@ -11,6 +11,7 @@
 import Link from "next/link";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Button, Card, Icon } from "@/components/AdminUI";
+import { safeHttpUrl } from "@/lib/safeLink";
 
 // ─── Dates / money / ids ────────────────────────────────────────────────────
 
@@ -104,9 +105,10 @@ export function stripeDashboardUrl(
 }
 
 export function ExternalLink({ href, children }: { href: string | null; children: ReactNode }) {
-  if (!href) return null;
+  const safe = safeHttpUrl(href);
+  if (!safe) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#096B4A] hover:underline">
+    <a href={safe} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#096B4A] hover:underline">
       {children}
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17 17 7M8 7h9v9" /></svg>
     </a>

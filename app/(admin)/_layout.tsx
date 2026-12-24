@@ -4,6 +4,7 @@ import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TAB_BAR_HEIGHT } from "../../components/layout/tabBarConstants";
+import { AdminCodePrompt } from "../../components/shared/AdminCodePrompt";
 import { useAuthStore } from "../../stores/authStore";
 
 export default function AdminLayout() {
@@ -33,6 +34,8 @@ export default function AdminLayout() {
   }
 
   return (
+    <>
+    <AdminCodePrompt />
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -112,5 +115,6 @@ export default function AdminLayout() {
       <Tabs.Screen name="order-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="dispute-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
     </Tabs>
+    </>
   );
 }
