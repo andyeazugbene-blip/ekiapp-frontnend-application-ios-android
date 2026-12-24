@@ -385,7 +385,7 @@ export const adminService = {
     const res = await apiClient.patch<{ user?: any }>(
       `/api/admin/users/${userId}/suspend`,
       { reason: input?.reason },
-      headers ? { headers } : undefined,
+      { headers, ownCodeBox: true },
     );
     return normalizeUser(res.user ?? { id: userId, isSuspended: true });
   },
@@ -395,7 +395,7 @@ export const adminService = {
     const res = await apiClient.patch<{ user?: any }>(
       `/api/admin/users/${userId}/unsuspend`,
       {},
-      headers ? { headers } : undefined,
+      { headers, ownCodeBox: true },
     );
     return normalizeUser(res.user ?? { id: userId, isSuspended: false });
   },
@@ -404,7 +404,7 @@ export const adminService = {
     const headers = input?.twoFactorCode ? { "x-2fa-code": input.twoFactorCode } : undefined;
     return apiClient.delete<{ message?: string }>(
       `/api/admin/users/${userId}?reason=${encodeURIComponent(input?.reason ?? "Deleted by admin")}`,
-      headers ? { headers } : undefined,
+      { headers, ownCodeBox: true },
     );
   },
 

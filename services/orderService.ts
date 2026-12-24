@@ -71,7 +71,8 @@ export interface OpenDisputeResponse {
 
 export interface VendorEscrowDispatchResponse {
   status: string;
-  deliveryCode: string;
+  /** Only from servers before December 2026: the code belongs to the buyer. */
+  deliveryCode?: string;
   expiresAt: string;
 }
 

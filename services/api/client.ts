@@ -31,6 +31,8 @@ interface RequestOptions {
   skipAuth?: boolean;
   /** Custom timeout in ms (default 15000) */
   timeout?: number;
+  /** The screen already has its own box for the admin code. */
+  ownCodeBox?: boolean;
 }
 
 // ─── Error Classes ─────────────────────────────────────────────────────────────
@@ -68,6 +70,14 @@ export function setOnUnauthorized(listener: UnauthorizedListener) {
   onUnauthorized = listener;
 }
 
+/** Asks an admin for their authenticator code. Null when they cancel. */
+type CodePrompter = () => Promise<string | null>;
+let askForCode: CodePrompter | null = null;
+
+export function setCodePrompter(prompter: CodePrompter | null) {
+  askForCode = prompter;
+}
+
 type ErrorReporter = (err: unknown, context?: Record<string, unknown>) => void;
 let errorReporter: ErrorReporter | null = null;
 
@@ -77,7 +87,20 @@ export function setApiErrorReporter(reporter: ErrorReporter | null) {
 
 // ─── Core Request Function ─────────────────────────────────────────────────────
 
+/** Sends the request. When the server wants an admin's code, asks for it and sends the request once more. */
 async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await sendRequest<T>(endpoint, options);
+  } catch (err) {
+    const wantsCode = err instanceof ApiRequestError && err.code === "2FA_REQUIRED";
+    if (!wantsCode || !askForCode || options.skipAuth || options.ownCodeBox || options.headers?.["x-2fa-code"]) throw err;
+    const code = await askForCode();
+    if (!code) throw new ApiRequestError(403, "Nothing was changed. This needs your authenticator code.", "2FA_CANCELLED");
+    return sendRequest<T>(endpoint, { ...options, headers: { ...options.headers, "x-2fa-code": code } });
+  }
+}
+
+async function sendRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, headers = {}, skipAuth = false, timeout = 15000 } = options;
 
   // Build URL

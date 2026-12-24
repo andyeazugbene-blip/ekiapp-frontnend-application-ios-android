@@ -1,3 +1,6 @@
+// Only the panel's own scripts may run. The local dev server needs more than that to reload pages.
+const SCRIPTS = process.env.NODE_ENV === 'production' ? "script-src 'self' 'unsafe-inline'; " : '';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -7,7 +10,7 @@ const nextConfig = {
       {
         source: '/:path*',
         headers: [
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+          { key: 'Content-Security-Policy', value: `${SCRIPTS}frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'same-origin' },

@@ -10,6 +10,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { NoAccess } from "@/components/PageStates";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { APIError } from "@/lib/api";
+import { safeHttpUrl } from "@/lib/safeLink";
 import { supportAPI, type AdminSupportConversation, type AdminSupportMessage } from "@/lib/services/support.api";
 
 const POLL_MS = 20_000;
@@ -17,9 +18,6 @@ const MAX_ATTACHMENTS = 5;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 
-function safeHttpUrl(u: string): string | null {
-  return /^https?:\/\//i.test(u) ? u : null;
-}
 function isImageUrl(u: string): boolean {
   return /\.(png|jpe?g|gif|webp)(\?|$)/i.test(u) || u.includes("mock-download");
 }
