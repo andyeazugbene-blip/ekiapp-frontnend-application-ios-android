@@ -180,11 +180,7 @@ export default function VendorLayout() {
       <Tabs.Screen name="payout-history" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="subscription-plans" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="escrow-guide" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-free" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-growth" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-pro" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="payment-details" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="plan-active" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="paywall-limit" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="membership" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="foodstuff-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />

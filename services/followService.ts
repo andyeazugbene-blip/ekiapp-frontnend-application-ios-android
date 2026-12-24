@@ -38,7 +38,8 @@ export const followService = {
 
 export interface UpcomingFromKitchen { key: string; kind: "COOKING_DAY" | "STALL" | "EVENT" | "TOGETHER"; storeName: string; image: string | null; title: string; date: string; note: string | null; path: string }
 export interface OrderAgain { mealId: string; title: string; image: string | null; storeName: string; path: string }
-export interface YourKitchens { on: boolean; following: number; upcoming: UpcomingFromKitchen[]; again: OrderAgain[] }
+export interface FollowedKitchen { vendorId: string; storeName: string; image: string | null }
+export interface YourKitchens { on: boolean; following: number; kitchens?: FollowedKitchen[]; upcoming: UpcomingFromKitchen[]; again: OrderAgain[] }
 
 /** What the kitchens this buyer follows are doing next, and meals they had before. */
 export const getYourKitchens = (): Promise<YourKitchens> => apiClient.get("/api/follows/kitchens");

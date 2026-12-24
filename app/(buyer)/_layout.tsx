@@ -89,7 +89,6 @@ export default function BuyerLayout() {
       <Tabs.Screen name="profile" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="explore" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="checkout" options={{ href: null, tabBarStyle: { display: "none" } }} />
-      <Tabs.Screen name="order-confirmation" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="product-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="vendor-detail" options={{ href: null, tabBarStyle: { display: "none" } }} />
       <Tabs.Screen name="message-chat" options={{ href: null, tabBarStyle: { display: "none" } }} />

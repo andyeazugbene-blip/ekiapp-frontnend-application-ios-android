@@ -137,6 +137,25 @@ function Sections({ data, orders, open }: { data: Kitchens | null; orders: Order
   const showUpcoming = data !== null && data.following > 0;
   return (
     <>
+      {data?.kitchens?.length ? (
+        <View style={styles.rows}>
+          <View style={styles.head}>
+            <Text style={styles.section} accessibilityRole="header">Kitchens you follow</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="See every kitchen you follow" hitSlop={12} activeOpacity={0.8} onPress={() => router.push("/(kitchens)/kitchens-following" as never)}>
+              <Text style={styles.scanText}>See all</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.faces}>
+            {data.kitchens.map((kitchen) => (
+              <TouchableOpacity key={kitchen.vendorId} accessibilityRole="button" accessibilityLabel={kitchen.storeName} activeOpacity={0.8} onPress={() => router.push({ pathname: "/(buyer)/vendor-detail", params: { id: kitchen.vendorId } } as never)} style={styles.face}>
+                {kitchen.image ? <RemoteImage uri={kitchen.image} style={styles.photo} borderRadius={36} fallbackIcon="restaurant-outline" fallbackBg={MINT} /> : <View style={[styles.photo, styles.icon]}><Ionicons name="restaurant-outline" size={26} color={GREEN} /></View>}
+                <Text style={styles.faceName} numberOfLines={2}>{kitchen.storeName}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       {showUpcoming ? (
         <View style={styles.rows}>
           <Text style={styles.section} accessibilityRole="header">Upcoming from kitchens you follow</Text>
@@ -220,6 +239,11 @@ const styles = StyleSheet.create({
   scanText: { color: GREEN, fontFamily: "Manrope-Bold", fontSize: 15 },
   section: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, lineHeight: 24 },
   rows: { gap: 12 },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  faces: { gap: 14, paddingRight: 20 },
+  face: { width: 80, alignItems: "center", gap: 6 },
+  photo: { width: 72, height: 72, borderRadius: 36 },
+  faceName: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 13, lineHeight: 17, textAlign: "center" },
   card: { paddingHorizontal: 16, paddingVertical: 14, gap: 2, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: LINE },
   mint: { padding: 16, gap: 8, borderRadius: 14, backgroundColor: MINT },
   wait: { marginVertical: 24 },
