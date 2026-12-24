@@ -29,6 +29,8 @@ interface CountrySelectFieldProps {
   /** Multi-select mode: pass both. The sheet stays open until Done. */
   values?: string[];
   onToggle?: (code: string) => void;
+  /** Banks have no flags and their own words. */
+  kind?: "country" | "bank";
 }
 
 export function CountrySelectField({
@@ -41,6 +43,7 @@ export function CountrySelectField({
   accessibilityLabel,
   values,
   onToggle,
+  kind = "country",
 }: CountrySelectFieldProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -83,11 +86,11 @@ export function CountrySelectField({
         activeOpacity={0.85}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? (selected ? `Market: ${fieldLabel}` : placeholder)}
+        accessibilityLabel={accessibilityLabel ?? (selected ? `${kind === "bank" ? "Bank" : "Market"}: ${fieldLabel}` : placeholder)}
         style={[styles.field, disabled && styles.fieldDisabled]}
       >
         <View style={styles.fieldContent}>
-          {selected ? <Text style={styles.flag}>{countryFlagEmoji(selected.code)}</Text> : <Ionicons name="globe-outline" size={20} color="#5F6B66" />}
+          {kind === "bank" ? <Ionicons name="business-outline" size={20} color="#5F6B66" /> : selected ? <Text style={styles.flag}>{countryFlagEmoji(selected.code)}</Text> : <Ionicons name="globe-outline" size={20} color="#5F6B66" />}
           <Text style={[styles.fieldText, !selected && styles.fieldPlaceholder]} numberOfLines={1}>
             {fieldLabel}
           </Text>
@@ -105,13 +108,13 @@ export function CountrySelectField({
               <Ionicons name="search-outline" size={16} color="#5F6B66" />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search a country..."
+                placeholder={`Search a ${kind}...`}
                 placeholderTextColor="#6F7C76"
                 value={query}
                 onChangeText={setQuery}
                 autoCapitalize="none"
                 autoCorrect={false}
-                accessibilityLabel="Search a country"
+                accessibilityLabel={`Search a ${kind}`}
               />
               {query.length > 0 ? (
                 <TouchableOpacity onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel="Clear search">
@@ -122,7 +125,7 @@ export function CountrySelectField({
 
             {filtered.length === 0 ? (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyText}>No country matches "{query}".</Text>
+                <Text style={styles.emptyText}>No {kind} matches "{query}".</Text>
               </View>
             ) : (
               <FlatList
@@ -142,7 +145,7 @@ export function CountrySelectField({
                       accessibilityState={isMulti ? { checked: isSelected } : { selected: isSelected }}
                       style={[styles.row, isSelected && styles.rowActive]}
                     >
-                      <Text style={styles.flag}>{countryFlagEmoji(item.code)}</Text>
+                      {kind === "country" ? <Text style={styles.flag}>{countryFlagEmoji(item.code)}</Text> : null}
                       <Text style={styles.rowText}>{item.name}</Text>
                       {isSelected ? <Ionicons name="checkmark-circle" size={20} color="#076B51" /> : null}
                     </TouchableOpacity>

@@ -8,6 +8,8 @@ export interface LaunchSettings {
   vendorTrialDays: number;
   offerReviewHours: number;
   campaignReviewHours: number;
+  /** African countries where buyers can pay in their own currency right now. Missing on older servers. */
+  localCountries?: string[];
 }
 
 /** Used until the server answers, and if it can't. Matches the server defaults. */

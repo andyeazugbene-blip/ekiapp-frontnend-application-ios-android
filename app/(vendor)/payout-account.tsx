@@ -13,6 +13,7 @@ import {
 } from "../../components/shared/PremiumBlocks";
 import { useReturnToApp } from "../../hooks/useReturnToApp";
 import { vendorService, type VendorIdentityStatus, type VendorPayoutAccountStatus } from "../../services/vendorService";
+import { bankAccountService, lastFour, type BankAccount } from "../../services/bankAccountService";
 import { goBackOrReplace } from "../../utils/navigation";
 
 type StepView = { pill: string; tone: Tone; body: string; action: string | null };
@@ -61,11 +62,19 @@ function payoutView(account: VendorPayoutAccountStatus): StepView {
   return { pill: "Not finished", tone: "warning", body: "You started payout setup but haven't finished it.", action: "Continue payout setup" };
 }
 
+function bankView(account: BankAccount | null): StepView {
+  return account
+    ? { pill: "Added", tone: "success", body: `${account.bankName ?? "Bank account"} ${lastFour(account.accountNumber)}, ${account.accountName}`, action: "Change bank account" }
+    : { pill: "Not added", tone: "neutral", body: "For earnings from sales paid in naira. Your bank confirms the name on the account before you save it.", action: "Add bank account" };
+}
+
 /** Identity is required to withdraw; the payout account is what lets Stripe pay the seller's bank. */
 export default function PayoutAccountScreen() {
   const router = useRouter();
   const [identity, setIdentity] = useState<VendorIdentityStatus | null>(null);
   const [account, setAccount] = useState<VendorPayoutAccountStatus | null>(null);
+  // Only sellers in a country with local bank accounts have this. Null means they don't.
+  const [bank, setBank] = useState<{ account: BankAccount | null } | null>(null);
   const [error, setError] = useState("");
   // Shown on the page, not in an alert: alerts don't appear in the web app.
   const [openError, setOpenError] = useState("");
@@ -73,6 +82,9 @@ export default function PayoutAccountScreen() {
 
   const load = useCallback(async () => {
     setError("");
+    bankAccountService.list()
+      .then(({ accounts, canAdd }) => setBank(canAdd || accounts.length > 0 ? { account: accounts.find((one) => one.isDefault) ?? accounts[0] ?? null } : null))
+      .catch(() => {});
     try {
       const [nextIdentity, nextAccount] = await Promise.all([
         vendorService.getStripeVerificationStatus(),
@@ -121,6 +133,7 @@ export default function PayoutAccountScreen() {
             {openError ? <Text style={styles.error} accessibilityRole="alert">{openError}</Text> : null}
             <StepCard icon="person-outline" title="1. Confirm your identity" view={identityView(identity)} busy={opening === "identity"} disabled={opening !== null} onPress={() => void open("identity")} />
             <StepCard icon="card-outline" title="2. How would you like to get paid?" view={payoutView(account)} busy={opening === "payout"} disabled={opening !== null} onPress={() => void open("payout")} />
+            {bank ? <StepCard icon="business-outline" title="3. Your bank account in Nigeria" view={bankView(bank.account)} busy={false} disabled={opening !== null} onPress={() => router.push("/(vendor)/bank-account" as any)} /> : null}
           </View>
         </ScrollView>
       )}

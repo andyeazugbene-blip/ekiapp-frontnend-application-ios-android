@@ -9,7 +9,7 @@ import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { useLaunchSettings } from "../../services/launchSettingsService";
-import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
+import { buyerCountries, buyerCountryCode, countryDisplayName } from "../../utils/countries";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -37,7 +37,9 @@ const missingFrom = (draft: Draft): string | null => {
 /** G02: where this buyer's orders go. The same list is offered at checkout. */
 export default function SavedAddressesScreen() {
   const router = useRouter();
-  const { ukLaunchMode, launchMarket } = useLaunchSettings();
+  const { ukLaunchMode, launchMarket, localCountries = [] } = useLaunchSettings();
+  // One launch country needs no question, unless a second one is open.
+  const countries = buyerCountries(localCountries).filter((country) => !ukLaunchMode || country.code === launchMarket || localCountries.includes(country.code));
   const [items, setItems] = useState<SavedAddress[] | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -100,10 +102,10 @@ export default function SavedAddressesScreen() {
         <TextField label="Flat, building or area (optional)" value={draft.line2} onChange={(line2) => change({ line2 })} maxLength={150} />
         <TextField label="Town or city" value={draft.city} onChange={(city) => change({ city })} maxLength={100} />
         <TextField label="Postcode" value={draft.postalCode} onChange={(postalCode) => change({ postalCode })} autoCapitalize="characters" maxLength={20} />
-        {ukLaunchMode ? null : (
+        {countries.length < 2 ? null : (
           <View style={styles.field}>
             <FieldTitle>Country</FieldTitle>
-            <CountrySelectField options={COUNTRIES} value={countryCodeForName(draft.country)} onSelect={(code) => change({ country: countryDisplayName(code) })} sheetTitle="Choose a country" accessibilityLabel="Country" />
+            <CountrySelectField options={countries} value={buyerCountryCode(draft.country)} onSelect={(code) => change({ country: countryDisplayName(code) })} sheetTitle="Choose a country" accessibilityLabel="Country" />
           </View>
         )}
         <TextField label="Phone (optional)" value={draft.phone} onChange={(phone) => change({ phone })} keyboardType="phone-pad" maxLength={30} hint="Used only if the seller or courier can't find you." />

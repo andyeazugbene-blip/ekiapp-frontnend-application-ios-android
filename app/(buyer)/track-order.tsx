@@ -25,6 +25,7 @@ import {
   foodStatusText,
   getEscrowStatusColor,
   getEscrowStatusLabel,
+  paymentCompany,
   paymentStatusText,
   getEscrowTimeline,
 } from "../../services/escrowStatus";
@@ -46,16 +47,6 @@ const DISPUTE_OPTIONS: { id: string; label: string; type: DisputeType }[] = [
 
 import { formatMoney } from "../../utils/currency";
 import { PageHeader } from "../../components/shared/PageHeader";
-
-function paymentProviderLabel(order?: Order | null): string {
-  const provider = (order?.paymentProvider ?? "").toLowerCase();
-  if (provider === "paystack") return "Paystack";
-  if (provider === "stripe") return "Stripe";
-  if (provider === "wallet") return "Wallet";
-  if (provider === "gift_card") return "Gift card";
-  if ((order?.escrowType ?? "").toLowerCase() === "domestic_africa") return "Paystack";
-  return "";
-}
 
 function supportCopy(order?: Order | null): string {
   if ((order?.escrowType ?? "").toLowerCase() !== "domestic_africa") {
@@ -286,7 +277,7 @@ export default function TrackOrderScreen() {
           </View>
 
           <View style={styles.summaryGrid}>
-            {paymentProviderLabel(order) ? <InfoTile label="Paid through" value={paymentProviderLabel(order)} /> : null}
+            {paymentCompany(order) ? <InfoTile label="Paid through" value={paymentCompany(order)} /> : null}
             <InfoTile label={ekiOffer > 0 ? "You paid" : "Total"} value={orderMoney(order, order.paidAmount ?? order.total)} />
             {ekiOffer > 0 ? <InfoTile label="Eki offer" value={`−${orderMoney(order, ekiOffer)} off ${orderMoney(order, order.total)}`} /> : null}
             {order.giftCardPaid ? <InfoTile label="Paid with a gift card" value={orderMoney(order, order.giftCardPaid)} /> : null}

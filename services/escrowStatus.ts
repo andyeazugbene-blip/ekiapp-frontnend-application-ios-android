@@ -152,6 +152,13 @@ function stepIndex(status: EscrowStatus): number {
   }
 }
 
+const COMPANIES: Record<string, string> = { paystack: "Paystack", nomba: "Nomba", stripe: "Stripe", wallet: "Wallet", gift_card: "Gift card" };
+
+/** Who took the payment. Empty when it isn't known. */
+export function paymentCompany(order?: Partial<Order> | null): string {
+  return COMPANIES[(order?.paymentProvider ?? "").toLowerCase()] ?? "";
+}
+
 /** What happened to the money, in words. */
 export function paymentStatusText(order: Partial<Order>): string {
   if (order.paymentStatus === "refunded" || (order.food && order.status === "cancelled" && order.paymentStatus === "paid")) return "Refunded";
@@ -336,7 +343,8 @@ export function canVendorConfirmEscrowOrder(order?: Partial<Order> | null): bool
     return false;
   }
 
-  return statuses.has("PAYMENT_SECURED") || statuses.has("PAID") || upper(order.paymentStatus) === "PAID";
+  // Only an order that is paid and still waiting for the seller. Paid stays true after they accept it.
+  return statuses.has("PAYMENT_SECURED") || statuses.has("PAID");
 }
 
 export function canAdminResolveDispute(dispute?: { status?: string | null } | null): boolean {
