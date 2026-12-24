@@ -7,8 +7,8 @@ import { ApiRequestError } from "../../services/api";
 import { orderService } from "../../services/orderService";
 import type { Order } from "../../types/order";
 import type { DisputeType } from "../../services/disputeService";
-import { goBackOrReplace } from "../../utils/navigation";
 import { classifyFailure } from "../../utils/disputeHelpers";
+import { BackButton } from "../../components/shared/BackButton";
 
 const ISSUES: { id: string; type: DisputeType; label: string; detail: string }[] = [
   { id: "not_received", type: "NOT_RECEIVED", label: "Order not received", detail: "The order has not arrived as expected." },
@@ -120,9 +120,7 @@ export default function ReportIssueScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/orders" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/orders" />
         <Text style={styles.headerTitle}>Report an issue</Text>
       </View>
 
@@ -262,7 +260,6 @@ export default function ReportIssueScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FAF9F5" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },

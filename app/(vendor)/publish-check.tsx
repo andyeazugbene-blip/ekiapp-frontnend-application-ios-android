@@ -9,6 +9,7 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
 import { Product } from "../../types/product";
+import { BackButton } from "../../components/shared/BackButton";
 
 function parseMoneyInput(value: string): number {
   const normalized = (value ?? "").replace(",", ".").replace(/[^\d.]/g, "");
@@ -183,15 +184,7 @@ export default function PublishCheckScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={styles.header}>
-          <TouchableOpacity
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff-add" as any)}
-            style={styles.backButton}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/foodstuff-add" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle}>Before This Foodstuff Goes Live</Text>
           <Text style={styles.headerSubtitle}>Review the checklist to ensure a perfect listing.</Text>
         </View>
@@ -272,15 +265,6 @@ const styles = StyleSheet.create({
     paddingBottom: 26,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   headerTitle: {
     fontSize: 22,

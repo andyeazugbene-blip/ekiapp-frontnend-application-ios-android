@@ -8,9 +8,10 @@ import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
-import { goBackOrReplace } from "../../utils/navigation";
+import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { formatMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
+import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "#858585",
@@ -45,7 +46,7 @@ function statusLabel(status: string): string {
 export default function OrdersScreen() {
   const router = useRouter();
   // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(onlyKitchens);
+  const tab = useFeatureStore(newBuyerBar);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,19 +64,9 @@ export default function OrdersScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        {tab ? null : (
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        )}
-        <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>My Orders</Text>
-          <Text style={styles.headerSubtitle}>Track your purchases</Text>
-        </View>
-      </View>
+      <SheetHeader title="My orders" left={tab ? null : <BackButton fallback="/(buyer)" />} />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.page} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <WebOrdersCard onLinked={load} />
         {loading ? (
           <View style={styles.stateBlock}>
@@ -101,24 +92,24 @@ export default function OrdersScreen() {
           </View>
         ) : (
           <View style={styles.card}>
-            {orders.map((order, index) => {
+            {orders.map((order) => {
               const escrowStatus = deriveEscrowStatus(order);
               const isEscrowOrder = (order.escrowType ?? "").toLowerCase() === "domestic_africa";
               const color = isEscrowOrder ? getEscrowStatusColor(escrowStatus) : STATUS_COLOR[order.status] ?? "#858585";
-              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order) ?? statusLabel(order.status);
+              const label = isEscrowOrder ? getEscrowStatusLabel(escrowStatus) : foodStatusText(order, true) ?? statusLabel(order.status);
 
               return (
                 <TouchableOpacity
                   key={order.id}
                   onPress={() => router.push({ pathname: "/(buyer)/track-order", params: { orderId: order.id } } as any)}
                   activeOpacity={0.85}
-                  style={[styles.orderItem, index < orders.length - 1 && styles.orderBorder]}
+                  style={styles.orderItem}
                 >
                   <View style={styles.orderTop}>
                     <Text style={styles.orderId}>{order.orderNumber}</Text>
                     <Text style={[styles.orderStatus, { color }]}>{label}</Text>
                   </View>
-                  <Text style={styles.orderStore}>{order.vendorName}</Text>
+                  {order.vendorName ? <Text style={styles.orderStore}>{order.vendorName}</Text> : null}
                   <View style={styles.orderBottom}>
                     <Text style={styles.orderMeta}>
                       {order.items.length} item{order.items.length !== 1 ? "s" : ""} • {formatDate(order.createdAt)}
@@ -164,21 +155,17 @@ export default function OrdersScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: { backgroundColor: "#076B51", flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
-  headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF" },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 30, padding: 20 },
+  container: { flex: 1, backgroundColor: GREEN },
+  page: { flex: 1, backgroundColor: "#FFFFFF" },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
+  card: { gap: 12 },
   stateBlock: { paddingVertical: 60, alignItems: "center" },
   errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", paddingVertical: 30 },
   emptyTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828", marginTop: 16 },
   emptyBody: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 6 },
   browseButton: { marginTop: 20, height: 44, borderRadius: 12, backgroundColor: "#076B51", paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   browseButtonText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
-  orderItem: { paddingVertical: 16 },
-  orderBorder: { borderBottomWidth: 1, borderBottomColor: "#F4F4F4" },
+  orderItem: { padding: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
   orderTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 4 },
   orderId: { flex: 1, fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
   orderStatus: { fontSize: 12, fontFamily: "Manrope-SemiBold" },

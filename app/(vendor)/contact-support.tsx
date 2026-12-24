@@ -3,8 +3,8 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, Touc
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { goBackOrReplace } from "../../utils/navigation";
 import { useMessageStore } from "../../stores/messageStore";
+import { BackButton } from "../../components/shared/BackButton";
 
 /**
  * Client decision (2026-09-22): "Contact us" inside the app instead of
@@ -43,9 +43,7 @@ export default function ContactSupportScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/messages" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/messages" />
         <Text style={styles.headerTitle}>Contact support</Text>
       </View>
 
@@ -98,7 +96,6 @@ export default function ContactSupportScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FAF9F5" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40, gap: 16 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18 },

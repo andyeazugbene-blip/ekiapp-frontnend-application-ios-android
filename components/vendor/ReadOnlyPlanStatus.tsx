@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
+import { BackButton } from "../shared/BackButton";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -56,9 +57,7 @@ export function ReadOnlyPlanStatus({ targetSlug }: { targetSlug: ServiceLevel })
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)" />
         <Text style={styles.headerTitle}>{targetLabel} Service</Text>
       </View>
 
@@ -132,7 +131,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   loader: { flex: 1, alignItems: "center", justifyContent: "center" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, flexDirection: "row", alignItems: "center", gap: 12 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 },
   errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center", marginBottom: 14 },

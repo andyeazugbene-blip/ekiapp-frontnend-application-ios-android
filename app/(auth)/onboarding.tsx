@@ -14,16 +14,17 @@ import { useAuthStore } from "../../stores/authStore";
  */
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { ref, role } = useLocalSearchParams<{ ref?: string; role?: string }>();
+  const { ref, role, sell } = useLocalSearchParams<{ ref?: string; role?: string; sell?: string }>();
   const setHasSeenOnboarding = useAuthStore((s) => s.setHasSeenOnboarding);
   const resolvedRole = role === "buyer" ? "buyer" : "vendor";
   const isBuyer = resolvedRole === "buyer";
+  const isCook = !isBuyer && sell === "cook";
 
   const handleGetStarted = () => {
     setHasSeenOnboarding();
     router.replace({
       pathname: "/(auth)/welcome",
-      params: { role: resolvedRole, ...(typeof ref === "string" && ref.trim() ? { ref } : {}) },
+      params: { role: resolvedRole, ...(isCook ? { sell } : {}), ...(typeof ref === "string" && ref.trim() ? { ref } : {}) },
     } as any);
   };
 
@@ -102,10 +103,10 @@ export default function OnboardingScreen() {
                 />
                 <View style={styles.taskDivider} />
                 <TaskRow
-                  iconName="cube-outline"
+                  iconName={isCook ? "restaurant-outline" : "cube-outline"}
                   iconBg="rgba(7,107,81,0.10)"
                   iconColor="#076B51"
-                  label="Low stock alerts"
+                  label={isCook ? "Meals to cook" : "Low stock alerts"}
                   count={3}
                 />
                 <View style={styles.taskDivider} />
@@ -145,9 +146,9 @@ export default function OnboardingScreen() {
           </>
         ) : (
           <>
-            <Text style={styles.headline}>Sell your foodstuff{"\n"}to buyers abroad</Text>
+            <Text style={styles.headline}>{isCook ? "Sell the meals\nyou cook at home" : "Sell your foodstuff\nto buyers abroad"}</Text>
             <Text style={styles.subhead}>
-              Get orders, receive secure payment,{"\n"}and grow your business with Eki
+              {isCook ? "Share your menu, take orders and bookings,\nand get paid safely with Eki" : "Get orders, receive secure payment,\nand grow your business with Eki"}
             </Text>
           </>
         )}

@@ -137,7 +137,7 @@ export default function AdminUsersScreen() {
           onChangeText={setQuery}
         />
         {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery("")} activeOpacity={0.85}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => setQuery("")} activeOpacity={0.85}>
             <Ionicons name="close-circle" size={16} color="#858585" />
           </TouchableOpacity>
         )}

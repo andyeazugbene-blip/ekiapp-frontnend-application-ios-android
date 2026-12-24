@@ -149,16 +149,16 @@ function stepIndex(status: EscrowStatus): number {
 }
 
 /** Where a food order stands, in food words. Null for everything else. */
-export function foodStatusText(order?: Partial<Order> | null): string | null {
+export function foodStatusText(order?: Partial<Order> | null, forBuyer = false): string | null {
   if (!order?.food) return null;
   const collecting = order.food.kind === "COLLECTION";
   switch (order.status) {
     case "pending": return "Not paid";
-    case "paid": return "New";
+    case "paid": return forBuyer ? "Waiting for the cook" : "New";
     case "confirmed":
-    case "processing": return "Accepted";
+    case "processing": return forBuyer ? "Confirmed" : "Accepted";
     case "dispatched":
-    case "in_transit": return collecting ? "Ready to collect" : "On its way";
+    case "in_transit": return collecting ? "Ready for collection" : "On its way";
     case "delivered":
     case "completed": return collecting ? "Collected" : "Delivered";
     case "disputed": return "Problem reported";
@@ -167,7 +167,7 @@ export function foodStatusText(order?: Partial<Order> | null): string | null {
   }
 }
 
-export function getEscrowTimeline(order?: Partial<Order> | null): EscrowTimelineStep[] {
+export function getEscrowTimeline(order?: Partial<Order> | null, forSeller = false): EscrowTimelineStep[] {
   if (!order) return [];
   const s = upper(order.status);
   const bs = upper(order.backendStatus);
@@ -212,9 +212,9 @@ export function getEscrowTimeline(order?: Partial<Order> | null): EscrowTimeline
     else if (has("PAID") || ps === "SUCCEEDED") ci = 1;
     return [
       { key: "paid", label: "Paid", caption: formatMoment(order.createdAt) },
-      { key: "accepted", label: "Accepted by the cook", caption: order.vendorConfirmedAt ? formatMoment(order.vendorConfirmedAt) : "Waiting for the cook" },
-      { key: "processing", label: handover.kind === "COURIER" ? "Packing" : "Cooking", caption: handover.kind === "COURIER" ? handover.when : `For ${handover.when}` },
-      { key: "shipped", label: collecting ? "Ready to collect" : "On its way", caption: handover.parcel ? [handover.parcel.carrier, handover.parcel.tracking].filter(Boolean).join(", ") : handover.address ?? "" },
+      { key: "accepted", label: "Confirmed", caption: order.vendorConfirmedAt ? formatMoment(order.vendorConfirmedAt) : forSeller ? "Waiting for you" : "Waiting for the cook" },
+      { key: "processing", label: handover.kind === "COURIER" ? "Packing" : "Being cooked", caption: handover.kind === "COURIER" ? handover.when : `For ${handover.when}` },
+      { key: "shipped", label: collecting ? "Ready for collection" : handover.kind === "COURIER" ? "On its way" : "Out for delivery", caption: handover.parcel ? [handover.parcel.carrier, handover.parcel.tracking].filter(Boolean).join(", ") : handover.address ?? "" },
       { key: "delivered", label: collecting ? "Collected" : "Delivered", caption: order.deliveredAt ? formatMoment(order.deliveredAt) : "" },
     ].map((st, i) => ({ ...st, done: i < ci, current: i === ci }));
   }

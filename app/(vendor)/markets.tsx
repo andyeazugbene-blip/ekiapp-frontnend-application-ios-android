@@ -14,9 +14,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { vendorService, type VendorMarket } from "../../services/vendorService";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { goBackOrReplace } from "../../utils/navigation";
 import { COUNTRIES } from "../../utils/countries";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function VendorMarketsScreen() {
   const router = useRouter();
@@ -106,9 +106,7 @@ export default function VendorMarketsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/settings" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/settings" />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Markets You Serve</Text>
           <Text style={styles.headerSubtitle}>Each market resolves its own currency and eligibility — adding one never changes another.</Text>
@@ -131,13 +129,13 @@ export default function VendorMarketsScreen() {
                     <ActivityIndicator size="small" color="#076B51" />
                   ) : (
                     <>
-                      <Switch
+                      <Switch accessibilityLabel={`Sell in ${market.countryName}`}
                         value={market.enabled}
                         onValueChange={(value) => void handleToggle(market, value)}
                         trackColor={{ false: "#E0E0E0", true: "#076B51" }}
                         thumbColor="#FFFFFF"
                       />
-                      <TouchableOpacity onPress={() => handleRemove(market)} activeOpacity={0.75} style={styles.removeButton}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={() => handleRemove(market)} activeOpacity={0.75} style={styles.removeButton}>
                         <Ionicons name="trash-outline" size={18} color="#E53935" />
                       </TouchableOpacity>
                     </>
@@ -184,7 +182,6 @@ export default function VendorMarketsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },

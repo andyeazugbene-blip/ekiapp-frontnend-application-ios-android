@@ -58,7 +58,7 @@ export default function StoreReadyScreen() {
         </View>
 
         {/* Close button */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
           activeOpacity={0.8}
           onPress={handleDashboard}
           style={styles.closeBtn}

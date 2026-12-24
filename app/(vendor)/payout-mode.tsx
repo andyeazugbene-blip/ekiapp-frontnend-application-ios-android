@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { payoutMethodService, type PayoutMethod } from "../../services/payoutMethodService";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function PayoutModeScreen() {
   const router = useRouter();
@@ -81,9 +81,7 @@ export default function PayoutModeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/earnings" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/earnings" />
         <Text style={styles.headerTitle}>Payout Settings</Text>
       </View>
 
@@ -101,7 +99,7 @@ export default function PayoutModeScreen() {
               <Text style={styles.sectionTitle}>Payout methods</Text>
               <Text style={styles.sectionSubtitle}>The account that receives your payouts.</Text>
             </View>
-            <TouchableOpacity onPress={() => router.push("/(vendor)/payment-details" as any)} activeOpacity={0.85} style={styles.addMethodButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => router.push("/(vendor)/payment-details" as any)} activeOpacity={0.85} style={styles.addMethodButton}>
               <Ionicons name="add" size={18} color="#076B51" />
             </TouchableOpacity>
           </View>
@@ -192,7 +190,6 @@ export default function PayoutModeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12, backgroundColor: "#FFFFFF" },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 18, marginBottom: 16 },

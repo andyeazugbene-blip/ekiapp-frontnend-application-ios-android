@@ -82,7 +82,7 @@ export default function VerificationRejectedScreen() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
           style={styles.closeButton}
           onPress={() => router.replace("/(vendor)" as any)}
           activeOpacity={0.8}

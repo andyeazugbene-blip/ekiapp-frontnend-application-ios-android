@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { adminService, type AdminCommissionTier, type AdminSellerPlan } from "../../services/adminService";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const BRAND = "#076B51";
 const BG = "#F3F4F3";
@@ -249,14 +249,12 @@ export default function AdminSellerPlansScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(admin)/settings" as any)} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color={BRAND} />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)/settings" />
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Seller plans</Text>
           <Text style={styles.subtitle}>Website subscriptions, commission tiers, limits, and tools</Text>
         </View>
-        <TouchableOpacity onPress={() => setDraft(emptyDraft())} activeOpacity={0.85} style={styles.addButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => setDraft(emptyDraft())} activeOpacity={0.85} style={styles.addButton}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
@@ -363,7 +361,7 @@ function Toggle({ label, value, onValueChange, compact }: { label: string; value
   return (
     <View style={[styles.toggleRow, compact && { borderTopWidth: 0, paddingVertical: 0 }]}>
       <Text style={styles.toggleLabel}>{label}</Text>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: "#A8DBC7", false: "#D9DCDC" }} thumbColor={value ? BRAND : "#FFFFFF"} />
+      <Switch accessibilityLabel={label} value={value} onValueChange={onValueChange} trackColor={{ true: "#A8DBC7", false: "#D9DCDC" }} thumbColor={value ? BRAND : "#FFFFFF"} />
     </View>
   );
 }
@@ -371,7 +369,6 @@ function Toggle({ label, value, onValueChange, compact }: { label: string; value
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 14 },
-  backButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   title: { fontSize: 28, fontFamily: "Manrope-ExtraBold", color: TEXT },
   subtitle: { marginTop: 3, fontSize: 12, lineHeight: 18, fontFamily: "Outfit-Regular", color: MUTED },
   addButton: { width: 44, height: 44, borderRadius: 16, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },

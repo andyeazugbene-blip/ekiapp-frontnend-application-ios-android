@@ -10,7 +10,7 @@ import { useCartStore, deliveryEligibilityMessage } from "../../stores/cartStore
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function CartScreen() {
   const router = useRouter();
@@ -68,9 +68,7 @@ export default function CartScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)" />
         <Text style={styles.headerTitle}>Your cart</Text>
         <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
           <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
@@ -117,16 +115,16 @@ export default function CartScreen() {
           </View>
         ) : (
           <>
-            <View style={styles.vendorSummaryCard}>
+            {vendorCount > 1 || isMultiCurrency ? <View style={styles.vendorSummaryCard}>
               <Text style={styles.vendorSummaryTitle}>
                 {vendorCount > 1 ? `${vendorCount} sellers in this basket` : "1 seller in this basket"}
               </Text>
               <Text style={styles.vendorSummaryBody}>
                 {isMultiCurrency
-                  ? `Eki handles one checkout across multiple sellers and currencies — everything is charged together in ${checkoutCurrency.toUpperCase()}.`
-                  : "Eki can handle one checkout across multiple sellers in a single payment."}
+                  ? `You pay for everything together, in ${checkoutCurrency.toUpperCase()}.`
+                  : "You pay all of them together, in one payment."}
               </Text>
-            </View>
+            </View> : null}
 
             {ineligibleVendors.length > 0 ? (
               <View style={styles.eligibilityBanner}>
@@ -162,6 +160,8 @@ export default function CartScreen() {
                     </View>
                     <View style={styles.qtyControl}>
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={item.quantity === 1 ? `Remove ${item.product.name}` : `One less ${item.product.name}`}
                         onPress={() => handleQuantityChange(item.product.id, item.quantity - 1)}
                         activeOpacity={0.85}
                         style={styles.qtyBtn}
@@ -170,6 +170,8 @@ export default function CartScreen() {
                       </TouchableOpacity>
                       <Text style={styles.qtyValue}>{item.quantity}</Text>
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={`One more ${item.product.name}`}
                         onPress={() => handleQuantityChange(item.product.id, item.quantity + 1)}
                         activeOpacity={0.85}
                         style={styles.qtyBtnPlus}
@@ -185,7 +187,7 @@ export default function CartScreen() {
             <View style={styles.summaryCard}>
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Items</Text>
-                <Text style={styles.summaryValue}>{String(totalItems).padStart(2, "0")}</Text>
+                <Text style={styles.summaryValue}>{totalItems}</Text>
               </View>
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Total item price</Text>
@@ -232,7 +234,7 @@ export default function CartScreen() {
         <View style={styles.bottomSummaryRow}>
           <View>
             <Text style={styles.bottomSummaryLabel}>Ready to checkout</Text>
-            <Text style={styles.bottomSummaryValue}>{totalItems} items · {formatDisplayMoney(grandTotal, checkoutCurrency, selectedCurrency)}</Text>
+            <Text style={styles.bottomSummaryValue}>{totalItems} {totalItems === 1 ? "item" : "items"} · {formatDisplayMoney(grandTotal, checkoutCurrency, selectedCurrency)}</Text>
           </View>
           <Ionicons name="arrow-forward-circle" size={28} color="#076B51" />
         </View>
@@ -259,7 +261,6 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   currencyButton: { minWidth: 58, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },

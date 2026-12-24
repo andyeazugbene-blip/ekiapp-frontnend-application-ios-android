@@ -7,10 +7,10 @@ import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { SocialAuthButtons } from "../../components/auth/SocialAuthButtons";
 import { useAuthStore } from "../../stores/authStore";
-import { goBackOrReplace } from "../../utils/navigation";
 import { START_SCREEN } from "../../utils/startScreen";
 import type { OAuthOutcome } from "../../types/auth";
 import { routeAfterSignIn } from "../../utils/entryContext";
+import { BackButton } from "../../components/shared/BackButton";
 
 const ROLE_LABELS: Record<string, string> = {
   buyer: "Buyer",
@@ -244,9 +244,7 @@ export default function LoginScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.heroSafe}>
         <View style={styles.hero}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, START_SCREEN as any)} activeOpacity={0.86} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback={START_SCREEN as never} style={{ marginBottom: 10 }} />
 
           <View style={styles.heroPill}>
             <Text style={styles.heroPillText}>{isAdmin ? "Control Portal" : `${roleLabel} access`}</Text>
@@ -426,15 +424,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-  },
-  backButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
   },
   heroPill: {
     alignSelf: "flex-start",

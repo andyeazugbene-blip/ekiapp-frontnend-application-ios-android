@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { authService } from "../../services/authService";
+import { BackButton } from "../../components/shared/BackButton";
 
 type ScreenState = "idle" | "loading" | "success" | "error";
 
@@ -27,8 +28,8 @@ export default function ForgotPasswordScreen() {
     try {
       await authService.forgotPassword(email.trim().toLowerCase());
       setScreenState("success");
-    } catch {
-      setApiError("Something went wrong. Please try again.");
+    } catch (err) {
+      setApiError(err instanceof Error && err.message ? err.message : "Something went wrong. Please try again.");
       setScreenState("error");
     }
   };
@@ -37,9 +38,7 @@ export default function ForgotPasswordScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.heroSafe}>
         <View style={styles.hero}>
-          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.86} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(auth)/login" style={{ marginBottom: 16 }} />
           <View style={styles.heroPill}>
             <Text style={styles.heroPillText}>Secure reset</Text>
           </View>
@@ -55,9 +54,9 @@ export default function ForgotPasswordScreen() {
               <Ionicons name="checkmark-circle" size={40} color="#2E6957" />
             </View>
             <Text style={styles.successTitle}>Check your inbox</Text>
-            <Text style={styles.successBody}>We sent a password reset link to {email.trim().toLowerCase()}.</Text>
+            <Text style={styles.successBody}>If {email.trim().toLowerCase()} has an Eki account, a link to choose a new password is on its way. It works for one hour. Look in your spam folder too.</Text>
             <TouchableOpacity onPress={() => setScreenState("idle")} activeOpacity={0.86} style={styles.successLinkWrap}>
-              <Text style={styles.successLink}>Try a different email</Text>
+              <Text style={styles.successLink}>Send again or use another email</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -90,15 +89,6 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
   },
   heroPill: {
     alignSelf: "flex-start",

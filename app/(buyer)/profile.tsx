@@ -11,10 +11,11 @@ import { useAuthStore } from "../../stores/authStore";
 import { goToStart } from "../../utils/startScreen";
 import { uploadService } from "../../services/uploadService";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
-import { goBackOrReplace } from "../../utils/navigation";
+import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { mealBoxService } from "../../services/mealBoxService";
 import { myBookingsService } from "../../services/bookingsService";
+import { BackButton } from "../../components/shared/BackButton";
+import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
 interface MenuItem {
   icon: keyof typeof Ionicons.glyphMap;
@@ -46,7 +47,7 @@ function showAppVersionDetails() {
 export default function ProfileScreen() {
   const router = useRouter();
   // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(onlyKitchens);
+  const tab = useFeatureStore(newBuyerBar);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -133,7 +134,7 @@ export default function ProfileScreen() {
         go("card-outline", "Payment methods", "/(buyer)/payment-methods"),
         go("notifications-outline", "Notifications and contact", "/(buyer)/notifications"),
         go("chatbox-ellipses-outline", "Help", "/support"),
-        user?.hasVendor ? go("storefront-outline", SELLING, "/(vendor)") : go("apps-outline", "Start selling", "/launcher"),
+        user?.hasVendor ? go("storefront-outline", SELLING, "/(vendor)") : go("apps-outline", "My business · Start selling", "/launcher"),
       ],
     },
     {
@@ -203,12 +204,8 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        {tab ? null : (
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={22} color="#076B51" />
-          </TouchableOpacity>
-        )}
+      <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: tab ? TAB_BAR_RESERVED_SPACE + 40 : 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <SheetHeader title="Your account" left={tab ? null : <BackButton fallback="/(buyer)" />}>
         <View style={styles.profileRow}>
           <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatar}>
             {user?.avatar ? (
@@ -242,7 +239,7 @@ export default function ProfileScreen() {
                     ? <ActivityIndicator size="small" color="#FFFFFF" />
                     : <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => { setEditingName(false); setNameValue(user?.name ?? ""); }} activeOpacity={0.8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => { setEditingName(false); setNameValue(user?.name ?? ""); }} activeOpacity={0.8}>
                   <Ionicons name="close-circle-outline" size={22} color="rgba(255,255,255,0.7)" />
                 </TouchableOpacity>
               </View>
@@ -277,24 +274,22 @@ export default function ProfileScreen() {
             ) : null}
           </View>
         </View>
-      </View>
+      </SheetHeader>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false}>
-        {groups.map((group) => (
+      <View style={styles.groups}>
+        {groups.map((group, at) => (
           <View key={group.title}>
-            <Text accessibilityRole="header" style={styles.groupTitle}>{group.title}</Text>
+            {at > 0 ? <Text accessibilityRole="header" style={styles.groupTitle}>{group.title}</Text> : null}
             <View style={styles.card}>
-              {group.items.map((item, index) => (
+              {group.items.map((item) => (
                 <TouchableOpacity
                   key={item.label}
                   accessibilityRole="button"
                   onPress={() => void handleItemPress(item)}
                   activeOpacity={0.85}
-                  style={[styles.menuItem, index < group.items.length - 1 && styles.menuBorder]}
+                  style={styles.menuItem}
                 >
-                  <View style={styles.menuIcon}>
-                    <Ionicons name={item.icon} size={20} color="#076B51" />
-                  </View>
+                  <Ionicons name={item.icon} size={20} color={GREEN} />
                   <Text style={styles.menuLabel}>{item.label}</Text>
                   <Ionicons name="chevron-forward" size={18} color="#858585" />
                 </TouchableOpacity>
@@ -309,31 +304,16 @@ export default function ProfileScreen() {
         </TouchableOpacity>
 
         <Text style={styles.versionText}>{`Eki Marketplace · v${Constants.expoConfig?.version ?? "dev"}`}</Text>
+      </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F4F4" },
-  header: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 35,
-    borderBottomRightRadius: 35,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 18,
-  },
-  profileRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  container: { flex: 1, backgroundColor: GREEN },
+  page: { flex: 1, backgroundColor: "#FFFFFF" },
+  profileRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, marginTop: 12 },
   avatar: {
     width: 60,
     height: 60,
@@ -379,20 +359,10 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", gap: 14, marginTop: 6, flexWrap: "wrap" },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   metaText: { fontSize: 12, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.7)" },
-  scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },
-  groupTitle: { marginLeft: 8, marginBottom: 8, color: "#4B5157", fontFamily: "Manrope-Bold", fontSize: 14 },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 8, marginBottom: 16 },
-  menuItem: { flexDirection: "row", alignItems: "center", paddingVertical: 14, paddingHorizontal: 12 },
-  menuBorder: { borderBottomWidth: 1, borderBottomColor: "#F4F4F4" },
-  menuIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(7,107,81,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 14,
-  },
+  groups: { paddingHorizontal: 20 },
+  groupTitle: { marginBottom: 12, color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18 },
+  card: { gap: 10, marginBottom: 28 },
+  menuItem: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
   menuLabel: { flex: 1, fontSize: 16, fontFamily: "Outfit-Medium", color: "#282828" },
   logoutButton: {
     flexDirection: "row",
@@ -400,7 +370,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: 56,
     borderRadius: 14,
-    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: LINE,
     gap: 8,
     marginBottom: 16,
   },

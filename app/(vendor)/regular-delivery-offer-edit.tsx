@@ -427,7 +427,7 @@ export default function VendorRegularDeliveryOfferEditScreen() {
                           {isPaused ? <StatusPill label="Paused" tone="warning" /> : null}
                         </TouchableOpacity>
                         {offerId && selected ? (
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isPaused ? "Resume" : "Pause"}
                             onPress={() => handleTogglePauseProduct(p.id, p.name)}
                             disabled={pausingProductId === p.id}
                             activeOpacity={0.85}

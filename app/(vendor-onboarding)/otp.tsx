@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useOnboardingStore } from "../../stores/onboardingStore";
 import { useAuthStore } from "../../stores/authStore";
 import { authService } from "../../services/authService";
+import { goToStart } from "../../utils/startScreen";
 import {
   FieldLabel,
   FormCard,
@@ -35,7 +36,7 @@ const OTP_PURPOSE = "vendor_onboarding_email";
 export default function OtpScreen() {
   const router = useRouter();
   const { setOtpVerified } = useOnboardingStore();
-  const { user, setUser } = useAuthStore();
+  const { user, setUser, logout } = useAuthStore();
 
   const contact = (user?.email ?? "").trim();
   const [code, setCode] = useState("");
@@ -103,6 +104,7 @@ export default function OtpScreen() {
     try {
       await authService.sendOtp(contact, OTP_PURPOSE, "email");
       setCode("");
+      Alert.alert("Code sent", `We sent a new code to ${contact}.`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not resend code. Please try again.";
       Alert.alert("Could not resend code", msg);
@@ -110,6 +112,14 @@ export default function OtpScreen() {
       setSending(false);
     }
   }, [sending, contact]);
+
+  // Signing up replaced the form, so there is often nothing to go back to. The
+  // form starts a new account; closing signs out, or the app would reopen here.
+  const editDetails = () => router.replace({ pathname: "/(auth)/register", params: { role: "vendor" } } as any);
+  const close = async () => {
+    await logout().catch(() => {});
+    goToStart(router);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -152,7 +162,7 @@ export default function OtpScreen() {
       >
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>Confirm Your Email</Text>
-          <Text style={styles.modalSubtitle}>We sent a code to your email to confirm your account</Text>
+          <Text style={styles.modalSubtitle}>{contact ? `We sent a code to ${contact} to confirm your account.` : "We sent a code to your email to confirm your account."}</Text>
 
           <TextInput
             autoFocus
@@ -187,7 +197,7 @@ export default function OtpScreen() {
 
           <Text style={styles.editText}>
             Wrong email?{" "}
-            <Text onPress={() => router.back()} style={styles.editLink}>
+            <Text accessibilityRole="button" onPress={editDetails} style={styles.editLink}>
               Edit details
             </Text>
           </Text>
@@ -197,7 +207,7 @@ export default function OtpScreen() {
             accessibilityLabel="Close"
             accessibilityRole="button"
             activeOpacity={0.72}
-            onPress={() => router.back()}
+            onPress={() => void close()}
             style={styles.closeButtonInline}
           >
             <Ionicons name="close" size={22} color="#1A1A1A" />

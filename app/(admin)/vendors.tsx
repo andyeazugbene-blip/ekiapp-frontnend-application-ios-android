@@ -428,7 +428,7 @@ export default function VendorsScreen() {
           <TouchableOpacity onPress={toggleBulkMode} style={[styles.controlBtn, bulkMode && styles.controlBtnActive]} activeOpacity={0.85}>
             <Ionicons name="checkbox-outline" size={16} color={bulkMode ? "#FFF" : "#858585"} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => setShowSort(!showSort)} style={styles.controlBtn} activeOpacity={0.85}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Filter" onPress={() => setShowSort(!showSort)} style={styles.controlBtn} activeOpacity={0.85}>
             <Ionicons name="funnel-outline" size={16} color="#858585" />
           </TouchableOpacity>
         </View>
@@ -485,7 +485,7 @@ export default function VendorsScreen() {
             onChangeText={handleSearch}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => handleSearch("")} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={() => handleSearch("")} activeOpacity={0.85}>
               <Ionicons name="close-circle" size={18} color="rgba(255,255,255,0.5)" />
             </TouchableOpacity>
           )}

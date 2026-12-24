@@ -16,7 +16,7 @@ import { buyerService, type VendorBuyerProfile } from "../../services/buyerServi
 import { Order } from "../../types/order";
 import { openConversationThread } from "../../utils/messaging";
 import { formatMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatDate(value: string | null | undefined, fallback = "No date"): string {
   if (!value) return fallback;
@@ -141,9 +141,7 @@ export default function BuyerProfileScreen() {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/buyers" as any)} activeOpacity={0.85} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#282828" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/buyers" />
           <Text style={styles.headerTitle}>Buyer profile</Text>
         </View>
         <View style={styles.placeholder}>
@@ -157,9 +155,7 @@ export default function BuyerProfileScreen() {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/buyers" as any)} activeOpacity={0.85} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#282828" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/buyers" />
           <Text style={styles.headerTitle}>Buyer profile</Text>
         </View>
         <View style={styles.placeholder}>
@@ -172,9 +168,7 @@ export default function BuyerProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/buyers" as any)} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/buyers" />
         <Text style={styles.headerTitle}>Buyer profile</Text>
       </View>
 
@@ -286,16 +280,6 @@ export default function BuyerProfileScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FAFAF8" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E9ECEA",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   headerTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
   placeholder: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   errorText: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#FB6363", textAlign: "center" },

@@ -44,6 +44,7 @@ const DISPUTE_OPTIONS: { id: string; label: string; type: DisputeType }[] = [
 ];
 
 import { formatMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 function paymentProviderLabel(order?: Order | null): string {
   const provider = (order?.paymentProvider ?? "").toLowerCase();
@@ -136,6 +137,8 @@ export default function TrackOrderScreen() {
   const disputeEnabled = canBuyerOpenDispute(order);
   const hasDispute = Boolean(order?.dispute) || order?.status === "disputed";
   const isEscrowOrder = (order?.escrowType ?? "").toLowerCase() === "domestic_africa";
+  // Orders paid by card abroad go through the report form; the server takes them from dispatch on.
+  const reportEnabled = !isEscrowOrder && ["dispatched", "in_transit", "delivered"].includes(order?.status ?? "");
 
   const handleConfirmDelivery = async () => {
     if (!order) return;
@@ -182,12 +185,17 @@ export default function TrackOrderScreen() {
       return;
     }
 
+    if (reportEnabled) {
+      router.push({ pathname: "/(buyer)/report-issue", params: { orderId: order.id } } as any);
+      return;
+    }
+
     if (!disputeEnabled) {
       Alert.alert(
-        "Report unavailable",
+        "You can't report this yet",
         isEscrowOrder
-          ? "You can only report an issue after the order is shipped and before payment is released or refunded."
-          : "Our support team will review this issue.",
+          ? "You can report an issue after the order is shipped and before payment is released or refunded."
+          : "You can report an issue once the order is on its way. Until then, message the vendor.",
       );
       return;
     }
@@ -271,7 +279,7 @@ export default function TrackOrderScreen() {
             </View>
             <View style={[styles.statusBadge, { backgroundColor: `${getEscrowStatusColor(escrowStatus)}18` }]}>
               <Text style={[styles.statusBadgeText, { color: getEscrowStatusColor(escrowStatus) }]}>
-                {foodStatusText(order) ?? getEscrowStatusLabel(escrowStatus)}
+                {foodStatusText(order, true) ?? getEscrowStatusLabel(escrowStatus)}
               </Text>
             </View>
           </View>
@@ -488,9 +496,9 @@ export default function TrackOrderScreen() {
           <Text style={styles.secondaryButtonText}>{order.handover ? "Message the cook" : "Message Vendor"}</Text>
         </TouchableOpacity>
 
-        {order.handover && !hasDispute ? null : <TouchableOpacity activeOpacity={0.86} onPress={handleDisputePress}>
-          <Text style={[styles.disputeText, !disputeEnabled && styles.disputeTextMuted]}>
-            {hasDispute ? "View dispute" : disputeEnabled ? "Open Dispute / Report Issue" : "Report Issue"}
+        {order.handover && !hasDispute ? null : <TouchableOpacity accessibilityRole="button" activeOpacity={0.86} onPress={handleDisputePress} style={{ minHeight: 44, justifyContent: "center" }}>
+          <Text style={[styles.disputeText, !disputeEnabled && !reportEnabled && styles.disputeTextMuted]}>
+            {hasDispute ? "View dispute" : "Report an issue"}
           </Text>
         </TouchableOpacity>}
       </View>
@@ -586,9 +594,7 @@ export default function TrackOrderScreen() {
 function Header({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
-      <TouchableOpacity onPress={onBack} activeOpacity={0.86} style={styles.backButton}>
-        <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-      </TouchableOpacity>
+      <BackButton onPress={onBack} />
       <Text style={styles.headerTitle}>Track your order</Text>
     </View>
   );

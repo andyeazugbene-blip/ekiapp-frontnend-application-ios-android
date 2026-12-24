@@ -7,8 +7,8 @@ import { useFavoritesStore } from "../../stores/favoritesStore";
 import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -31,9 +31,7 @@ export default function FavoritesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/profile" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/profile" style={{ marginBottom: 8 }} />
         <Text style={styles.headerTitle}>Favorites</Text>
         <Text style={styles.headerSubtitle}>Products you've saved</Text>
       </View>
@@ -59,7 +57,7 @@ export default function FavoritesScreen() {
                 <Text style={styles.productMeta} numberOfLines={1}>{product.vendorName}</Text>
                 <Text style={styles.productPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
               </View>
-              <TouchableOpacity onPress={() => removeFavorite(product.id, userId)} activeOpacity={0.85} style={styles.removeButton}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove from favorites" onPress={() => removeFavorite(product.id, userId)} activeOpacity={0.85} style={styles.removeButton}>
                 <Ionicons name="heart" size={18} color="#FB6363" />
               </TouchableOpacity>
             </TouchableOpacity>
@@ -73,7 +71,6 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginBottom: 8 },
   headerTitle: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },

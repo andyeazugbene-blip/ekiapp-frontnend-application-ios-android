@@ -1,33 +1,30 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
+  useWindowDimensions,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { productService } from "../../services/productService";
-import { rewardService, type Reward } from "../../services/rewardService";
-import { giftCardService, type GiftCard } from "../../services/giftCardService";
-import { campaignService, campaignColors, type Campaign } from "../../services/campaignService";
+import { campaignService, type Campaign } from "../../services/campaignService";
 import { marketingService, type PublicDeals } from "../../services/marketingService";
 import { formatMoney } from "../../utils/currency";
 import { communityBuyService } from "../../services/communityBuyService";
-import { FloatingCard } from "../../components/shared/PremiumBlocks";
+import { DealCard, ProductCard, StoreCard, type HomeDeal } from "../../components/buyer/HomeCards";
+import { GREEN, LINE, MINT, SheetHeader } from "../../components/buyer/SheetHeader";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { KitchenFeed, YourKitchensHome } from "../../components/home-cook/YourKitchens";
+import { CartButton, KitchenFeed, YourKitchensHome } from "../../components/home-cook/YourKitchens";
 import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
+import { useFavoritesStore } from "../../stores/favoritesStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { homeCurrency } from "../../utils/homeCurrency";
 import { useAuthStore } from "../../stores/authStore";
@@ -37,21 +34,8 @@ import { RemoteImage } from "../../components/ui/RemoteImage";
 import { vendorService } from "../../services/vendorService";
 import { formatDisplayMoney } from "../../utils/currency";
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const DEAL_CARD_WIDTH = Math.min(SCREEN_WIDTH - 96, 280);
-const GIFT_CARD_WIDTH = 150;
-
-type HomeDeal = {
-  id: string;
-  colors: readonly [string, string];
-  badge: string;
-  title: string;
-  highlight: string;
-  body: string;
-  cta: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  onPress: () => void;
-};
+/** Cards show enough of the next one to say there is more; measured live, so folding phones and split screen fit. */
+const cardWidths = (width: number) => ({ deal: Math.min(width - 56, 330), store: Math.min(width - 130, 240), product: Math.min((width - 52) / 2, 200) });
 
 function rankProducts(products: Product[], vendors: VendorSummary[]): Product[] {
   const vendorMap = new Map(vendors.map((vendor) => [vendor.id, vendor]));
@@ -106,6 +90,9 @@ function rankVendors(vendors: VendorSummary[], products: Product[]): VendorSumma
   });
 }
 
+const NEW_STORE_DAYS = 60;
+const isNewStore = (vendor: VendorSummary) => Date.now() - Date.parse(vendor.joinedAt) < NEW_STORE_DAYS * 86_400_000;
+
 export default function BuyerHomeScreen() {
   const homeCook = useFeatureStore((s) => s.homeCook);
   const kitchensOnly = useFeatureStore(onlyKitchens);
@@ -114,25 +101,27 @@ export default function BuyerHomeScreen() {
 
 /** Home with deals, foodstuff and stores. `kitchens` adds the buyer's own kitchens and orders, when they have any. */
 function ShopHome({ kitchens }: { kitchens: boolean }) {
+  const cards = cardWidths(useWindowDimensions().width);
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
+  const inCart = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
+  const favorites = useFavoritesStore((s) => s.products);
+  const loadFavorites = useFavoritesStore((s) => s.load);
+  const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const selectedCurrency = useCurrencyStore((s) => s.selectedCurrency);
   const ensureCurrency = useCurrencyStore((s) => s.ensureCurrency);
   const user = useAuthStore((s) => s.user);
   const isSignedIn = useAuthStore((s) => s.isAuthenticated) && !!user;
+  useEffect(() => void loadFavorites(user?.id), [loadFavorites, user?.id]);
   const deliveryCountry = user && "country" in user ? user.country : undefined;
 
   const [products, setProducts] = useState<Product[]>([]);
   const [vendors, setVendors] = useState<VendorSummary[]>([]);
-  const [rewards, setRewards] = useState<Reward[]>([]);
-  const [giftCards, setGiftCards] = useState<GiftCard[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [campaignsLoading, setCampaignsLoading] = useState(true);
   const [campaignsError, setCampaignsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [feedTurn, setFeedTurn] = useState(0);
-  const [activeDealIndex, setActiveDealIndex] = useState(0);
   const [vendorDeals, setVendorDeals] = useState<PublicDeals>({ bundles: [], flashSales: [] });
   const [communityBuyEnabled, setCommunityBuyEnabled] = useState(false);
 
@@ -156,7 +145,6 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   }, []);
 
   const loadCampaigns = useCallback(async () => {
-    setCampaignsLoading(true);
     setCampaignsError("");
     try {
       const myCampaigns = user ? await campaignService.getMyCampaigns() : [];
@@ -164,25 +152,19 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
     } catch (err) {
       setCampaignsError(err instanceof Error ? err.message : "Could not load campaigns.");
       setCampaigns([]);
-    } finally {
-      setCampaignsLoading(false);
     }
   }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [prods, vendorList, activeRewards, activeGiftCards, publicDeals] = await Promise.all([
+      const [prods, vendorList, publicDeals] = await Promise.all([
         productService.getAll({ limit: 24 }).catch(() => [] as Product[]),
         vendorService.getAllVendors({ search: "", status: "active" }).catch(() => [] as VendorSummary[]),
-        rewardService.getActiveRewards().catch(() => [] as Reward[]),
-        giftCardService.getActive().catch(() => [] as GiftCard[]),
         marketingService.getPublicDeals().catch((): PublicDeals => ({ bundles: [], flashSales: [] })),
       ]);
       setProducts((prods ?? []).filter(Boolean));
       setVendors(rankVendors(vendorList ?? [], prods ?? []).slice(0, 6));
-      setRewards(activeRewards ?? []);
-      setGiftCards(activeGiftCards ?? []);
       setVendorDeals(publicDeals);
     } finally {
       setLoading(false);
@@ -234,15 +216,9 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   }, [activeProducts]);
 
   const bestSellers = useMemo(() => rankProducts(activeProducts, vendors).slice(0, 6), [activeProducts, vendors]);
-  const giftRewards = useMemo(() => rewards.filter((reward) => !reward.isHotDeal), [rewards]);
 
   const hotDealCampaigns = useMemo(
     () => campaignService.getHotDeals(campaigns).slice(0, 6),
-    [campaigns],
-  );
-
-  const giftCardCampaigns = useMemo(
-    () => campaignService.getGiftCardCampaigns(campaigns).slice(0, 6),
     [campaigns],
   );
 
@@ -252,30 +228,25 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   const vendorDealCards = useMemo<HomeDeal[]>(() => {
     const openDeals = () => router.push("/(buyer)/deals" as any);
     const minor = (amount: number, currency?: string) => formatMoney(amount / 100, currency);
+    const off = (deal: { type: string; value: number; currency?: string }) => `${deal.type === "PERCENTAGE" ? `${deal.value}%` : minor(deal.value, deal.currency)} off`;
     const flash = vendorDeals.flashSales.slice(0, 4).map<HomeDeal>((sale) => ({
       id: `flash-${sale.id}`,
-      colors: ["#E14B4B", "#B3211F"] as const,
       badge: "Flash sale",
-      title: sale.productTitle ?? `${sale.type === "PERCENTAGE" ? `${sale.value}%` : minor(sale.value, sale.currency)} off`,
-      highlight: sale.salePriceMinor !== undefined && sale.regularPriceMinor !== undefined
-        ? `${minor(sale.salePriceMinor, sale.currency)} (was ${minor(sale.regularPriceMinor, sale.currency)})`
-        : sale.storeName,
+      icon: "flash-outline",
+      image: sale.image,
+      title: sale.productTitle ?? off(sale),
+      ...(sale.salePriceMinor !== undefined && sale.regularPriceMinor !== undefined ? { price: minor(sale.salePriceMinor, sale.currency), was: minor(sale.regularPriceMinor, sale.currency) } : {}),
       body: sale.storeName,
-      cta: "View deal",
-      icon: "flash",
       onPress: openDeals,
     }));
     const bundles = vendorDeals.bundles.slice(0, 4).map<HomeDeal>((bundle) => ({
       id: `bundle-${bundle.id}`,
-      colors: ["#076B51", "#0B8A5F"] as const,
       badge: "Bundle",
-      title: bundle.name ?? `${bundle.type === "PERCENTAGE" ? `${bundle.value}%` : minor(bundle.value, bundle.currency)} off`,
-      highlight: bundle.bundlePriceMinor !== undefined && bundle.regularPriceMinor !== undefined
-        ? `${minor(bundle.bundlePriceMinor, bundle.currency)} (was ${minor(bundle.regularPriceMinor, bundle.currency)})`
-        : bundle.storeName,
-      body: bundle.items?.length ? bundle.items.map((item) => item.title).join(" · ") : bundle.storeName,
-      cta: "View bundle",
       icon: "cube-outline",
+      image: bundle.items?.find((item) => item.image)?.image,
+      title: bundle.name ?? off(bundle),
+      ...(bundle.bundlePriceMinor !== undefined && bundle.regularPriceMinor !== undefined ? { price: minor(bundle.bundlePriceMinor, bundle.currency), was: minor(bundle.regularPriceMinor, bundle.currency) } : {}),
+      body: bundle.storeName,
       onPress: openDeals,
     }));
     return [...flash, ...bundles];
@@ -286,13 +257,10 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
     () => [...vendorDealCards, ...
       hotDealCampaigns.map<HomeDeal>((campaign) => ({
         id: `hot-deal-${campaign.id}`,
-        colors: campaignColors(campaign) as unknown as readonly [string, string],
-        badge: "Limited Time",
+        badge: "Limited time",
+        icon: "pricetag-outline",
         title: campaign.title,
-        highlight: campaign.subtitle || "",
-        body: campaign.subtitle?.trim() || "Limited-time marketplace deal from Eki.",
-        cta: "Shop Now",
-        icon: "flash",
+        body: campaign.subtitle?.trim() ?? "",
         onPress: () => {
           router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any);
         },
@@ -315,952 +283,232 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
     router.push({ pathname: "/(buyer)/vendor-detail", params: { id: vendorId } } as any);
   };
 
-  const onDealsMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetX = event.nativeEvent.contentOffset.x;
-    const cardSpan = DEAL_CARD_WIDTH + 14;
-    const nextIndex = Math.round(offsetX / cardSpan);
-    setActiveDealIndex(Math.max(0, Math.min(nextIndex, hotDeals.length - 1)));
-  };
-
   const avatarInitial = (user?.name?.trim() || user?.email || "?").charAt(0).toUpperCase();
+
+  const signIn = () => router.push({ pathname: "/(auth)/login", params: { redirect: "/(buyer)" } } as any);
+  const openProducts = () => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any);
+  const openStores = (sort: string) => router.push({ pathname: "/(buyer)/explore", params: { view: "vendors", sort } } as any);
+  const newest = [...vendors].sort((a, b) => Date.parse(b.joinedAt) - Date.parse(a.joinedAt)).slice(0, 2);
+  const aboutStore = (vendor: VendorSummary) => vendor.description || [vendor.city, vendor.country].filter(Boolean).join(", ");
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#076B51" colors={["#076B51"]} />}>
-        <View style={styles.headerWrap}>
-          <LinearGradient colors={["#0B7658", "#0A6C52"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.headerCard}>
-            <View style={styles.headerTop}>
-              <View style={styles.deliveryBadge}>
-                <View style={styles.deliveryIconCircle}>
-                  <Ionicons name="location" size={20} color="#076B51" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.deliveryTitle}>Delivery</Text>
-                  <Text style={styles.deliverySubtitle} numberOfLines={1}>
-                    {deliveryCountry || "Set your country"}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.headerActions}>
-                {isSignedIn ? (
-                  <TouchableOpacity
-                    onPress={() => router.push("/(buyer)/profile" as any)}
-                    activeOpacity={0.86}
-                    style={styles.avatarButton}
-                    accessibilityLabel="Your profile"
-                  >
-                    {user?.avatar ? (
-                      <RemoteImage uri={user.avatar} style={styles.avatarImage} borderRadius={20} fallbackIcon="person" />
-                    ) : (
-                      <Text style={styles.avatarInitial}>{avatarInitial}</Text>
-                    )}
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: "/(buyer)" } } as any)}
-                    activeOpacity={0.86}
-                    style={styles.signInButton}
-                    accessibilityLabel="Sign in"
-                  >
-                    <Ionicons name="person-circle-outline" size={18} color="#076B51" />
-                    <Text style={styles.signInText}>Sign in</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            </View>
-
-            <View style={styles.searchRow}>
-              <TouchableOpacity onPress={() => openSearch()} activeOpacity={0.9} style={styles.searchShell}>
-                <Ionicons name="search-outline" size={20} color="#9AA3A0" />
-                <Text style={styles.searchPlaceholder}>Search for foodstuff</Text>
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        </View>
-
-        {/* ─── Hot Deals Section ─── */}
-
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitleInline}>Hot Deals</Text>
-            {vendorDealsCount > 0 ? (
-              <TouchableOpacity onPress={() => router.push("/(buyer)/deals" as any)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`See all ${vendorDealsCount} deals`}>
-                <Text style={styles.viewAllText}>See all deals</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {/* Hot Deals */}
-          {campaignsLoading ? (
-            <View style={styles.loaderBlock}>
-              <ActivityIndicator color="#076B51" />
-            </View>
-          ) : campaignsError ? (
-            <View style={styles.emptyState}>
-              <Ionicons name="alert-circle-outline" size={28} color="#D6552F" />
-              <Text style={styles.emptyTitle}>Couldn't load deals</Text>
-              <Text style={styles.emptyText}>{campaignsError}</Text>
-              <TouchableOpacity onPress={() => void loadCampaigns()} activeOpacity={0.86} style={styles.dealButton}>
-                <Text style={styles.dealButtonText}>Retry</Text>
-              </TouchableOpacity>
-            </View>
-          ) : hotDeals.length > 0 ? (
+      <ScrollView style={styles.page} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GREEN} colors={[GREEN]} />}>
+        <SheetHeader
+          title={kitchens ? "Your kitchens" : "Shop on Eki"}
+          right={
             <>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                snapToInterval={DEAL_CARD_WIDTH + 14}
-                decelerationRate="fast"
-                contentContainerStyle={styles.dealsScroll}
-                onMomentumScrollEnd={onDealsMomentumEnd}
-              >
-                {hotDeals.map((deal) => (
-                  <LinearGradient key={deal.id} colors={[...deal.colors]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dealCard}>
-                    <TouchableOpacity onPress={deal.onPress} activeOpacity={0.9} style={{ flex: 1 }}>
-                      <View style={styles.dealTopRow}>
-                        <View style={styles.dealBadge}>
-                          <Text style={styles.dealBadgeText}>{deal.badge}</Text>
-                        </View>
-                        <View style={styles.dealIconBubble}>
-                          <Ionicons name={deal.icon} size={18} color="#FFFFFF" />
-                        </View>
-                      </View>
-                      <Text style={styles.dealTitle}>{deal.title}</Text>
-                      <Text style={styles.dealHighlight}>{deal.highlight}</Text>
-                      <Text style={styles.dealBody}>{deal.body}</Text>
-                      <View style={styles.dealButton} pointerEvents="none">
-                        <Text style={styles.dealButtonText}>{deal.cta}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  </LinearGradient>
-                ))}
-              </ScrollView>
-              <View style={styles.dotsRow}>
-                {hotDeals.map((deal, index) => (
-                  <View key={deal.id} style={[styles.dot, index === activeDealIndex && styles.dotActive]} />
-                ))}
-              </View>
+              {kitchens ? <CartButton count={inCart} onPress={() => router.push("/(buyer)/cart" as any)} /> : null}
+              {!isSignedIn ? (
+                <TouchableOpacity onPress={signIn} activeOpacity={0.86} style={styles.signInButton} accessibilityRole="button" accessibilityLabel="Sign in">
+                  <Text style={styles.signInText}>Sign in</Text>
+                </TouchableOpacity>
+              ) : kitchens ? null : (
+                <TouchableOpacity onPress={() => router.push("/(buyer)/profile" as any)} activeOpacity={0.86} style={styles.avatarButton} accessibilityRole="button" accessibilityLabel="Your profile">
+                  {user?.avatar ? <RemoteImage uri={user.avatar} style={styles.avatarImage} borderRadius={22} fallbackIcon="person" /> : <Text style={styles.avatarInitial}>{avatarInitial}</Text>}
+                </TouchableOpacity>
+              )}
             </>
+          }
+        >
+          {isSignedIn ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={deliveryCountry ? `Delivery to ${deliveryCountry}. Change your addresses` : "Add your delivery address"} activeOpacity={0.8} hitSlop={8} onPress={() => router.push("/(buyer)/saved-addresses" as any)} style={styles.delivery}>
+              <Ionicons name="location-outline" size={15} color="#FFFFFF" />
+              <Text style={styles.deliveryText} numberOfLines={1}>{deliveryCountry ? `Delivery to ${deliveryCountry}` : "Add your delivery address"}</Text>
+            </TouchableOpacity>
           ) : null}
+        </SheetHeader>
 
-          {/* Empty state when nothing available */}
-          {!campaignsLoading && !campaignsError && hotDeals.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Ionicons name="flame-outline" size={28} color="#D6A700" />
-              <Text style={styles.emptyTitle}>No deals right now</Text>
-              <Text style={styles.emptyText}>Check back soon for hot deals, gift cards and discounts!</Text>
-            </View>
-          ) : null}
-        </View>
+        <TouchableOpacity onPress={() => openSearch()} activeOpacity={0.9} style={styles.search} accessibilityRole="button" accessibilityLabel="Search for food or a store">
+          <Ionicons name="search-outline" size={20} color="#5F6B66" />
+          <Text style={styles.searchText} numberOfLines={1}>Enter a store name or paste a link</Text>
+        </TouchableOpacity>
 
         {kitchens ? <KitchenFeed key={feedTurn} /> : null}
 
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitleInline}>Popular foodstuff</Text>
-            <TouchableOpacity
-              onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.viewAllText}>View All</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryScroll}>
-            {categoryItems.map((product) => (
-              <TouchableOpacity
-                key={product.id}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(buyer)/explore",
-                    params: { category: product.category || product.name },
-                  } as any)
-                }
-                activeOpacity={0.86}
-                style={styles.categoryItem}
-              >
-                <RemoteImage uri={product.images?.[0]} style={styles.categoryImage} borderRadius={34} />
-                <Text style={styles.categoryLabel} numberOfLines={1}>
-                  {(product.category || product.name).split(" ")[0]}
-                </Text>
+        {kitchens ? (
+          <View style={styles.quickRow}>
+            {([
+              ...(communityBuyEnabled ? [["people-outline", "Community Buy", "/(buyer)/community-buy"] as const] : []),
+              ["wallet-outline", "Wallet", "/(buyer)/wallet"] as const,
+              ["gift-outline", "Gift cards", "/(buyer)/gift-cards"] as const,
+              ["ribbon-outline", "Stamp cards", "/(buyer)/rewards"] as const,
+            ]).map(([icon, label, path]) => (
+              <TouchableOpacity key={label} accessibilityRole="button" accessibilityLabel={label} activeOpacity={0.85} onPress={() => router.push(path as any)} style={styles.quick}>
+                <Ionicons name={icon} size={22} color={GREEN} />
+                <Text style={styles.quickText} numberOfLines={2}>{label}</Text>
               </TouchableOpacity>
             ))}
-          </ScrollView>
-        </View>
+          </View>
+        ) : null}
 
-        {communityBuyEnabled ? (
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitleInline}>Community Buy</Text>
-              <TouchableOpacity onPress={() => router.push("/(buyer)/community-buy" as any)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Explore Community Buy">
-                <Text style={styles.viewAllText}>Explore</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/(buyer)/community-buy" as any)} accessibilityRole="button" accessibilityLabel="Explore Community Buy">
-              <View style={styles.communityBuyPromoCard}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.communityBuyPromoTitle}>Buy together. Save more.</Text>
-                  <Text style={styles.communityBuyPromoSubtitle}>Join a group order before it closes.</Text>
-                </View>
-                <View style={styles.communityBuyPromoButton}>
-                  <Text style={styles.communityBuyPromoButtonText}>Explore</Text>
-                </View>
-              </View>
+        {/* Each block below shows only when it has something in it. */}
+        {campaignsError && hotDeals.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>We couldn't load deals</Text>
+            <TouchableOpacity onPress={() => void loadCampaigns()} activeOpacity={0.86} accessibilityRole="button" style={styles.retry}>
+              <Text style={styles.retryText}>Try again</Text>
             </TouchableOpacity>
           </View>
         ) : null}
+        {hotDeals.length > 0 ? (
+          <Block title="Hot Deals" action={vendorDealsCount > 0 ? "See all deals" : undefined} onAction={() => router.push("/(buyer)/deals" as any)}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cards.deal + 12} decelerationRate="fast" contentContainerStyle={styles.across}>
+              {hotDeals.map((deal) => <DealCard key={deal.id} deal={deal} width={cards.deal} />)}
+            </ScrollView>
+          </Block>
+        ) : null}
 
-        <View style={styles.sectionBlock}>
-          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/launcher" as any)} accessibilityRole="button" accessibilityLabel="Sell, supply or organise">
-            <FloatingCard style={{ marginHorizontal: 16, flexDirection: "row", gap: 10, alignItems: "center" }}>
-              <Ionicons name="apps-outline" size={20} color="#076B51" />
-              <Text style={[styles.communityBuyCardVendor, { flex: 1 }]}>Sell, supply or organise</Text>
-              <Ionicons name="chevron-forward" size={16} color="#C7D2CB" />
-            </FloatingCard>
-          </TouchableOpacity>
-        </View>
+        {categoryItems.length > 0 ? (
+          <Block title="Popular foodstuff" action="View all" onAction={openProducts}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.across}>
+              {categoryItems.map((product) => (
+                <TouchableOpacity key={product.id} accessibilityRole="button" accessibilityLabel={product.category || product.name} onPress={() => router.push({ pathname: "/(buyer)/explore", params: { category: product.category || product.name } } as any)} activeOpacity={0.86} style={styles.categoryItem}>
+                  <RemoteImage uri={product.images?.[0]} style={styles.categoryImage} borderRadius={16} />
+                  <Text style={styles.categoryLabel} numberOfLines={1}>{(product.category || product.name).split(" ")[0]}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </Block>
+        ) : null}
 
-        {loading ? (
-          <View style={styles.loaderBlock}>
-            <ActivityIndicator color="#076B51" />
+        {loading ? <ActivityIndicator color={GREEN} style={styles.loader} /> : null}
+
+        {vendors.length > 0 ? (
+          <Block title="Featured stores" action="View all" onAction={() => openStores("popular")}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cards.store + 12} decelerationRate="fast" contentContainerStyle={styles.across}>
+              {vendors.map((vendor) => (
+                <StoreCard key={vendor.id} name={vendor.storeName} about={aboutStore(vendor)} image={vendor.coverImage || vendor.avatar} rating={vendor.rating} reviews={vendor.totalReviews} isNew={isNewStore(vendor)} width={cards.store} onPress={() => handleOpenVendor(vendor.id)} />
+              ))}
+            </ScrollView>
+          </Block>
+        ) : null}
+
+        {bestSellers.length > 0 ? (
+          <Block title="Best Sellers" action="View all" onAction={openProducts}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.across}>
+              {bestSellers.map((product) => {
+                const store = vendors.find((vendor) => vendor.id === product.vendorId);
+                return (
+                  <ProductCard
+                    key={product.id}
+                    name={product.name}
+                    price={formatDisplayMoney(product.price, product.currency, selectedCurrency)}
+                    image={product.images?.[0]}
+                    rating={store?.rating ?? 0}
+                    reviews={store?.totalReviews}
+                    saved={favorites.some((item) => item.id === product.id)}
+                    width={cards.product}
+                    onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
+                    onSave={() => (isSignedIn ? void toggleFavorite(product, user?.id) : signIn())}
+                    onAdd={() => handleAddToCart(product)}
+                  />
+                );
+              })}
+            </ScrollView>
+          </Block>
+        ) : null}
+
+        {!loading && activeProducts.length === 0 && vendors.length === 0 && hotDeals.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons name="storefront-outline" size={34} color="#5F6B66" />
+            <Text style={styles.emptyTitle}>No foodstuff available yet</Text>
+            <Text style={styles.emptyText}>Fresh products will appear here as soon as sellers publish them.</Text>
           </View>
         ) : null}
 
-        {vendors.length > 0 ? (
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitleInline}>Featured stores</Text>
-              <TouchableOpacity
-                onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "vendors", sort: "popular" } } as any)}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.viewAllText}>View All</Text>
-              </TouchableOpacity>
+        {communityBuyEnabled ? (
+          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/(buyer)/community-buy" as any)} accessibilityRole="button" accessibilityLabel="Explore Community Buy" style={styles.mintCard}>
+            <View style={styles.mintAbout}>
+              <Text style={styles.mintTitle}>Buy together. Save more.</Text>
+              <Text style={styles.mintText}>Join a group order before it closes.</Text>
             </View>
-            <View style={styles.vendorsGrid}>
-              {vendors.map((vendor) => (
-                <TouchableOpacity
-                  key={vendor.id}
-                  onPress={() => handleOpenVendor(vendor.id)}
-                  activeOpacity={0.86}
-                  style={styles.vendorCard}
-                >
-                  <View style={styles.vendorImageWrap}>
-                    <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.vendorImage} borderRadius={16} />
-                    <View style={styles.ratingPill}>
-                      <Ionicons name="star" size={12} color="#F4B400" />
-                      <Text style={styles.ratingPillText}>
-                        {vendor.rating > 0 ? `${vendor.rating.toFixed(1)} (${vendor.totalReviews ?? 0})` : "New store"}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.newVendorTag}>
-                    <Text style={styles.newVendorTagText}>New Vendor</Text>
-                  </View>
-                  <Text style={styles.vendorName}>{vendor.storeName}</Text>
-                  <Text style={styles.vendorMeta} numberOfLines={1}>
-                    {vendor.description || [vendor.city, vendor.country].filter(Boolean).join(", ")}
-                  </Text>
-                  <View style={styles.vendorCta}>
-                    <Text style={styles.vendorCtaText}>View Details</Text>
+            <View style={styles.mintButton}><Text style={styles.mintButtonText}>Explore</Text></View>
+          </TouchableOpacity>
+        ) : null}
+
+        {newest.length > 0 ? (
+          <Block title="Support new vendors" action="View all" onAction={() => openStores("newest")}>
+            <View style={styles.rows}>
+              <Text style={styles.mintText}>Discover new stores and help them get their first order.</Text>
+              {newest.map((vendor) => (
+                <TouchableOpacity key={vendor.id} onPress={() => handleOpenVendor(vendor.id)} activeOpacity={0.86} accessibilityRole="button" accessibilityLabel={vendor.storeName} style={styles.storeRow}>
+                  <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.storeRowImage} borderRadius={14} />
+                  <View style={styles.mintAbout}>
+                    <Text style={styles.mintTitle} numberOfLines={1}>{vendor.storeName}</Text>
+                    <Text style={styles.mintText} numberOfLines={1}>{aboutStore(vendor) || "New on Eki"}</Text>
                   </View>
                 </TouchableOpacity>
               ))}
             </View>
-          </View>
+          </Block>
         ) : null}
 
-        {bestSellers.length > 0 ? (
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitleInline}>Best Sellers</Text>
-              <TouchableOpacity
-                onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any)}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.viewAllText}>View All</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bestSellerScroll}>
-              {bestSellers.map((product) => {
-                const v = vendors.find((ven) => ven.id === product.vendorId);
-                const ratingLabel = v && v.rating > 0 ? `${v.rating.toFixed(1)} (${v.totalReviews ?? 0})` : null;
-                return (
-                  <TouchableOpacity
-                    key={product.id}
-                    onPress={() => router.push({ pathname: "/(buyer)/product-detail", params: { id: product.id } } as any)}
-                    activeOpacity={0.86}
-                    style={styles.bestCard}
-                  >
-                    <View style={styles.bestImageWrap}>
-                      <RemoteImage uri={product.images?.[0]} style={styles.bestImage} borderRadius={18} />
-                      {ratingLabel ? (
-                        <View style={styles.ratingPill}>
-                          <Ionicons name="star" size={12} color="#F4B400" />
-                          <Text style={styles.ratingPillText}>{ratingLabel}</Text>
-                        </View>
-                      ) : null}
-                    </View>
-                    <View style={styles.bestNameRow}>
-                      <Text style={[styles.bestName, { flex: 1 }]} numberOfLines={1}>{product.name}</Text>
-                      <TouchableOpacity onPress={() => handleOpenVendor(product.vendorId)} activeOpacity={0.86} style={styles.heartButtonInline}>
-                        <Ionicons name="heart-outline" size={18} color="#4A6A5E" />
-                      </TouchableOpacity>
-                    </View>
-                    <Text style={styles.bestPrice}>{formatDisplayMoney(product.price, product.currency, selectedCurrency)}</Text>
-                    <TouchableOpacity onPress={() => handleAddToCart(product)} activeOpacity={0.86} style={styles.addToCartButton}>
-                      <Text style={styles.addToCartText}>Add to cart</Text>
-                      <Ionicons name="cart-outline" size={16} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        ) : null}
-
-        {!loading && activeProducts.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="storefront-outline" size={34} color="#9AA3A0" />
-            <Text style={styles.emptyTitle}>No foodstuff available yet</Text>
-            <Text style={styles.emptyText}>Fresh products will appear here as soon as vendors publish them.</Text>
-          </View>
-        ) : null}
-
-        {vendors.length > 0 ? (
-          <View style={styles.supportSection}>
-            <View style={styles.supportHeader}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.supportTitle}>Support new vendors</Text>
-                <Text style={styles.supportSubtitle}>Discover new stores and help them get their first order</Text>
-              </View>
-              <View style={styles.supportIcon}>
-                <Ionicons name="thumbs-up" size={18} color="#FFFFFF" />
-              </View>
-            </View>
-
-            {vendors.slice(0, 2).map((vendor) => (
-              <TouchableOpacity
-                key={vendor.id}
-                onPress={() => handleOpenVendor(vendor.id)}
-                activeOpacity={0.86}
-                style={styles.supportStoreRow}
-              >
-                <RemoteImage uri={vendor.coverImage || vendor.avatar} fallbackName={vendor.storeName} style={styles.supportStoreImage} borderRadius={12} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.supportStoreName}>{vendor.storeName}</Text>
-                  <Text style={styles.supportStoreMeta} numberOfLines={1}>
-                    {vendor.description || "Authentic African ingredients"}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-
-            <TouchableOpacity
-              onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "vendors", sort: "newest" } } as any)}
-              activeOpacity={0.86}
-              style={styles.supportButton}
-            >
-              <Text style={styles.supportButtonText}>Support new vendors</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
+        <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/launcher" as any)} accessibilityRole="button" accessibilityLabel="Sell, supply or organise" style={styles.sell}>
+          <Ionicons name="storefront-outline" size={20} color={GREEN} />
+          <Text style={styles.sellText}>Sell, supply or organise</Text>
+          <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+function Block({ title, action, onAction, children }: { title: string; action?: string; onAction: () => void; children: React.ReactNode }) {
+  return (
+    <View style={styles.block}>
+      <View style={styles.blockHead}>
+        <Text style={styles.blockTitle} accessibilityRole="header">{title}</Text>
+        {action ? (
+          <TouchableOpacity onPress={onAction} activeOpacity={0.8} hitSlop={12} accessibilityRole="button" accessibilityLabel={action === "View all" ? `View all: ${title}` : action}>
+            <Text style={styles.viewAll}>{action}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F6F5F1" },
-  scrollContent: { paddingBottom: 108 },
-  headerWrap: { paddingHorizontal: 16, paddingTop: 8 },
-  headerCard: {
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 18,
-    paddingVertical: 18,
-  },
-  headerTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 16,
-  },
-  deliveryBadge: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  deliveryIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  deliveryTitle: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontFamily: "Manrope-Bold",
-  },
-  deliverySubtitle: {
-    color: "rgba(255,255,255,0.8)",
-    fontSize: 11,
-    fontFamily: "Outfit-Regular",
-    marginTop: 2,
-  },
-  avatarButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  signInButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-  },
-  signInText: {
-    fontSize: 13,
-    fontFamily: "Manrope-Bold",
-    color: "#076B51",
-  },
-  avatarInitial: {
-    fontSize: 14,
-    fontFamily: "Manrope-Bold",
-    color: "#FFFFFF",
-  },
-  avatarImage: {
-    width: 40,
-    height: 40,
-  },
-  searchShell: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    height: 58,
-  },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginTop: 18,
-  },
-  searchPlaceholder: {
-    flex: 1,
-    color: "#9AA3A0",
-    fontSize: 14,
-    fontFamily: "Outfit-Regular",
-  },
-  sectionBlock: {
-    marginTop: 24,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-    color: "#2B2B2B",
-    marginBottom: 14,
-    paddingHorizontal: 16,
-  },
-  sectionHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    marginBottom: 14,
-  },
-  sectionTitleInline: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-    color: "#2B2B2B",
-  },
-  viewAllText: {
-    color: "#076B51",
-    fontSize: 13,
-    fontFamily: "Manrope-Bold",
-  },
-  communityBuySubtitle: {
-    fontSize: 12,
-    fontFamily: "Outfit-Regular",
-    color: "#6A7B72",
-    marginTop: 2,
-  },
-  communityBuyCardVendor: {
-    fontSize: 12,
-    fontFamily: "Outfit-Regular",
-    color: "#6A7B72",
-  },
-  communityBuyPromoCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginHorizontal: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderRadius: 20,
-    backgroundColor: "#E8F4ED",
-  },
-  communityBuyPromoTitle: {
-    fontSize: 15,
-    fontFamily: "Manrope-Bold",
-    color: "#151E1B",
-  },
-  communityBuyPromoSubtitle: {
-    fontSize: 12,
-    fontFamily: "Outfit-Regular",
-    color: "#6A7B72",
-    marginTop: 2,
-  },
-  communityBuyPromoButton: {
-    backgroundColor: "#076B51",
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 20,
-  },
-  communityBuyPromoButtonText: {
-    fontSize: 13,
-    fontFamily: "Manrope-Bold",
-    color: "#FFFFFF",
-  },
-  vendorDealsBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F0F7F4",
-    borderRadius: 16,
-    padding: 16,
-    marginHorizontal: 16,
-    borderWidth: 1,
-    borderColor: "#D6EDE5",
-  },
-  vendorDealsBannerTitle: {
-    fontSize: 15,
-    fontFamily: "Manrope-Bold",
-    color: "#282828",
-  },
-  vendorDealsBannerSub: {
-    fontSize: 12,
-    fontFamily: "Outfit-Regular",
-    color: "#858585",
-    marginTop: 2,
-  },
-  dealsScroll: {
-    paddingHorizontal: 16,
-    gap: 14,
-  },
-  dealCard: {
-    width: DEAL_CARD_WIDTH,
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  dealTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  dealBadge: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  dealBadgeText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontFamily: "Outfit-Medium",
-  },
-  dealIconBubble: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.16)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dealTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Outfit-Medium",
-    marginTop: 18,
-  },
-  dealHighlight: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    lineHeight: 28,
-    fontFamily: "Manrope-ExtraBold",
-    marginTop: 4,
-  },
-  dealBody: {
-    color: "rgba(255,255,255,0.86)",
-    fontSize: 12,
-    lineHeight: 18,
-    fontFamily: "Outfit-Regular",
-    marginTop: 4,
-    minHeight: 38,
-  },
-  dealButton: {
-    marginTop: 14,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    height: 50,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dealButtonText: {
-    color: "#2B2B2B",
-    fontSize: 15,
-    fontFamily: "Manrope-Bold",
-  },
-  dotsRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 14,
-    paddingHorizontal: 16,
-  },
-  dot: {
-    width: 28,
-    flexShrink: 1,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#E3E3E3",
-  },
-  dotActive: {
-    backgroundColor: "#0A6C52",
-  },
-  categoryScroll: {
-    paddingHorizontal: 16,
-    gap: 14,
-  },
-  categoryItem: {
-    width: 72,
-    alignItems: "center",
-  },
-  categoryImage: {
-    width: 68,
-    height: 68,
-    marginBottom: 8,
-    backgroundColor: "#E8E6DF",
-  },
-  categoryLabel: {
-    color: "#3A3A3A",
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: "Outfit-Medium",
-    textAlign: "center",
-  },
-  loaderBlock: {
-    paddingVertical: 28,
-    alignItems: "center",
-  },
-  vendorsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 16,
-    gap: 12,
-  },
-  vendorCard: {
-    width: "47.5%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
-    padding: 12,
-  },
-  vendorImageWrap: {
-    position: "relative",
-  },
-  vendorImage: {
-    width: "100%",
-    height: 120,
-    backgroundColor: "#E7E3D8",
-  },
-  ratingPill: {
-    position: "absolute",
-    left: 10,
-    bottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 14,
-  },
-  ratingPillText: {
-    color: "#2B2B2B",
-    fontSize: 12,
-    fontFamily: "Manrope-Bold",
-  },
-  newVendorTag: {
-    alignSelf: "flex-start",
-    marginTop: 12,
-    borderRadius: 12,
-    backgroundColor: "#D6552F",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  newVendorTagText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontFamily: "Manrope-Bold",
-  },
-  vendorName: {
-    color: "#2B2B2B",
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-    marginTop: 12,
-  },
-  vendorMeta: {
-    color: "#727272",
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: "Outfit-Regular",
-    marginTop: 6,
-    minHeight: 18,
-  },
-  vendorCta: {
-    marginTop: 16,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: "#0A6C52",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  vendorCtaText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontFamily: "Manrope-Bold",
-  },
-  bestSellerScroll: {
-    paddingHorizontal: 16,
-    gap: 12,
-  },
-  bestCard: {
-    width: (SCREEN_WIDTH - 44) / 2,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
-    padding: 12,
-  },
-  bestImageWrap: {
-    position: "relative",
-  },
-  bestImage: {
-    width: "100%",
-    height: 130,
-    backgroundColor: "#E8E5DC",
-  },
-  bestNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 12,
-  },
-  heartButtonInline: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#F4FBF7",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 6,
-  },
-  bestName: {
-    color: "#2B2B2B",
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: "Manrope-Bold",
-  },
-  bestPrice: {
-    color: "#2B2B2B",
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-    marginTop: 4,
-  },
-  addToCartButton: {
-    marginTop: 14,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#0A6C52",
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 8,
-  },
-  addToCartText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontFamily: "Manrope-Bold",
-  },
-  supportSection: {
-    marginHorizontal: 16,
-    marginTop: 28,
-    borderRadius: 28,
-    backgroundColor: "#173B31",
-    padding: 16,
-  },
-  supportHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    marginBottom: 14,
-  },
-  supportTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-  },
-  supportSubtitle: {
-    color: "rgba(255,255,255,0.78)",
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: "Outfit-Regular",
-    marginTop: 6,
-  },
-  supportIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  supportStoreRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderRadius: 18,
-    padding: 10,
-    marginBottom: 10,
-  },
-  supportStoreImage: {
-    width: 58,
-    height: 58,
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  supportStoreName: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: "Manrope-Bold",
-  },
-  supportStoreMeta: {
-    color: "rgba(255,255,255,0.74)",
-    fontSize: 13,
-    lineHeight: 18,
-    fontFamily: "Outfit-Regular",
-    marginTop: 4,
-  },
-  supportButton: {
-    marginTop: 10,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  supportButtonText: {
-    color: "#2B2B2B",
-    fontSize: 16,
-    fontFamily: "Manrope-Bold",
-  },
-  emptyState: {
-    marginHorizontal: 16,
-    marginTop: 28,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 28,
-    alignItems: "center",
-  },
-  emptyTitle: {
-    color: "#2B2B2B",
-    fontSize: 18,
-    lineHeight: 24,
-    fontFamily: "Manrope-Bold",
-    marginTop: 12,
-  },
-  emptyText: {
-    color: "#727272",
-    fontSize: 14,
-    lineHeight: 20,
-    fontFamily: "Outfit-Regular",
-    textAlign: "center",
-    marginTop: 8,
-  },
-  giftCard: {
-    width: GIFT_CARD_WIDTH,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    padding: 14,
-    alignItems: "center",
-    shadowColor: "#182722",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  giftCardImage: {
-    width: "100%",
-    height: 72,
-    borderRadius: 12,
-    marginBottom: 8,
-    backgroundColor: "#E8F4ED",
-  },
-  giftIconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(7,107,81,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  giftName: {
-    color: "#2B2B2B",
-    fontSize: 14,
-    lineHeight: 18,
-    fontFamily: "Manrope-Bold",
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  giftValue: {
-    color: "#076B51",
-    fontSize: 16,
-    lineHeight: 22,
-    fontFamily: "Manrope-ExtraBold",
-    textAlign: "center",
-  },
-  giftDesc: {
-    color: "#727272",
-    fontSize: 11,
-    lineHeight: 14,
-    fontFamily: "Outfit-Regular",
-    textAlign: "center",
-    marginTop: 4,
-  },
+  container: { flex: 1, backgroundColor: GREEN },
+  page: { flex: 1, backgroundColor: "#FFFFFF" },
+  scrollContent: { paddingBottom: 120 },
+  delivery: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, minHeight: 28, paddingHorizontal: 20 },
+  deliveryText: { flexShrink: 1, color: "#FFFFFF", fontFamily: "Outfit-Regular", fontSize: 14 },
+  signInButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 18, borderRadius: 22, backgroundColor: "#FFFFFF" },
+  signInText: { color: GREEN, fontFamily: "Manrope-Bold", fontSize: 14 },
+  avatarButton: { width: 44, height: 44, borderRadius: 22, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.2)" },
+  avatarImage: { width: 44, height: 44 },
+  avatarInitial: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
+  search: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 20, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: LINE, backgroundColor: "#FFFFFF" },
+  searchText: { flex: 1, color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 15 },
+  quickRow: { flexDirection: "row", gap: 8, paddingHorizontal: 20, marginTop: 20 },
+  quick: { flex: 1, minHeight: 78, paddingHorizontal: 2, paddingVertical: 12, gap: 6, borderRadius: 16, alignItems: "center", backgroundColor: MINT },
+  quickText: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 11, lineHeight: 15, textAlign: "center" },
+  block: { marginTop: 28 },
+  blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20, marginBottom: 12 },
+  blockTitle: { flexShrink: 1, color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 18, lineHeight: 24 },
+  viewAll: { color: GREEN, fontFamily: "Manrope-Bold", fontSize: 14 },
+  across: { paddingHorizontal: 20, gap: 12 },
+  categoryItem: { width: 76, alignItems: "center", gap: 6 },
+  categoryImage: { width: 76, height: 76, backgroundColor: MINT },
+  categoryLabel: { color: "#1F2A26", fontFamily: "Outfit-Medium", fontSize: 13, lineHeight: 17, textAlign: "center" },
+  loader: { marginVertical: 28 },
+  mintCard: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 20, marginTop: 28, padding: 16, borderRadius: 18, backgroundColor: MINT },
+  mintAbout: { flex: 1, gap: 2 },
+  mintTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 15, lineHeight: 21 },
+  mintText: { color: "#4A5651", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 19 },
+  mintButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 16, borderRadius: 20, backgroundColor: GREEN },
+  mintButtonText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
+  rows: { gap: 14, paddingHorizontal: 20 },
+  storeRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  storeRowImage: { width: 72, height: 72, backgroundColor: MINT },
+  sell: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 20, marginTop: 28, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: LINE },
+  sellText: { flex: 1, color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 15 },
+  emptyState: { marginHorizontal: 20, marginTop: 28, padding: 24, gap: 8, borderRadius: 18, alignItems: "center", backgroundColor: MINT },
+  emptyTitle: { color: "#1F2A26", fontFamily: "Manrope-Bold", fontSize: 16, textAlign: "center" },
+  emptyText: { color: "#4A5651", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20, textAlign: "center" },
+  retry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 22, borderRadius: 22, backgroundColor: GREEN },
+  retryText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
 });

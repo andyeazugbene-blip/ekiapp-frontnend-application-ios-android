@@ -8,6 +8,9 @@ import { vendorService } from "../../services/vendorService";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { useInventoryStore } from "../../stores/inventoryStore";
 import { Product, ProductStatus } from "../../types/product";
+import { BackButton } from "../../components/shared/BackButton";
+import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
 
@@ -38,6 +41,8 @@ export default function FoodstuffScreen() {
   // Gate on hasVendor (capability), not role — a buyer+seller dual-capability
   // account (e.g. an admin demo account) stays role="buyer".
   const { vendor } = useVendorProfile();
+  const userId = useAuthStore((state) => state.user?.id);
+  const cooks = useFeatureStore((state) => Boolean(userId) && state.cookFor === userId);
   const setSelectedProduct = useInventoryStore((s) => s.setSelectedProduct);
 
   const [activeTab, setActiveTab] = useState<TabKey>("All");
@@ -108,7 +113,11 @@ export default function FoodstuffScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Your foodstuff</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          {/* A cook's bar has no Foodstuffs tab, so this screen needs its own way back. */}
+          {cooks ? <BackButton fallback="/(vendor)" /> : null}
+          <Text style={styles.headerTitle}>Your foodstuff</Text>
+        </View>
         <Text style={styles.headerSubtitle}>Manage your inventory and listings.</Text>
         <TouchableOpacity onPress={handleAdd} activeOpacity={0.85} style={styles.addButton}>
           <Text style={styles.addButtonText}>Add Foodstuff</Text>

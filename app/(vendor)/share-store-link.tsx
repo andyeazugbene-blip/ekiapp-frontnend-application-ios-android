@@ -21,7 +21,7 @@ import { getPublicStoreUrl, toCompactStoreSlug, withSharePlace } from "../../uti
 import { publicStoreService } from "../../services/publicStoreService";
 import { StoreOptionsCards } from "../../components/vendor/StoreOptions";
 import { ShareResultsCard } from "../../components/vendor/ShareResultsCard";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function ShareStoreLinkScreen() {
   const router = useRouter();
@@ -55,7 +55,7 @@ export default function ShareStoreLinkScreen() {
     // A dismissed share sheet is not evidence that the vendor shared their
     // store. Only emit the reminder stop signal after the native API reports
     // a completed share action; the authenticated backend checks ownership.
-    if (result.action === Share.sharedAction && storeSlug) {
+    if (result?.action === Share.sharedAction && storeSlug) {
       void publicStoreService.recordVendorShare(storeSlug, source).catch(() => {
         // Analytics must not interrupt the native share flow.
       });
@@ -102,13 +102,7 @@ export default function ShareStoreLinkScreen() {
             <Text style={styles.brandPillText}>eki</Text>
           </View>
           <Text style={styles.topTitle}>Your store</Text>
-          <TouchableOpacity
-            onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
-            activeOpacity={0.85}
-            style={styles.moreButton}
-          >
-            <Ionicons name="arrow-back" size={18} color="#0A6C52" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/grow-sales" />
         </View>
 
         <View style={styles.storeCard}>
@@ -246,16 +240,6 @@ const styles = StyleSheet.create({
   },
   brandPillText: { color: "#FFFFFF", fontSize: 13, fontFamily: "Manrope-Bold" },
   topTitle: { flex: 1, color: "#202124", fontSize: 16, fontFamily: "Manrope-Bold" },
-  moreButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7ECEA",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   storeCard: {
     borderRadius: 18,
     backgroundColor: "#174F3D",

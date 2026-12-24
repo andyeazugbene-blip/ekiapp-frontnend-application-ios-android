@@ -8,7 +8,7 @@ import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { useAuthStore } from "../../stores/authStore";
 import { authService } from "../../services/authService";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 /**
  * An Eki account already exists for the email a Google/Apple sign-in just
@@ -51,9 +51,7 @@ export default function OAuthLinkScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.heroSafe}>
         <View style={styles.hero}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(auth)/login" as any)} activeOpacity={0.86} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(auth)/login" style={{ marginBottom: 14 }} />
           <Text style={styles.heroTitle}>Confirm it's you</Text>
           <Text style={styles.heroBody}>
             An Eki account already exists for {params.email}. Enter its password to link your sign-in — this keeps your account secure.
@@ -105,15 +103,6 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-  },
-  backButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 14,
   },
   heroTitle: { color: "#FFFFFF", fontSize: 22, lineHeight: 26, fontWeight: "800" },
   heroBody: { color: "rgba(255,255,255,0.78)", fontSize: 13, lineHeight: 19, marginTop: 8 },

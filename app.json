@@ -2,7 +2,7 @@
   "expo": {
     "name": "Eki",
     "slug": "eki-app",
-    "version": "1.5.9",
+    "version": "1.6.0",
     "orientation": "portrait",
     "scheme": ["ekiapp", "com.ekiapp.mobile"],
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ekiapp.mobilee",
-      "buildNumber": "124",
+      "buildNumber": "126",
       "usesAppleSignIn": true,
       "splash": {
         "image": "./assets/splash-icon.png",
@@ -35,7 +35,7 @@
     "android": {
       "package": "com.ekiapp.mobile",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 117,
+      "versionCode": 118,
       "splash": {
         "image": "./assets/splash-icon.png",
         "resizeMode": "contain",

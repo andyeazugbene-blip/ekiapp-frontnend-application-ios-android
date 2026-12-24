@@ -2,6 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
+import { goBackOrReplace } from "../../utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
 import {
   FormCard,
@@ -61,7 +62,7 @@ export default function DeliveryIntroScreen() {
               onPress={() => router.push("/(vendor-onboarding)/delivery-countries" as any)}
               title="Set Delivery"
             />
-            <OutlineButton onPress={() => router.back()} title="Back" />
+            <OutlineButton onPress={() => goBackOrReplace(router, "/(vendor-onboarding)" as any)} title="Back" />
           </View>
           <View style={{ height: 12 }} />
         </ScrollView>

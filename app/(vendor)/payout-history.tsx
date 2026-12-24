@@ -7,7 +7,7 @@ import { payoutService, type PayoutRequest } from "../../services/payoutService"
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatPayoutDate(value: string): string {
   try {
@@ -60,9 +60,7 @@ export default function PayoutHistoryScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/earnings" as any)} activeOpacity={0.85} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center", marginRight: 8 }}>
-            <Ionicons name="arrow-back" size={18} color="#202124" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/earnings" />
           <View style={styles.earningsLabel}>
             <Text style={styles.earningsLabelText}>Payout History</Text>
           </View>

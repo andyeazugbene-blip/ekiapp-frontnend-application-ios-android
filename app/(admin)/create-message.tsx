@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { adminService, type AdminBroadcastAudience, type AdminBroadcastChannel } from "../../services/adminService";
+import { BackButton } from "../../components/shared/BackButton";
 
 const AUDIENCES = [
   { id: "all", label: "All Users" },
@@ -52,9 +53,7 @@ export default function CreateMessageScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" style={{ marginBottom: 8 }} />
         <Text style={styles.headerTitle}>Broadcast Composer</Text>
         <Text style={styles.headerSubtitle}>Send admin announcements, push alerts, and in-app notices</Text>
       </View>
@@ -143,7 +142,6 @@ export default function CreateMessageScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginBottom: 8 },
   headerTitle: { fontSize: 28, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   headerSubtitle: { fontSize: 14, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },

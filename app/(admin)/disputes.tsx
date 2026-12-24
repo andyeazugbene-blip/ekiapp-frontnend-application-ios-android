@@ -7,6 +7,7 @@ import { adminService, type AdminDispute, type AdminEscrowHealth, type AdminUser
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatDateTime(value?: string) {
   if (!value) return "Awaiting review";
@@ -108,15 +109,7 @@ export default function AdminDisputesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          activeOpacity={0.85}
-          style={styles.backButton}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" />
         <Text style={styles.headerTitle}>Disputes</Text>
         <TouchableOpacity
           onPress={() => setCurrencyModalVisible(true)}
@@ -329,16 +322,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 12,
-  },
-  backButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#ECEFEC",
   },
   headerTitle: {
     fontSize: 30,

@@ -18,7 +18,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import type { CheckoutIntent, ServerCartItem } from "../../services/cartService";
-import { goBackOrReplace } from "../../utils/navigation";
 import { authService } from "../../services/authService";
 import { orderService } from "../../services/orderService";
 import { productService } from "../../services/productService";
@@ -43,6 +42,7 @@ import { StoreMenu } from "../../components/home-cook/StoreMenu";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { WebStripeCheckoutForm } from "../../components/publicStore/WebStripeCheckoutForm";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -235,6 +235,9 @@ export default function PublicStoreScreen() {
   }>();
 
   const isWeb = Platform.OS === "web";
+  // Decided after the first paint: the web page is made before there is any history.
+  const [canGoBack, setCanGoBack] = useState(!isWeb);
+  useEffect(() => setCanGoBack(!isWeb || router.canGoBack()), [isWeb, router]);
   const isDesktop = isWeb && width >= 1160;
   const isPreview = preview === "1" || preview === "true";
   const sharedProductId = typeof product === "string" ? product : "";
@@ -1103,17 +1106,8 @@ export default function PublicStoreScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topRibbon}>
-          {isPreview ? (
-            <TouchableOpacity
-              activeOpacity={0.88}
-              onPress={() => goBackOrReplace(router, "/(vendor)/share-store-link" as any)}
-              style={styles.topRibbonBack}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-            >
-              <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-            </TouchableOpacity>
+          {isPreview || canGoBack ? (
+            <BackButton fallback={isPreview ? "/(vendor)/share-store-link" : "/(buyer)"} />
           ) : null}
           <Text style={styles.topRibbonBrand}>eki.</Text>
           <Text style={styles.topRibbonCaption}>Pay securely on Eki</Text>
@@ -1196,7 +1190,7 @@ export default function PublicStoreScreen() {
                       <Text style={styles.sectionTitle}>All Products</Text>
                     </View>
                     <View style={styles.metricPill}>
-                      <Text style={styles.metricPillText}>{products.length} items</Text>
+                      <Text style={styles.metricPillText}>{products.length} {products.length === 1 ? "item" : "items"}</Text>
                     </View>
                   </View>
 
@@ -1267,16 +1261,16 @@ export default function PublicStoreScreen() {
                               <Text style={styles.productPrice}>{formatMoney(product.price, product.currency)}</Text>
                               {quantity > 0 ? (
                                 <View style={styles.quantityControl}>
-                                  <TouchableOpacity onPress={() => decrementCart(product.id)} activeOpacity={0.88} style={styles.quantityButton}>
+                                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Less" onPress={() => decrementCart(product.id)} activeOpacity={0.88} style={styles.quantityButton}>
                                     <Ionicons name="remove" size={16} color="#0A6C52" />
                                   </TouchableOpacity>
                                   <Text style={styles.quantityValue}>{quantity}</Text>
-                                  <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.quantityButtonFilled}>
+                                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.quantityButtonFilled}>
                                     <Ionicons name="add" size={16} color="#FFFFFF" />
                                   </TouchableOpacity>
                                 </View>
                               ) : (
-                                <TouchableOpacity onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.addButton}>
+                                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => incrementCart(product)} activeOpacity={0.88} style={styles.addButton}>
                                   <Ionicons name="add" size={16} color="#FFFFFF" />
                                 </TouchableOpacity>
                               )}
@@ -1365,7 +1359,7 @@ export default function PublicStoreScreen() {
             >
               <Text style={styles.mobileBottomButtonText}>
                 {totalItems > 0
-                  ? `View cart ${totalItems} items ${formatMoney(total, currency)}`
+                  ? `View cart ${totalItems} ${totalItems === 1 ? "item" : "items"} ${formatMoney(total, currency)}`
                   : "Find your order"}
               </Text>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
@@ -1382,7 +1376,7 @@ export default function PublicStoreScreen() {
       {isDesktop && totalItems > 0 && !drawerOpen ? (
         <View style={styles.desktopBottomBar}>
           <View>
-            <Text style={styles.desktopBottomMeta}>{totalItems} items in cart</Text>
+            <Text style={styles.desktopBottomMeta}>{totalItems} {totalItems === 1 ? "item" : "items"} in cart</Text>
             <Text style={styles.desktopBottomTotal}>{formatMoney(total, currency)}</Text>
           </View>
           <TouchableOpacity
@@ -1422,7 +1416,7 @@ export default function PublicStoreScreen() {
                         {productUnitLabel(selectedProduct)} · Ships from {vendor?.city || vendor?.country || "this vendor"}
                       </Text>
                     </View>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                       onPress={() => setSelectedProduct(null)}
                       activeOpacity={0.88}
                       style={styles.productModalClose}
@@ -1617,7 +1611,7 @@ function StorePanel(props: {
               : "View Cart"}
           </Text>
         </View>
-        <TouchableOpacity onPress={props.onClose} activeOpacity={0.88} style={styles.panelClose}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={props.onClose} activeOpacity={0.88} style={styles.panelClose}>
           <Ionicons name="close" size={18} color="#687076" />
         </TouchableOpacity>
       </View>
@@ -1948,12 +1942,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
-  },
-  topRibbonBack: {
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
   },
   topRibbonBrand: {
     color: "#FFFFFF",

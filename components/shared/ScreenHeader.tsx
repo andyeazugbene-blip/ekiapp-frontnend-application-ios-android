@@ -1,9 +1,9 @@
 import React from "react";
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Colors } from "../../constants/colors";
 import { FontFamily } from "../../constants/typography";
+import { BackButton } from "./BackButton";
 
 interface ScreenHeaderProps {
   title: string;
@@ -32,15 +32,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center flex-1">
           {onBack && (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              onPress={onBack}
-              className="w-9 h-9 rounded-full bg-white items-center justify-center mr-3"
-              activeOpacity={0.8}
-            >
-              <Ionicons name="arrow-back" size={18} color={Colors.primary.DEFAULT} />
-            </TouchableOpacity>
+            <BackButton onPress={onBack} style={{ marginRight: 12 }} />
           )}
           <View className="flex-1">
             <Text className="text-white" style={styles.title} numberOfLines={2}>

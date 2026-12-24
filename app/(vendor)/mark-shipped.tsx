@@ -8,6 +8,7 @@ import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { formatDisplayMoney } from "../../utils/currency";
 import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function MarkShippedScreen() {
   const router = useRouter();
@@ -145,9 +146,7 @@ export default function MarkShippedScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, { pathname: "/(vendor)/order-detail", params: { id } } as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback={{ pathname: "/(vendor)/order-detail", params: { id } } as never} style={{ marginBottom: 8 }} />
         <Text style={styles.headerTitle}>Mark as Shipped</Text>
         <Text style={styles.headerSubtitle}>Add shipping details for this order</Text>
       </View>
@@ -167,7 +166,7 @@ export default function MarkShippedScreen() {
               <View style={styles.orderBanner}>
                 <Ionicons name="cube-outline" size={18} color="#076B51" />
                 <Text style={styles.orderBannerText}>
-                  {order.orderNumber || `#${order.id}`} - {order.items?.length ?? 0} items - {formatDisplayMoney(order.total, order.currency, order.currency)}
+                  {order.orderNumber || `#${order.id}`} - {order.items?.length ?? 0} {order.items?.length === 1 ? "item" : "items"} - {formatDisplayMoney(order.total, order.currency, order.currency)}
                 </Text>
               </View>
 
@@ -239,7 +238,6 @@ export default function MarkShippedScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35, gap: 4 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginBottom: 8 },
   headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
   headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF" },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 40 },

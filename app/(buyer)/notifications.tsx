@@ -4,9 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationService, type AppNotification } from "../../services/notificationService";
-import { goBackOrReplace } from "../../utils/navigation";
-import { resolveBroadcastLink } from "../../utils/broadcastLink";
-import { homeCookAlert, resolveAutomationLink } from "../../utils/automationLink";
+import { notificationRoute } from "../../utils/notificationRoute";
+import { BackButton } from "../../components/shared/BackButton";
 
 const ICON_FOR_TYPE: Record<AppNotification["type"], React.ComponentProps<typeof Ionicons>["name"]> = {
   order: "cart-outline",
@@ -37,6 +36,15 @@ function formatRelative(value: string): string {
     return value;
   }
 }
+
+/** Where an alert goes when it carries no details of its own. */
+const LIST_FOR_TYPE: Partial<Record<AppNotification["type"], string>> = {
+  order: "/(buyer)/orders",
+  message: "/(buyer)/messages",
+  subscription: "/(buyer)/regular-deliveries",
+  campaign: "/(buyer)/community-buy",
+  automation: "/(buyer)/orders",
+};
 
 export default function BuyerNotificationsScreen() {
   const router = useRouter();
@@ -107,9 +115,7 @@ export default function BuyerNotificationsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)" />
         <Text style={styles.headerTitle}>Notifications</Text>
         {hasUnread ? (
           <TouchableOpacity onPress={handleMarkAllAsRead} activeOpacity={0.85} style={styles.markAllBtn}>
@@ -123,10 +129,11 @@ export default function BuyerNotificationsScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.preferenceCard}>
           <View style={styles.preferenceCopy}>
-            <Text style={styles.preferenceTitle}>Transactional SMS</Text>
+            <Text style={styles.preferenceTitle}>Order updates by text</Text>
             <Text style={styles.preferenceBody}>Order, payment, delivery, payout, and security updates.</Text>
           </View>
           <Switch
+            accessibilityLabel="Order updates by text"
             value={smsTransactional}
             onValueChange={(value) => void updatePreferences({ smsTransactional: value })}
             trackColor={{ true: "#85C5AE" }}
@@ -135,10 +142,11 @@ export default function BuyerNotificationsScreen() {
         </View>
         <View style={styles.preferenceCard}>
           <View style={styles.preferenceCopy}>
-            <Text style={styles.preferenceTitle}>Admin marketing SMS</Text>
-            <Text style={styles.preferenceBody}>Optional targeted updates and marketplace campaigns.</Text>
+            <Text style={styles.preferenceTitle}>Offers by text</Text>
+            <Text style={styles.preferenceBody}>News and offers from Eki. You can stop any time.</Text>
           </View>
           <Switch
+            accessibilityLabel="Offers by text"
             value={smsMarketing}
             onValueChange={(value) => void updatePreferences({ smsMarketing: value })}
             trackColor={{ true: "#85C5AE" }}
@@ -147,10 +155,11 @@ export default function BuyerNotificationsScreen() {
         </View>
         <View style={styles.preferenceCard}>
           <View style={styles.preferenceCopy}>
-            <Text style={styles.preferenceTitle}>Marketing push &amp; email</Text>
+            <Text style={styles.preferenceTitle}>Offers by app and email</Text>
             <Text style={styles.preferenceBody}>Cart reminders, win-back offers, reorder and review prompts, and referral nudges. Order and account updates are never affected by this.</Text>
           </View>
           <Switch
+            accessibilityLabel="Offers by email"
             value={marketingConsent}
             onValueChange={(value) => void updatePreferences({ marketingConsent: value })}
             trackColor={{ true: "#85C5AE" }}
@@ -173,35 +182,8 @@ export default function BuyerNotificationsScreen() {
                 key={notif.id}
                 onPress={() => {
                   if (!notif.read) handleMarkAsRead(notif.id);
-                  const broadcastLink = resolveBroadcastLink(notif.data, "buyer");
-                  if (broadcastLink) {
-                    router.push(broadcastLink as any);
-                    return;
-                  }
-                  const alert = homeCookAlert(notif.data);
-                  if (alert) {
-                    router.push(resolveAutomationLink(alert, notif.data, "buyer") as any);
-                    return;
-                  }
-                  if (notif.type === "order" && notif.data?.orderId) {
-                    router.push({ pathname: "/(buyer)/track-order", params: { id: notif.data.orderId } } as any);
-                  } else if (notif.type === "order") {
-                    router.push("/(buyer)/orders" as any);
-                  } else if (notif.type === "message" && notif.data?.conversationId) {
-                    router.push({ pathname: "/(buyer)/messages", params: { conversationId: notif.data.conversationId } } as any);
-                  } else if (notif.type === "message") {
-                    router.push("/(buyer)/messages" as any);
-                  } else if (notif.type === "subscription") {
-                    router.push("/(buyer)/regular-deliveries" as any);
-                  } else if (notif.type === "campaign" && notif.data?.campaignId) {
-                    router.push({ pathname: "/(buyer)/community-buy-campaign", params: { id: notif.data.campaignId } } as any);
-                  } else if (notif.type === "campaign") {
-                    router.push("/(buyer)/community-buy" as any);
-                  } else if (notif.type === "automation" && notif.data?.eventKey) {
-                    router.push(resolveAutomationLink(notif.data.eventKey, notif.data, "buyer") as any);
-                  } else if (notif.type === "automation") {
-                    router.push("/(buyer)/orders" as any);
-                  }
+                  const route = notificationRoute(notif.data, "buyer") ?? LIST_FOR_TYPE[notif.type];
+                  if (route) router.push(route as any);
                 }}
                 activeOpacity={0.85}
                 style={styles.notifCard}
@@ -226,7 +208,6 @@ export default function BuyerNotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9F9" },
   header: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16, flexDirection: "row", alignItems: "center", gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   markAllBtn: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#F4F4F4", borderRadius: 12 },
   markAllText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },

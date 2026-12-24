@@ -440,11 +440,11 @@ export default function RegularDeliveryDetailScreen() {
                       </View>
                       {editingItems ? (
                         <View style={styles.editQuantityRow}>
-                          <TouchableOpacity onPress={() => changeDraftQuantity(item.productId, -1)} activeOpacity={0.85} style={styles.editStepperBtn}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Less" onPress={() => changeDraftQuantity(item.productId, -1)} activeOpacity={0.85} style={styles.editStepperBtn}>
                             <Ionicons name="remove" size={14} color="#076B51" />
                           </TouchableOpacity>
                           <Text style={styles.editQuantityValue}>{draftQuantities[item.productId] ?? item.quantity}</Text>
-                          <TouchableOpacity onPress={() => changeDraftQuantity(item.productId, 1)} activeOpacity={0.85} style={styles.editStepperBtn}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => changeDraftQuantity(item.productId, 1)} activeOpacity={0.85} style={styles.editStepperBtn}>
                             <Ionicons name="add" size={14} color="#076B51" />
                           </TouchableOpacity>
                         </View>

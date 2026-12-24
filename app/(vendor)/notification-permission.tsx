@@ -7,6 +7,7 @@ import { FloatingCard, IconAvatar, PremiumHeader, PrimaryButton, OutlineButton, 
 
 export default function NotificationPermissionScreen() {
   const router = useRouter();
+  const leave = () => goBackOrReplace(router, "/(vendor)/automation-center" as any);
   const [status, setStatus] = useState<PushPermissionStatus | null>(null);
   const [canAskAgain, setCanAskAgain] = useState(true);
   const [checking, setChecking] = useState(true);
@@ -33,7 +34,7 @@ export default function NotificationPermissionScreen() {
     try {
       const token = await pushTokenService.registerPushToken();
       await check();
-      if (token) router.back();
+      if (token) leave();
       else setRegistered(false);
     } finally {
       setRequesting(false);
@@ -55,33 +56,33 @@ export default function NotificationPermissionScreen() {
               <Text style={styles.title}>Notifications couldn't be connected</Text>
               <Text style={styles.body}>Your phone allows Eki notifications, but this phone couldn't be registered to receive them. Check your internet connection and try again. If it keeps happening, contact support.</Text>
               <PrimaryButton label="Try again" onPress={() => void handleAllow()} loading={requesting} style={{ marginTop: 20, width: "100%" }} />
-              <OutlineButton label="Not now" onPress={() => router.back()} disabled={requesting} style={{ marginTop: 10, width: "100%" }} />
+              <OutlineButton label="Not now" onPress={() => leave()} disabled={requesting} style={{ marginTop: 10, width: "100%" }} />
             </>
           ) : status === "granted" ? (
             <>
               <Text style={styles.title}>Notifications are on</Text>
               <Text style={styles.body}>Eki will notify you about new orders, low stock, upcoming renewals, and campaign activity.</Text>
-              <PrimaryButton label="Done" onPress={() => router.back()} style={{ marginTop: 20, width: "100%" }} />
+              <PrimaryButton label="Done" onPress={() => leave()} style={{ marginTop: 20, width: "100%" }} />
             </>
           ) : status === "denied" && !canAskAgain ? (
             <>
               <Text style={styles.title}>Notifications are off</Text>
               <Text style={styles.body}>You'll need to turn them on from your phone's Settings to get order, stock, renewal, and campaign alerts.</Text>
               <PrimaryButton label="Open Settings" onPress={() => void Linking.openSettings()} style={{ marginTop: 20, width: "100%" }} />
-              <OutlineButton label="Not now" onPress={() => router.back()} style={{ marginTop: 10, width: "100%" }} />
+              <OutlineButton label="Not now" onPress={() => leave()} style={{ marginTop: 10, width: "100%" }} />
             </>
           ) : status === "unsupported" ? (
             <>
               <Text style={styles.title}>Not available here</Text>
               <Text style={styles.body}>Push notifications need a development build or a real device — they aren't available in this preview.</Text>
-              <OutlineButton label="Back" onPress={() => router.back()} style={{ marginTop: 20, width: "100%" }} />
+              <OutlineButton label="Back" onPress={() => leave()} style={{ marginTop: 20, width: "100%" }} />
             </>
           ) : (
             <>
               <Text style={styles.title}>Stay informed</Text>
               <Text style={styles.body}>Allow Eki to notify you about new orders, low stock, upcoming renewals and campaign activity.</Text>
               <PrimaryButton label="Allow notifications" onPress={() => void handleAllow()} loading={requesting} style={{ marginTop: 20, width: "100%" }} />
-              <OutlineButton label="Not now" onPress={() => router.back()} disabled={requesting} style={{ marginTop: 10, width: "100%" }} />
+              <OutlineButton label="Not now" onPress={() => leave()} disabled={requesting} style={{ marginTop: 10, width: "100%" }} />
             </>
           )}
         </FloatingCard>

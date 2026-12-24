@@ -22,6 +22,7 @@ import { useCurrencyStore } from "../../stores/currencyStore";
 import { formatDisplayMoney } from "../../utils/currency";
 import { getPublicStoreUrl, withSharePlace } from "../../utils/shareLinks";
 import { countryDisplayName } from "../../utils/countries";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function VendorDetailScreen() {
   const router = useRouter();
@@ -140,9 +141,7 @@ export default function VendorDetailScreen() {
         <RemoteImage uri={vendor.coverImage} style={styles.heroImage} borderRadius={0} fallbackIcon="storefront-outline" />
         <View style={styles.heroOverlay} />
         <SafeAreaView edges={["top"]} style={styles.heroSafe}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.heroButton}>
-            <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-          </TouchableOpacity>
+          <BackButton fallback="/(buyer)" />
         </SafeAreaView>
         <View style={styles.heroCopy}>
           <Text style={styles.storeName}>{vendor.storeName}</Text>
@@ -151,7 +150,7 @@ export default function VendorDetailScreen() {
             {reviewStats.averageRating > 0
               ? `${reviewStats.averageRating.toFixed(1)} (${reviewStats.totalReviews} ${reviewStats.totalReviews === 1 ? "review" : "reviews"})`
               : vendor.rating > 0
-                ? `${vendor.rating.toFixed(1)} (${vendor.totalReviews ?? 0} reviews)`
+                ? `${vendor.rating.toFixed(1)} (${vendor.totalReviews ?? 0} ${vendor.totalReviews === 1 ? "review" : "reviews"})`
                 : "No reviews yet"}
           </Text>
             <Ionicons name="star" size={18} color="#F4B400" />
@@ -260,7 +259,7 @@ export default function VendorDetailScreen() {
                       <Text style={styles.reviewName}>{review.userName}</Text>
                       <Text style={styles.reviewRole}>Buyer</Text>
                     </View>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Report this store"
                       activeOpacity={0.7}
                       onPress={() => setReportTarget({ type: "review", id: review.id, label: `Review by ${review.userName}` })}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -320,7 +319,6 @@ const styles = StyleSheet.create({
   heroImage: { width: "100%", height: "100%" },
   heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.34)" },
   heroSafe: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 8 },
-  heroButton: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   heroCopy: { position: "absolute", left: 24, right: 24, bottom: 26 },
   away: { marginBottom: 14, padding: 14, borderRadius: 14, backgroundColor: "#FFF6D6", color: "#6B5200", fontSize: 14, lineHeight: 20, fontFamily: "Outfit-Medium", overflow: "hidden" },
   storeName: { color: "#FFFFFF", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-ExtraBold" },

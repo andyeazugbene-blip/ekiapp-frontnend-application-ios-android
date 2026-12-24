@@ -7,6 +7,7 @@ import { adminService, type AdminUser } from "../../services/adminService";
 import { messageService } from "../../services/messageService";
 import type { VendorSummary } from "../../types/vendor";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { BackButton } from "../../components/shared/BackButton";
 
 type AudienceKey =
   | "individual_vendor"
@@ -198,9 +199,7 @@ export default function AdminMessagesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" />
         <Text style={styles.headerTitle}>Communication center</Text>
       </View>
 
@@ -351,16 +350,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 12,
-  },
-  backButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#ECEFEC",
   },
   headerTitle: {
     flex: 1,

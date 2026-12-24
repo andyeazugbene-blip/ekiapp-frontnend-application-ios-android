@@ -14,6 +14,12 @@ const SELLER_TILES: Tiles = {
   black: { icon: "flash-outline", label: "Flash sale" },
   mid: { icon: "share-social-outline", label: "Share store" },
 };
+const COOK_TILES: Tiles = {
+  round: "restaurant-outline",
+  dark: { icon: "book-outline", label: "Your menu" },
+  black: { icon: "calendar-outline", label: "Cooking days" },
+  mid: { icon: "share-social-outline", label: "Share store" },
+};
 const BUYER_TILES: Tiles = {
   round: "basket-outline",
   dark: { icon: "storefront-outline", label: "Shop stores" },
@@ -33,7 +39,7 @@ const BUYER_TILES: Tiles = {
  */
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { role, ref } = useLocalSearchParams<{ role?: string; ref?: string }>();
+  const { role, ref, sell } = useLocalSearchParams<{ role?: string; ref?: string; sell?: string }>();
   // "Change role" toggles LOCAL state rather than router.replace()-ing to
   // this same route — found 19 Oct 2026, via a real Sentry stack trace from
   // production, that expo-router's lazy route loader (getQualifiedRouteComponent
@@ -47,7 +53,8 @@ export default function WelcomeScreen() {
   const resolvedRole = currentRole;
   const alternateRole = resolvedRole === "buyer" ? "vendor" : "buyer";
   const isBuyer = resolvedRole === "buyer";
-  const tiles = isBuyer ? BUYER_TILES : SELLER_TILES;
+  const isCook = !isBuyer && sell === "cook";
+  const tiles = isBuyer ? BUYER_TILES : isCook ? COOK_TILES : SELLER_TILES;
   const sharedParams = typeof ref === "string" && ref.trim() ? { ref } : {};
 
   const goCreate = () =>
@@ -134,7 +141,7 @@ export default function WelcomeScreen() {
       {/* ── Bottom area ────────────────────────────────────────────────── */}
       <SafeAreaView edges={["bottom"]} style={styles.bottomWrap}>
         <Text style={styles.headline}>Welcome to Eki</Text>
-        <Text style={styles.subhead}>Buy or sell African foodstuff with confidence</Text>
+        <Text style={styles.subhead}>{isCook ? "Sell your home-cooked meals with confidence" : "Buy or sell African foodstuff with confidence"}</Text>
 
         <TouchableOpacity
           accessibilityRole="button"

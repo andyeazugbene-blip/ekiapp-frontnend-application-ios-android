@@ -15,7 +15,8 @@ import { VendorSummary } from "../../types/vendor";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
+import { ekiPath, openEkiLink } from "../../utils/webPages";
+import { BackButton } from "../../components/shared/BackButton";
 
 const HORIZ_CARD_WIDTH = 150;
 type ExploreView = "all" | "products" | "vendors";
@@ -81,11 +82,15 @@ export default function ExploreScreen() {
     ensureCurrency(homeCurrency(user) ?? products[0]?.currency).catch(() => undefined);
   }, [ensureCurrency, products, user]);
 
+  const link = ekiPath(search);
   const handleSearch = (text: string) => {
     setSearch(text);
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     searchTimeoutRef.current = setTimeout(() => loadData(text.trim()), 250);
   };
+
+  const openLink = (path: string) =>
+    void openEkiLink(path, (slug) => router.push(`/store/${slug}` as any)).catch(() => Alert.alert("Couldn't open this link", "Please try again."));
 
   const handleAddToCart = (product: Product) => {
     setRecentlyAddedId(product.id);
@@ -185,9 +190,7 @@ export default function ExploreScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#282828" />
-          </TouchableOpacity>
+          <BackButton fallback="/(buyer)" />
           <Text style={styles.headerTitle}>{activeView === "products" ? "Foodstuff" : title}</Text>
           <TouchableOpacity onPress={() => setCurrencyOpen(true)} activeOpacity={0.85} style={styles.currencyButton}>
             <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
@@ -199,14 +202,16 @@ export default function ExploreScreen() {
           <TextInput
             autoFocus={activeView === "all"}
             style={styles.searchInput}
-            placeholder="Search for foodstuff"
+            placeholder="Food, store name or link"
+            accessibilityLabel="Search for food or a store, or paste a store link"
+            onSubmitEditing={() => { if (link) openLink(link); }}
             placeholderTextColor="#858585"
             value={search}
             onChangeText={handleSearch}
             returnKeyType="search"
           />
           {search.length > 0 ? (
-            <TouchableOpacity onPress={() => { setSearch(""); loadData(""); }} activeOpacity={0.7}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" hitSlop={10} onPress={() => { setSearch(""); loadData(""); }} activeOpacity={0.7}>
               <Ionicons name="close-circle" size={18} color="#858585" />
             </TouchableOpacity>
           ) : null}
@@ -234,7 +239,13 @@ export default function ExploreScreen() {
           </ScrollView>
         ) : null}
 
-        {loading ? (
+        {link ? (
+          <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => openLink(link)} style={styles.openLink}>
+            <Text style={styles.openLinkText}>Open this link</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {link ? null : loading ? (
           <View style={styles.centerBlock}>
             <ActivityIndicator color="#076B51" />
           </View>
@@ -502,7 +513,7 @@ function ProductResultCard({
         {product.images?.[0] ? (
           <RemoteImage uri={product.images[0]} style={{ width: "100%", height: "100%" }} />
         ) : null}
-        <TouchableOpacity onPress={onOpenVendor} activeOpacity={0.85} style={styles.productHeart}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open the store" onPress={onOpenVendor} activeOpacity={0.85} style={styles.productHeart}>
           <Ionicons name="storefront-outline" size={14} color="#076B51" />
         </TouchableOpacity>
       </View>
@@ -540,9 +551,10 @@ function VendorResultRow({ vendor, onPress }: { vendor: VendorSummary; onPress: 
 }
 
 const styles = StyleSheet.create({
+  openLink: { minHeight: 48, borderRadius: 14, marginTop: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  openLinkText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
   container: { flex: 1, backgroundColor: "#F9F9F9" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 20, fontFamily: "Manrope-Bold", color: "#282828" },
   currencyButton: { minWidth: 56, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },

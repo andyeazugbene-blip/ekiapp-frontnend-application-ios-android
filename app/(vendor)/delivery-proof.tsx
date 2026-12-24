@@ -7,7 +7,6 @@ import { disputeService, type DeliveryProofItem, type DeliveryProofKind } from "
 import { orderService } from "../../services/orderService";
 import type { Order } from "../../types/order";
 import { useAssetUpload } from "../../hooks/useAssetUpload";
-import { goBackOrReplace } from "../../utils/navigation";
 import {
   DELIVERY_PROOF_MAX_BYTES,
   canAddDeliveryProof,
@@ -18,6 +17,7 @@ import {
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { PhotoAttach } from "../../components/shared/PhotoAttach";
 import { DeliveryProofList } from "../../components/shared/DeliveryProofList";
+import { BackButton } from "../../components/shared/BackButton";
 
 const KINDS: { id: Exclude<DeliveryProofKind, "SIGNATURE">; label: string; hint: string }[] = [
   { id: "DELIVERY_PHOTO", label: "Delivery photo", hint: "A photo of the goods at delivery." },
@@ -126,15 +126,7 @@ export default function VendorDeliveryProofScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => goBackOrReplace(router, (orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never)}
-          activeOpacity={0.85}
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback={(orderId ? { pathname: "/(vendor)/order-detail", params: { id: orderId } } : "/(vendor)/orders") as never} />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Delivery proof</Text>
           {order ? <Text style={styles.headerSub}>Order {order.orderNumber}</Text> : null}
@@ -240,7 +232,6 @@ export default function VendorDeliveryProofScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FAF9F5" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 48, gap: 14 },

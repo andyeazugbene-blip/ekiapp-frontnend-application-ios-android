@@ -23,6 +23,7 @@ import type { VendorProfile } from "../../types/auth";
 import { goBackOrReplace } from "../../utils/navigation";
 import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
 import { COUNTRY_NAMES } from "../../utils/countries";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function EditVendorPersonalProfileScreen() {
   const router = useRouter();
@@ -100,9 +101,7 @@ export default function EditVendorPersonalProfileScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/settings" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/settings" />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Edit Personal Profile</Text>
           <Text style={styles.headerSubtitle}>Update your name, contact details, and avatar.</Text>
@@ -181,7 +180,6 @@ function Field({ label, value, onChangeText, placeholder, keyboardType = "defaul
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   headerSubtitle: { fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", color: "#687076", marginTop: 4 },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },

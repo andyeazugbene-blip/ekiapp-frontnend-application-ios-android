@@ -16,10 +16,10 @@ import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePa
 import { orderService } from "../../services/orderService";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { convertMoney, formatDisplayMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
 import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
 import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatAddress(a: SavedAddress): string {
   return [a.line1, a.line2, a.city, a.postalCode, a.country].filter(Boolean).join(", ");
@@ -392,9 +392,7 @@ export default function CheckoutScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/cart" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/cart" />
         <Text style={styles.headerTitle}>Complete your order</Text>
         {/* This always shows the real currency the buyer is being charged
             in — it is not an editable display preference. Checkout currency
@@ -564,7 +562,7 @@ export default function CheckoutScreen() {
             style={[styles.paymentOption, paymentMethod === "stripe" && styles.paymentOptionActive]}
           >
             <Ionicons name="card-outline" size={18} color={paymentMethod === "stripe" ? "#076B51" : "#858585"} />
-            <Text style={[styles.paymentOptionText, paymentMethod === "stripe" && styles.paymentOptionTextActive]}>💳 Card</Text>
+            <Text style={[styles.paymentOptionText, paymentMethod === "stripe" && styles.paymentOptionTextActive]}>Card</Text>
             <Text style={styles.paymentOptionHint}>Pay full amount with card</Text>
           </TouchableOpacity>
 
@@ -578,7 +576,7 @@ export default function CheckoutScreen() {
           >
             <Ionicons name="wallet-outline" size={18} color={paymentMethod === "wallet" ? "#076B51" : "#858585"} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.paymentOptionText, paymentMethod === "wallet" && styles.paymentOptionTextActive]}>💰 Wallet</Text>
+              <Text style={[styles.paymentOptionText, paymentMethod === "wallet" && styles.paymentOptionTextActive]}>Wallet</Text>
               <Text style={styles.paymentOptionHint}>
                 {canPayFullyWithWallet ? `Balance: ${formatDisplayMoney(walletBalance, walletCurrency, checkoutCurrency)}` : "Insufficient balance"}
               </Text>
@@ -693,13 +691,13 @@ export default function CheckoutScreen() {
                 {appliedCampaign.title} applied: −{formatDisplayMoney(appliedCampaign.discount / 100, checkoutCurrency, checkoutCurrency)}
               </Text>
             ) : null}
-            <TouchableOpacity onPress={() => { setShowSuccess(false); router.push("/(buyer)/orders" as any); }} activeOpacity={0.85} style={styles.trackBtn}>
+            <TouchableOpacity onPress={() => { setShowSuccess(false); router.replace("/(buyer)/orders" as any); }} activeOpacity={0.85} style={styles.trackBtn}>
               <Text style={styles.trackBtnText}>View Orders</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
                 setShowSuccess(false);
-                router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any);
+                router.replace({ pathname: "/(buyer)/explore", params: { view: "products" } } as any);
               }}
               activeOpacity={0.85}
               style={styles.closeModalBtn}
@@ -716,7 +714,6 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FFFFFF" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   currencyButton: { minWidth: 58, height: 38, borderRadius: 19, backgroundColor: "#EAF5F0", alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   currencyButtonText: { fontSize: 12, fontFamily: "Manrope-Bold", color: "#076B51" },

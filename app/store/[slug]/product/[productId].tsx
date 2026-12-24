@@ -9,6 +9,7 @@ import { usePublicStoreCartStore } from "../../../../stores/publicStoreCartStore
 import type { Product } from "../../../../types/product";
 import type { VendorSummary } from "../../../../types/vendor";
 import { CURRENCY_SYMBOLS } from "../../../../utils/currency";
+import { BackButton } from "../../../../components/shared/BackButton";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -149,9 +150,7 @@ export default function PublicStoreProductScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.layout, isDesktop && styles.layoutDesktop]}>
           <View style={styles.mediaPanel}>
-            <TouchableOpacity onPress={() => router.back()} activeOpacity={0.88} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={18} color="#1F1B16" />
-            </TouchableOpacity>
+            <BackButton fallback="/" style={{ position: "absolute", left: 16, top: 16, zIndex: 2 }} />
             <View style={styles.stockPill}>
               <Text style={styles.stockPillText}>{product.stock > 0 ? "In Stock" : "Sold out"}</Text>
             </View>
@@ -202,7 +201,7 @@ export default function PublicStoreProductScreen() {
                   <Ionicons name="remove" size={16} color="#174C3A" />
                 </TouchableOpacity>
                 <Text style={styles.quantityValue}>{Math.max(quantityInCart, 1)}</Text>
-                <TouchableOpacity onPress={() => handleAddToCart(1)} activeOpacity={0.88} style={styles.quantityButton}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={() => handleAddToCart(1)} activeOpacity={0.88} style={styles.quantityButton}>
                   <Ionicons name="add" size={16} color="#174C3A" />
                 </TouchableOpacity>
               </View>
@@ -317,18 +316,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2EAE5",
     padding: 24,
-  },
-  backButton: {
-    position: "absolute",
-    left: 16,
-    top: 16,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 2,
   },
   stockPill: {
     position: "absolute",
