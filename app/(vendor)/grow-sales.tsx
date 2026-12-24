@@ -124,8 +124,10 @@ const COOK_TOOLS = [
   { icon: "time-outline", title: "Buyers waiting", subtitle: "Who wants a sold-out meal", route: "/(kitchen)/kitchen-demand", tone: "info" },
   { icon: "bar-chart-outline", title: "Your results", subtitle: "Views, orders and sales", route: "/(vendor)/analytics", tone: "info" },
 ] as const;
-/** Coupons cover foodstuffs. On the kitchen's own side the offer is the one that covers meals (M06). */
-const MEAL_OFFER = { icon: "pricetag-outline", title: "Create an offer", subtitle: "Give new buyers a reason to order", route: "/(vendor)/first-order-offer", tone: "success" } as const;
+/** Meals and foodstuffs have their own offers, so with both sides on screen each one says which it is. */
+const MEAL_OFFER = { icon: "pricetag-outline", title: "Create an offer", subtitle: "Give buyers a reason to order", route: "/(kitchen)/kitchen-offers", tone: "success" } as const;
+const MEAL_OFFER_OF_TWO = { ...MEAL_OFFER, title: "Offer on meals" } as const;
+const FOODSTUFF_OFFER = { icon: "pricetags-outline", title: "Offer on foodstuffs", subtitle: "A code for your listings", route: "/(vendor)/create-discount", tone: "success", planFeature: "discounts" } as const;
 /** These work on foodstuffs only, or on cooking days only. */
 const FOODSTUFF_ROUTES: readonly string[] = ["/(vendor)/create-discount", "/(vendor)/create-bundle", "/(vendor)/create-flash-sale", "/(vendor)/send-offer", "/(vendor)/first-order-offer"];
 const COOKING_ROUTES: readonly string[] = ["/(vendor)/early-access"];
@@ -133,7 +135,7 @@ const COOK_ROUTES: readonly string[] = [...COOK_TOOLS.map((tool) => tool.route),
 /** Shown only to sellers of foodstuffs, once Home Cook is open. */
 const COOKS_TOOL = { icon: "restaurant-outline", title: "Cooks who buy from you", subtitle: "Trade prices and your link", route: "/(vendor)/cook-customers", tone: "info" } as const;
 
-type Tool = (typeof GRID_TOOLS)[number] | (typeof COOK_TOOLS)[number] | typeof COOKS_TOOL | typeof MEAL_OFFER;
+type Tool = (typeof GRID_TOOLS)[number] | (typeof COOK_TOOLS)[number] | typeof COOKS_TOOL | typeof MEAL_OFFER | typeof MEAL_OFFER_OF_TWO | typeof FOODSTUFF_OFFER;
 
 const MANAGE_LINKS = [
   { icon: "pricetag-outline", title: "Coupons", route: "/(vendor)/coupon-history" },
@@ -223,7 +225,7 @@ export default function GrowSalesScreen() {
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {tab ? (
             <>
-              <View style={styles.grid}>{COOK_TOOLS.map((tool) => (kitchenOnly && tool.route === "/(vendor)/create-discount" ? MEAL_OFFER : tool)).map(card)}</View>
+              <View style={styles.grid}>{COOK_TOOLS.flatMap((tool): Tool[] => (tool.route !== "/(vendor)/create-discount" ? [tool] : kitchenOnly ? [MEAL_OFFER] : [MEAL_OFFER_OF_TWO, FOODSTUFF_OFFER])).map(card)}</View>
               <FloatingCard style={styles.linkCard}>
                 <Text style={styles.linkText}>Share your store link to start building your buyer list.</Text>
                 <TouchableOpacity onPress={() => router.push("/(vendor)/share-store-link" as any)} activeOpacity={0.88} style={styles.sendOfferButton} accessibilityRole="button">
