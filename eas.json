@@ -78,6 +78,12 @@
         "credentialsSource": "local",
         "buildType": "app-bundle"
       }
+    },
+    "store": {
+      "extends": "production",
+      "android": {
+        "credentialsSource": "remote"
+      }
     }
   },
   "submit": {
@@ -89,6 +95,15 @@
       "ios": {
         "appleTeamId": "83BMQKN6K7",
         "ascAppId": "6776307497"
+      }
+    },
+    "store": {
+      "extends": "production"
+    },
+    "store-testers": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
       }
     },
     "internal": {

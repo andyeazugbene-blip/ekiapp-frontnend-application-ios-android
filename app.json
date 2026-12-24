@@ -2,7 +2,7 @@
   "expo": {
     "name": "Eki",
     "slug": "eki-app",
-    "version": "1.6.1",
+    "version": "1.7.0",
     "orientation": "portrait",
     "scheme": ["ekiapp", "com.ekiapp.mobile"],
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ekiapp.mobilee",
-      "buildNumber": "127",
+      "buildNumber": "128",
       "usesAppleSignIn": true,
       "splash": {
         "image": "./assets/splash-icon.png",
@@ -35,7 +35,7 @@
     "android": {
       "package": "com.ekiapp.mobile",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 119,
+      "versionCode": 120,
       "splash": {
         "image": "./assets/splash-icon.png",
         "resizeMode": "contain",
@@ -187,7 +187,7 @@
       }
     },
     "owner": "chialimouad-2-2",
-    "runtimeVersion": "1.5.8",
+    "runtimeVersion": "1.7.0",
     "updates": {
       "url": "https://u.expo.dev/bfa91bf9-65f6-452a-9848-cbf277acb08c"
     }

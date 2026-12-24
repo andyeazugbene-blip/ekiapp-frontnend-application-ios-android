@@ -55,6 +55,15 @@ if (fs.existsSync("android/app/build.gradle")) {
   }
 }
 
+// The runtime version decides which installed apps take an over-the-air update.
+const stringsPath = "android/app/src/main/res/values/strings.xml";
+if (fs.existsSync(stringsPath)) {
+  const androidRuntime = fs.readFileSync(stringsPath, "utf8").match(/<string name="expo_runtime_version">([^<]+)</)?.[1];
+  if (androidRuntime !== app.runtimeVersion) {
+    failures.push(`${stringsPath} expo_runtime_version ("${androidRuntime}") does not match app.json runtimeVersion ("${app.runtimeVersion}") — Android would take the wrong over-the-air updates.`);
+  }
+}
+
 for (const warning of warnings) console.warn(`WARN ${warning}`);
 
 if (failures.length > 0) {

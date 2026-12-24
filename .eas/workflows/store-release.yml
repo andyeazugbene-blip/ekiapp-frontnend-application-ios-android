@@ -1,0 +1,85 @@
+# Builds both phone apps and sends them to Apple and Google.
+#
+#   npx eas-cli workflow:run .eas/workflows/store-release.yml
+#
+# One-time setup and the full steps: docs/store-release.md
+name: Store release
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_to:
+        type: choice
+        description: Who gets the Android app first
+        options:
+          - testers
+          - everyone
+        default: testers
+        required: true
+
+concurrency:
+  group: store-release
+  cancel_in_progress: false
+
+jobs:
+  check:
+    name: Check the app
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Version numbers and store settings
+        run: npm run check:release-config
+      - name: No test data or old web addresses
+        run: npm run check:no-mock-data && npm run check:no-old-domain
+      - name: Code check
+        run: npm run typecheck
+
+  build_ios:
+    name: Build iPhone app
+    needs: [check]
+    type: build
+    params:
+      platform: ios
+      profile: store
+
+  build_android:
+    name: Build Android app
+    needs: [check]
+    type: build
+    params:
+      platform: android
+      profile: store
+
+  # Apple: arrives in TestFlight. Sending it to Apple's review is done in App Store Connect.
+  send_ios:
+    name: Send to App Store Connect
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: store
+
+  # Google never takes the same build twice, so it goes to testers or to everyone, not both.
+  send_android_testers:
+    name: Send to Google Play testers
+    needs: [build_android]
+    if: ${{ inputs.android_to == 'testers' }}
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: store-testers
+
+  approve_everyone:
+    name: Approve Android for everyone
+    needs: [build_android]
+    if: ${{ inputs.android_to == 'everyone' }}
+    type: require-approval
+
+  send_android_everyone:
+    name: Send to Google Play for everyone
+    needs: [build_android, approve_everyone]
+    if: ${{ inputs.android_to == 'everyone' }}
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      profile: store

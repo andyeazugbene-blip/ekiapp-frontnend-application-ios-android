@@ -13,6 +13,7 @@
     "check:no-screenshot-ui": "node scripts/check-no-screenshot-ui.js",
     "check:no-old-domain": "node scripts/check-no-old-domain.js",
     "check:billing-compliance": "node scripts/check-billing-compliance.js",
+    "release:next": "node scripts/next-release.js",
     "check:release-config": "node scripts/check-release-config.js",
     "check:tab-registration": "node scripts/check-tab-registration.js",
     "check:google-oauth-response-type": "node scripts/check-google-oauth-response-type.js",

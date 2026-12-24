@@ -21,6 +21,11 @@ google-services.json
 !android/app/google-services.json
 *.jks
 *.keystore
+# Store keys live on Expo, never in the project.
+*.p8
+*.p12
+*service-account*.json
+credentials/
 # EAS reads env vars from eas.json's own "env" blocks per build profile —
 # these local dotfiles are dev-machine-only and unrelated to what a build
 # actually consumes; exclude them from the upload archive on principle

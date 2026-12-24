@@ -26,6 +26,8 @@ google-services.json
 *.keystore
 *.p8
 # @end expo-cli
+*.p12
+*service-account*.json
 credentials.json
 credentials/
 
