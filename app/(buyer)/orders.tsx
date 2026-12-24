@@ -8,7 +8,6 @@ import { WebOrdersCard } from "../../components/buyer/WebOrdersCard";
 import { orderService } from "../../services/orderService";
 import { Order } from "../../types/order";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { formatMoney } from "../../utils/currency";
 import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
@@ -43,10 +42,9 @@ function statusLabel(status: string): string {
   return status.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export default function OrdersScreen() {
+/** `kitchens`: the same screen on the bottom bar of "Your kitchens", so without a back button. */
+export default function OrdersScreen({ kitchens = false }: { kitchens?: boolean }) {
   const router = useRouter();
-  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(newBuyerBar);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -56,17 +54,17 @@ export default function OrdersScreen() {
     setError("");
     orderService
       .getBuyerOrders()
-      .then((data) => setOrders(data ?? []))
+      .then((data) => setOrders((data ?? []).filter((order) => !kitchens || (order.side ?? "FOODSTUFF") !== "FOODSTUFF")))
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load orders."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [kitchens]);
   useFocusEffect(load);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <SheetHeader title="My orders" left={tab ? null : <BackButton fallback="/(buyer)" />} />
+      <SheetHeader title="My orders" left={kitchens ? null : <BackButton fallback="/(buyer)" />} />
 
-      <ScrollView style={styles.page} contentContainerStyle={[styles.scrollContent, tab && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.page} contentContainerStyle={[styles.scrollContent, kitchens && { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <WebOrdersCard onLinked={load} />
         {loading ? (
           <View style={styles.stateBlock}>
@@ -78,14 +76,14 @@ export default function OrdersScreen() {
           <View style={styles.stateBlock}>
             <Ionicons name="receipt-outline" size={48} color="#858585" />
             <Text style={styles.emptyTitle}>No orders yet</Text>
-            <Text style={styles.emptyBody}>Your order history will appear here.</Text>
-            <TouchableOpacity
+            <Text style={styles.emptyBody}>{kitchens ? "Meals, party food and tickets you order show here." : "Your order history will appear here."}</Text>
+            {kitchens ? null : <TouchableOpacity
               onPress={() => router.push({ pathname: "/(buyer)/explore", params: { view: "products" } } as any)}
               activeOpacity={0.85}
               style={styles.browseButton}
             >
               <Text style={styles.browseButtonText}>Browse Foodstuff</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>}
             <TouchableOpacity onPress={() => router.push("/web-order" as any)} activeOpacity={0.85} accessibilityRole="link">
               <Text style={styles.emptyBody}>Ordered on the web? Find your order</Text>
             </TouchableOpacity>

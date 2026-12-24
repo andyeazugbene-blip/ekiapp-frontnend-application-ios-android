@@ -20,7 +20,6 @@ import { referralService, type ReferralInfo } from "../../services/referralServi
 import { isPaymentSheetAvailable, presentPayment } from "../../services/stripePayment";
 import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { useAuthStore } from "../../stores/authStore";
-import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { BackButton } from "../../components/shared/BackButton";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
@@ -36,7 +35,6 @@ function formatDate(value: string): string {
 
 export default function WalletScreen() {
   const router = useRouter();
-  const newBar = useFeatureStore(newBuyerBar);
   const userReferralCode = useAuthStore((state) => state.user?.referralCode ?? "");
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
@@ -155,7 +153,7 @@ export default function WalletScreen() {
         <View style={styles.heroWrap}>
           <LinearGradient colors={["#084E39", "#076B51", "#085F48"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroCard}>
             <View style={styles.heroTopRow}>
-              {newBar ? <BackButton fallback="/(buyer)" /> : null}
+              <BackButton fallback="/(buyer)" />
               <View style={styles.heroChip}>
                 <Text style={styles.heroChipText}>Eki Wallet</Text>
               </View>

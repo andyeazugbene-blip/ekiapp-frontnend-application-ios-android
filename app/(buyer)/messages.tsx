@@ -5,7 +5,6 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
@@ -18,10 +17,9 @@ const TABS: { key: Tab; label: string; empty: string }[] = [
 ];
 const tabOf = (conversation: Conversation): Tab => (conversation.participantRole === "admin" ? "support" : conversation.orderId ? "order" : "enquiry");
 
-export default function BuyerMessagesScreen() {
+/** `kitchens`: the same screen on the bottom bar of "Your kitchens", so without a back button. */
+export default function BuyerMessagesScreen({ kitchens = false }: { kitchens?: boolean }) {
   const router = useRouter();
-  // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(newBuyerBar);
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations: rawConversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
   const conversations = rawConversations ?? [];
@@ -67,7 +65,7 @@ export default function BuyerMessagesScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <SheetHeader title="Messages" left={tab ? null : <BackButton fallback="/(buyer)" />} />
+      <SheetHeader title="Messages" left={kitchens ? null : <BackButton fallback="/(buyer)" />} />
       <View style={styles.page}>
       <View style={styles.tabs}>
         {TABS.map((entry) => {

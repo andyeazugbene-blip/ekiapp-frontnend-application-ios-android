@@ -11,7 +11,9 @@ export type BusinessView = "ALL" | "FOODSTUFFS" | "HOME_COOK";
 interface Features {
   /** Home Cook is open to buyers. */
   homeCook: boolean;
-  /** The full buyer home and bottom bar: deals, popular foodstuff, Community Buy, stores, Cart and Wallet. */
+  /** The server has answered, or couldn't: what is here is the best there is. */
+  known: boolean;
+  /** The shop's home suggests stores and best sellers. Kitchens are never suggested. */
   sellerSuggestions: boolean;
   /** The account whose store has a kitchen, so its bottom bar has a calendar. */
   cookFor: string | null;
@@ -21,12 +23,6 @@ interface Features {
   setCook: (userId: string, cooks: boolean) => void;
   setSide: (side: BusinessView | null) => void;
 }
-
-/** Only the buyer's own kitchens: Admin turned the full buyer home off. */
-export const onlyKitchens = (state: Pick<Features, "homeCook" | "sellerSuggestions">): boolean => state.homeCook && !state.sellerSuggestions;
-
-/** Handbook 6a: Home, Orders, Following, Messages and Account. Comes with Home Cook. */
-export const newBuyerBar = (state: Pick<Features, "homeCook">): boolean => state.homeCook;
 
 /** What is switched on. Remembered on the phone so the bottom bar doesn't change shape while the app opens. */
 export const useFeatureStore = create<Features>((set, get) => {
@@ -38,6 +34,7 @@ export const useFeatureStore = create<Features>((set, get) => {
   let picked = false;
   return {
     homeCook: false,
+    known: false,
     sellerSuggestions: true,
     cookFor: null,
     side: null,
@@ -53,10 +50,11 @@ export const useFeatureStore = create<Features>((set, get) => {
       }
       try {
         const answer = await apiClient.get<{ homeCook?: boolean; sellerSuggestions?: boolean }>("/api/public/app-features");
-        set({ homeCook: answer.homeCook === true, sellerSuggestions: answer.sellerSuggestions !== false });
+        set({ homeCook: answer.homeCook === true, sellerSuggestions: answer.sellerSuggestions !== false, known: true });
         save();
       } catch {
         // Offline, or an older server: keep what we know.
+        set({ known: true });
       }
     },
     setCook: (userId, cooks) => {

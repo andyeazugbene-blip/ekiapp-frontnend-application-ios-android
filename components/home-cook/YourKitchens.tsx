@@ -10,13 +10,13 @@ import { foodStatusText } from "../../services/escrowStatus";
 import { orderService } from "../../services/orderService";
 import { vendorService } from "../../services/vendorService";
 import { useAuthStore } from "../../stores/authStore";
-import { useCartStore } from "../../stores/cartStore";
 import type { Order } from "../../types/order";
 import type { VendorSummary } from "../../types/vendor";
 import { ekiPath, openEkiLink, openEkiPage } from "../../utils/webPages";
 import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
 import { RemoteImage } from "../ui/RemoteImage";
 import { GREEN, LINE, MINT, SheetHeader } from "../buyer/SheetHeader";
+import { BackButton } from "../shared/BackButton";
 
 const OVER = new Set(["pending", "completed", "cancelled", "refunded", "delivered"]);
 const ICON = { COOKING_DAY: "restaurant-outline", STALL: "storefront-outline", EVENT: "wine-outline", TOGETHER: "people-outline" } as const;
@@ -32,40 +32,16 @@ function useKitchens() {
     const [kitchens, mine] = await Promise.allSettled([getYourKitchens(), orderService.getBuyerOrders()]);
     setFailed(kitchens.status === "rejected");
     if (kitchens.status === "fulfilled") setData(kitchens.value);
-    if (mine.status === "fulfilled") setOrders((mine.value ?? []).filter((order) => !OVER.has(order.status)).slice(0, 3));
+    if (mine.status === "fulfilled") setOrders((mine.value ?? []).filter((order) => (order.side ?? "FOODSTUFF") !== "FOODSTUFF" && !OVER.has(order.status)).slice(0, 3));
   }, [userId]);
   useFocusEffect(useCallback(() => void load(), [load]));
   return { userId, data, orders, failed, retry: () => { setFailed(false); void load(); } };
 }
 
-/** The part of the full buyer home that is about this buyer: a way in by code, then only what there is to show. */
-export function KitchenFeed() {
-  const { data, orders } = useKitchens();
-  const [error, setError] = useState("");
-  const open = (path: string) => { setError(""); openEkiPage(path).catch(() => setError("We couldn't open this. Please try again.")); };
-  return (
-    <View style={styles.feed}>
-      <ScanCode />
-      {error ? <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Sections data={data} orders={orders} open={open} />
-    </View>
-  );
-}
-
-export function CartButton({ count, onPress }: { count: number; onPress: () => void }) {
-  return (
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={count > 0 ? `Your cart, ${count} ${count === 1 ? "item" : "items"}` : "Your cart"} activeOpacity={0.8} onPress={onPress} style={styles.cart}>
-      <Ionicons name="cart-outline" size={21} color="#FFFFFF" />
-      {count > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{count > 9 ? "9+" : count}</Text></View> : null}
-    </TouchableOpacity>
-  );
-}
-
 /** Handbook 6a and Figma G01: a buyer's own kitchens, what they do next, orders on the way, and a way in by name or link. */
-export function YourKitchens() {
+function YourKitchens() {
   const router = useRouter();
   const { userId, data, orders, failed, retry } = useKitchens();
-  const inCart = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
   const [text, setText] = useState("");
   const [found, setFound] = useState<VendorSummary[] | null>(null);
   const [error, setError] = useState("");
@@ -101,7 +77,7 @@ export function YourKitchens() {
 
   return (
     <View>
-      <SheetHeader title="Your kitchens" right={<CartButton count={inCart} onPress={() => router.push("/(buyer)/cart" as never)} />} />
+      <SheetHeader title="Your kitchens" left={<BackButton fallback="/(buyer)" />} />
       <View style={styles.search}>
         <Ionicons name="search-outline" size={20} color="#5F6B66" />
         <TextInput value={text} onChangeText={setText} onSubmitEditing={go} placeholder="Enter a store name or paste a link" placeholderTextColor="#5F6B66" accessibilityLabel="Enter a store name or paste a link" autoCapitalize="none" autoCorrect={false} returnKeyType="go" style={styles.input} />
@@ -124,7 +100,7 @@ export function YourKitchens() {
           <View style={styles.mint}>
             <Text style={styles.title}>See when your kitchens cook</Text>
             <Text style={styles.plain}>Sign in to follow kitchens, see your orders and order again.</Text>
-            <Pill text="Sign in" onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: "/(buyer)" } } as never)} />
+            <Pill text="Sign in" onPress={() => router.push({ pathname: "/(auth)/login", params: { redirect: "/(kitchens)/your-kitchens" } } as never)} />
           </View>
         ) : null}
         {userId && !data && !failed ? <ActivityIndicator color="#076B51" style={styles.wait} /> : null}
@@ -135,14 +111,14 @@ export function YourKitchens() {
           </View>
         ) : null}
 
-        <Sections data={data} orders={orders} open={open} quiet />
+        <Sections data={data} orders={orders} open={open} />
       </View>
     </View>
   );
 }
 
 /** Figma G01: how to open a store from the seller's printed code. */
-export function ScanCode() {
+function ScanCode() {
   const [help, setHelp] = useState(false);
   return (
     <>
@@ -155,10 +131,10 @@ export function ScanCode() {
   );
 }
 
-/** Upcoming from kitchens the buyer follows, orders on the way, and meals to order again. `quiet` also says when there is nothing. */
-function Sections({ data, orders, open, quiet = false }: { data: Kitchens | null; orders: Order[]; open: (path: string) => void; quiet?: boolean }) {
+/** Upcoming from kitchens the buyer follows, orders on the way, and meals to order again. */
+function Sections({ data, orders, open }: { data: Kitchens | null; orders: Order[]; open: (path: string) => void }) {
   const router = useRouter();
-  const showUpcoming = data !== null && (quiet ? data.following > 0 : data.upcoming.length > 0);
+  const showUpcoming = data !== null && data.following > 0;
   return (
     <>
       {showUpcoming ? (
@@ -203,7 +179,7 @@ function Sections({ data, orders, open, quiet = false }: { data: Kitchens | null
   );
 }
 
-/** Home when Eki suggests no sellers: only what belongs to this buyer. */
+/** The home of "Your kitchens". Eki suggests no kitchens here: only what belongs to this buyer. */
 export function YourKitchensHome() {
   const [turn, setTurn] = useState(0);
   return (
@@ -236,13 +212,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: GREEN },
   page: { flex: 1, backgroundColor: "#FFFFFF" },
   scroll: { paddingBottom: TAB_BAR_RESERVED_SPACE + 40 },
-  cart: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
-  badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: "#C93434", alignItems: "center", justifyContent: "center" },
-  badgeText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 10 },
   search: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, marginHorizontal: 20, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: LINE, backgroundColor: "#FFFFFF" },
   input: { flex: 1, minHeight: 50, color: "#1F2A26", fontFamily: "Outfit-Regular", fontSize: 15 },
   body: { paddingHorizontal: 20, paddingTop: 8, gap: 20 },
-  feed: { paddingHorizontal: 20, paddingTop: 8, gap: 20 },
   error: { color: "#B42318", fontFamily: "Outfit-Regular", fontSize: 14 },
   scan: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8, minHeight: 44 },
   scanText: { color: GREEN, fontFamily: "Manrope-Bold", fontSize: 15 },

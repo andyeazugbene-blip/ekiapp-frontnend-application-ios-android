@@ -13,6 +13,8 @@ export interface FollowedStore {
   city: string | null;
   country: string | null;
   followedAt: string;
+  /** Sells home cooked food. Missing from older servers. */
+  kitchen?: boolean;
 }
 
 export const followService = {

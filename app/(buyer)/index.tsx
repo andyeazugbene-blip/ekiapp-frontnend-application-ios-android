@@ -21,8 +21,7 @@ import { communityBuyService } from "../../services/communityBuyService";
 import { DealCard, ProductCard, StoreCard, type HomeDeal } from "../../components/buyer/HomeCards";
 import { GREEN, LINE, MINT, SheetHeader } from "../../components/buyer/SheetHeader";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
-import { CartButton, KitchenFeed, YourKitchensHome } from "../../components/home-cook/YourKitchens";
-import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useCartStore } from "../../stores/cartStore";
 import { useFavoritesStore } from "../../stores/favoritesStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
@@ -93,18 +92,13 @@ function rankVendors(vendors: VendorSummary[], products: Product[]): VendorSumma
 const NEW_STORE_DAYS = 60;
 const isNewStore = (vendor: VendorSummary) => Date.now() - Date.parse(vendor.joinedAt) < NEW_STORE_DAYS * 86_400_000;
 
+/** The shop: deals, foodstuff and stores. "Your kitchens" is a space of its own, opened from a card here. */
 export default function BuyerHomeScreen() {
   const homeCook = useFeatureStore((s) => s.homeCook);
-  const kitchensOnly = useFeatureStore(onlyKitchens);
-  return kitchensOnly ? <YourKitchensHome /> : <ShopHome kitchens={homeCook} />;
-}
-
-/** Home with deals, foodstuff and stores. `kitchens` adds the buyer's own kitchens and orders, when they have any. */
-function ShopHome({ kitchens }: { kitchens: boolean }) {
+  const suggests = useFeatureStore((s) => s.sellerSuggestions);
   const cards = cardWidths(useWindowDimensions().width);
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
-  const inCart = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
   const favorites = useFavoritesStore((s) => s.products);
   const loadFavorites = useFavoritesStore((s) => s.load);
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
@@ -121,7 +115,6 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
   const [campaignsError, setCampaignsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [feedTurn, setFeedTurn] = useState(0);
   const [vendorDeals, setVendorDeals] = useState<PublicDeals>({ bundles: [], flashSales: [] });
   const [communityBuyEnabled, setCommunityBuyEnabled] = useState(false);
 
@@ -179,7 +172,6 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    setFeedTurn((turn) => turn + 1);
     await loadData();
     setRefreshing(false);
   }, [loadData]);
@@ -295,15 +287,14 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView style={styles.page} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={GREEN} colors={[GREEN]} />}>
         <SheetHeader
-          title={kitchens ? "Your kitchens" : "Shop on Eki"}
+          title="Shop on Eki"
           right={
             <>
-              {kitchens ? <CartButton count={inCart} onPress={() => router.push("/(buyer)/cart" as any)} /> : null}
               {!isSignedIn ? (
                 <TouchableOpacity onPress={signIn} activeOpacity={0.86} style={styles.signInButton} accessibilityRole="button" accessibilityLabel="Sign in">
                   <Text style={styles.signInText}>Sign in</Text>
                 </TouchableOpacity>
-              ) : kitchens ? null : (
+              ) : (
                 <TouchableOpacity onPress={() => router.push("/(buyer)/profile" as any)} activeOpacity={0.86} style={styles.avatarButton} accessibilityRole="button" accessibilityLabel="Your profile">
                   {user?.avatar ? <RemoteImage uri={user.avatar} style={styles.avatarImage} borderRadius={22} fallbackIcon="person" /> : <Text style={styles.avatarInitial}>{avatarInitial}</Text>}
                 </TouchableOpacity>
@@ -321,16 +312,25 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
 
         <TouchableOpacity onPress={() => openSearch()} activeOpacity={0.9} style={styles.search} accessibilityRole="button" accessibilityLabel="Search for food or a store">
           <Ionicons name="search-outline" size={20} color="#5F6B66" />
-          <Text style={styles.searchText} numberOfLines={1}>Enter a store name or paste a link</Text>
+          <Text style={styles.searchText} numberOfLines={1}>Search for foodstuff or a store</Text>
         </TouchableOpacity>
 
-        {kitchens ? <KitchenFeed key={feedTurn} /> : null}
+        {homeCook ? (
+          <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/(kitchens)/your-kitchens" as any)} accessibilityRole="button" accessibilityLabel="Your kitchens. Home cooked meals, parties and events from the cooks you follow" style={styles.kitchens}>
+            <View style={styles.kitchensIcon}><Ionicons name="restaurant-outline" size={24} color={GREEN} /></View>
+            <View style={styles.mintAbout}>
+              <Text style={styles.kitchensTitle}>Your kitchens</Text>
+              <Text style={styles.kitchensText}>Home cooked meals, parties and events from the cooks you follow.</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        ) : null}
 
-        {kitchens ? (
+        {isSignedIn ? (
           <View style={styles.quickRow}>
             {([
-              ...(communityBuyEnabled ? [["people-outline", "Community Buy", "/(buyer)/community-buy"] as const] : []),
-              ["wallet-outline", "Wallet", "/(buyer)/wallet"] as const,
+              ["receipt-outline", "My orders", "/(buyer)/orders"] as const,
+              ["repeat-outline", "Subscriptions", "/(buyer)/regular-deliveries"] as const,
               ["gift-outline", "Gift cards", "/(buyer)/gift-cards"] as const,
               ["ribbon-outline", "Stamp cards", "/(buyer)/rewards"] as const,
             ]).map(([icon, label, path]) => (
@@ -374,7 +374,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
 
         {loading ? <ActivityIndicator color={GREEN} style={styles.loader} /> : null}
 
-        {vendors.length > 0 ? (
+        {suggests && vendors.length > 0 ? (
           <Block title="Featured stores" action="View all" onAction={() => openStores("popular")}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cards.store + 12} decelerationRate="fast" contentContainerStyle={styles.across}>
               {vendors.map((vendor) => (
@@ -384,7 +384,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
           </Block>
         ) : null}
 
-        {bestSellers.length > 0 ? (
+        {suggests && bestSellers.length > 0 ? (
           <Block title="Best Sellers" action="View all" onAction={openProducts}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.across}>
               {bestSellers.map((product) => {
@@ -427,7 +427,7 @@ function ShopHome({ kitchens }: { kitchens: boolean }) {
           </TouchableOpacity>
         ) : null}
 
-        {newest.length > 0 ? (
+        {suggests && newest.length > 0 ? (
           <Block title="Support new vendors" action="View all" onAction={() => openStores("newest")}>
             <View style={styles.rows}>
               <Text style={styles.mintText}>Discover new stores and help them get their first order.</Text>
@@ -483,6 +483,10 @@ const styles = StyleSheet.create({
   avatarInitial: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
   search: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 20, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: LINE, backgroundColor: "#FFFFFF" },
   searchText: { flex: 1, color: "#5F6B66", fontFamily: "Outfit-Regular", fontSize: 15 },
+  kitchens: { flexDirection: "row", alignItems: "center", gap: 14, marginHorizontal: 20, marginTop: 20, padding: 16, borderRadius: 18, backgroundColor: GREEN },
+  kitchensIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  kitchensTitle: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 18, lineHeight: 24 },
+  kitchensText: { color: "#E7F4EE", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 19 },
   quickRow: { flexDirection: "row", gap: 8, paddingHorizontal: 20, marginTop: 20 },
   quick: { flex: 1, minHeight: 78, paddingHorizontal: 2, paddingVertical: 12, gap: 6, borderRadius: 16, alignItems: "center", backgroundColor: MINT },
   quickText: { color: "#1F2A26", fontFamily: "Manrope-SemiBold", fontSize: 11, lineHeight: 15, textAlign: "center" },

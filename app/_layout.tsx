@@ -253,6 +253,7 @@ function RootLayout() {
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="launcher" />
             <Stack.Screen name="(buyer)" />
+            <Stack.Screen name="(kitchens)" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="(vendor)" />
             <Stack.Screen name="(supplier)" />
             <Stack.Screen name="(admin)" />
