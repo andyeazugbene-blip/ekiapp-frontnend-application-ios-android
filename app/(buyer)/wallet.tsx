@@ -237,7 +237,7 @@ export default function WalletScreen() {
                   activeOpacity={0.86}
                   style={styles.secondaryAction}
                 >
-                  <Text style={styles.secondaryActionText}>Browse Menu</Text>
+                  <Text style={styles.secondaryActionText}>Browse foodstuff</Text>
                 </TouchableOpacity>
               </>
             ) : null}
@@ -248,22 +248,21 @@ export default function WalletScreen() {
           <View style={styles.sectionCard}>
             <TouchableOpacity onPress={() => setReferralOpen((value) => !value)} activeOpacity={0.86} style={styles.sectionHeader}>
               <Text style={styles.referralSectionTitle}>Referral Programme</Text>
-              <Ionicons name={referralOpen ? "chevron-up" : "chevron-down"} size={20} color="#B42318" />
+              <Ionicons name={referralOpen ? "chevron-up" : "chevron-down"} size={20} color="#076B51" />
             </TouchableOpacity>
 
             {referralOpen ? (
               <>
                 <View style={styles.referralBanner}>
                   <View style={styles.referralBannerIcon}>
-                    <Ionicons name="person-add-outline" size={24} color="#B42318" />
+                    <Ionicons name="person-add-outline" size={24} color="#076B51" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.referralBannerTitle}>Invite</Text>
+                    <Text style={styles.referralBannerTitle}>Invite a friend</Text>
                     <Text style={styles.referralBannerBody}>
                       Share your referral code. Credit is added after the invited buyer completes their first paid order.
                     </Text>
                   </View>
-                  <Text style={styles.referralBannerAmount}>Live</Text>
                 </View>
 
                 <Text style={styles.codeLabel}>Your Referral Code</Text>
@@ -288,7 +287,7 @@ export default function WalletScreen() {
                 </View>
 
                 <TouchableOpacity onPress={handleShareReferral} activeOpacity={0.86} style={styles.shareButton}>
-                  <Ionicons name="share-social-outline" size={20} color="#B42318" />
+                  <Ionicons name="share-social-outline" size={20} color="#076B51" />
                   <Text style={styles.shareButtonText}>Share Referral Link</Text>
                 </TouchableOpacity>
 
@@ -486,7 +485,7 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope-Bold",
   },
   referralSectionTitle: {
-    color: "#B42318",
+    color: "#076B51",
     fontSize: 18,
     fontFamily: "Manrope-Bold",
   },
@@ -578,8 +577,8 @@ const styles = StyleSheet.create({
     gap: 14,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: "rgba(251,99,99,0.35)",
-    backgroundColor: "#FDECEC",
+    borderColor: "#E2E9E5",
+    backgroundColor: "#E7F4EE",
     padding: 14,
     marginBottom: 18,
   },
@@ -587,7 +586,7 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 18,
-    backgroundColor: "#FDECEC",
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -602,11 +601,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontFamily: "Outfit-Regular",
     marginTop: 4,
-  },
-  referralBannerAmount: {
-    color: "#B42318",
-    fontSize: 17,
-    fontFamily: "Manrope-Bold",
   },
   codeLabel: {
     color: "#1F2A26",
@@ -643,7 +637,7 @@ const styles = StyleSheet.create({
   referralStat: {
     flex: 1,
     borderRadius: 18,
-    backgroundColor: "#F9F6F2",
+    backgroundColor: "#F1F4F2",
     paddingVertical: 14,
     paddingHorizontal: 14,
   },
@@ -663,14 +657,14 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#B42318",
+    borderColor: "#076B51",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
   },
   shareButtonText: {
-    color: "#B42318",
+    color: "#076B51",
     fontSize: 16,
     fontFamily: "Manrope-Bold",
   },

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "./BackButton";
@@ -33,6 +33,8 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, back, onBack, left, right, page = CANVAS, safe = true, children }: PageHeaderProps) {
   // The clock and battery sit on green here, and on light pages everywhere else.
   const focused = useIsFocused();
+  // The smallest phones get a smaller title, so a long one still shows in full.
+  const narrow = useWindowDimensions().width < 360;
   const body = (
     <View style={styles.header}>
       {focused ? <StatusBar style="light" /> : null}
@@ -40,7 +42,7 @@ export function PageHeader({ title, subtitle, back, onBack, left, right, page = 
         {left}
         {onBack ? <BackButton onPress={onBack} /> : back ? <BackButton fallback={back} /> : null}
         <View style={styles.titles}>
-          <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>{title}</Text>
+          <Text style={[styles.title, narrow && styles.titleNarrow]} accessibilityRole="header" numberOfLines={narrow ? 3 : 2}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
         {right}
@@ -77,6 +79,7 @@ const styles = StyleSheet.create({
   row: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20 },
   titles: { flex: 1, gap: 2 },
   title: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 24, lineHeight: 30 },
+  titleNarrow: { fontSize: 20, lineHeight: 26 },
   subtitle: { color: "#D7EBE2", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 19 },
   lip: { height: 24, marginTop: 18, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   pill: { minHeight: 40, minWidth: 58, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.16)" },
