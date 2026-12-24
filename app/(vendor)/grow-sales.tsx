@@ -129,7 +129,7 @@ const MEAL_OFFER = { icon: "pricetag-outline", title: "Create an offer", subtitl
 const MEAL_OFFER_OF_TWO = { ...MEAL_OFFER, title: "Offer on meals" } as const;
 const FOODSTUFF_OFFER = { icon: "pricetags-outline", title: "Offer on foodstuffs", subtitle: "A code for your listings", route: "/(vendor)/create-discount", tone: "success", planFeature: "discounts" } as const;
 /** These work on foodstuffs only, or on cooking days only. */
-const FOODSTUFF_ROUTES: readonly string[] = ["/(vendor)/create-discount", "/(vendor)/create-bundle", "/(vendor)/create-flash-sale", "/(vendor)/send-offer", "/(vendor)/first-order-offer"];
+const FOODSTUFF_ROUTES: readonly string[] = ["/(vendor)/create-discount", "/(vendor)/create-bundle", "/(vendor)/create-flash-sale", "/(vendor)/send-offer"];
 const COOKING_ROUTES: readonly string[] = ["/(vendor)/early-access"];
 const COOK_ROUTES: readonly string[] = [...COOK_TOOLS.map((tool) => tool.route), "/(vendor)/share-store-link"];
 /** Shown only to sellers of foodstuffs, once Home Cook is open. */
