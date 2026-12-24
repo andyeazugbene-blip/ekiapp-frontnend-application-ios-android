@@ -15,6 +15,7 @@ export const OUTSIDE_LOOK: Record<OutsideState, { text: string; tone: PillTone }
   PAID_OUTSIDE: { text: "Paid to you", tone: "good" },
   UNPAID: { text: "Not paid", tone: "wait" },
   LINK_WAITING: { text: "Waiting for payment", tone: "wait" },
+  TAP_WAITING: { text: "Waiting for payment", tone: "wait" },
   LINK_EXPIRED: { text: "Payment link ended", tone: "bad" },
   PAID_ON_EKI: { text: "Paid on Eki", tone: "good" },
   DONE: { text: "Handed over", tone: "plain" },
