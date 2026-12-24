@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -25,6 +25,7 @@ import {
   type SupplierOfferOrder,
   type SupplierOfferInput,
 } from "../../services/supplierOffersService";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 type Step = "list" | "form" | "review";
 
@@ -333,7 +334,7 @@ export default function BulkOffersScreen() {
       <Field label="Pack size and weight" value={form.packSize} onChange={(v) => setForm((f) => ({ ...f, packSize: v }))} placeholder="e.g. 10kg box" />
       <Text style={styles.label}>Photo</Text>
       <TouchableOpacity onPress={() => void pickPhoto()} disabled={uploadingPhoto} activeOpacity={0.85} style={styles.photoBox} accessibilityRole="button" accessibilityLabel={form.imageUrl ? "Change photo" : "Add a photo"}>
-        {form.imageUrl ? <Image source={{ uri: form.imageUrl }} style={styles.photoPreview} /> : <Ionicons name="camera-outline" size={22} color="#076B51" />}
+        {form.imageUrl ? <SmallImage uri={form.imageUrl} style={styles.photoPreview} /> : <Ionicons name="camera-outline" size={22} color="#076B51" />}
         <Text style={styles.photoText}>{uploadingPhoto ? "Uploading..." : form.imageUrl ? "Change photo" : "Add a photo"}</Text>
       </TouchableOpacity>
       <Field label="Price per share (£)" value={form.price} onChange={(v) => setForm((f) => ({ ...f, price: v }))} placeholder="0.00" keyboardType="decimal-pad" />

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -25,6 +24,7 @@ import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
 import { getCurrencySymbol } from "../../utils/currency";
 import { PageHeader } from "../../components/shared/PageHeader";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 
 
@@ -324,7 +324,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
             >
               {imageUri ? (
                 <>
-                  <Image source={{ uri: imageUri }} style={styles.uploadedImage} resizeMode="cover" />
+                  <SmallImage uri={imageUri} size="full" style={styles.uploadedImage} resizeMode="cover" />
                   {uploading ? (
                     <View style={styles.uploadOverlay}>
                       <ActivityIndicator color="#FFFFFF" />

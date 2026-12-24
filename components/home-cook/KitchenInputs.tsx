@@ -1,11 +1,12 @@
 import React, { useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 
 import { uploadService } from "../../services/uploadService";
 import { addDays, type TimeWindow } from "../../services/kitchenService";
 import { ErrorText, FieldTitle, Hint, LinkButton, TextField } from "./SetupUI";
+import { SmallImage } from "../ui/SmallImage";
 
 export function Card({ children }: { children: ReactNode }) {
   return <View style={styles.card}>{children}</View>;
@@ -111,7 +112,7 @@ export function PhotoField({ uri, onChange, onBusy }: { uri: string | null; onCh
     <View style={styles.stackSmall}>
       <FieldTitle>Photo</FieldTitle>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={shown ? "Change photo" : "Add a photo"} activeOpacity={0.85} disabled={preview !== null} onPress={() => void pick()} style={styles.photo}>
-        {shown ? <Image source={{ uri: shown }} style={styles.photoImage} resizeMode="cover" /> : null}
+        {shown ? <SmallImage uri={shown} size="full" style={styles.photoImage} resizeMode="cover" /> : null}
         {preview ? (
           <View style={styles.photoCover}><ActivityIndicator color="#FFFFFF" /></View>
         ) : shown ? (

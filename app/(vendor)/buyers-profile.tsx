@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
+  
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +18,7 @@ import { openConversationThread } from "../../utils/messaging";
 import { formatMoney } from "../../utils/currency";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { EmptyState } from "../../components/shared/PremiumBlocks";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 function formatDate(value: string | null | undefined, fallback = "No date"): string {
   if (!value) return fallback;
@@ -181,7 +182,7 @@ export default function BuyerProfileScreen() {
             </View>
 
             {profile.avatar ? (
-              <Image source={{ uri: profile.avatar }} style={styles.avatarImage} />
+              <SmallImage uri={profile.avatar} style={styles.avatarImage} />
             ) : (
               <View style={styles.avatarWrap}>
                 <View style={styles.avatarRing} />

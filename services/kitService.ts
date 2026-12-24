@@ -34,7 +34,7 @@ export interface Today {
   /** Portions still to cook today. */
   portions?: number;
   upcoming?: UpcomingItem[];
-  needs?: { toAccept: number; toQuote: number; balances: number };
+  needs?: { toAccept: number; /** Only the meals. Absent on older servers. */ mealsToAccept?: number; toQuote: number; balances: number };
   /** Set when noted stock won't cover the next cooking day. */
   shortStock?: string | null;
 }

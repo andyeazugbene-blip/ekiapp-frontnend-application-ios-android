@@ -56,7 +56,7 @@ export default function GiftCardDetailScreen() {
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.imageWrap}>
-            <RemoteImage uri={card.imageUrl} style={styles.image} borderRadius={22} fallbackIcon="gift-outline" />
+            <RemoteImage uri={card.imageUrl} size="full" style={styles.image} borderRadius={22} fallbackIcon="gift-outline" />
           </View>
 
           <Text style={styles.title}>{card.title}</Text>

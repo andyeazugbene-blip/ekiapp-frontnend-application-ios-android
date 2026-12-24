@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   useWindowDimensions,
-  Image,
+  
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,6 +19,7 @@ import { useFeatureStore, type BusinessView } from "../../stores/featureStore";
 import { goToStart } from "../../utils/startScreen";
 import { LastDestination, VendorProfile } from "../../types/auth";
 import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
+import { SmallImage } from "../ui/SmallImage";
 
 interface MenuEntry {
   icon: React.ComponentProps<typeof Ionicons>["name"];
@@ -57,6 +58,8 @@ const KITCHEN_ITEMS: MenuEntry[] = [
   { icon: "book-outline", label: "Your menu", route: "/(kitchen)/kitchen-menu" },
   { icon: "calendar-outline", label: "Calendar", route: "/(kitchen)/kitchen-calendar" },
 ];
+/** Foodstuff tools that never belong in the kitchen's menu. */
+const NOT_KITCHEN = ["Community Buy", "First Sale Campaign", "Supply or organise"];
 const SIDES: { view: BusinessView; icon: MenuEntry["icon"]; label: string }[] = [
   { view: "FOODSTUFFS", icon: "basket-outline", label: "Foodstuffs" },
   { view: "HOME_COOK", icon: "restaurant-outline", label: "Home Cook" },
@@ -154,7 +157,7 @@ export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
   const items = [
     ...(view === "HOME_COOK" ? [] : FOODSTUFF_ITEMS),
     ...(view !== "FOODSTUFFS" && cooks ? KITCHEN_ITEMS : []),
-    ...MENU_ITEMS,
+    ...(view === "HOME_COOK" ? MENU_ITEMS.filter((item) => !NOT_KITCHEN.includes(item.label)) : MENU_ITEMS),
   ];
 
   const matchedRoute = MENU_ITEMS.find((m) => {
@@ -201,7 +204,7 @@ export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
             <View style={styles.profileRow}>
               <View style={styles.avatar}>
                 {vendor?.avatar ? (
-                  <Image source={{ uri: vendor.avatar }} style={styles.avatarImage} />
+                  <SmallImage uri={vendor.avatar} style={styles.avatarImage} />
                 ) : (
                   <View style={styles.avatarFallback}>
                     <Text style={styles.avatarInitial}>{firstName.charAt(0).toUpperCase()}</Text>

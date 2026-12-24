@@ -6,8 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { deriveEscrowStatus, foodStatusText, getEscrowStatusColor, getEscrowStatusLabel } from "../../services/escrowStatus";
 import { shortDay } from "../../services/kitchenService";
 import { orderService } from "../../services/orderService";
-import { useAuthStore } from "../../stores/authStore";
-import { useFeatureStore } from "../../stores/featureStore";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { Order } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
@@ -60,8 +59,9 @@ export default function OrdersScreen() {
 
   const [activeTab, setActiveTab] = useState<TabKey>("New");
   const [side, setSide] = useState<Side | null>(null);
-  const cooks = useFeatureStore((state) => state.cookFor !== null && state.cookFor === useAuthStore.getState().user?.id);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const business = useBusinessSide();
+  const cooks = business !== "FOODSTUFFS";
+  const [all, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -104,6 +104,8 @@ export default function OrdersScreen() {
     setRefreshing(false);
   }, [load]);
 
+  // Foodstuffs and Home Cook each show only their own orders. All business shows both.
+  const orders = useMemo(() => (business === "ALL" ? all : all.filter((order) => ((order.side ?? "FOODSTUFF") === "FOODSTUFF") === (business === "FOODSTUFFS"))), [all, business]);
   // Only what this seller has orders for, and only when there is a choice.
   const sides = useMemo(() => SIDES.filter(([key]) => orders.some((order) => (order.side ?? "FOODSTUFF") === key)), [orders]);
   const chosen = sides.length > 1 && sides.some(([key]) => key === side) ? side : null;

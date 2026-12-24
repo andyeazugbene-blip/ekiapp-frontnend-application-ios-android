@@ -4,8 +4,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
-import { useAuthStore } from "../../stores/authStore";
-import { useFeatureStore } from "../../stores/featureStore";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 import { goBackOrReplace } from "../../utils/navigation";
 import { FloatingCard, IconAvatar, PremiumHeader, premiumStyles } from "../../components/shared/PremiumBlocks";
 import { homeCookService } from "../../services/homeCookService";
@@ -125,11 +124,18 @@ const COOK_TOOLS = [
   { icon: "time-outline", title: "Buyers waiting", subtitle: "Who wants a sold-out meal", route: "/(kitchen)/kitchen-demand", tone: "info" },
   { icon: "bar-chart-outline", title: "Your results", subtitle: "Views, orders and sales", route: "/(vendor)/analytics", tone: "info" },
 ] as const;
+/** Meals and foodstuffs have their own offers, so with both sides on screen each one says which it is. */
+const MEAL_OFFER = { icon: "pricetag-outline", title: "Create an offer", subtitle: "Give buyers a reason to order", route: "/(kitchen)/kitchen-offers", tone: "success" } as const;
+const MEAL_OFFER_OF_TWO = { ...MEAL_OFFER, title: "Offer on meals" } as const;
+const FOODSTUFF_OFFER = { icon: "pricetags-outline", title: "Offer on foodstuffs", subtitle: "A code for your listings", route: "/(vendor)/create-discount", tone: "success", planFeature: "discounts" } as const;
+/** These work on foodstuffs only, or on cooking days only. */
+const FOODSTUFF_ROUTES: readonly string[] = ["/(vendor)/create-discount", "/(vendor)/create-bundle", "/(vendor)/create-flash-sale", "/(vendor)/send-offer"];
+const COOKING_ROUTES: readonly string[] = ["/(vendor)/early-access"];
 const COOK_ROUTES: readonly string[] = [...COOK_TOOLS.map((tool) => tool.route), "/(vendor)/share-store-link"];
 /** Shown only to sellers of foodstuffs, once Home Cook is open. */
 const COOKS_TOOL = { icon: "restaurant-outline", title: "Cooks who buy from you", subtitle: "Trade prices and your link", route: "/(vendor)/cook-customers", tone: "info" } as const;
 
-type Tool = (typeof GRID_TOOLS)[number] | (typeof COOK_TOOLS)[number] | typeof COOKS_TOOL;
+type Tool = (typeof GRID_TOOLS)[number] | (typeof COOK_TOOLS)[number] | typeof COOKS_TOOL | typeof MEAL_OFFER | typeof MEAL_OFFER_OF_TWO | typeof FOODSTUFF_OFFER;
 
 const MANAGE_LINKS = [
   { icon: "pricetag-outline", title: "Coupons", route: "/(vendor)/coupon-history" },
@@ -173,7 +179,9 @@ export default function GrowSalesScreen() {
   }, []);
 
   useFocusEffect(loadActivity);
-  const tab = useFeatureStore((s) => s.cookFor !== null && s.cookFor === useAuthStore.getState().user?.id);
+  const side = useBusinessSide();
+  const tab = side !== "FOODSTUFFS";
+  const kitchenOnly = side === "HOME_COOK";
   const [sellsToCooks, setSellsToCooks] = useState(false);
   useEffect(() => {
     homeCookService.state().then((state) => setSellsToCooks(state.enabled && Boolean(state.categories?.foodstuffs))).catch(() => undefined);
@@ -217,7 +225,7 @@ export default function GrowSalesScreen() {
         <View style={[premiumStyles.block, { gap: 14 }]}>
           {tab ? (
             <>
-              <View style={styles.grid}>{COOK_TOOLS.map(card)}</View>
+              <View style={styles.grid}>{COOK_TOOLS.flatMap((tool): Tool[] => (tool.route !== "/(vendor)/create-discount" ? [tool] : kitchenOnly ? [MEAL_OFFER] : [MEAL_OFFER_OF_TWO, FOODSTUFF_OFFER])).map(card)}</View>
               <FloatingCard style={styles.linkCard}>
                 <Text style={styles.linkText}>Share your store link to start building your buyer list.</Text>
                 <TouchableOpacity onPress={() => router.push("/(vendor)/share-store-link" as any)} activeOpacity={0.88} style={styles.sendOfferButton} accessibilityRole="button">
@@ -230,9 +238,11 @@ export default function GrowSalesScreen() {
           <Text style={styles.sectionTitle}>Marketing campaigns</Text>
 
           <View style={styles.grid}>
-            {[...GRID_TOOLS, ...(sellsToCooks ? [COOKS_TOOL] : [])].filter((tool) => !tab || !COOK_ROUTES.includes(tool.route)).map(card)}
+            {[...GRID_TOOLS, ...(sellsToCooks && !kitchenOnly ? [COOKS_TOOL] : [])].filter((tool) => (!tab || !COOK_ROUTES.includes(tool.route)) && !(kitchenOnly ? FOODSTUFF_ROUTES : side === "FOODSTUFFS" ? COOKING_ROUTES : []).includes(tool.route)).map(card)}
           </View>
 
+          {kitchenOnly ? null : (
+          <>
           <TouchableOpacity onPress={() => router.push("/(vendor)/send-offer" as any)} activeOpacity={0.88} style={styles.sendOfferButton}>
             <Text style={styles.sendOfferText}>Send offer to buyers</Text>
             <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
@@ -284,10 +294,13 @@ export default function GrowSalesScreen() {
             </View>
           )}
 
+          </>
+          )}
+
           <LinearGradient colors={["#2C2C2C", "#000000"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tipCard}>
             <Text style={styles.tipTitle}>Marketing tip</Text>
             <Text style={styles.tipBody}>
-              Coupon codes and direct buyer messages work best when the offer is short and the expiry is clear.
+              {kitchenOnly ? "Tell buyers about your next cooking day a few days before, while there is still time to order." : "Coupon codes and direct buyer messages work best when the offer is short and the expiry is clear."}
             </Text>
           </LinearGradient>
         </View>

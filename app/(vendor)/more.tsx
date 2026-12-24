@@ -9,6 +9,7 @@ import { BreakNotice } from "../../components/vendor/StoreOptions";
 import { useAuth } from "../../hooks/useAuth";
 import { goToStart } from "../../utils/startScreen";
 import { useAuthStore } from "../../stores/authStore";
+import { useBusinessSide } from "../../hooks/useBusinessSide";
 
 type Item = { icon: React.ComponentProps<typeof Row>["icon"]; title: string; body: string; route: string };
 
@@ -18,7 +19,8 @@ export default function MoreScreen() {
   const kitchen = useKitchen();
   const { logout } = useAuth();
   const [leaving, setLeaving] = useState(false);
-  const foodstuffs = kitchen?.categories?.foodstuffs !== false;
+  // Home Cook is its own space: foodstuff tools are in Foodstuffs and All business.
+  const foodstuffs = useBusinessSide() !== "HOME_COOK" && kitchen?.categories?.foodstuffs !== false;
   const has = (...methods: string[]) => methods.some((method) => (kitchen?.kitchen?.methods as string[] | undefined)?.includes(method));
 
   const groups: { title: string; items: Item[] }[] = [

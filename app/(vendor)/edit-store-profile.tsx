@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -24,6 +23,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { SelectBox } from "../../components/onboarding/FigmaNativeUI";
 import { COUNTRY_NAMES } from "../../utils/countries";
 import { PageHeader } from "../../components/shared/PageHeader";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 export default function EditStoreProfileScreen() {
   const router = useRouter();
@@ -144,7 +144,7 @@ export default function EditStoreProfileScreen() {
             <View style={styles.avatarSection}>
               <TouchableOpacity onPress={handlePickAvatar} activeOpacity={0.85} style={styles.avatarButton}>
                 {avatar ? (
-                  <Image source={{ uri: avatar }} style={styles.avatarImage} />
+                  <SmallImage uri={avatar} style={styles.avatarImage} />
                 ) : (
                   <Ionicons name="storefront-outline" size={28} color="#076B51" />
                 )}
@@ -161,7 +161,7 @@ export default function EditStoreProfileScreen() {
             <View style={styles.coverSection}>
               <TouchableOpacity onPress={handlePickCoverImage} activeOpacity={0.85} style={styles.coverButton}>
                 {coverImage ? (
-                  <Image source={{ uri: coverImage }} style={styles.coverImage} />
+                  <SmallImage uri={coverImage} size="full" style={styles.coverImage} />
                 ) : (
                   <View style={styles.coverPlaceholder}>
                     <Ionicons name="image-outline" size={28} color="#076B51" />

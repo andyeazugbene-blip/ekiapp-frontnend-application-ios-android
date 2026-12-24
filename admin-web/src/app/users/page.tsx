@@ -13,6 +13,7 @@ import { APIError } from "@/lib/api";
 import { useTwoFactorAction } from "@/lib/hooks/useTwoFactorAction";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { peopleAPI, userState, type UserRow } from "@/lib/services/people.api";
+import { SmallPhoto } from "@/components/SmallPhoto";
 
 const STATUS_TABS = [
   { key: "", label: "All" },
@@ -36,8 +37,7 @@ function stateBadge(u: UserRow) {
 function Avatar({ u }: { u: UserRow }) {
   const initials = (u.name || u.email || "?").split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   return u.avatar && !u.anonymisedAt
-    // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={u.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
+    ? <SmallPhoto src={u.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />
     : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-500" aria-hidden>{initials}</span>;
 }
 

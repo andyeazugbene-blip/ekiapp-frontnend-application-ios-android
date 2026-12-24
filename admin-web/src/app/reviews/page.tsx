@@ -8,6 +8,7 @@ import { formatDateTime, useConfirm } from "@/components/AdminKit";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { reviewsAPI, AdminReview, ReviewStatus } from "@/lib/services/reviews.api";
 import { APIError } from "@/lib/api";
+import { SmallPhoto } from "@/components/SmallPhoto";
 
 type TabKey = "all" | ReviewStatus;
 
@@ -194,7 +195,7 @@ export default function ReviewsPage() {
                         <td className="px-4 py-3.5 text-[12px] text-slate-600">{review.vendorName || "—"}</td>
                         <td className="px-4 py-3.5 text-[12px] text-slate-600">{review.productTitle || "—"}</td>
                         <td className="px-4 py-3.5"><Stars rating={review.rating} /></td>
-                        <td className="px-4 py-3.5 max-w-[200px]"><p className="text-[12px] text-slate-600 truncate" title={review.body || undefined}>{review.body || "—"}</p>{review.photos.length > 0 && <div className="mt-1.5 flex gap-1.5">{review.photos.map((url, at) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`Photo ${at + 1} in this review`} className="h-11 w-11 rounded-md object-cover bg-slate-100" /></a>)}</div>}</td>
+                        <td className="px-4 py-3.5 max-w-[200px]"><p className="text-[12px] text-slate-600 truncate" title={review.body || undefined}>{review.body || "—"}</p>{review.photos.length > 0 && <div className="mt-1.5 flex gap-1.5">{review.photos.map((url, at) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><SmallPhoto src={url} alt={`Photo ${at + 1} in this review`} className="h-11 w-11 rounded-md object-cover bg-slate-100" /></a>)}</div>}</td>
                         <td className="px-4 py-3.5"><ReviewStatusBadge status={review.status} /></td>
                         <td className="px-4 py-3.5 text-[12px] text-slate-500">{formatDateTime(review.createdAt)}</td>
                         <td className="px-4 py-3.5">

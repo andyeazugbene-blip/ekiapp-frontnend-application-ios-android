@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Animated,
   useWindowDimensions,
-  Image,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -14,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { BreakNotice } from "../../components/vendor/StoreOptions";
-import { BusinessTabs, businessView, KitchenEntry, KitchenTools, missingSide, StartSide, TellBuyersCard, TodayCard, TrialCard, useKitchenAnswer } from "../../components/home-cook/KitchenEntry";
+import { BusinessTabs, businessView, KitchenEntry, KitchenTools, missingSide, SidesCard, SideSales, StartSide, TellBuyersCard, TodayCard, TrialCard, useKitchenAnswer, useToday } from "../../components/home-cook/KitchenEntry";
 import { useFeatureStore } from "../../stores/featureStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -42,6 +41,7 @@ import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants"
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { pushTokenService } from "../../services/notificationService";
 import { formatDisplayMoney } from "../../utils/currency";
+import { SmallImage } from "../../components/ui/SmallImage";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -123,6 +123,10 @@ export default function VendorDashboardScreen() {
   // The kitchen's own yellow line already says which orders need accepting.
   const kitchenOpen = kitchen?.categories?.homeCook?.status === "APPROVED";
   const showFoodstuff = view !== "HOME_COOK";
+  const today = useToday(kitchen);
+  // Totals cover the whole store. On one side of a store that sells both, only that side's own numbers belong.
+  const cooked = kitchenOpen || kitchen?.categories?.homeCook?.status === "PAUSED";
+  const ownNumbers = kitchen?.categories?.foodstuffs && kitchen.categories.homeCook && ((view === "HOME_COOK") || (view === "FOODSTUFFS" && cooked)) ? view : null;
 
   const [agg, setAgg] = useState<AggregatedDashboard>({
     profile: null,
@@ -263,6 +267,11 @@ export default function VendorDashboardScreen() {
   const alertOrderAction =
     asNumber(backendAlerts.find((a) => a.type === "order_action")?.count, NaN) ||
     orders.filter((o) => o.status === "pending" || o.status === "confirmed").length;
+  const orderAlert = asArray<{ type?: string; foodstuffs?: number }>(data?.alerts).find((a) => a.type === "order_action");
+  const foodstuffsWaiting = orderAlert?.foodstuffs ?? alertOrderAction;
+  // The kitchen's own yellow line says which meals and quotes are waiting, and All business counts both in it.
+  const ordersWaiting = view === "FOODSTUFFS" ? foodstuffsWaiting : view === "ALL" && !kitchenOpen ? alertOrderAction : 0;
+  const waiting = { FOODSTUFFS: foodstuffsWaiting, HOME_COOK: (today?.needs?.mealsToAccept ?? 0) + (today?.needs?.toQuote ?? 0) };
   const alertLowStock =
     asNumber(backendAlerts.find((a) => a.type === "low_stock")?.count, NaN) ||
     products.filter((p) => (p.stock ?? 0) > 0 && (p.stock ?? 0) <= 5).length;
@@ -487,23 +496,19 @@ export default function VendorDashboardScreen() {
               </View>
             ) : null}
             <BreakNotice />
-            <BusinessTabs state={kitchen} view={view} onView={setView} />
+            <BusinessTabs state={kitchen} view={view} onView={setView} waiting={waiting} />
             {toStart ? <StartSide side={toStart} /> : (
             <>
-            <TodayCard state={kitchen} view={view} />
-            {view === "FOODSTUFFS" ? null : <TellBuyersCard state={kitchen} />}
-            {view === "FOODSTUFFS" ? null : <KitchenEntry state={kitchen} />}
-            {view === "HOME_COOK" ? <KitchenTools state={kitchen} /> : null}
-            <TrialCard state={kitchen} />
+            <TodayCard state={kitchen} today={today} view={view} />
             {/* ── Alerts — hide any urgent action with zero activity ──── */}
-            {((alertOrderAction > 0 && !kitchenOpen) || (alertLowStock > 0 && showFoodstuff) || alertUnreadMessages > 0) && (
+            {(ordersWaiting > 0 || (alertLowStock > 0 && showFoodstuff) || alertUnreadMessages > 0) && (
               // Only the first thing under the green header reaches up into it.
               <View style={[styles.alertsList, (notificationsOff || kitchen) && { marginTop: 0 }]}>
-                {alertOrderAction > 0 && !kitchenOpen && (
+                {ordersWaiting > 0 && (
                   <AlertRow
                     icon="cart-outline"
                     label="Orders requiring action"
-                    count={alertOrderAction}
+                    count={ordersWaiting}
                     onPress={() => navigate("/(vendor)/orders")}
                   />
                 )}
@@ -525,7 +530,10 @@ export default function VendorDashboardScreen() {
                 )}
               </View>
             )}
-
+            {view === "FOODSTUFFS" ? null : <TellBuyersCard state={kitchen} />}
+            {view === "HOME_COOK" ? <KitchenEntry state={kitchen} /> : view === "ALL" ? <SidesCard state={kitchen} listings={products.length} /> : null}
+            {view === "HOME_COOK" ? <KitchenTools state={kitchen} /> : null}
+            <TrialCard state={kitchen} />
             {data?.state === "NO_SALE" ? renderFirstOrder() : null}
             {/* Module 15: one next step, worked out by the server. The invite only appears after a real sale. */}
             {nextAction ? (
@@ -536,16 +544,17 @@ export default function VendorDashboardScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={nextAction.label}
               >
-                <Ionicons name="sparkles-outline" size={20} color="#076B51" />
+                <View style={styles.alertIcon}><Ionicons name="sparkles-outline" size={20} color="#076B51" /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.growthRowText}>{nextAction.label}</Text>
                   <Text style={styles.growthRowReason}>{nextAction.reason}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#C7D2CB" />
+                <Ionicons name="chevron-forward" size={18} color="#5F6B66" />
               </TouchableOpacity>
             ) : null}
             {/* ── Your Sales (live earnings) ──────────────────────────── */}
-            {hasSales ? (
+            {ownNumbers ? <SideSales side={ownNumbers} /> : null}
+            {hasSales && !ownNumbers ? (
             <>
             <Text style={styles.section}>Your Sales</Text>
             <View style={styles.salesGrid}>
@@ -583,7 +592,7 @@ export default function VendorDashboardScreen() {
             ) : null}
 
             {/* ── Business Insights ───────────────────────────────────── */}
-            {hasInsights ? (
+            {hasInsights && !ownNumbers ? (
             <>
             <Text style={styles.section}>Business Insights</Text>
             <View style={styles.insightsCardContainer}>
@@ -637,6 +646,15 @@ export default function VendorDashboardScreen() {
 
             {/* ── Grow Your Sales ─────────────────────────────────────── */}
             <Text style={styles.section}>Grow Your Sales</Text>
+            {view === "HOME_COOK" ? (
+            <View style={styles.growGrid}>
+              <GrowCard tone="light" icon="megaphone-outline" title="Tell buyers you're cooking" onPress={() => navigate(`/(vendor)/campaign?fresh=${Date.now()}`)} />
+              <GrowCard tone="dark" icon="calendar-outline" title="Share your cooking day" onPress={() => navigate("/(kitchen)/kitchen-calendar")} />
+              <GrowCard tone="black" icon="help-circle-outline" title="Ask buyers what to cook" onPress={() => navigate("/(kitchen)/kitchen-demand")} />
+              <GrowCard tone="light" icon="share-social-outline" title="Share store link" onPress={() => navigate("/(vendor)/share-store-link")} />
+            </View>
+            ) : (
+            <>
             <View style={styles.growGrid}>
               <GrowCard
                 tone="light"
@@ -675,6 +693,8 @@ export default function VendorDashboardScreen() {
               <Text style={styles.sendOfferText}>Send offer to buyers</Text>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" style={{ marginLeft: 6 }} />
             </TouchableOpacity>
+            </>
+            )}
 
             {data?.state === "NO_SALE" ? null : renderFirstOrder()}
             {/* ── Your Foodstuff ──────────────────────────────────────── */}
@@ -707,6 +727,8 @@ export default function VendorDashboardScreen() {
             </View>
             </>
             ) : null}
+
+            {view === "ALL" ? <KitchenTools state={kitchen} /> : null}
 
             {/* ── Business Tools (Automation, Regular Deliveries, Community Buy) ── */}
             <Text style={styles.section}>Business Tools</Text>
@@ -754,7 +776,7 @@ export default function VendorDashboardScreen() {
             </View>
 
             {/* ── Your Buyers (live horizontal cards) ─────────────────── */}
-            {buyers.length > 0 ? (
+            {buyers.length > 0 && !ownNumbers ? (
             <>
             <View style={styles.buyersHeader}>
               <Text style={[styles.section, { marginBottom: 0 }]}>Your Buyers</Text>
@@ -786,7 +808,7 @@ export default function VendorDashboardScreen() {
             ) : null}
 
             {/* ── Store Performance (live) ───────────────────────────── */}
-            {hasPerformance ? (
+            {hasPerformance && !ownNumbers ? (
             <>
             <Text style={styles.section}>Store Performance</Text>
             <View style={styles.perfRow}>
@@ -873,7 +895,7 @@ function AlertRow({
   return (
     <TouchableOpacity activeOpacity={0.85} onPress={onPress} style={styles.alertRow}>
       <View style={styles.alertIcon}>
-        <Ionicons name={icon} size={16} color="#076B51" />
+        <Ionicons name={icon} size={20} color="#076B51" />
       </View>
       <Text style={styles.alertLabel}>{label}</Text>
       {count > 0 ? (
@@ -1083,7 +1105,7 @@ function BuyerCard({ name, uri, label }: { name: string; uri?: string; label: st
     <View style={styles.buyerCard}>
       <View style={styles.buyerCardAvatar}>
         {uri ? (
-          <Image source={{ uri }} style={{ width: "100%", height: "100%" }} />
+          <SmallImage uri={uri} style={{ width: "100%", height: "100%" }} />
         ) : (
           <Text style={styles.buyerCardInitial}>{initial}</Text>
         )}
@@ -1228,9 +1250,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
-    gap: 12,
+    borderWidth: 1,
+    borderColor: "#E2E9E5",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 14,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -1238,14 +1262,14 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   alertIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: "rgba(7,107,81,0.10)",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#E7F4EE",
     alignItems: "center",
     justifyContent: "center",
   },
-  alertLabel: { flex: 1, color: "#1F2A26", fontSize: 13, fontFamily: "Manrope-SemiBold" },
+  alertLabel: { flex: 1, color: "#1F2A26", fontSize: 15, fontFamily: "Manrope-Bold" },
   countPill: {
     minWidth: 20,
     height: 20,
@@ -1265,9 +1289,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   // ── Section title ────────────────────────────────────────────────────
-  growthRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
-  growthRowText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#1F2A26" },
-  growthRowReason: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
+  growthRow: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, marginBottom: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E9E5" },
+  growthRowText: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#1F2A26" },
+  growthRowReason: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#5F6B66", marginTop: 2 },
   section: {
     color: "#1F2A26",
     fontSize: 18,
