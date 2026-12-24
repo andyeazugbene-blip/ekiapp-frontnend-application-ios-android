@@ -23,8 +23,8 @@ import type {
 import { convertMoney, formatDisplayMoney, normalizeCurrencyCode } from "../../utils/currency";
 import { useKitchen } from "../../components/home-cook/KitchenEntry";
 import { Row } from "../../components/home-cook/KitchenRows";
-import { goBackOrReplace } from "../../utils/navigation";
 import { toCompactStoreSlug } from "../../utils/shareLinks";
+import { BackButton } from "../../components/shared/BackButton";
 
 const RANGE_OPTIONS: { id: VendorAnalyticsRange; label: string }[] = [
   { id: "today", label: "Today" },
@@ -526,13 +526,7 @@ export default function VendorAnalyticsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
-          activeOpacity={0.85}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={20} color="#076B51" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/grow-sales" />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Analytics</Text>
           <Text style={styles.headerSubtitle}>Revenue, buyers, products, and Eki recommendations.</Text>
@@ -736,16 +730,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 14,
-  },
-  backButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7ECEA",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerTitle: { color: "#282828", fontSize: 30, lineHeight: 34, fontFamily: "Manrope-Bold" },
   headerSubtitle: { color: "#858585", fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Regular", marginTop: 4 },

@@ -6,7 +6,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard, type PurchasedGiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const STATE_WORDS: Record<string, string> = { REDEEMED: "Used up", EXPIRED: "Expired", PAUSED: "Paused by Eki", CANCELLED: "Cancelled" };
 
@@ -61,9 +61,7 @@ export default function GiftCardsScreen() {
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.headerSafe}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.headerButton}>
-          <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)" />
         <Text style={styles.headerTitle}>Gift Cards</Text>
         <View style={styles.headerButton} />
       </SafeAreaView>

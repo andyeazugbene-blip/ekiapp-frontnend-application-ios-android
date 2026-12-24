@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ChatMessage, useMessageStore } from "../../stores/messageStore";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function AdminMessageChatScreen() {
   const router = useRouter();
@@ -107,9 +108,7 @@ export default function AdminMessageChatScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" style={{ marginRight: 12 }} />
         <View style={styles.headerAvatar}>
           <Text style={styles.headerAvatarText}>{conversation.participantName.charAt(0).toUpperCase()}</Text>
         </View>
@@ -147,7 +146,7 @@ export default function AdminMessageChatScreen() {
         )}
 
         <View style={styles.inputBar}>
-          <TouchableOpacity onPress={showAttachmentUnavailable} activeOpacity={0.7} style={styles.inputAction}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={showAttachmentUnavailable} activeOpacity={0.7} style={styles.inputAction}>
             <Ionicons name="add" size={22} color="#282828" />
           </TouchableOpacity>
           <View style={styles.inputWrap}>
@@ -161,7 +160,7 @@ export default function AdminMessageChatScreen() {
               multiline
             />
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send"
             onPress={onSend}
             activeOpacity={0.85}
             style={[styles.sendButton, (!input.trim() || isSending) && styles.sendButtonDisabled]}
@@ -202,7 +201,6 @@ const styles = StyleSheet.create({
   backToListText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingTop: 40 },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center", marginRight: 12 },
   headerAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(7,107,81,0.1)", alignItems: "center", justifyContent: "center", marginRight: 10 },
   headerAvatarText: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#076B51" },
   headerInfo: { flex: 1 },

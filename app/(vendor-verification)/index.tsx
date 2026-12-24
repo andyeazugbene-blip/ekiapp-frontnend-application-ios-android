@@ -135,7 +135,7 @@ export default function VerificationIntroScreen() {
           </View>
         )}
 
-        <TouchableOpacity style={styles.closeButton} onPress={onClose} activeOpacity={0.8}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" style={styles.closeButton} onPress={onClose} activeOpacity={0.8}>
           <Ionicons name="close" size={20} color="#282828" />
         </TouchableOpacity>
       </View>

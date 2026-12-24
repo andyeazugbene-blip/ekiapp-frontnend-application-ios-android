@@ -2,11 +2,10 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { goBackOrReplace } from "../../utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
 import { notificationService, type AppNotification } from "../../services/notificationService";
-import { resolveBroadcastLink } from "../../utils/broadcastLink";
-import { homeCookAlert, resolveAutomationLink } from "../../utils/automationLink";
+import { notificationRoute } from "../../utils/notificationRoute";
+import { BackButton } from "../../components/shared/BackButton";
 
 const ICON_FOR_TYPE: Record<AppNotification["type"], React.ComponentProps<typeof Ionicons>["name"]> = {
   order: "cart-outline",
@@ -37,6 +36,18 @@ function formatRelative(value: string): string {
     return value;
   }
 }
+
+/** Where an alert goes when it carries no details of its own. */
+const LIST_FOR_TYPE: Partial<Record<AppNotification["type"], string>> = {
+  order: "/(vendor)/orders",
+  message: "/(vendor)/messages",
+  payout: "/(vendor)/payout-history",
+  stock: "/(vendor)/foodstuff",
+  verification: "/(vendor)/payout-account",
+  subscription: "/(vendor)/regular-deliveries",
+  campaign: "/(supplier)/community-buy-supplier",
+  automation: "/(vendor)/automation-center",
+};
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -107,9 +118,7 @@ export default function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/settings" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/settings" />
         <Text style={styles.headerTitle}>Notifications</Text>
         {hasUnread ? (
           <TouchableOpacity onPress={handleMarkAllAsRead} activeOpacity={0.85} style={styles.markAllBtn}>
@@ -122,12 +131,12 @@ export default function NotificationsScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.preferenceCard}>
-          <View style={styles.preferenceCopy}><Text style={styles.preferenceTitle}>Transactional SMS</Text><Text style={styles.preferenceBody}>Order, delivery, payout, and security updates.</Text></View>
-          <Switch value={smsTransactional} onValueChange={(value) => void updatePreferences({ smsTransactional: value })} trackColor={{ true: "#85C5AE" }} thumbColor={smsTransactional ? "#076B51" : "#F4F4F4"} />
+          <View style={styles.preferenceCopy}><Text style={styles.preferenceTitle}>Order updates by text</Text><Text style={styles.preferenceBody}>Order, delivery, payout, and security updates.</Text></View>
+          <Switch accessibilityLabel="Order updates by text" value={smsTransactional} onValueChange={(value) => void updatePreferences({ smsTransactional: value })} trackColor={{ true: "#85C5AE" }} thumbColor={smsTransactional ? "#076B51" : "#F4F4F4"} />
         </View>
         <View style={styles.preferenceCard}>
-          <View style={styles.preferenceCopy}><Text style={styles.preferenceTitle}>Admin marketing SMS</Text><Text style={styles.preferenceBody}>Optional targeted updates and marketplace campaigns.</Text></View>
-          <Switch value={smsMarketing} onValueChange={(value) => void updatePreferences({ smsMarketing: value })} trackColor={{ true: "#85C5AE" }} thumbColor={smsMarketing ? "#076B51" : "#F4F4F4"} />
+          <View style={styles.preferenceCopy}><Text style={styles.preferenceTitle}>Offers by text</Text><Text style={styles.preferenceBody}>News and offers from Eki. You can stop any time.</Text></View>
+          <Switch accessibilityLabel="Offers by text" value={smsMarketing} onValueChange={(value) => void updatePreferences({ smsMarketing: value })} trackColor={{ true: "#85C5AE" }} thumbColor={smsMarketing ? "#076B51" : "#F4F4F4"} />
         </View>
         {loading && items.length === 0 ? (
           <View style={styles.placeholder}>
@@ -145,37 +154,8 @@ export default function NotificationsScreen() {
                 key={notif.id}
                 onPress={() => {
                   if (!notif.read) handleMarkAsRead(notif.id);
-                  const broadcastLink = resolveBroadcastLink(notif.data, "vendor");
-                  if (broadcastLink) {
-                    router.push(broadcastLink as any);
-                    return;
-                  }
-                  const alert = homeCookAlert(notif.data);
-                  if (alert) {
-                    router.push(resolveAutomationLink(alert, notif.data, "vendor") as any);
-                    return;
-                  }
-                  if (notif.type === "verification" || notif.data?.type === "stripe_onboarding_reminder") {
-                    router.push("/(vendor)/payout-account" as any);
-                  } else if (notif.type === "order") {
-                    router.push("/(vendor)/orders" as any);
-                  } else if (notif.type === "message" && notif.data?.conversationId) {
-                    router.push({ pathname: "/(vendor)/messages", params: { conversationId: notif.data.conversationId } } as any);
-                  } else if (notif.type === "message") {
-                    router.push("/(vendor)/messages" as any);
-                  } else if (notif.type === "payout") {
-                    router.push("/(vendor)/earnings" as any);
-                  } else if (notif.type === "stock") {
-                    router.push("/(vendor)/foodstuff" as any);
-                  } else if (notif.type === "subscription") {
-                    router.push("/(vendor)/regular-deliveries" as any);
-                  } else if (notif.type === "campaign") {
-                    router.push("/(supplier)/community-buy-supplier" as any);
-                  } else if (notif.type === "automation" && notif.data?.eventKey) {
-                    router.push(resolveAutomationLink(notif.data.eventKey, notif.data, "vendor") as any);
-                  } else if (notif.type === "automation") {
-                    router.push("/(vendor)/automation-center" as any);
-                  }
+                  const route = notificationRoute(notif.data, "vendor") ?? LIST_FOR_TYPE[notif.type];
+                  if (route) router.push(route as any);
                 }}
                 activeOpacity={0.85}
                 style={styles.notifCard}
@@ -200,7 +180,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9F9" },
   header: { backgroundColor: "#FFFFFF", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 16, flexDirection: "row", alignItems: "center", gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, fontSize: 24, fontFamily: "Manrope-Bold", color: "#282828" },
   markAllBtn: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#F4F4F4", borderRadius: 12 },
   markAllText: { fontSize: 12, fontFamily: "Outfit-Medium", color: "#076B51" },

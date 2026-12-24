@@ -132,7 +132,7 @@ export default function CreateDiscountScreen() {
                   <Ionicons name="checkmark-circle-outline" size={20} color="#076B51" />
                 </View>
                 <Text style={styles.modalTitle}>Review your discount</Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
                   activeOpacity={0.85}
                   style={styles.closeIconButton}
@@ -184,7 +184,7 @@ export default function CreateDiscountScreen() {
                 <Text style={[styles.modalTitle, { flex: 0 }]}>Create Discount</Text>
                 <Text style={styles.modalReason}>Give buyers a reason to order</Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                 onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
                 activeOpacity={0.85}
                 style={styles.closeIconButton}
@@ -363,13 +363,13 @@ function DatePickerModal({
         <View style={styles.dateCard}>
           <Text style={styles.dateTitle}>{title}</Text>
           <View style={styles.dateHeader}>
-            <TouchableOpacity onPress={() => shiftMonth(-1)} style={styles.dateArrow}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Earlier month" onPress={() => shiftMonth(-1)} style={styles.dateArrow}>
               <Ionicons name="chevron-back" size={18} color="#076B51" />
             </TouchableOpacity>
             <Text style={styles.dateMonth}>
               {month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
             </Text>
-            <TouchableOpacity onPress={() => shiftMonth(1)} style={styles.dateArrow}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Later month" onPress={() => shiftMonth(1)} style={styles.dateArrow}>
               <Ionicons name="chevron-forward" size={18} color="#076B51" />
             </TouchableOpacity>
           </View>

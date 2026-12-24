@@ -23,6 +23,7 @@ import { productService } from "../../services/productService";
 import { deliveryService } from "../../services/deliveryService";
 import { vendorService, type VendorIdentityStatus } from "../../services/vendorService";
 import { getPublicStoreUrl, toCompactStoreSlug } from "../../utils/shareLinks";
+import { BackButton } from "../../components/shared/BackButton";
 
 interface ChecklistItem {
   id: "foodstuff" | "delivery" | "verify" | "share";
@@ -136,7 +137,7 @@ export default function ActivationScreen() {
       const result = await Share.share({
         message: `Check out my store on Eki! ${storeUrl}`,
       });
-      if (result.action === Share.sharedAction) setHasSharedLink(true);
+      if (result?.action === Share.sharedAction) setHasSharedLink(true);
     } catch {
       /* ignored */
     }
@@ -198,15 +199,7 @@ export default function ActivationScreen() {
         style={styles.hero}
       >
         <SafeAreaView edges={["top"]}>
-          <TouchableOpacity
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            style={styles.backButton}
-            onPress={() => router.back()}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)" style={{ marginBottom: 12 }} />
           <Text style={styles.heroTitle}>Get your first order</Text>
           <Text style={styles.heroSubtitle}>Complete these steps to start receiving orders.</Text>
 
@@ -330,7 +323,7 @@ export default function ActivationScreen() {
               <Text style={styles.linkText} numberOfLines={1}>
                 {storeUrl}
               </Text>
-              <TouchableOpacity onPress={handleCopy} activeOpacity={0.7}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopy} activeOpacity={0.7}>
                 <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color="#858585" />
               </TouchableOpacity>
             </View>
@@ -469,7 +462,7 @@ function ModalScrim({ children, onClose }: { children: React.ReactNode; onClose:
       <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
       <View style={styles.modalInner}>
         {children}
-        <TouchableOpacity onPress={onClose} activeOpacity={0.86} style={styles.closeCircle}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} activeOpacity={0.86} style={styles.closeCircle}>
           <Ionicons name="close" size={18} color="#1A1A1A" />
         </TouchableOpacity>
       </View>
@@ -534,15 +527,6 @@ const styles = StyleSheet.create({
   },
   introContinueBtnText: { fontSize: 16, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
 
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.18)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
   hero: {
     paddingHorizontal: 22,
     paddingBottom: 26,

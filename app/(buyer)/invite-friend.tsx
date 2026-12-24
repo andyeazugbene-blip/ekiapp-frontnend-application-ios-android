@@ -8,7 +8,7 @@ import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { referralService, type ReferralInfo } from "../../services/referralService";
 import { rewardService, type Reward } from "../../services/rewardService";
 import { useAuthStore } from "../../stores/authStore";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function InviteFriendScreen() {
   const router = useRouter();
@@ -84,9 +84,7 @@ export default function InviteFriendScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/wallet" as any)} activeOpacity={0.85} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/wallet" />
         <Text style={styles.headerTitle}>Invite a Friend</Text>
         <View style={{ width: 36 }} />
       </View>
@@ -117,7 +115,7 @@ export default function InviteFriendScreen() {
             <Text style={styles.codeLabel}>Your referral code</Text>
             <View style={styles.codeRow}>
               <Text style={styles.codeText}>{referralCode}</Text>
-              <TouchableOpacity onPress={handleCopy} activeOpacity={0.7} style={styles.copyIcon}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopy} activeOpacity={0.7} style={styles.copyIcon}>
                 <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color="#076B51" />
               </TouchableOpacity>
             </View>
@@ -182,14 +180,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerTitle: { fontSize: 16, fontFamily: "Manrope-Bold", color: "#282828" },
   content: { flex: 1, paddingHorizontal: 24, paddingTop: 32, alignItems: "center" },

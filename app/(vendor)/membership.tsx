@@ -7,6 +7,7 @@ import { KitchenButton } from "../../components/home-cook/KitchenRows";
 import { ChoiceCard, Heading, Hint, LinkButton, Notice, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
 import { LISTING_KIND, membershipService, type MembershipStatus } from "../../services/membershipService";
+import { useReturnToApp } from "../../hooks/useReturnToApp";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 
@@ -35,6 +36,8 @@ export default function MembershipScreen() {
     }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  // Eki may have switched a plan on while the app was away. A choice being made is left alone.
+  useReturnToApp(() => { if (!choosing) void load(); });
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);

@@ -24,6 +24,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 import { ReportModal } from "../../components/ui/ReportModal";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function ProductDetailScreen() {
   const router = useRouter();
@@ -170,10 +171,8 @@ export default function ProductDetailScreen() {
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.floatingHeader}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.heroButton}>
-          <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleToggleFavorite} activeOpacity={0.86} style={styles.heroButton}>
+        <BackButton fallback="/(buyer)" />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={isFavorite ? "Remove from favorites" : "Save to favorites"} onPress={handleToggleFavorite} activeOpacity={0.86} style={styles.heroButton}>
           <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={22} color="#0A6C52" />
         </TouchableOpacity>
       </SafeAreaView>
@@ -194,7 +193,7 @@ export default function ProductDetailScreen() {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Ionicons key={star} name="star" size={13} color={star <= Math.round(avgRating) ? "#F4B400" : "rgba(255,255,255,0.35)"} />
                   ))}
-                  <Text style={styles.heroRatingText}>{avgRating.toFixed(1)} ({totalReviewCount} reviews)</Text>
+                  <Text style={styles.heroRatingText}>{avgRating.toFixed(1)} ({totalReviewCount} {totalReviewCount === 1 ? "review" : "reviews"})</Text>
                 </>
               ) : (
                 <Text style={styles.heroRatingText}>No reviews yet</Text>
@@ -226,6 +225,17 @@ export default function ProductDetailScreen() {
           <Text style={styles.descriptionText}>
             {product.description?.trim() || "No description has been added for this product yet."}
           </Text>
+
+          {product.vendorId && product.vendorName ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open ${product.vendorName}`} activeOpacity={0.85} onPress={handleOpenVendorStore} style={styles.sellerRow}>
+              <Ionicons name="storefront-outline" size={20} color="#076B51" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sellerLabel}>Sold by</Text>
+                <Text style={styles.sellerName}>{product.vendorName}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#8A8F94" />
+            </TouchableOpacity>
+          ) : null}
 
           <Text style={styles.sectionTitle}>Reviews</Text>
           {reviews.length === 0 ? (
@@ -272,7 +282,7 @@ export default function ProductDetailScreen() {
       </ScrollView>
 
       <SafeAreaView edges={["bottom"]} style={styles.bottomBar}>
-        <TouchableOpacity onPress={handleMessageVendor} activeOpacity={0.86} style={styles.messageButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Message the seller" onPress={handleMessageVendor} activeOpacity={0.86} style={styles.messageButton}>
           <Ionicons name="chatbubble-ellipses-outline" size={22} color="#0A6C52" />
         </TouchableOpacity>
         <TouchableOpacity
@@ -305,6 +315,9 @@ export default function ProductDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  sellerRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, marginTop: 16, borderRadius: 16, backgroundColor: "#F4F8F6" },
+  sellerLabel: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 12 },
+  sellerName: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
   container: { flex: 1, backgroundColor: "#F6F5F1" },
   stateScreen: {
     flex: 1,

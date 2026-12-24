@@ -5,8 +5,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useMessageStore, type Conversation } from "../../stores/messageStore";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { onlyKitchens, useFeatureStore } from "../../stores/featureStore";
-import { goBackOrReplace } from "../../utils/navigation";
+import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
+import { BackButton } from "../../components/shared/BackButton";
+import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
 
 type Tab = "enquiry" | "order" | "support";
 /** Handbook 6a: the same three tabs as the seller's inbox. */
@@ -20,7 +21,7 @@ const tabOf = (conversation: Conversation): Tab => (conversation.participantRole
 export default function BuyerMessagesScreen() {
   const router = useRouter();
   // In the bottom bar when home shows only the buyer's kitchens, so there is nothing to go back to.
-  const tab = useFeatureStore(onlyKitchens);
+  const tab = useFeatureStore(newBuyerBar);
   const { conversationId: deepLinkConversationId } = useLocalSearchParams<{ conversationId?: string }>();
   const { conversations: rawConversations, isLoading, loadConversations, setSelectedConversation } = useMessageStore();
   const conversations = rawConversations ?? [];
@@ -66,15 +67,8 @@ export default function BuyerMessagesScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        {tab ? null : (
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#282828" />
-          </TouchableOpacity>
-        )}
-        <Text style={styles.headerTitle}>Messages</Text>
-      </View>
-
+      <SheetHeader title="Messages" left={tab ? null : <BackButton fallback="/(buyer)" />} />
+      <View style={styles.page}>
       <View style={styles.tabs}>
         {TABS.map((entry) => {
           const unread = conversations.filter((conversation) => tabOf(conversation) === entry.key && conversation.unreadCount > 0).length;
@@ -144,6 +138,7 @@ export default function BuyerMessagesScreen() {
           ))
         )}
       </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -160,21 +155,19 @@ function formatConversationTime(value: string) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFFFFF" },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
-  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  container: { flex: 1, backgroundColor: GREEN },
+  page: { flex: 1, backgroundColor: "#FFFFFF" },
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 20, paddingBottom: 12 },
   tab: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, backgroundColor: "#F4F4F4" },
   tabOn: { backgroundColor: "#076B51" },
   tabText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#4B5157" },
   tabTextOn: { color: "#FFFFFF" },
-  safety: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: "#EAF6F2" },
+  safety: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 20, marginBottom: 12, padding: 12, borderRadius: 12, backgroundColor: "#EAF6F2" },
   safetyText: { flex: 1, fontSize: 13, lineHeight: 18, fontFamily: "Outfit-Medium", color: "#076B51" },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 100 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 100 },
   placeholder: { paddingVertical: 40, alignItems: "center" },
   emptyText: { fontSize: 14, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingVertical: 40 },
-  convoItem: { flexDirection: "row", alignItems: "center", paddingVertical: 16, paddingHorizontal: 16, borderRadius: 24, marginBottom: 12, backgroundColor: "#FFFFFF" },
+  convoItem: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 14, marginBottom: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: LINE },
   avatar: { width: 56, height: 56, borderRadius: 28, marginRight: 14 },
   convoContent: { flex: 1 },
   convoName: { fontSize: 15, fontFamily: "Manrope-Bold", color: "#282828" },

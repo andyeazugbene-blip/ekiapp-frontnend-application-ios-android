@@ -38,7 +38,7 @@ export const Input = React.forwardRef<TextInput, InputProps>(({
           {...rest}
         />
         {isPassword ? (
-          <TouchableOpacity onPress={() => setIsVisible((value) => !value)} style={styles.side}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Show or hide the password" onPress={() => setIsVisible((value) => !value)} style={styles.side}>
             <Ionicons name={isVisible ? "eye-off-outline" : "eye-outline"} size={18} color={Colors.text.secondary} />
           </TouchableOpacity>
         ) : rightIcon ? (
@@ -59,7 +59,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({ onClear, value, ...res
     <Ionicons name="search-outline" size={18} color={Colors.text.secondary} />
     <TextInput value={value} placeholderTextColor={Colors.text.secondary} style={styles.searchInput} {...rest} />
     {value && onClear ? (
-      <TouchableOpacity onPress={onClear} style={styles.side}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear" onPress={onClear} style={styles.side}>
         <Ionicons name="close-circle" size={18} color={Colors.text.secondary} />
       </TouchableOpacity>
     ) : null}

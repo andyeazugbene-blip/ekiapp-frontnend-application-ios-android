@@ -256,13 +256,15 @@ function SubscriptionCard({
   const confirm = useConfirm();
   const [plan, setPlan] = useState(sub && sub.plan !== "FREE" ? sub.plan : "GROWTH");
   const [msg, setMsg] = useState("");
+  // Active with nothing charged: Eki switched the plan on here.
+  const givenByEki = !!sub && sub.plan !== "FREE" && sub.status === "ACTIVE" && !sub.inTrial && sub.billingStarted === false;
   return (
     <Card>
       <h3 className="mb-3 text-lg font-black text-[#101820]">Subscription</h3>
       <KeyValue items={[
-        { label: "Plan", value: sub ? (sub.plan === "FREE" ? "Legacy free (no trial)" : sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase()) : "No subscription record" },
-        { label: "Lifecycle", value: sub?.lifecycle ? sub.lifecycle.toLowerCase().replace(/_/g, " ") : NA },
-        { label: "Billing status", value: sub ? `${sub.status.toLowerCase().replace("_", " ")}${sub.billingStarted ? " (billing started)" : sub.inTrial ? " (no charge yet)" : ""}` : NA },
+        { label: "Plan", value: sub ? (sub.plan === "FREE" ? "Free" : sub.plan.charAt(0) + sub.plan.slice(1).toLowerCase()) : "No subscription record" },
+        { label: "Lifecycle", value: givenByEki ? "On, switched on by Eki" : sub?.lifecycle ? sub.lifecycle.toLowerCase().replace(/_/g, " ") : NA },
+        { label: "Billing status", value: givenByEki ? "No charge" : sub ? `${sub.status.toLowerCase().replace("_", " ")}${sub.billingStarted ? " (billing started)" : sub.inTrial ? " (no charge yet)" : ""}` : NA },
         {
           label: "14-day trial",
           value: !sub?.trialEndsAt
@@ -271,7 +273,7 @@ function SubscriptionCard({
               ? `In trial: ${formatDate(sub.trialStartedAt)} → ${formatDate(sub.trialEndsAt)} (${Math.ceil((new Date(sub.trialEndsAt).getTime() - Date.now()) / 86_400_000)} days left)`
               : `Ended ${formatDate(sub.trialEndsAt)}`,
         },
-        { label: "Current period", value: sub?.currentPeriodStart ? `${formatDate(sub.currentPeriodStart)} → ${formatDate(sub.currentPeriodEnd)}` : NA },
+        { label: "Current period", value: sub?.currentPeriodStart ? (sub.currentPeriodEnd ? `${formatDate(sub.currentPeriodStart)} → ${formatDate(sub.currentPeriodEnd)}` : `Since ${formatDate(sub.currentPeriodStart)}, no end date`) : NA },
         { label: "Next billing", value: sub?.currentPeriodEnd && sub.status === "ACTIVE" ? formatDate(sub.currentPeriodEnd) : NA },
         { label: "Cancelled", value: sub?.cancelledAt ? formatDateTime(sub.cancelledAt) : "No" },
       ]} />
@@ -280,11 +282,14 @@ function SubscriptionCard({
         <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label="Plan to assign" className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold">
           <option value="GROWTH">Growth</option>
           <option value="PRO">Pro</option>
+          <option value="FREE">Free (ends the plan)</option>
         </select>
         <Button variant="secondary" onClick={() => confirm.ask(
-          { title: "Override plan manually? (no billing)", tone: "primary", confirmLabel: "Assign plan", description: "This overrides Stripe billing for this vendor. Use only to correct a billing problem." },
-          async (reason) => { await vendorsAPI.assignSellerPlan(vendorId, plan, reason); setMsg("Plan updated."); onSaved(); },
-        )}>Override plan (no billing)</Button>
+          plan === "FREE"
+            ? { title: "End this seller's plan?", tone: "primary", confirmLabel: "End plan", description: "The seller moves to the free plan now and we tell them in the app. Their store, listings and orders stay." }
+            : { title: "Activate this plan without payment?", tone: "primary", confirmLabel: "Activate plan", description: "The plan works at once in the app and on the web, and we tell the seller. Eki doesn't charge them. It stays on until you end it here." },
+          async (reason) => { await vendorsAPI.assignSellerPlan(vendorId, plan, reason); setMsg(plan === "FREE" ? "Plan ended. The seller is on the free plan." : "Plan activated. It works in the app and on the web now."); onSaved(); },
+        )}>{plan === "FREE" ? "End plan" : "Activate plan"}</Button>
         {msg ? <span className="text-sm font-semibold text-slate-600">{msg}</span> : null}
       </div> : null}
       {confirm.dialog}

@@ -79,9 +79,9 @@ export function BuyerHandover({ order, onChanged }: { order: Order; onChanged: (
 
       {handover.code ? (
         <Card>
-          <Heading>{handover.kind === "COLLECTION" ? "Your collection code" : "Your delivery code"}</Heading>
+          <Heading>{handover.kind === "COLLECTION" ? "Show this code when you collect" : "Show this code when your food comes"}</Heading>
           <Text style={styles.code} accessibilityLabel={`Code ${handover.code.split("").join(" ")}`}>{handover.code}</Text>
-          <Text style={styles.text}>Show this when you get your food, not before. It tells us you have it, so the cook can be paid.</Text>
+          <Text style={styles.text}>Show it when you get your food, not before. It tells us you have it, so the cook can be paid.</Text>
           {error && !dateChange && asking !== "PROBLEM" ? <ErrorText>{error}</ErrorText> : null}
           {asking === "RECEIVED" ? (
             <AskFirst question="Do you have your food?" body="The cook is paid straight away." yes="Yes, I have it" busy={busy} onYes={() => void send({ action: "RECEIVED" }, "Enjoy your meal.")} onNo={() => setAsking(null)} />

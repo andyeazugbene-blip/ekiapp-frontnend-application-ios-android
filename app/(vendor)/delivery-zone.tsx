@@ -18,6 +18,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { deliveryService, type DeliveryZone } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { CURRENCY_SYMBOLS } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 const CURRENCY_SYMBOL: Record<string, string> = CURRENCY_SYMBOLS;
 
@@ -114,9 +115,7 @@ export default function DeliveryZoneScreen() {
       <View style={styles.page}>
         <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/delivery" as any)} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
+            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
             <Text style={styles.headerTitle}>Edit delivery</Text>
           </View>
         </SafeAreaView>
@@ -132,9 +131,7 @@ export default function DeliveryZoneScreen() {
       <View style={styles.page}>
         <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/delivery" as any)} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
+            <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
             <Text style={styles.headerTitle}>Edit delivery</Text>
           </View>
         </SafeAreaView>
@@ -151,9 +148,7 @@ export default function DeliveryZoneScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/delivery" as any)} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/delivery" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle}>Edit delivery</Text>
           <Text style={styles.headerSubtitle}>
             Update settings for {zone.country}
@@ -171,7 +166,7 @@ export default function DeliveryZoneScreen() {
                 <Text style={styles.toggleLabel}>Enable or disable delivery</Text>
                 <Text style={styles.toggleSubLabel}>Enable or disable delivery for this country</Text>
               </View>
-              <Switch
+              <Switch accessibilityLabel="Delivery to this country"
                 value={isActive}
                 onValueChange={setIsActive}
                 trackColor={{ false: "#D7E4DC", true: "#076B51" }}
@@ -263,15 +258,6 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     borderBottomLeftRadius: 35,
     borderBottomRightRadius: 35,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
   headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },

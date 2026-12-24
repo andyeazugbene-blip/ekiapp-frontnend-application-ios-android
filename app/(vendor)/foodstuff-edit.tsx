@@ -23,8 +23,8 @@ import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { uploadService } from "../../services/uploadService";
 import { deliveryService } from "../../services/deliveryService";
-import { goBackOrReplace } from "../../utils/navigation";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 
 
@@ -255,9 +255,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
       <View style={styles.page}>
         <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff" as any)} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
+            <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
             <Text style={styles.headerTitle}>Edit Foodstuff</Text>
             <Text style={styles.headerSubtitle}>{loading ? "Loading..." : "No product selected."}</Text>
           </View>
@@ -273,9 +271,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff" as any)} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle}>Edit Foodstuff</Text>
           <Text style={styles.headerSubtitle}>Update your foodstuff details.</Text>
         </View>
@@ -368,7 +364,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
             <Text style={styles.sectionTitle}>Listing status</Text>
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>Published</Text>
-              <Switch
+              <Switch accessibilityLabel="Published"
                 value={isPublished}
                 onValueChange={togglePublished}
                 disabled={togglingFlag || !isPublishedToggleEnabled}
@@ -378,7 +374,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
             </View>
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>Available for sale</Text>
-              <Switch
+              <Switch accessibilityLabel="Available for sale"
                 value={isAvailable}
                 onValueChange={toggleAvailable}
                 disabled={togglingFlag || !isPublished}
@@ -496,7 +492,7 @@ function FoodstuffEditScreenInner({ id }: { id?: string }) {
                       maxLength={20}
                       style={[styles.input, { flex: 1 }]}
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Use this unit"
                       disabled={customUnitText.trim().length === 0}
                       onPress={() => { setUnit(customUnitText.trim()); setShowUnits(false); setShowCustomUnitInput(false); }}
                       style={[styles.customUnitDoneBtn, customUnitText.trim().length === 0 && { opacity: 0.4 }]}
@@ -548,15 +544,6 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     borderBottomLeftRadius: 35,
     borderBottomRightRadius: 35,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 30, color: "#FFFFFF" },
   headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },

@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { goBackOrReplace } from "../../utils/navigation";
 import { vendorService } from "../../services/vendorService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 
 /**
@@ -46,9 +46,7 @@ export default function StorePreviewScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/activation" as any)} style={styles.backButton} activeOpacity={0.8}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/activation" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle}>Preview your store</Text>
           <Text style={styles.headerSubtitle}>
             {pendingCount === 0 ? "This is exactly what buyers see." : "This includes listings buyers can't see yet."}
@@ -120,7 +118,6 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#F4F4F4" },
   headerSafeArea: { backgroundColor: "#076B51" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  backButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", marginBottom: 12 },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "rgba(255,255,255,0.8)", marginTop: 6, lineHeight: 18 },
   scrollContent: { padding: 16, paddingBottom: 40 },

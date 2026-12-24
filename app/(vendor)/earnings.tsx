@@ -2,7 +2,6 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { goBackOrReplace } from "../../utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { KitchenButton, Row, type PillTone } from "../../components/home-cook/KitchenRows";
@@ -13,6 +12,7 @@ import { VendorEarnings } from "../../types/order";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 const TYPES = [
   { value: "ALL", label: "All" }, { value: "FOODSTUFF", label: "Foodstuffs" }, { value: "MEALS", label: "Meals" }, { value: "PARTY", label: "Party" },
@@ -97,9 +97,7 @@ export default function EarningsScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)" as any)} activeOpacity={0.85} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center", marginRight: 8 }}>
-            <Ionicons name="arrow-back" size={18} color="#202124" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)" />
           <View style={styles.earningsLabel}>
             <Text style={styles.earningsLabelText}>Your earnings</Text>
           </View>
@@ -107,7 +105,7 @@ export default function EarningsScreen() {
             <TouchableOpacity activeOpacity={0.85} style={styles.walletButton} onPress={() => setCurrencyOpen(true)}>
               <Text style={styles.walletButtonText}>{selectedCurrency}</Text>
             </TouchableOpacity>
-            <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/(vendor)/settings" as any)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center" }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings" activeOpacity={0.85} onPress={() => router.push("/(vendor)/settings" as any)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="settings-outline" size={18} color="#202124" />
             </TouchableOpacity>
           </View>

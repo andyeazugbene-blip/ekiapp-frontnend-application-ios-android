@@ -1,6 +1,7 @@
 import type { GiftDetails } from "../components/home-cook/GiftForm";
 import { create } from "zustand";
 import { CartItem, Product } from "../types/product";
+import { ApiRequestError } from "../services/api";
 import { cartService, ServerCartItem, DeliveryEstimate, CheckoutIntent } from "../services/cartService";
 
 export interface VendorGroup {
@@ -192,6 +193,11 @@ export const useCartStore = create<CartStore>((set, get) => ({
         isLoading: false,
       });
     } catch (err) {
+      // Already gone, for example removed on another device: show the cart as it is now.
+      if (err instanceof ApiRequestError && err.status === 404) {
+        await get().syncWithServer();
+        return;
+      }
       const message = err instanceof Error ? err.message : "Could not remove item.";
       set({ isLoading: false, error: message });
       throw err;

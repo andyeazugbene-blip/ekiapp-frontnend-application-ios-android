@@ -561,7 +561,7 @@ export default function BusinessPortalPage() {
         {/* Top bar (mobile) */}
         {isCompact && (
           <View style={s.topBar}>
-            <TouchableOpacity style={s.menuBtn} activeOpacity={0.85} onPress={() => setMobileMenuOpen(true)}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Menu" style={s.menuBtn} activeOpacity={0.85} onPress={() => setMobileMenuOpen(true)}>
               <Ionicons name="menu" size={22} color={DARK} />
             </TouchableOpacity>
             <Text style={s.topBarTitle}>Business Portal</Text>

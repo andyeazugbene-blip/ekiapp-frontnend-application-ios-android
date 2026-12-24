@@ -18,7 +18,7 @@ import { Product, ProductStatus } from "../../types/product";
 import { useAllowancePrompt } from "../../components/home-cook/AllowancePrompt";
 import { productService } from "../../services/productService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const STATUS_LABEL: Record<ProductStatus, string> = {
   active: "Active",
@@ -221,9 +221,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
       <View style={styles.page}>
         <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff" as any)} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-            </TouchableOpacity>
+            <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
             <Text style={styles.headerTitle}>Foodstuff detail</Text>
             <Text style={styles.headerSubtitle}>{loading ? "Loading..." : "No product selected."}</Text>
           </View>
@@ -241,9 +239,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <Animated.View style={[styles.header, animatedHeaderStyle]}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff" as any)} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle} numberOfLines={2}>
             {product.name}
           </Text>
@@ -299,7 +295,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
           <Text style={styles.sectionTitle}>Listing settings</Text>
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>Published</Text>
-            <Switch
+            <Switch accessibilityLabel="Published"
               value={isPublished}
               onValueChange={togglePublished}
               trackColor={{ false: "#D7E4DC", true: "#076B51" }}
@@ -315,7 +311,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
           ) : null}
           <View style={styles.toggleRow}>
             <Text style={styles.toggleLabel}>Available for sale</Text>
-            <Switch
+            <Switch accessibilityLabel="Available for sale"
               value={isAvailable}
               onValueChange={toggleAvailable}
               trackColor={{ false: "#D7E4DC", true: "#076B51" }}
@@ -341,7 +337,7 @@ function FoodstuffDetailScreenInner({ id }: { id?: string }) {
                 <Ionicons name="remove" size={16} color="#282828" />
               </TouchableOpacity>
               <Text style={styles.stepperValue}>{product.stock}</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add"
                 onPress={() => updateStock(product.stock + 1)}
                 style={[styles.stepperButton, styles.stepperButtonActive]}
                 disabled={savingStock}
@@ -386,15 +382,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#076B51",
     paddingHorizontal: 20,
     paddingTop: 16,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   headerTitle: { fontSize: 30, fontFamily: "Manrope-Bold", lineHeight: 34, color: "#FFFFFF" },
   headerSubtitle: { fontSize: 16, fontFamily: "Outfit-Light", color: "#FFFFFF", marginTop: 6 },

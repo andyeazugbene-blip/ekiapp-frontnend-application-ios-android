@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -8,9 +8,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusRefresh } from "../hooks/useFocusRefresh";
 import { authService, type AccountDestinations } from "../services/authService";
 import { useAuthStore } from "../stores/authStore";
+import { useFeatureStore } from "../stores/featureStore";
+import { useOnboardingStore } from "../stores/onboardingStore";
 import type { LastDestination } from "../types/auth";
-import { goBackOrReplace } from "../utils/navigation";
 import { startCommunityBuy } from "../utils/startCommunityBuy";
+import { BackButton } from "../components/shared/BackButton";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -67,6 +69,9 @@ export default function LauncherScreen() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const hasStore = useAuthStore((s) => s.user?.hasVendor === true);
   const setLastDestination = useAuthStore((s) => s.setLastDestination);
+  const homeCook = useFeatureStore((s) => s.homeCook);
+  const loadFeatures = useFeatureStore((s) => s.load);
+  useEffect(() => void loadFeatures(), [loadFeatures]);
   const [data, setData] = useState<AccountDestinations | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -94,6 +99,13 @@ export default function LauncherScreen() {
     router.push(href as any);
   };
 
+  // Opens that side of the store, or its set-up for someone with no store.
+  const goSell = (side: "FOODSTUFFS" | "HOME_COOK") => {
+    useFeatureStore.getState().setSide(side);
+    useOnboardingStore.getState().setSellingChoice(side);
+    go("sell", hasStore ? "/(vendor)" : side === "HOME_COOK" ? "/(vendor-onboarding)/kitchen" : "/(vendor-onboarding)/setup-store");
+  };
+
   const sell = sellCopy(data, hasStore);
   const community = communityCopy(data);
   const supply = supplyCopy(data);
@@ -104,9 +116,7 @@ export default function LauncherScreen() {
       <LinearGradient colors={["#7DD8B0", "#A7E5C7", "#D4F1E0", "#F4F9F5"]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} style={styles.back} accessibilityRole="button" accessibilityLabel="Back">
-            <Ionicons name="chevron-back" size={24} color="#101A16" />
-          </TouchableOpacity>
+          <BackButton fallback="/(buyer)" style={{ marginLeft: -8 }} />
           <Text style={styles.title} accessibilityRole="header">Sell, supply{"\n"}or organise</Text>
 
           <DestinationCard
@@ -114,8 +124,17 @@ export default function LauncherScreen() {
             title="Sell foodstuff"
             status={sell.status}
             action={sell.action}
-            onPress={() => go("sell", hasStore ? "/(vendor)" : "/(vendor-onboarding)/setup-store")}
+            onPress={() => goSell("FOODSTUFFS")}
           />
+          {homeCook ? (
+            <DestinationCard
+              icon="restaurant-outline"
+              title="Sell home cook meals"
+              status={null}
+              action={hasStore ? "Open Home Cook" : "Set up your kitchen"}
+              onPress={() => goSell("HOME_COOK")}
+            />
+          ) : null}
           <DestinationCard
             icon="cube-outline"
             title="Supply bulk orders"
@@ -174,7 +193,6 @@ function DestinationCard({ icon, title, status, action, onPress }: {
 }
 
 const styles = StyleSheet.create({
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -8 },
   container: { flex: 1, backgroundColor: "#F4F9F5" },
   center: { alignItems: "center", justifyContent: "center" },
   content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 28, gap: 14 },

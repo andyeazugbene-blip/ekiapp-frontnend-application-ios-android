@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function GiftCardDetailScreen() {
   const router = useRouter();
@@ -46,9 +46,7 @@ export default function GiftCardDetailScreen() {
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.headerSafe}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)" as any)} activeOpacity={0.86} style={styles.headerButton}>
-          <Ionicons name="arrow-back" size={22} color="#0A6C52" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)" />
         <Text style={styles.headerTitle}>Gift Card</Text>
         <View style={styles.headerButton} />
       </SafeAreaView>

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ColorValue, Platform, StyleSheet, Text, View as RNView } from "react-native";
@@ -8,10 +8,13 @@ import { TAB_BAR_HEIGHT, TAB_BAR_GAP } from "../../components/layout/tabBarConst
 import { homeCookService } from "../../services/homeCookService";
 import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
+import { CloseWhenLeft } from "../../components/shared/CloseWhenLeft";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
 
 const SHOP_TAB_SCREENS = ["orders", "foodstuff", "buyers", "earnings"] as const;
 const KITCHEN_TAB_SCREENS = [...SHOP_TAB_SCREENS, "calendar", "grow-sales", "more"] as const;
+/** The screens people come back to all the time. Everything else closes when they go back from it. */
+const STAY_OPEN = ["index", ...KITCHEN_TAB_SCREENS];
 
 type Icon = keyof typeof Ionicons.glyphMap;
 interface TabItem { name: string; title: string; icon: Icon; outline: Icon; twoLines?: boolean }
@@ -33,6 +36,7 @@ const KITCHEN_TABS: TabItem[] = [
 
 export default function VendorLayout() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const isInitializing = useAuthStore((s) => s.isInitializing);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const role = useAuthStore((s) => s.user?.role);
@@ -83,7 +87,8 @@ export default function VendorLayout() {
   return (
     <EdgeSwipeBack tabScreens={cooks ? KITCHEN_TAB_SCREENS : SHOP_TAB_SCREENS}>
     <Tabs
-      backBehavior="history"
+      backBehavior="fullHistory"
+      screenLayout={({ route, navigation, children }) => <CloseWhenLeft route={route} navigation={navigation} keep={STAY_OPEN}>{children}</CloseWhenLeft>}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: "#076B51",
@@ -107,9 +112,12 @@ export default function VendorLayout() {
         },
         tabBarItemStyle: {
           paddingVertical: 0,
+          paddingHorizontal: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 10,
+          marginHorizontal: 0,
+          // "Messages" and "Community" would be cut off on the narrowest phones.
+          fontSize: width < 360 ? 9 : 10,
           lineHeight: 13,
           fontFamily: "Manrope-Bold",
           marginTop: 0,

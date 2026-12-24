@@ -7,6 +7,7 @@ import { Tick } from "../../components/home-cook/KitchenInputs";
 import { ReviewPhotoPicker, ReviewPhotoRow, type ReviewPhoto } from "../../components/home-cook/ReviewPhotos";
 import { reviewService, type OrderReview } from "../../services/reviewService";
 import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const REVIEW_STATE = {
   PENDING: "We check every review before it shows.",
@@ -114,9 +115,7 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
 
   const header = (title: string) => (
     <View style={styles.header}>
-      <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/orders" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-        <Ionicons name="arrow-back" size={20} color="#282828" />
-      </TouchableOpacity>
+      <BackButton fallback="/(buyer)/orders" />
       <Text style={styles.headerTitle}>{title}</Text>
     </View>
   );
@@ -214,7 +213,6 @@ function ReviewForm({ orderId, vendorId, productId }: Params) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9F9" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   card: { backgroundColor: "#FFFFFF", borderRadius: 24, padding: 24, marginBottom: 20 },

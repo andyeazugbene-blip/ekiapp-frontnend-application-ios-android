@@ -106,14 +106,14 @@ export default function AdminDashboardScreen() {
             >
               <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Settings"
               onPress={() => router.push("/(admin)/settings" as any)}
               activeOpacity={0.85}
               style={styles.actionButton}
             >
               <Ionicons name="settings-outline" size={20} color="#076B51" />
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleLogout} activeOpacity={0.85} style={styles.actionButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" onPress={handleLogout} activeOpacity={0.85} style={styles.actionButton}>
               {signingOut ? <ActivityIndicator size="small" color="#FB6363" /> : <Ionicons name="log-out-outline" size={20} color="#FB6363" />}
             </TouchableOpacity>
           </View>

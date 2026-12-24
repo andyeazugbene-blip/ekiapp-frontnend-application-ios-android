@@ -25,6 +25,7 @@ import { deliveryService } from "../../services/deliveryService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 
 
@@ -208,9 +209,7 @@ export default function FoodstuffAddScreen() {
     <View style={styles.page}>
       <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/foodstuff" as any)} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(vendor)/foodstuff" style={{ marginBottom: 12 }} />
           <Text style={styles.headerTitle}>Add Foodstuff</Text>
           <Text style={styles.headerSubtitle}>Fill in the details to create a new listing.</Text>
         </View>
@@ -407,7 +406,7 @@ export default function FoodstuffAddScreen() {
                       maxLength={20}
                       style={[styles.input, { flex: 1 }]}
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Use this unit"
                       disabled={customUnitText.trim().length === 0}
                       onPress={() => { setUnit(customUnitText.trim()); setShowUnits(false); setShowCustomUnitInput(false); }}
                       style={[styles.customUnitDoneBtn, customUnitText.trim().length === 0 && { opacity: 0.4 }]}
@@ -437,7 +436,7 @@ export default function FoodstuffAddScreen() {
 
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>Publish immediately</Text>
-              <Switch value={isPublished} onValueChange={setIsPublished} trackColor={{ false: "#D7E4DC", true: "#076B51" }} thumbColor="#FFFFFF" />
+              <Switch accessibilityLabel="Publish immediately" value={isPublished} onValueChange={setIsPublished} trackColor={{ false: "#D7E4DC", true: "#076B51" }} thumbColor="#FFFFFF" />
             </View>
           </View>
 
@@ -481,15 +480,6 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     borderBottomLeftRadius: 35,
     borderBottomRightRadius: 35,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   headerTitle: {
     fontSize: 30,

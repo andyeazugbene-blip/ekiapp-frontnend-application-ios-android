@@ -9,7 +9,7 @@ import { marketingService, type PublicBundleDeal, type PublicFlashDeal } from ".
 import { cartService } from "../../services/cartService";
 import { useCartStore } from "../../stores/cartStore";
 import { formatMoney } from "../../utils/currency";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const money = (minor: number, currency?: string) => formatMoney(minor / 100, currency);
 
@@ -119,9 +119,7 @@ export default function DealsScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.headerRow}>
-          <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <BackButton fallback="/(buyer)" />
           <Text style={styles.headerTitle}>Deals & Offers</Text>
         </View>
         <Text style={styles.headerSubtitle}>Bundles and flash sales from vendors, running now.</Text>
@@ -206,7 +204,7 @@ export default function DealsScreen() {
                           ))}
                         </View>
                       ) : null}
-                      {codeRow(bundle.code, bundle.items ? `buy all ${bundle.productIds.length} together` : `${bundle.productIds.length} products`)}
+                      {codeRow(bundle.code, bundle.items ? `buy all ${bundle.productIds.length} together` : `${bundle.productIds.length} ${bundle.productIds.length === 1 ? "product" : "products"}`)}
                       {bundle.productIds.length > 0 ? addButton(bundle.id, "Add bundle to cart", () => void addDealToCart(bundle.id, bundle.productIds, bundle.code)) : null}
                     </LinearGradient>
                   </TouchableOpacity>
@@ -224,7 +222,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 4 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 26, fontFamily: "Manrope-Bold", color: "#FFFFFF" },
   headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Light", color: "rgba(255,255,255,0.8)", marginTop: 6, lineHeight: 18 },
   scrollContent: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 100 },

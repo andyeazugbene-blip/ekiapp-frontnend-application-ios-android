@@ -64,7 +64,7 @@ export function resolveAutomationLink(
       case "automation_delivery_setup_reminder":
         return "/(vendor)/delivery";
       case "automation_verification_reminder":
-        return "/(vendor-verification)/index";
+        return "/(vendor-verification)";
       // The payload is a product count, not ids, so open the filtered list.
       case "automation_low_stock_alert":
         return "/(vendor)/foodstuff?filter=low_stock";

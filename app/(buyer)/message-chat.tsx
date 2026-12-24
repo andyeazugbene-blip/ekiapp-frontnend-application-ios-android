@@ -10,6 +10,7 @@ import { goBackOrReplace } from "../../utils/navigation";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { ReportModal } from "../../components/ui/ReportModal";
 import { reportService } from "../../services/reportService";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatMessageTime(value: string): string {
   try {
@@ -107,9 +108,7 @@ export default function BuyerMessageChatScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/messages" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/messages" style={{ marginRight: 12 }} />
         <RemoteImage
           uri={conversation.participantAvatar}
           style={styles.headerAvatar}
@@ -121,7 +120,7 @@ export default function BuyerMessageChatScreen() {
           <Text style={styles.headerName}>{conversation.participantName}</Text>
           <Text style={styles.headerSub}>{conversation.orderNumber ? `Order ${conversation.orderNumber}` : "Vendor"}</Text>
         </View>
-        <TouchableOpacity onPress={() => setMenuOpen(!menuOpen)} activeOpacity={0.7} style={styles.menuButton}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="More options" onPress={() => setMenuOpen(!menuOpen)} activeOpacity={0.7} style={styles.menuButton}>
           <Ionicons name="ellipsis-vertical" size={20} color="#282828" />
         </TouchableOpacity>
       </View>
@@ -203,13 +202,13 @@ export default function BuyerMessageChatScreen() {
         )}
 
         <View style={styles.inputBar}>
-          <TouchableOpacity onPress={pickAndSendImage} activeOpacity={0.7} style={styles.inputAction}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add a photo" onPress={pickAndSendImage} activeOpacity={0.7} style={styles.inputAction}>
             {sendingImage ? <ActivityIndicator color="#076B51" size="small" /> : <Ionicons name="camera-outline" size={21} color="#282828" />}
           </TouchableOpacity>
           <View style={styles.inputWrap}>
             <TextInput value={input} onChangeText={setInput} placeholder="Type a message" placeholderTextColor="#858585" style={styles.textInput} multiline />
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send"
             onPress={onSend}
             activeOpacity={0.85}
             style={[styles.sendButton, (!input.trim() || isSending) && { opacity: 0.5 }]}
@@ -272,7 +271,6 @@ const styles = StyleSheet.create({
   emptyActionText: { fontSize: 13, fontFamily: "Manrope-SemiBold", color: "#FFFFFF" },
   emptyChat: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", textAlign: "center", paddingTop: 40 },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center", marginRight: 12 },
   headerAvatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "#E0E0E0", alignItems: "center", justifyContent: "center", marginRight: 10 },
   headerAvatarInner: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#E8E8E8" },
   headerInfo: { flex: 1 },

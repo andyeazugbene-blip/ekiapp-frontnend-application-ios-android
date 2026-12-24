@@ -7,18 +7,18 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuthStore } from "../../stores/authStore";
 import { useFeatureStore } from "../../stores/featureStore";
+import { useOnboardingStore } from "../../stores/onboardingStore";
 
-// Client correction: Eki is four independent entry points, not a
-// vendor/buyer binary — "community_buy" and "supplier" are real product
-// modules a person can enter directly, never gated behind first becoming a
-// foodstuff vendor. "vendor"/"buyer" keep their exact original behavior.
-type Role = "vendor" | "buyer" | "community_buy" | "supplier";
+// Eki is independent entry points, not a vendor/buyer binary: "community_buy"
+// and "supplier" are entered directly, never gated behind becoming a vendor.
+// "home_cook" is a vendor account that opens on its Home Cook side.
+type Role = "vendor" | "home_cook" | "buyer" | "community_buy" | "supplier";
 
 /**
  * "What do you want to do on Eki?" — the first screen for anyone who isn't
  * signed in: when the app opens and after signing out.
- * Four selectable cards using the same names as the post-login launcher:
- * Sell Foodstuffs, Shop Foodstuffs, Community Buy, Wholesale Supply.
+ * Four cards: Foodstuffs, Home cook meals, Buyers, Wholesale supplier.
+ * Community Buy has its own line under them.
  */
 export default function RoleSelectScreen() {
   const router = useRouter();
@@ -32,14 +32,18 @@ export default function RoleSelectScreen() {
   useEffect(() => void loadFeatures(), [loadFeatures]);
   const refParams = typeof ref === "string" && ref.trim() ? { ref } : {};
 
-  const handleContinue = () => {
+  const handleContinue = (choice: Role = selected) => {
+    // What they picked decides which side of a store opens, and skips the question about it in set-up.
+    const cook = choice === "home_cook";
+    useFeatureStore.getState().setSide(cook ? "HOME_COOK" : choice === "vendor" ? "FOODSTUFFS" : null);
+    useOnboardingStore.getState().setSellingChoice(cook ? "HOME_COOK" : choice === "vendor" ? "FOODSTUFFS" : null);
     // If already logged in, route directly based on selection
     if (isAuthenticated && user) {
       // Community Buy Workstream 9 (universal account): destination access
       // is capability-based (hasVendor / canSupply / authentication only),
       // never role-based — so picking a card is a pure navigation choice
       // plus a local preference update, never a backend switchRole() call.
-      if (selected === "vendor") {
+      if (choice === "vendor" || cook) {
         useAuthStore.getState().setLastDestination("sell");
         if (user.hasVendor) {
           router.replace("/(vendor)" as any);
@@ -49,12 +53,12 @@ export default function RoleSelectScreen() {
         router.replace("/(vendor-onboarding)/setup-store" as any);
         return;
       }
-      if (selected === "buyer") {
+      if (choice === "buyer") {
         useAuthStore.getState().setLastDestination("buy");
         router.replace("/(buyer)" as any);
         return;
       }
-      if (selected === "community_buy") {
+      if (choice === "community_buy") {
         // Community Buy organiser/participant needs no vendor role at
         // all — (buyer)'s layout only requires authentication, so any
         // logged-in user (buyer or vendor) can go straight there.
@@ -62,7 +66,7 @@ export default function RoleSelectScreen() {
         router.push("/(buyer)/community-buy" as any);
         return;
       }
-      // selected === "supplier" — an independent SupplierAccount
+      // choice === "supplier" — an independent SupplierAccount
       // capability (Workstream 1/3), never gated behind a Vendor row.
       // (vendor)/_layout.tsx no longer requires hasVendor for this specific
       // route, and the screen itself renders every state (apply / under
@@ -74,7 +78,7 @@ export default function RoleSelectScreen() {
       return;
     }
 
-    if (selected === "community_buy") {
+    if (choice === "community_buy") {
       // No vendor detour, no marketing splash — straight to account
       // creation as a buyer (Community Buy needs no vendor role). After
       // registering the user lands on Buyer Home like everyone else, and
@@ -83,14 +87,14 @@ export default function RoleSelectScreen() {
       router.push({ pathname: "/(auth)/register", params: { role: "buyer", ...refParams } });
       return;
     }
-    if (selected === "supplier") {
+    if (choice === "supplier") {
       // Spec H: supplying needs no retail store, so this is an ordinary Eki
       // account that lands in Supplier Centre once registered.
       router.push({ pathname: "/(auth)/register", params: { role: "buyer", redirect: "/(supplier)/community-buy-supplier", ...refParams } });
       return;
     }
 
-    const sharedParams = { role: selected, ...refParams };
+    const sharedParams = { role: cook ? "vendor" : choice, ...(cook ? { sell: "cook" } : {}), ...refParams };
 
     if (!hasSeenOnboarding) {
       router.push({ pathname: "/(auth)/onboarding", params: sharedParams });
@@ -115,45 +119,53 @@ export default function RoleSelectScreen() {
           <Text style={styles.title}>What do you want{"\n"}to do on Eki?</Text>
 
           <RoleCard
-            iconName="home-outline"
-            title={homeCook ? "Sell on Eki" : "Sell Foodstuffs"}
-            subtitle={homeCook ? "Foodstuffs, home-cooked food,\nor both" : "Start selling to buyers in UK, US,\nCanada and Europe"}
+            iconName="storefront-outline"
+            title="Foodstuffs"
+            subtitle="Sell African foodstuff from your own store"
             selected={selected === "vendor"}
             onPress={() => setSelected("vendor")}
           />
 
+          {homeCook ? (
+            <RoleCard
+              iconName="restaurant-outline"
+              title="Home cook meals"
+              subtitle="Cook at home and sell your meals"
+              selected={selected === "home_cook"}
+              onPress={() => setSelected("home_cook")}
+            />
+          ) : null}
+
           <RoleCard
             iconName="bag-outline"
-            title="Shop Foodstuffs"
-            subtitle={"Order authentic African foodstuff\nfrom trusted vendors"}
+            title="Buyers"
+            subtitle={homeCook ? "Shop foodstuff and home-cooked meals" : "Shop African foodstuff from trusted sellers"}
             selected={selected === "buyer"}
             onPress={() => setSelected("buyer")}
           />
 
           <RoleCard
-            iconName="people-outline"
-            title="Community Buy"
-            subtitle={"Organise or join a bulk buy — no\nstore or vendor account required"}
-            selected={selected === "community_buy"}
-            onPress={() => setSelected("community_buy")}
-          />
-
-          <RoleCard
             iconName="cube-outline"
-            title="Wholesale Supply"
-            subtitle={"Fulfil Community Buy campaigns\nas a verified Eki supplier"}
+            title="Wholesale supplier"
+            subtitle="Supply bulk orders as a checked Eki supplier"
             selected={selected === "supplier"}
             onPress={() => setSelected("supplier")}
           />
+
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Community Buy. Join or start a bulk buy" activeOpacity={0.8} onPress={() => handleContinue("community_buy")} style={styles.more}>
+            <Ionicons name="people-outline" size={20} color="#076B51" />
+            <Text style={styles.moreText}>Community Buy: join or start a bulk buy</Text>
+            <Ionicons name="chevron-forward" size={18} color="#076B51" />
+          </TouchableOpacity>
         </ScrollView>
 
         <View style={styles.footer}>
-          <TouchableOpacity activeOpacity={0.86} onPress={handleContinue} style={styles.cta}>
+          <TouchableOpacity activeOpacity={0.86} onPress={() => handleContinue()} style={styles.cta}>
             <Text style={styles.ctaText}>Continue</Text>
           </TouchableOpacity>
           {isAuthenticated ? null : (
             <View style={styles.links}>
-              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => router.push("/(auth)/login" as any)} style={styles.link}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => { useFeatureStore.getState().setSide(null); router.push("/(auth)/login" as any); }} style={styles.link}>
                 <Text style={styles.linkText}>Log in</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" activeOpacity={0.7} onPress={() => router.push("/(buyer)" as any)} style={styles.link}>
@@ -222,15 +234,17 @@ const styles = StyleSheet.create({
 
   card: {
     width: "100%",
-    minHeight: 110,
+    minHeight: 92,
     borderRadius: 18,
     paddingHorizontal: 18,
-    paddingVertical: 18,
+    paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
     gap: 16,
-    marginBottom: 16,
+    marginBottom: 12,
   },
+  more: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 6 },
+  moreText: { flex: 1, color: "#076B51", fontSize: 14, fontFamily: "Manrope-SemiBold" },
   cardSelected: {
     backgroundColor: "#1F1F1F",
   },

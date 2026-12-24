@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { ApiRequestError } from "../services/api";
 import { useAuthStore } from "../stores/authStore";
 import { goToStart } from "../utils/startScreen";
+import { BackButton } from "../components/shared/BackButton";
 
 const PRIVACY_URL = "https://www.culinarytales.app/account-deletion";
 
@@ -74,9 +75,7 @@ export default function AccountDeletionScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#1F2937" />
-        </TouchableOpacity>
+        <BackButton fallback="/" />
         <Text style={styles.headerTitle}>Delete Account</Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -138,14 +137,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerTitle: { fontSize: 20, fontFamily: "Manrope-Bold", color: "#111827" },
   headerSpacer: { width: 44 },

@@ -3,8 +3,8 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { goBackOrReplace } from "../../utils/navigation";
 import { openConversationThread } from "../../utils/messaging";
+import { BackButton } from "../../components/shared/BackButton";
 
 export default function DeliveryUnavailableScreen() {
   const router = useRouter();
@@ -34,9 +34,7 @@ export default function DeliveryUnavailableScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(buyer)/cart" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback="/(buyer)/cart" />
       </View>
 
       <View style={styles.content}>
@@ -69,7 +67,6 @@ export default function DeliveryUnavailableScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F4F4F4" },
   header: { backgroundColor: "#076B51", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 30, borderBottomLeftRadius: 35, borderBottomRightRadius: 35 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   content: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
   iconWrap: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center", marginBottom: 24 },
   title: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828", textAlign: "center" },

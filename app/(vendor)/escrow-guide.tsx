@@ -1,9 +1,9 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { goBackOrReplace } from "../../utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
+import { BackButton } from "../../components/shared/BackButton";
 
 const STEPS = [
   ["Set up vendor services", "Your vendor services determine product limits, available tools, platform fee, and withdrawal fee."],
@@ -19,9 +19,7 @@ export default function VendorPlanGuideScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/settings" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#17211D" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/settings" />
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>How vendor services work</Text>
           <Text style={styles.subtitle}>Vendor services are managed through the Business Portal.</Text>
@@ -54,7 +52,6 @@ export default function VendorPlanGuideScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F7FAF8" },
   header: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 16, paddingVertical: 16 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   title: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#17211D" },
   subtitle: { marginTop: 4, fontSize: 13, lineHeight: 19, fontFamily: "Outfit-Regular", color: "#6A746F" },
   content: { paddingHorizontal: 16, paddingBottom: 40 },

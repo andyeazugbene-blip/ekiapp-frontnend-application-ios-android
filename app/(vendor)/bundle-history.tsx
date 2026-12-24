@@ -16,8 +16,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { marketingService, type Bundle } from "../../services/marketingService";
 import { productService } from "../../services/productService";
 import type { Product } from "../../types/product";
-import { goBackOrReplace } from "../../utils/navigation";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 
 function formatMinor(minor: number, currency: string): string {
@@ -108,18 +108,14 @@ export default function BundleHistoryScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => goBackOrReplace(router, "/(vendor)" as any)}
-          activeOpacity={0.85}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={20} color="#202124" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)" />
         <View style={styles.headerCopy}>
           <Text style={styles.headerTitle}>Bundles</Text>
           <Text style={styles.headerSubtitle}>Manage your product bundles</Text>
         </View>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Create a bundle"
           onPress={() => router.push("/(vendor)/create-bundle" as any)}
           activeOpacity={0.85}
           style={styles.createButton}
@@ -230,7 +226,7 @@ export default function BundleHistoryScreen() {
                       </TouchableOpacity>
                     </>
                   ) : null}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove"
                     onPress={() => handleDelete(bundle)}
                     activeOpacity={0.85}
                     style={styles.deleteButton}
@@ -255,16 +251,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 16,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7ECEA",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerCopy: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#202124" },

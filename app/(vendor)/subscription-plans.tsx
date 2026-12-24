@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
-import { goBackOrReplace } from "../../utils/navigation";
+import { BackButton } from "../../components/shared/BackButton";
 
 const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
@@ -81,9 +81,7 @@ export default function VendorAccountScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)" as any)} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="chevron-back" size={22} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)" />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Vendor Account</Text>
           <Text style={styles.headerSubtitle}>Account status, limits, and business details</Text>
@@ -133,10 +131,12 @@ export default function VendorAccountScreen() {
                   <Text style={styles.renewalText}>Platform Fee: {account.platformFeePercent}</Text>
                 </View>
               ) : null}
-              <View style={styles.renewalRow}>
-                <Ionicons name="calendar-outline" size={14} color="#858585" />
-                <Text style={styles.renewalText}>Renewal Date: {formatDate(account.renewalDate)}</Text>
-              </View>
+              {account.renewalDate ? (
+                <View style={styles.renewalRow}>
+                  <Ionicons name="calendar-outline" size={14} color="#858585" />
+                  <Text style={styles.renewalText}>Renewal Date: {formatDate(account.renewalDate)}</Text>
+                </View>
+              ) : null}
               <View style={styles.renewalRow}>
                 <Ionicons name="sync-outline" size={14} color="#858585" />
                 <Text style={styles.renewalText}>Last Sync: {formatDate(account.lastSync)}</Text>
@@ -152,7 +152,7 @@ export default function VendorAccountScreen() {
                 <View style={styles.remainingPill}>
                   <Ionicons name="alert-circle-outline" size={14} color={account.limits.ordersRemaining <= 5 ? "#FB6363" : "#D97706"} />
                   <Text style={[styles.remainingText, account.limits.ordersRemaining <= 5 && { color: "#FB6363" }]}>
-                    {account.limits.ordersRemaining} orders remaining
+                    {account.limits.ordersRemaining} {account.limits.ordersRemaining === 1 ? "order" : "orders"} remaining
                   </Text>
                 </View>
               ) : null}
@@ -293,7 +293,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9F9F9" },
 
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 18, paddingVertical: 16, gap: 14, borderBottomWidth: 1, borderBottomColor: "#F0F0F0" },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   headerSubtitle: { fontSize: 13, fontFamily: "Outfit-Regular", color: "#858585", marginTop: 2 },
 

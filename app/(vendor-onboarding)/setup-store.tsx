@@ -72,7 +72,13 @@ export default function SetupStoreScreen() {
   // Home Cook isn't open, this screen works exactly as before.
   const newSeller = user?.hasVendor !== true;
   useEffect(() => {
-    if (!newSeller || sellingChoice) return;
+    if (!newSeller) return;
+    // Picked "Home cook meals" on the first screen: their set-up starts with the kitchen.
+    if (sellingChoice === "HOME_COOK") {
+      router.replace("/(vendor-onboarding)/kitchen" as any);
+      return;
+    }
+    if (sellingChoice) return;
     let active = true;
     homeCookService.state().then(
       (state) => {

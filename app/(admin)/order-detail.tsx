@@ -10,6 +10,7 @@ import { orderService } from "../../services/orderService";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import type { Order } from "../../types/order";
 import { formatDisplayMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatDate(iso?: string) {
   if (!iso) return "-";
@@ -104,9 +105,7 @@ export default function AdminOrderDetailScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.85} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" />
         <Text style={styles.headerTitle}>Order Details</Text>
         <TouchableOpacity onPress={() => setCurrencyModalVisible(true)} activeOpacity={0.85} style={styles.currencyButton}>
           <Text style={styles.currencyButtonText}>{selectedCurrency}</Text>
@@ -212,14 +211,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerTitle: { fontSize: 24, fontFamily: "Manrope-Bold", color: "#FFFFFF", flex: 1 },
   currencyButton: {

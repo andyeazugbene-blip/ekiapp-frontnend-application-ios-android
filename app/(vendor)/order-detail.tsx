@@ -16,7 +16,6 @@ import { orderService, type Shipment } from "../../services/orderService";
 import { payoutService } from "../../services/payoutService";
 import type { Order, VendorEarnings } from "../../types/order";
 import { openConversationThread } from "../../utils/messaging";
-import { goBackOrReplace } from "../../utils/navigation";
 import { canAddDeliveryProof } from "../../utils/disputeHelpers";
 import { RemoteImage } from "../../components/ui/RemoteImage";
 import { CookHandover } from "../../components/home-cook/CookHandover";
@@ -24,6 +23,7 @@ import { SellerGiftNote } from "../../components/home-cook/GiftCard";
 import { HandoverCard, KitLineNotes, MealLineNotes } from "../../components/home-cook/HandoverCard";
 
 import { formatMoney } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 function timelineIcon(key: string): React.ComponentProps<typeof Ionicons>["name"] {
   if (key === "paid" || key === "placed") return "calendar-outline";
@@ -101,7 +101,7 @@ export default function OrderDetailScreen() {
   );
 
   const escrowStatus = useMemo(() => deriveEscrowStatus(order), [order]);
-  const timeline = useMemo(() => getEscrowTimeline(order), [order]);
+  const timeline = useMemo(() => getEscrowTimeline(order, true), [order]);
   const isEscrowOrder = (order?.escrowType ?? "").toLowerCase() === "domestic_africa";
   const canConfirmEscrow = canVendorConfirmEscrowOrder(order);
   const canShip = canVendorMarkShipped(order);
@@ -164,9 +164,7 @@ export default function OrderDetailScreen() {
         <LinearGradient colors={["#0B6C52", "#0A7B5D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           <SafeAreaView edges={["top"]}>
             <View style={styles.headerRow}>
-              <TouchableOpacity onPress={() => goBackOrReplace(router, "/(vendor)/orders" as any)} activeOpacity={0.86} style={styles.heroButton}>
-                <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
+              <BackButton fallback="/(vendor)/orders" />
               <Text style={styles.headerTitle}>Order Details</Text>
               <TouchableOpacity onPress={() => router.push("/(vendor)/notifications" as any)} activeOpacity={0.86} style={styles.heroButton}>
                 <Ionicons name="notifications" size={18} color="#FFFFFF" />

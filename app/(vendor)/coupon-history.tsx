@@ -18,8 +18,8 @@ import { productService } from "../../services/productService";
 import { useVendorProfile } from "../../hooks/useVendorProfile";
 import type { Product } from "../../types/product";
 import { getPublicStoreUrl } from "../../utils/shareLinks";
-import { goBackOrReplace } from "../../utils/navigation";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 function formatDiscountValue(discount: Discount, currency?: string) {
   if (discount.kind === "percentage") {
@@ -149,18 +149,14 @@ export default function CouponHistoryScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => goBackOrReplace(router, "/(vendor)/grow-sales" as any)}
-          activeOpacity={0.85}
-          style={styles.backButton}
-        >
-          <Ionicons name="arrow-back" size={20} color="#202124" />
-        </TouchableOpacity>
+        <BackButton fallback="/(vendor)/grow-sales" />
         <View style={styles.headerCopy}>
           <Text style={styles.headerTitle}>Coupons Created</Text>
           <Text style={styles.headerSubtitle}>Review live codes, linked products, and share links.</Text>
         </View>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Create a coupon"
           onPress={() => router.push("/(vendor)/create-discount" as any)}
           activeOpacity={0.85}
           style={styles.createButton}
@@ -182,7 +178,7 @@ export default function CouponHistoryScreen() {
               <Ionicons name="pricetag-outline" size={28} color="#076B51" />
               <Text style={styles.emptyTitle}>No coupons yet</Text>
               <Text style={styles.emptyBody}>
-                Create a real coupon first, then share its link from here without losing the history.
+                Create a coupon, then share its link from here.
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/(vendor)/create-discount" as any)}
@@ -281,16 +277,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 16,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E7ECEA",
-    alignItems: "center",
-    justifyContent: "center",
   },
   headerCopy: { flex: 1 },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#202124" },

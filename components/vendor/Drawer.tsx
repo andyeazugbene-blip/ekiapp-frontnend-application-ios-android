@@ -15,6 +15,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Ionicons } from "@expo/vector-icons";
 import { usePathname, useRouter } from "expo-router";
 import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore, type BusinessView } from "../../stores/featureStore";
 import { goToStart } from "../../utils/startScreen";
 import { LastDestination, VendorProfile } from "../../types/auth";
 import { TAB_BAR_RESERVED_SPACE } from "../layout/tabBarConstants";
@@ -32,8 +33,6 @@ interface MenuEntry {
 // Organised tab, and vendor messages), so there is no new page and no
 // second entry point for the same feature.
 const MENU_ITEMS: MenuEntry[] = [
-  { icon: "cart-outline", label: "Add foodstuff", route: "/(vendor)/foodstuff-add" },
-  { icon: "car-outline", label: "Edit delivery", route: "/(vendor)/delivery" },
   { icon: "eye-outline", label: "View orders", route: "/(vendor)/orders" },
   { icon: "megaphone-outline", label: "Marketing", route: "/(vendor)/grow-sales" },
   { icon: "wallet-outline", label: "Payments & Wallet", route: "/(vendor)/earnings" },
@@ -45,11 +44,27 @@ const MENU_ITEMS: MenuEntry[] = [
   { icon: "person-add-outline", label: "Invite a seller", route: "/(vendor)/referrals" },
   { icon: "cash-outline", label: "Withdraw payout", route: "/(vendor)/earnings" },
   { icon: "flash-outline", label: "Automation Center", route: "/(vendor)/automation-center" },
-  { icon: "apps-outline", label: "Sell, supply or organise", route: "/launcher" },
+  { icon: "apps-outline", label: "Supply or organise", route: "/launcher" },
   { icon: "settings-outline", label: "Settings", route: "/(vendor)/settings" },
 ];
 
+// What belongs to one side of the store only.
+const FOODSTUFF_ITEMS: MenuEntry[] = [
+  { icon: "cart-outline", label: "Add foodstuff", route: "/(vendor)/foodstuff-add" },
+  { icon: "car-outline", label: "Edit delivery", route: "/(vendor)/delivery" },
+];
+const KITCHEN_ITEMS: MenuEntry[] = [
+  { icon: "book-outline", label: "Your menu", route: "/(kitchen)/kitchen-menu" },
+  { icon: "calendar-outline", label: "Calendar", route: "/(kitchen)/kitchen-calendar" },
+];
+const SIDES: { view: BusinessView; icon: MenuEntry["icon"]; label: string }[] = [
+  { view: "FOODSTUFFS", icon: "basket-outline", label: "Foodstuffs" },
+  { view: "HOME_COOK", icon: "restaurant-outline", label: "Home Cook" },
+];
+
 interface DrawerProps {
+  /** The side of the store on screen. Null while Home Cook is closed. */
+  view: BusinessView | null;
   visible: boolean;
   onClose: () => void;
 }
@@ -77,7 +92,7 @@ function getGreeting(date: Date) {
  *  • Active item has a translucent pill background; others are flat rows
  *  • Logout sits below a vertical gap to mirror the screenshot
  */
-export function VendorDrawer({ visible, onClose }: DrawerProps) {
+export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuthStore();
@@ -85,6 +100,9 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
   const insets = useSafeAreaInsets();
   const screenWidth = useWindowDimensions().width;
   const drawerWidth = screenWidth * 0.72;
+
+  const cooks = useFeatureStore((s) => s.cookFor !== null && s.cookFor === user?.id);
+  const setSide = useFeatureStore((s) => s.setSide);
 
   const [mounted, setMounted] = useState(visible);
   const opacity = useRef(new Animated.Value(0)).current;
@@ -133,13 +151,19 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
     setTimeout(() => router.replace("/(buyer)" as any), 180);
   };
 
+  const items = [
+    ...(view === "HOME_COOK" ? [] : FOODSTUFF_ITEMS),
+    ...(view !== "FOODSTUFFS" && cooks ? KITCHEN_ITEMS : []),
+    ...MENU_ITEMS,
+  ];
+
   const matchedRoute = MENU_ITEMS.find((m) => {
     if (m.route === "/(vendor)") {
       return pathname === "/" || pathname === "/(vendor)" || pathname === "/vendor";
     }
     return pathname?.includes(m.route.replace("/(vendor)", ""));
   })?.route;
-  const activeRoute = matchedRoute ?? MENU_ITEMS[0].route;
+  const activeRoute = matchedRoute ?? null;
 
   return (
     <Animated.View
@@ -194,7 +218,25 @@ export function VendorDrawer({ visible, onClose }: DrawerProps) {
 
             {/* ── Menu items ─────────────────────────────────────────────── */}
             <View style={styles.menuList}>
-              {MENU_ITEMS.map((item) => {
+              {view === null ? null : (
+                <View style={styles.sides}>
+                  {SIDES.map((side) => (
+                    <TouchableOpacity
+                      key={side.view}
+                      accessibilityLabel={side.label}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: view === side.view }}
+                      activeOpacity={0.78}
+                      onPress={() => { setSide(side.view); onClose(); }}
+                      style={[styles.menuItem, view === side.view && styles.menuItemActive]}
+                    >
+                      <Ionicons name={side.icon} size={21} color="#FFFFFF" />
+                      <Text style={[styles.menuLabel, styles.sideLabel]}>{side.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+              {items.map((item) => {
                 const isActive = item.route === activeRoute;
                 return (
                   <TouchableOpacity
@@ -337,16 +379,19 @@ const styles = StyleSheet.create({
 
   // ── Menu list ──────────────────────────────────────────────────────
   menuList: {
-    marginTop: 58,
-    gap: 11,
+    marginTop: 34,
+    gap: 4,
   },
+  sides: { gap: 4, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.22)" },
+  sideLabel: { fontFamily: "Manrope-Bold" },
   menuItem: {
     minHeight: 52,
     borderRadius: 24,
-    paddingHorizontal: 28,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     flexDirection: "row",
     alignItems: "center",
-    gap: 24,
+    gap: 18,
   },
   menuItemActive: {
     backgroundColor: "rgba(255,255,255,0.13)",

@@ -14,7 +14,8 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { BreakNotice } from "../../components/vendor/StoreOptions";
-import { BusinessTabs, KitchenEntry, OtherSideCard, sellsBoth, TellBuyersCard, TodayCard, TrialCard, useKitchen, type BusinessView } from "../../components/home-cook/KitchenEntry";
+import { BusinessTabs, businessView, KitchenEntry, KitchenTools, missingSide, StartSide, TellBuyersCard, TodayCard, TrialCard, useKitchenAnswer } from "../../components/home-cook/KitchenEntry";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -113,14 +114,15 @@ export default function VendorDashboardScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
-  const kitchen = useKitchen();
-  const cookOnly = kitchen?.categories?.foodstuffs === false;
-  const [chosenView, setView] = useState<BusinessView>("ALL");
-  const view = sellsBoth(kitchen) ? chosenView : "ALL";
+  const { kitchen, answered } = useKitchenAnswer();
+  const setView = useFeatureStore((s) => s.setSide);
+  const view = businessView(kitchen, useFeatureStore((s) => s.side));
+  // The side on screen isn't set up yet: only the way in is shown.
+  const toStart = missingSide(kitchen, view);
   // G04: only the tools for what this seller sells, and for the part they picked.
   // The kitchen's own yellow line already says which orders need accepting.
   const kitchenOpen = kitchen?.categories?.homeCook?.status === "APPROVED";
-  const showFoodstuff = !cookOnly && view !== "HOME_COOK";
+  const showFoodstuff = view !== "HOME_COOK";
 
   const [agg, setAgg] = useState<AggregatedDashboard>({
     profile: null,
@@ -247,8 +249,14 @@ export default function VendorDashboardScreen() {
   const insights = data?.insights;
   const subscriptionPlan = subscription?.slug ?? "free";
   const subscriptionStatus = subscription?.status === "active" ? "Active" : "Inactive";
-  const bestSellingText = asText(insights?.bestSellingProduct).trim() || "No order data yet";
+  const bestSellingText = asText(insights?.bestSellingProduct).trim();
   const repeatBuyerCount = buyers.filter((b) => asNumber(b.totalOrders) >= 2).length;
+  // Nothing to show yet means no block at all, so the page stays short.
+  const hasSales = [earnings?.salesToday, earnings?.salesThisWeek, earnings?.salesThisMonth, earnings?.pendingPayout].some((amount) => asNumber(amount) > 0);
+  const showBestSeller = showFoodstuff && bestSellingText.length > 0;
+  const hasInsights = showBestSeller || repeatBuyerCount > 0;
+  // A suggestion about foodstuff doesn't belong on the kitchen's side.
+  const nextAction = data?.recommended_action?.route && (showFoodstuff || !/foodstuff|bundle|first-sale|regular-deliveries/.test(data.recommended_action.route)) ? data.recommended_action : null;
   const backendAlerts = asArray<{ type?: string; count?: unknown }>(data?.alerts);
 
   // Alerts — prefer the backend-provided alerts; fall back to derived values.
@@ -292,7 +300,9 @@ export default function VendorDashboardScreen() {
   })();
   const deliveryHealth =
     zones.length === 0 ? "Setup" : zones.every((z) => z.active) ? "Good" : "Paused";
-  const ratingDisplay = safeRatingValue > 0 ? `${safeRatingValue.toFixed(1)}/5` : "No rating yet";
+  const hasRating = safeRatingValue > 0;
+  const hasPerformance = hasRating || totalOrders > 0;
+  const ratingDisplay = `${safeRatingValue.toFixed(1)}/5`;
   const ordersDisplay = totalOrders.toLocaleString("en-US");
   const deliveryDisplay = avgDeliveryText || "Not set";
 
@@ -358,11 +368,11 @@ export default function VendorDashboardScreen() {
   const renderFirstOrder = () => (
     <>
             {/* ── Get Your First Order (live progress) ────────────────── */}
-            {stepsDone < stepsTotal && !cookOnly ? (
+            {stepsDone < stepsTotal && showFoodstuff ? (
               <View style={styles.firstOrderCard}>
                 <View style={styles.firstOrderHeader}>
                   <Text style={styles.firstOrderTitle}>Get ready for your first order</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Continue"
                     activeOpacity={0.85}
                     onPress={() => navigate("/(vendor)/activation")}
                     style={styles.firstOrderClose}
@@ -465,7 +475,7 @@ export default function VendorDashboardScreen() {
         </View>
 
         <View style={styles.body}>
-          {loading ? (
+          {loading || !answered ? (
             <View style={styles.loadingBlock}>
               <ActivityIndicator color="#076B51" />
             </View>
@@ -478,11 +488,13 @@ export default function VendorDashboardScreen() {
             ) : null}
             <BreakNotice />
             <BusinessTabs state={kitchen} view={view} onView={setView} />
+            {toStart ? <StartSide side={toStart} /> : (
+            <>
             <TodayCard state={kitchen} view={view} />
             {view === "FOODSTUFFS" ? null : <TellBuyersCard state={kitchen} />}
             {view === "FOODSTUFFS" ? null : <KitchenEntry state={kitchen} />}
+            {view === "HOME_COOK" ? <KitchenTools state={kitchen} /> : null}
             <TrialCard state={kitchen} />
-            <OtherSideCard state={kitchen} />
             {/* ── Alerts — hide any urgent action with zero activity ──── */}
             {((alertOrderAction > 0 && !kitchenOpen) || (alertLowStock > 0 && showFoodstuff) || alertUnreadMessages > 0) && (
               // Only the first thing under the green header reaches up into it.
@@ -516,23 +528,25 @@ export default function VendorDashboardScreen() {
 
             {data?.state === "NO_SALE" ? renderFirstOrder() : null}
             {/* Module 15: one next step, worked out by the server. The invite only appears after a real sale. */}
-            {data?.recommended_action?.route ? (
+            {nextAction ? (
               <TouchableOpacity
                 activeOpacity={0.85}
-                onPress={() => navigate(data.recommended_action!.route!)}
+                onPress={() => navigate(nextAction.route!)}
                 style={styles.growthRow}
                 accessibilityRole="button"
-                accessibilityLabel={data.recommended_action.label}
+                accessibilityLabel={nextAction.label}
               >
                 <Ionicons name="sparkles-outline" size={20} color="#076B51" />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.growthRowText}>{data.recommended_action.label}</Text>
-                  <Text style={styles.growthRowReason}>{data.recommended_action.reason}</Text>
+                  <Text style={styles.growthRowText}>{nextAction.label}</Text>
+                  <Text style={styles.growthRowReason}>{nextAction.reason}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={16} color="#C7D2CB" />
               </TouchableOpacity>
             ) : null}
             {/* ── Your Sales (live earnings) ──────────────────────────── */}
+            {hasSales ? (
+            <>
             <Text style={styles.section}>Your Sales</Text>
             <View style={styles.salesGrid}>
               <SalesTile
@@ -565,11 +579,15 @@ export default function VendorDashboardScreen() {
                 onPress={() => navigate("/(vendor)/earnings")}
               />
             </View>
+            </>
+            ) : null}
 
             {/* ── Business Insights ───────────────────────────────────── */}
+            {hasInsights ? (
+            <>
             <Text style={styles.section}>Business Insights</Text>
             <View style={styles.insightsCardContainer}>
-              {showFoodstuff ? (
+              {showBestSeller ? (
               <View style={styles.insightTimelineRow}>
                 <View style={styles.timelineLeftCol}>
                   <View style={styles.timelineCircle}>
@@ -585,6 +603,7 @@ export default function VendorDashboardScreen() {
               ) : null}
 
               {/* Row 2 */}
+              {repeatBuyerCount > 0 ? (
               <View style={styles.insightTimelineRow}>
                 <View style={styles.timelineLeftCol}>
                   <View style={styles.timelineCircle}>
@@ -597,6 +616,7 @@ export default function VendorDashboardScreen() {
                   <Text style={styles.insightTitle}>{repeatBuyerCount.toLocaleString("en-US")}</Text>
                 </View>
               </View>
+              ) : null}
 
               {/* Row 3 */}
               <View style={[styles.insightTimelineRow, { borderBottomWidth: 0, paddingBottom: 0 }]}>
@@ -611,6 +631,9 @@ export default function VendorDashboardScreen() {
                 </View>
               </View>
             </View>
+
+            </>
+            ) : null}
 
             {/* ── Grow Your Sales ─────────────────────────────────────── */}
             <Text style={styles.section}>Grow Your Sales</Text>
@@ -672,13 +695,15 @@ export default function VendorDashboardScreen() {
                 tone="light"
                 onPress={() => navigate("/(vendor)/foodstuff-add")}
               />
-              <FoodRow
-                icon="alert-circle-outline"
-                label="Low stock"
-                badge={lowStockCount > 0 ? lowStockCount : undefined}
-                tone="light"
-                onPress={() => navigate("/(vendor)/foodstuff")}
-              />
+              {lowStockCount > 0 ? (
+                <FoodRow
+                  icon="alert-circle-outline"
+                  label="Low stock"
+                  badge={lowStockCount}
+                  tone="light"
+                  onPress={() => navigate("/(vendor)/foodstuff?filter=low_stock")}
+                />
+              ) : null}
             </View>
             </>
             ) : null}
@@ -696,7 +721,7 @@ export default function VendorDashboardScreen() {
                   Buy cards below it — a vendor in a market with Regular
                   Deliveries disabled could still build/publish a "dead"
                   offer catalog with no warning. */}
-              {regularDeliveriesEnabled && (
+              {regularDeliveriesEnabled && showFoodstuff && (
                 <ToolCard
                   icon="repeat-outline"
                   label="Foodstuff Subscription"
@@ -709,7 +734,7 @@ export default function VendorDashboardScreen() {
                   (communityBuyEnabled starts false); a market with Community
                   Buy off must show no CTA into it at all, per the
                   architecture doc. */}
-              {communityBuyEnabled && (
+              {communityBuyEnabled && showFoodstuff && (
                 <>
                   <ToolCard
                     icon="people-circle-outline"
@@ -729,15 +754,14 @@ export default function VendorDashboardScreen() {
             </View>
 
             {/* ── Your Buyers (live horizontal cards) ─────────────────── */}
+            {buyers.length > 0 ? (
+            <>
             <View style={styles.buyersHeader}>
               <Text style={[styles.section, { marginBottom: 0 }]}>Your Buyers</Text>
-              {buyers.length > 0 ? (
                 <TouchableOpacity activeOpacity={0.7} onPress={() => navigate("/(vendor)/buyers")}>
                   <Text style={styles.viewAllText}>View All</Text>
                 </TouchableOpacity>
-              ) : null}
             </View>
-            {buyers.length > 0 ? (
               <ScrollView 
                 horizontal 
                 showsHorizontalScrollIndicator={false} 
@@ -747,7 +771,7 @@ export default function VendorDashboardScreen() {
                 {buyers.slice(0, 4).map((b) => {
                   const totalBuyerOrders = asNumber(b.totalOrders);
                   const isTop = totalBuyerOrders >= 10;
-                  const label = isTop ? `Top Buyer • ${totalBuyerOrders} Orders` : `${totalBuyerOrders} Orders`;
+                  const label = isTop ? `Top buyer · ${totalBuyerOrders} ${totalBuyerOrders === 1 ? "order" : "orders"}` : `${totalBuyerOrders} ${totalBuyerOrders === 1 ? "order" : "orders"}`;
                   return (
                     <BuyerCard 
                       key={b.id} 
@@ -758,25 +782,18 @@ export default function VendorDashboardScreen() {
                   );
                 })}
               </ScrollView>
-            ) : (
-              <View style={styles.buyersEmptyCard}>
-                <Ionicons name="people-outline" size={20} color="#076B51" />
-                <Text style={styles.buyersEmptyText}>
-                  Your buyers will appear here once you start receiving orders.
-                </Text>
-              </View>
-            )}
+            </>
+            ) : null}
 
             {/* ── Store Performance (live) ───────────────────────────── */}
+            {hasPerformance ? (
+            <>
             <Text style={styles.section}>Store Performance</Text>
             <View style={styles.perfRow}>
-              <PerfCard
-                tone="light"
-                label="Rating"
-                value={ratingDisplay}
-              />
+              {hasRating ? <PerfCard tone="light" label="Rating" value={ratingDisplay} /> : null}
               <PerfCard tone="dark" label="Orders" value={ordersDisplay} />
             </View>
+            {showFoodstuff && zones.length > 0 ? (
             <View style={styles.deliveryCard}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Ionicons name="airplane-outline" size={18} color="#282828" style={{ marginRight: 8 }} />
@@ -802,6 +819,9 @@ export default function VendorDashboardScreen() {
                 </Text>
               </View>
             </View>
+            ) : null}
+            </>
+            ) : null}
 
             {/* ── Vendor account — compact row, not the old oversized banner ── */}
             <TouchableOpacity
@@ -824,13 +844,15 @@ export default function VendorDashboardScreen() {
               </View>
               <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
             </TouchableOpacity>
+            </>
+            )}
           </>
         )}
         </View>
       </ScrollView>
       </Animated.View>
 
-      <VendorDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <VendorDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} view={kitchen ? view : null} />
     </View>
   );
 }
@@ -1243,7 +1265,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   // ── Section title ────────────────────────────────────────────────────
-  growthRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, marginHorizontal: 16, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4EDE8" },
+  growthRow: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E4EDE8" },
   growthRowText: { fontSize: 14, fontFamily: "Manrope-SemiBold", color: "#102118" },
   growthRowReason: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#6A7B72", marginTop: 2 },
   section: {
@@ -1426,35 +1448,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 2,
   },
-  buyersEmptyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    marginBottom: 18,
-  },
-  buyersEmptyText: { flex: 1, color: "#858585", fontSize: 12, fontFamily: "Outfit-Regular", lineHeight: 18 },
-
-  // ── Performance ──────────────────────────────────────────────────────
-  perfRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
-  perfCard: { flex: 1, minHeight: 90, borderRadius: 18, padding: 14, gap: 8 },
-  perfIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  perfValue: { color: "#282828", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 4 },
-  perfLabel: { color: "#858585", fontSize: 11, fontFamily: "Outfit-Regular" },
-
-  deliveryCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 18,
-  },
   deliveryText: { color: "#282828", fontSize: 13, fontFamily: "Manrope-SemiBold" },
   deliveryBadge: { backgroundColor: "rgba(7,107,81,0.08)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   deliveryBadgeText: { color: "#076B51", fontSize: 11, fontFamily: "Manrope-Bold" },
@@ -1479,4 +1472,19 @@ const styles = StyleSheet.create({
   vendorAccountIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   vendorAccountTitle: { color: "#202124", fontSize: 15, fontFamily: "Manrope-SemiBold" },
   vendorAccountSub: { color: "#687076", fontSize: 12.5, fontFamily: "Outfit-Regular", marginTop: 2 },
+  perfRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
+  perfCard: { flex: 1, minHeight: 90, borderRadius: 18, padding: 14, gap: 8 },
+  perfIcon: { width: 30, height: 30, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  perfValue: { color: "#282828", fontSize: 18, fontFamily: "Manrope-Bold", marginTop: 4 },
+  perfLabel: { color: "#858585", fontSize: 11, fontFamily: "Outfit-Regular" },
+  deliveryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 18,
+  },
 });

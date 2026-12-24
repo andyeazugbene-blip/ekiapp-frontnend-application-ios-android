@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useRouter } from "expo-router";
 
 import { homeCookService, type HomeCookState } from "../../services/homeCookService";
@@ -9,11 +8,15 @@ import { kitchenService, type CookingDay } from "../../services/kitchenService";
 import { kitService, type Today } from "../../services/kitService";
 import { membershipService } from "../../services/membershipService";
 import { useAuthStore } from "../../stores/authStore";
-import { useFeatureStore } from "../../stores/featureStore";
+import { useFeatureStore, type BusinessView } from "../../stores/featureStore";
 
 /** The seller's kitchen, refreshed whenever the screen comes back. Null while Home Cook is closed or can't be read. */
-export function useKitchen(): HomeCookState | null {
+export const useKitchen = (): HomeCookState | null => useKitchenAnswer().kitchen;
+
+/** The same, and whether we have an answer yet, so a screen doesn't first show the wrong side. */
+export function useKitchenAnswer(): { kitchen: HomeCookState | null; answered: boolean } {
   const [state, setState] = useState<HomeCookState | null>(null);
+  const [answered, setAnswered] = useState(false);
   const userId = useAuthStore((s) => s.user?.id);
   const setCook = useFeatureStore((s) => s.setCook);
   useFocusEffect(
@@ -26,13 +29,13 @@ export function useKitchen(): HomeCookState | null {
           if (userId) setCook(userId, next.enabled && Boolean(next.categories?.homeCook));
         },
         () => undefined,
-      );
+      ).finally(() => active && setAnswered(true));
       return () => {
         active = false;
       };
     }, [setCook, userId]),
   );
-  return state;
+  return { kitchen: state, answered };
 }
 
 function summary(state: HomeCookState): string {
@@ -78,53 +81,117 @@ export function KitchenEntry({ state, invite }: { state: HomeCookState | null; i
   );
 }
 
-const LATER = "eki_other_side_later";
-
-/** CX07: offers the category this seller doesn't have yet. "Not now" puts it away on this phone; Settings still has it. */
-export function OtherSideCard({ state }: { state: HomeCookState | null }) {
-  const router = useRouter();
-  const [hidden, setHidden] = useState(true);
-  const storeId = state?.store?.id;
-  useFocusEffect(useCallback(() => {
-    if (storeId) AsyncStorage.getItem(LATER).then((saved) => setHidden(saved === storeId), () => undefined);
-  }, [storeId]));
-  if (!state?.categories || hidden) return null;
+/** Which part of the business is on screen: what they last opened, or else whatever they sell. */
+export function businessView(state: HomeCookState | null, side: BusinessView | null): BusinessView {
+  if (!state?.categories) return "FOODSTUFFS";
   const { foodstuffs, homeCook } = state.categories;
-  // A new cook finishes their kitchen first.
-  const offer = foodstuffs && !homeCook ? "HOME_COOK" : !foodstuffs && homeCook?.status === "APPROVED" ? "FOODSTUFFS" : null;
-  if (!offer) return null;
-  const category = offer === "HOME_COOK" ? "Home Cook" : "Foodstuffs";
-  const later = () => { setHidden(true); if (storeId) void AsyncStorage.setItem(LATER, storeId).catch(() => undefined); };
-  return (
-    <View style={[styles.card, styles.offer]}>
-      <Text style={styles.title} accessibilityRole="header">{offer === "HOME_COOK" ? "Sell your cooking too?" : "Sell foodstuff too?"}</Text>
-      <Text style={styles.body}>{`Your store, buyers and earnings stay the same. ${category} needs its own checks before buyers can order.`}</Text>
-      <View style={styles.buttons}>
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} style={styles.add} onPress={() => router.push((offer === "HOME_COOK" ? "/(vendor-onboarding)/kitchen" : "/(kitchen)/kitchen-add-foodstuffs") as never)}>
-          <Text style={styles.addText}>{`Add ${category}`}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} style={styles.later} onPress={later}>
-          <Text style={styles.laterText}>Not now</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  if (side && (side !== "ALL" || (foodstuffs && homeCook))) return side;
+  return foodstuffs && homeCook ? "ALL" : homeCook ? "HOME_COOK" : "FOODSTUFFS";
 }
 
-export type BusinessView = "ALL" | "FOODSTUFFS" | "HOME_COOK";
-const VIEWS: [BusinessView, string][] = [["ALL", "All business"], ["FOODSTUFFS", "Foodstuffs"], ["HOME_COOK", "Home Cook"]];
-export const sellsBoth = (state: HomeCookState | null): boolean => Boolean(state?.categories?.foodstuffs && state.categories.homeCook);
+const SIDES: { value: BusinessView; label: string; icon: React.ComponentProps<typeof Ionicons>["name"] }[] = [
+  { value: "FOODSTUFFS", label: "Foodstuffs", icon: "basket-outline" },
+  { value: "HOME_COOK", label: "Home Cook", icon: "restaurant-outline" },
+];
 
-/** G04: for a seller with both, what the dashboard is about. Nothing for a seller with one category. */
+/** G04: switches between the two sides of a store. Always there, also for a side they haven't set up yet. */
 export function BusinessTabs({ state, view, onView }: { state: HomeCookState | null; view: BusinessView; onView: (next: BusinessView) => void }) {
-  if (!sellsBoth(state)) return null;
+  if (!state?.categories) return null;
+  const has = { ALL: true, FOODSTUFFS: state.categories.foodstuffs, HOME_COOK: Boolean(state.categories.homeCook) };
+  const both = has.FOODSTUFFS && has.HOME_COOK;
   return (
     <View style={styles.views}>
       <Text style={styles.heading} accessibilityRole="header">Your business</Text>
       <View style={styles.tabs} accessibilityRole="tablist">
-        {VIEWS.map(([value, label]) => (
-          <TouchableOpacity key={value} accessibilityRole="tab" accessibilityState={{ selected: view === value }} activeOpacity={0.85} onPress={() => onView(value)} style={[styles.tab, view === value && styles.tabOn]}>
-            <Text style={[styles.tabText, view === value && styles.tabTextOn]}>{label}</Text>
+        {SIDES.map(({ value, label, icon }) => {
+          const on = view === value;
+          return (
+            <TouchableOpacity key={value} accessibilityRole="tab" accessibilityLabel={has[value] ? label : `${label}. Not set up yet`} accessibilityState={{ selected: on }} aria-selected={on} activeOpacity={0.85} onPress={() => onView(value)} style={[styles.tab, on && styles.tabOn]}>
+              <Ionicons name={icon} size={20} color={on ? "#FFFFFF" : "#076B51"} />
+              <View style={styles.tabWords}>
+                <Text style={[styles.tabText, on && styles.tabTextOn]} numberOfLines={1}>{label}</Text>
+                {has[value] ? null : <Text style={[styles.tabNote, on && styles.tabTextOn]} numberOfLines={1}>Set up</Text>}
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {both ? (
+        <TouchableOpacity accessibilityRole="tab" accessibilityState={{ selected: view === "ALL" }} aria-selected={view === "ALL"} activeOpacity={0.85} onPress={() => onView("ALL")} style={[styles.all, view === "ALL" && styles.tabOn]}>
+          <Text style={[styles.tabText, view === "ALL" && styles.tabTextOn]}>All business</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+const START = {
+  HOME_COOK: {
+    title: "Sell your cooking too?",
+    points: ["Meals, party orders, private chef and dining experiences", "Your store, buyers and earnings stay the same", "Home Cook needs its own checks before buyers can order"],
+    button: "Add Home Cook",
+    route: "/(vendor-onboarding)/kitchen",
+  },
+  FOODSTUFFS: {
+    title: "Sell foodstuff too?",
+    points: ["Ingredients, groceries and packaged food", "Your store, buyers and earnings stay the same", "Foodstuffs needs its own checks before buyers can order"],
+    button: "Add Foodstuffs",
+    route: "/(kitchen)/kitchen-add-foodstuffs",
+  },
+} as const;
+
+/** The side on screen, when this seller hasn't set it up yet. */
+export function missingSide(state: HomeCookState | null, view: BusinessView): keyof typeof START | null {
+  if (!state?.categories) return null;
+  if (view === "HOME_COOK" && !state.categories.homeCook) return "HOME_COOK";
+  return view === "FOODSTUFFS" && !state.categories.foodstuffs ? "FOODSTUFFS" : null;
+}
+
+/** CX07: what a side is, and the way in. */
+export function StartSide({ side }: { side: keyof typeof START }) {
+  const router = useRouter();
+  const { title, points, button, route } = START[side];
+  return (
+    <View style={[styles.card, styles.offer]}>
+      <Text style={styles.offerTitle} accessibilityRole="header">{title}</Text>
+      {points.map((point) => (
+        <View key={point} style={styles.point}>
+          <Ionicons name="checkmark-circle" size={18} color="#076B51" />
+          <Text style={styles.pointText}>{point}</Text>
+        </View>
+      ))}
+      <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} style={styles.add} onPress={() => router.push(route as never)}>
+        <Text style={styles.addText}>{button}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+type Tool = { icon: React.ComponentProps<typeof Ionicons>["name"]; title: string; route: string };
+
+/** The everyday places in a kitchen, on the seller's front page. */
+export function KitchenTools({ state }: { state: HomeCookState | null }) {
+  const router = useRouter();
+  if (!state?.kitchen) return null;
+  const has = (...methods: string[]) => methods.some((method) => (state.kitchen!.methods as string[]).includes(method));
+  const sellsMeals = has("COOKING_DAY", "MADE_TO_ORDER", "READY_MADE");
+  const tools: Tool[] = [
+    { icon: "book-outline", title: "Your menu", route: "/(kitchen)/kitchen-menu" },
+    { icon: "calendar-outline", title: "Calendar", route: "/(kitchen)/kitchen-calendar" },
+    ...(sellsMeals ? [{ icon: "list-outline", title: "What to cook", route: "/(kitchen)/kitchen-prep" } as Tool] : []),
+    ...(has("PARTY_ORDER", "PRIVATE_CHEF") ? [{ icon: "chatbubbles-outline", title: "Bookings", route: "/(kitchen)/kitchen-bookings" } as Tool] : []),
+    ...(has("DINING_EXPERIENCE") ? [{ icon: "wine-outline", title: "Experiences", route: "/(kitchen)/kitchen-events" } as Tool] : []),
+    { icon: "bag-handle-outline", title: "Collection and delivery", route: "/(kitchen)/kitchen-hours" },
+    { icon: "apps-outline", title: "All kitchen tools", route: "/(vendor-onboarding)/kitchen-setup" },
+  ];
+  return (
+    <View style={styles.kitchen}>
+      <Text style={styles.heading} accessibilityRole="header">Your kitchen</Text>
+      <View style={styles.tools}>
+        {tools.map((tool) => (
+          <TouchableOpacity key={tool.title} accessibilityRole="button" accessibilityLabel={tool.title} activeOpacity={0.85} onPress={() => router.push(tool.route as never)} style={styles.tool}>
+            <Ionicons name={tool.icon} size={22} color="#076B51" />
+            <Text style={styles.toolText}>{tool.title}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -225,11 +292,18 @@ export function TodayCard({ state, view = "ALL" }: { state: HomeCookState | null
 const styles = StyleSheet.create({
   views: { gap: 10, marginBottom: 14 },
   heading: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18 },
-  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  tabs: { flexDirection: "row", gap: 10 },
+  tab: { flex: 1, flexDirection: "row", gap: 8, minHeight: 56, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   tabOn: { backgroundColor: "#076B51", borderColor: "#076B51" },
-  tabText: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  tabWords: { flexShrink: 1 },
+  tabText: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
+  tabNote: { color: "#076B51", fontFamily: "Outfit-Regular", fontSize: 12, lineHeight: 16 },
   tabTextOn: { color: "#FFFFFF" },
+  all: { minHeight: 44, borderRadius: 14, borderWidth: 1, borderColor: "#DCE4E0", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  kitchen: { gap: 10, marginBottom: 18 },
+  tools: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  tool: { flexGrow: 1, flexBasis: "46%", minHeight: 76, padding: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: "#ECECEC", backgroundColor: "#FFFFFF", justifyContent: "center" },
+  toolText: { color: "#282828", fontFamily: "Manrope-SemiBold", fontSize: 14 },
   trial: { backgroundColor: "#EAF6F2", borderColor: "#CFE8DF" },
   trialLink: { color: "#076B51", fontFamily: "Manrope-SemiBold", fontSize: 14, marginTop: 4 },
   needs: { backgroundColor: "#FFF6D6", borderColor: "#F1E2A8", gap: 10, paddingVertical: 14, marginBottom: 10 },
@@ -237,12 +311,12 @@ const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, marginBottom: 16, borderRadius: 16, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECECEC" },
   icon: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#EAF6F2", alignItems: "center", justifyContent: "center" },
   text: { flex: 1 },
-  offer: { flexDirection: "column", alignItems: "stretch", gap: 4 },
-  buttons: { flexDirection: "row", gap: 10, marginTop: 10 },
-  add: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
-  addText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 14 },
-  later: { minHeight: 46, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  laterText: { color: "#4B5157", fontFamily: "Manrope-SemiBold", fontSize: 14 },
+  offer: { flexDirection: "column", alignItems: "stretch", gap: 10 },
+  offerTitle: { color: "#1A1A1A", fontFamily: "Manrope-Bold", fontSize: 18 },
+  point: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  pointText: { flex: 1, color: "#4B5157", fontFamily: "Outfit-Regular", fontSize: 14, lineHeight: 20 },
+  add: { minHeight: 52, marginTop: 6, borderRadius: 14, backgroundColor: "#076B51", alignItems: "center", justifyContent: "center" },
+  addText: { color: "#FFFFFF", fontFamily: "Manrope-Bold", fontSize: 15 },
   title: { color: "#282828", fontFamily: "Manrope-Bold", fontSize: 15 },
   body: { color: "#687076", fontFamily: "Outfit-Regular", fontSize: 13, lineHeight: 18, marginTop: 2 },
 });

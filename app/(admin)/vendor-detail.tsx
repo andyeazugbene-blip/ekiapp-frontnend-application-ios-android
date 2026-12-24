@@ -19,6 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { vendorService } from "../../services/vendorService";
 import { countryDisplayName } from "../../utils/countries";
 import { getCurrencySymbol } from "../../utils/currency";
+import { BackButton } from "../../components/shared/BackButton";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -221,9 +222,7 @@ export default function VendorDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.headerBar}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
-            <Ionicons name="chevron-back" size={20} color="#282828" />
-          </TouchableOpacity>
+          <BackButton fallback="/(admin)" />
           <Text style={styles.headerBarTitle}>Vendor not found</Text>
         </View>
       </SafeAreaView>
@@ -248,17 +247,15 @@ export default function VendorDetailScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header Bar */}
       <View style={styles.headerBar}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
-          <Ionicons name="chevron-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton fallback="/(admin)" />
         <Text style={styles.headerBarTitle}>Vendor Profile</Text>
         <View style={styles.headerBarRight}>
           {!editMode && (
-            <TouchableOpacity onPress={startEdit} style={styles.headerAction} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit" onPress={startEdit} style={styles.headerAction} activeOpacity={0.85}>
               <Ionicons name="create-outline" size={18} color="#076B51" />
             </TouchableOpacity>
           )}
-          <TouchableOpacity onPress={handleDelete} style={styles.headerAction} activeOpacity={0.85}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove" onPress={handleDelete} style={styles.headerAction} activeOpacity={0.85}>
             <Ionicons name="trash-outline" size={18} color="#E53935" />
           </TouchableOpacity>
         </View>
@@ -694,7 +691,6 @@ const styles = StyleSheet.create({
 
   // Header Bar
   headerBar: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  backBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: "#F0F0F0", alignItems: "center", justifyContent: "center" },
   headerBarTitle: { flex: 1, fontSize: 20, fontWeight: "700", color: "#1A1A1A" },
   headerBarRight: { flexDirection: "row", gap: 8 },
   headerAction: {

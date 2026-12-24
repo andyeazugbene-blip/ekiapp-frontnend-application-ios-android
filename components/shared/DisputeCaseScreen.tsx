@@ -35,6 +35,7 @@ import {
 import { FailureState, LoadingState } from "./ScreenStates";
 import { PhotoAttach } from "./PhotoAttach";
 import { ProofImage } from "./DeliveryProofList";
+import { BackButton } from "./BackButton";
 
 interface Props {
   /** Where the back arrow goes when there is no history (e.g. opened from a notification). */
@@ -204,9 +205,7 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={back} activeOpacity={0.85} accessibilityLabel="Go back" accessibilityRole="button" style={styles.backButton}>
-          <Ionicons name="arrow-back" size={20} color="#282828" />
-        </TouchableOpacity>
+        <BackButton onPress={back} />
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Dispute</Text>
           {order ? <Text style={styles.headerSub}>Order {order.orderNumber}</Text> : null}
@@ -476,7 +475,6 @@ export function DisputeCaseScreen({ fallbackRoute, reportIssueRoute }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#FAF9F5" },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
-  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#F4F4F4", alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 22, fontFamily: "Manrope-Bold", color: "#282828" },
   headerSub: { fontSize: 12, fontFamily: "Outfit-Regular", color: "#687076" },
   scrollContent: { paddingHorizontal: 16, paddingBottom: 48, gap: 14 },

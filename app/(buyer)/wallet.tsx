@@ -20,7 +20,9 @@ import { referralService, type ReferralInfo } from "../../services/referralServi
 import { isPaymentSheetAvailable, presentPayment } from "../../services/stripePayment";
 import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { useAuthStore } from "../../stores/authStore";
+import { newBuyerBar, useFeatureStore } from "../../stores/featureStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
+import { BackButton } from "../../components/shared/BackButton";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
 
@@ -34,6 +36,7 @@ function formatDate(value: string): string {
 
 export default function WalletScreen() {
   const router = useRouter();
+  const newBar = useFeatureStore(newBuyerBar);
   const userReferralCode = useAuthStore((state) => state.user?.referralCode ?? "");
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
@@ -152,6 +155,7 @@ export default function WalletScreen() {
         <View style={styles.heroWrap}>
           <LinearGradient colors={["#084E39", "#076B51", "#085F48"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroCard}>
             <View style={styles.heroTopRow}>
+              {newBar ? <BackButton fallback="/(buyer)" /> : null}
               <View style={styles.heroChip}>
                 <Text style={styles.heroChipText}>Eki Wallet</Text>
               </View>
@@ -278,7 +282,7 @@ export default function WalletScreen() {
                   <Text style={styles.codeValue} numberOfLines={1}>
                     {referralCode || "—"}
                   </Text>
-                  <TouchableOpacity onPress={handleCopyReferral} activeOpacity={0.86} style={styles.copyButton}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopyReferral} activeOpacity={0.86} style={styles.copyButton}>
                     <Ionicons name="copy-outline" size={22} color="#5A5A5A" />
                   </TouchableOpacity>
                 </View>

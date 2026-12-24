@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "../../stores/authStore";
 import { goBackOrReplace } from "../../utils/navigation";
@@ -30,6 +29,7 @@ import {
 import { SocialAuthButtons } from "../../components/auth/SocialAuthButtons";
 import type { OAuthOutcome } from "../../types/auth";
 import { clearEntryContext, loadEntryContext, routeAfterSignIn } from "../../utils/entryContext";
+import { BackButton } from "../../components/shared/BackButton";
 
 type BuyerSignupStep = "account" | "otp" | "details";
 
@@ -285,8 +285,7 @@ export default function RegisterScreen() {
         style={styles.flex}
       >
         <SafeAreaView edges={["top"]} style={{ backgroundColor: "transparent" }}>
-          <TouchableOpacity
-            onPress={() => {
+          <BackButton onPress={() => {
               if (!isVendor && buyerStep === "details") {
                 setBuyerStep("otp");
               } else if (!isVendor && buyerStep === "otp") {
@@ -295,12 +294,7 @@ export default function RegisterScreen() {
               } else {
                 goBackOrReplace(router, START_SCREEN as any);
               }
-            }}
-            activeOpacity={0.8}
-            style={styles.backButton}
-          >
-            <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+            }} style={{ marginLeft: 16, marginBottom: 4 }} />
         </SafeAreaView>
         <OnboardingHeader
           activeSegments={activeSegments}
@@ -602,16 +596,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#076B51" },
   flex: { flex: 1 },
   socialErrorText: { color: "#FB6363", fontSize: 12, lineHeight: 17, marginBottom: 10, textAlign: "center" },
-  backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 16,
-    marginBottom: 4,
-  },
   scrollBody: { flexGrow: 1, paddingBottom: 16 },
   sectionTitle: {
     color: "#1A1A1A",

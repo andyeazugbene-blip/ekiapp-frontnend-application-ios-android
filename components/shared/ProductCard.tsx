@@ -29,7 +29,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Text style={styles.price}>{price}</Text>
         </View>
         {onAddToCart ? (
-          <TouchableOpacity onPress={onAddToCart} activeOpacity={0.86} style={styles.cartRound}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add" onPress={onAddToCart} activeOpacity={0.86} style={styles.cartRound}>
             <Ionicons name="add" size={16} color="#FFFFFF" />
           </TouchableOpacity>
         ) : null}

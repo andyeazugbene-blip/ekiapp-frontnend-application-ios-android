@@ -2,6 +2,7 @@ import React, { createContext, useContext } from "react";
 import { ActivityIndicator, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BackButton } from "./BackButton";
 
 const HERO_BG = "#076B51";
 const PAGE_BG = "#F4F4F4";
@@ -270,16 +271,7 @@ export function PremiumHeader({
         <View style={styles.heroTopRow}>
           <View style={styles.heroTitleWrap}>
             {onBack ? (
-              <TouchableOpacity
-                onPress={onBack}
-                activeOpacity={0.82}
-                style={styles.backButton}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-              >
-                <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
-              </TouchableOpacity>
+              <BackButton onPress={onBack} style={{ marginRight: 12 }} />
             ) : null}
             <View style={{ flex: 1 }}>
               <Text style={[styles.heroTitle, inter && { fontFamily: "Inter_700Bold" }]}>{title}</Text>
@@ -365,15 +357,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 12,
   },
   heroTitle: {
     color: "#FFFFFF",
