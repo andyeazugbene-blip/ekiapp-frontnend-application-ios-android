@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorPanel, LoadingPanel } from "@/components/AdminUI";
 import { Banner, formatDateTime, KeyValue } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
+import LocalProvidersCard from "./LocalProvidersCard";
 import { IntegrationStatus, platformSettingsAPI, SystemInfo } from "@/lib/services/security.api";
 
 /** Read-only, truthful status derived from whether server configuration is present. Never shows secrets. */
@@ -84,6 +85,7 @@ export default function IntegrationsTab({ view }: { view: "integrations" | "syst
           </Card>
         ))}
       </div>
+      <LocalProvidersCard />
     </div>
   );
 }

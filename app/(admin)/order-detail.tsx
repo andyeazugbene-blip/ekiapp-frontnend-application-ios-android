@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
-import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel, paymentStatusText } from "../../services/escrowStatus";
+import { deriveEscrowStatus, getEscrowStatusColor, getEscrowStatusLabel, paymentCompany, paymentStatusText } from "../../services/escrowStatus";
 import { orderService } from "../../services/orderService";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import type { Order } from "../../types/order";
@@ -25,15 +25,6 @@ function formatDate(iso?: string) {
   } catch {
     return iso;
   }
-}
-
-function paymentProviderLabel(order?: Order | null): string {
-  const provider = (order?.paymentProvider ?? "").toLowerCase();
-  if (provider === "paystack") return "Paystack";
-  if (provider === "stripe") return "Stripe";
-  if (provider === "wallet") return "Wallet";
-  if ((order?.escrowType ?? "").toLowerCase() === "domestic_africa") return "Paystack";
-  return "Provider unavailable";
 }
 
 export default function AdminOrderDetailScreen() {
@@ -119,7 +110,7 @@ export default function AdminOrderDetailScreen() {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Payment Summary</Text>
-          <InfoRow label="Payment provider" value={paymentProviderLabel(order)} />
+          <InfoRow label="Payment provider" value={paymentCompany(order) || "Provider unavailable"} />
           <InfoRow label="Payment status" value={paymentStatusText(order)} />
           <InfoRow label="Vendor earnings" value={formatDisplayMoney(order.vendorEarnings ?? 0, order.currency, selectedCurrency)} />
         </View>

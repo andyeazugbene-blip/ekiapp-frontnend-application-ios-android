@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -15,7 +16,7 @@ import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { SUPPORTED_CURRENCIES, formatApproxMoney, useAdminDisplayCurrency } from "@/lib/displayCurrency";
 import {
-  giftCardsAPI, type GiftCardTemplate, type PurchasedGiftCardDetail, type PurchasedGiftCardRow, type PurchasedStatus,
+  giftCardsAPI, type GiftCardTemplate, type GiftCardTotals, type PurchasedGiftCardDetail, type PurchasedGiftCardRow, type PurchasedStatus,
 } from "@/lib/services/gift-cards.api";
 
 const STATUS_TONE: Record<PurchasedStatus, "green" | "amber" | "red" | "blue" | "gray"> = {
@@ -23,6 +24,16 @@ const STATUS_TONE: Record<PurchasedStatus, "green" | "amber" | "red" | "blue" | 
 };
 const STATUS_LABEL: Record<PurchasedStatus, string> = {
   PENDING_PAYMENT: "Awaiting payment", ACTIVE: "Active", PAUSED: "Paused", REDEEMED: "Redeemed", EXPIRED: "Expired", CANCELLED: "Cancelled",
+};
+const CATALOGUE_TABS = [
+  { key: "", label: "On sale" },
+  { key: "paused", label: "Paused" },
+  { key: "archived", label: "Archived" },
+];
+const PAYMENT_STATUS: Record<PurchasedGiftCardDetail["payments"][number]["status"], { label: string; tone: "green" | "amber" | "gray" }> = {
+  HELD: { label: "Payment not finished", tone: "amber" },
+  SPENT: { label: "Paid", tone: "green" },
+  RELEASED: { label: "Returned to card", tone: "gray" },
 };
 const PURCHASED_TABS = [
   { key: "", label: "All paid" },
@@ -44,12 +55,35 @@ function Money({ minor, currency, display }: { minor: number; currency: string; 
   );
 }
 
+/** What has been sold and what holders can still spend, one card per currency. */
+function Totals() {
+  const [totals, setTotals] = useState<GiftCardTotals[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { giftCardsAPI.totals().then(setTotals).catch(() => setFailed(true)); }, []);
+  if (failed) return <Banner tone="warning">The totals couldn&apos;t be loaded. The lists below still work.</Banner>;
+  if (!totals || totals.length === 0) return null;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {totals.map((t) => (
+        <Card key={t.currency} className="!p-5">
+          <p className="text-xs font-black uppercase tracking-wide text-slate-500">{t.currency}</p>
+          <p className="mt-2 text-2xl font-black text-[#101820]">{formatMinor(t.unspentMinor, t.currency)}</p>
+          <p className="text-sm font-semibold text-slate-600">still to spend</p>
+          <p className="mt-2 text-xs font-semibold text-slate-500">{t.soldCount} sold, worth {formatMinor(t.soldMinor, t.currency)}</p>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 // ─── Catalogue ──────────────────────────────────────────────────────────────
 
 function CatalogueTab({ canMutate, display }: { canMutate: boolean; display: string }) {
   const [cards, setCards] = useState<GiftCardTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [show, setShow] = useState("");
+  const [q, setQ] = useState("");
   const confirm = useConfirm();
   const [form, setForm] = useState<{ id: string | null; title: string; description: string; price: string; currency: string; imageUrl: string; reason: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -61,6 +95,10 @@ function CatalogueTab({ canMutate, display }: { canMutate: boolean; display: str
     finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+
+  const rows = useMemo(() => cards.filter((c) =>
+    (show === "archived" ? Boolean(c.archivedAt) : !c.archivedAt && c.isActive === (show !== "paused"))
+    && `${c.title} ${c.description ?? ""}`.toLowerCase().includes(q.trim().toLowerCase())), [cards, show, q]);
 
   const openNew = () => { setFormError(""); setForm({ id: null, title: "", description: "", price: "", currency: display, imageUrl: "", reason: "" }); };
   const openEdit = (c: GiftCardTemplate) => {
@@ -124,7 +162,11 @@ function CatalogueTab({ canMutate, display }: { canMutate: boolean; display: str
           <p className="text-sm text-slate-600">Gift card products buyers can purchase. Gift cards are paused or archived, never deleted.</p>
           {canMutate ? <Button onClick={openNew}>New gift card</Button> : null}
         </div>
-        {loading ? <LoadingPanel label="Loading gift cards…" /> : <DataTable columns={columns} rows={cards} rowKey={(c) => c.id} emptyTitle="No gift cards yet" />}
+        <SearchInput value={q} onChange={setQ} placeholder="Search by title or description" />
+        <StatusTabs tabs={CATALOGUE_TABS} active={show} onChange={setShow} />
+        {loading ? <LoadingPanel label="Loading gift cards…" /> : (
+          <DataTable columns={columns} rows={rows} rowKey={(c) => c.id} emptyTitle={q ? "No gift card matches your search" : show === "paused" ? "No paused gift cards" : show === "archived" ? "No archived gift cards" : "No gift cards on sale"} />
+        )}
       </Card>
 
       <FormModal
@@ -211,6 +253,7 @@ function PurchasedTab({ canMutate, display }: { canMutate: boolean; display: str
     );
 
   const columns: Column<PurchasedGiftCardRow>[] = [
+    { key: "t", header: "Gift card", render: (r) => <div><p className="font-black text-slate-900">{r.title}</p><p className="whitespace-nowrap text-xs font-semibold text-slate-500">{r.maskedCode ?? "No code yet"}</p></div> },
     { key: "pu", header: "Purchaser", render: (r) => <div><p className="font-black text-slate-900">{r.purchaser?.name || "Name not provided"}</p><p className="text-xs font-semibold text-slate-500">{r.purchaser?.email ?? "Email not provided"}</p></div> },
     { key: "re", header: "Recipient", render: (r) => <div><p className="font-semibold text-slate-800">{r.recipientName || "Not provided"}</p><p className="text-xs font-semibold text-slate-500">{r.recipientEmail ?? "No email: purchaser shares the code"}</p></div> },
     { key: "o", header: "Original value", render: (r) => <Money minor={r.originalValue} currency={r.currency} display={display} /> },
@@ -262,13 +305,31 @@ function PurchasedTab({ canMutate, display }: { canMutate: boolean; display: str
               { label: "Payment reference", value: detail.paymentReference ? <ExternalLink href={stripeDashboardUrl("payment", detail.paymentReference)}>{detail.paymentReference} · Open in Stripe</ExternalLink> : "Not provided" },
             ]} />
             <div>
-              <h4 className="text-sm font-black text-slate-900">Redemption history</h4>
-              {detail.redemptions.length === 0 ? <p className="mt-1 text-sm font-semibold text-slate-500">Not redeemed yet.</p> : (
+              <h4 className="text-sm font-black text-slate-900">Moved to a wallet</h4>
+              {detail.redemptions.length === 0 ? <p className="mt-1 text-sm font-semibold text-slate-500">Never moved to a wallet.</p> : (
                 <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
                   {detail.redemptions.map((r) => (
                     <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                       <span className="font-bold">{formatMinor(r.amountMinor, r.currency)} credited to {r.redeemer.name || r.redeemer.email || r.redeemer.id}</span>
                       <span className="text-xs font-semibold text-slate-500">Balance after {formatMinor(r.balanceAfter, r.currency)} · {formatDateTime(r.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <h4 className="text-sm font-black text-slate-900">Spent on orders</h4>
+              {detail.payments.length === 0 ? <p className="mt-1 text-sm font-semibold text-slate-500">Never used at checkout.</p> : (
+                <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
+                  {detail.payments.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                      <span className="font-bold">
+                        {formatMinor(p.amountMinor, p.currency)} on <Link className="text-[#096B4A] underline" href={`/orders/${p.orderId}`}>order {p.orderNumber ?? p.orderId}</Link>
+                        {p.refundedMinor > 0 ? <span className="font-semibold text-slate-500">, {formatMinor(p.refundedMinor, p.currency)} refunded</span> : null}
+                      </span>
+                      <span className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                        <Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge>{formatDateTime(p.createdAt)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -295,7 +356,7 @@ function GiftCardsInner() {
   const pathname = usePathname();
   const params = useSearchParams();
   const perms = usePermissions();
-  const { selectedCurrency } = useAdminDisplayCurrency("EUR");
+  const { selectedCurrency } = useAdminDisplayCurrency();
   const tab = params.get("tab") === "purchased" ? "purchased" : "catalogue";
 
   if (!perms.loading && !perms.has("rewards.read")) return <NoAccess what="gift cards" />;
@@ -304,7 +365,8 @@ function GiftCardsInner() {
   const setTab = (t: string) => router.replace(`${pathname}?tab=${t}`);
   return (
     <div className="space-y-5">
-      <PageHeader title="Gift Cards" subtitle="The gift card catalogue and every card customers have purchased. Hot Deals have their own page." />
+      <PageHeader title="Gift cards" subtitle="The cards buyers can buy, and every card they bought." />
+      <Totals />
       <StatusTabs tabs={[{ key: "catalogue", label: "Catalogue" }, { key: "purchased", label: "Purchased cards" }]} active={tab} onChange={setTab} />
       {tab === "catalogue" ? <CatalogueTab canMutate={canMutate} display={selectedCurrency} /> : <PurchasedTab canMutate={canMutate} display={selectedCurrency} />}
     </div>

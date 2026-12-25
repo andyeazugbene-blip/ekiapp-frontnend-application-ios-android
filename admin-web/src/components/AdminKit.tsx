@@ -339,6 +339,11 @@ export interface Column<T> {
   render: (row: T) => ReactNode;
 }
 
+/** One line of someone's own words, so one long name can't push the other columns off the page. The full text shows on hover. */
+export function ShortText({ text }: { text: string }) {
+  return <span className="block max-w-[14rem] truncate" title={text}>{text}</span>;
+}
+
 export function DataTable<T>({
   columns, rows, rowKey, onRowClick, emptyTitle = "Nothing to show", loading,
 }: {

@@ -35,7 +35,7 @@ function ProductDetail() {
   const productId = params.id as string;
   const perms = usePermissions();
   const confirm = useConfirm();
-  const { selectedCurrency } = useAdminDisplayCurrency("EUR");
+  const { selectedCurrency } = useAdminDisplayCurrency();
 
   const [product, setProduct] = useState<AdminProductDetail | null>(null);
   const [loading, setLoading] = useState(true);

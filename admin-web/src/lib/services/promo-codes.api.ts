@@ -6,6 +6,7 @@ function normalizePromoCode(raw: any): PromoCode {
     id: raw.id,
     vendorId: raw.vendorId,
     storeSlug: raw.storeSlug ?? raw.vendor?.storeSlug,
+    storeName: raw.vendor?.storeName,
     code: raw.code ?? "",
     type: raw.type ?? "PERCENTAGE",
     value: typeof raw.value === "number" ? raw.value : 0,

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Badge, Button, Card, ErrorPanel, LoadingPanel, PageHeader, TextLink } from "@/components/AdminUI";
-import { Banner, DataTable, ExternalLink, KeyValue, SearchInput, StatusTabs, formatDateTime, formatDateUtc, formatMinor, useConfirm, type Column } from "@/components/AdminKit";
+import { Banner, DataTable, ExternalLink, KeyValue, SearchInput, ShortText, StatusTabs, formatDateTime, formatDateUtc, formatMinor, useConfirm, type Column } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { homeCookAPI, METHOD_LABEL, type AdminBooking, type AdminBookingRow, type AdminEventDate, type AdminVenue, type BookingStatus } from "@/lib/services/home-cook.api";
@@ -138,8 +138,8 @@ function BookingList({ onOpen }: { onOpen: (id: string) => void }) {
   useEffect(() => { void load(); }, [load]);
   const columns: Column<AdminBookingRow>[] = [
     { key: "ref", header: "Booking", render: (row) => <button type="button" className="text-left font-bold text-[#096B4A] hover:underline" onClick={() => onOpen(row.id)}>{row.reference}</button> },
-    { key: "what", header: "What", render: (row) => `${row.occasion} (${METHOD_LABEL[row.kind] ?? row.kind})` },
-    { key: "store", header: "Seller", render: (row) => row.storeName },
+    { key: "what", header: "What", render: (row) => <ShortText text={`${row.occasion} (${METHOD_LABEL[row.kind] ?? row.kind})`} /> },
+    { key: "store", header: "Seller", render: (row) => <ShortText text={row.storeName} /> },
     { key: "date", header: "Day", render: (row) => `${formatDateUtc(row.date)} · ${row.guests} guests` },
     { key: "money", header: "Paid", render: (row) => (row.totalInCents ? `${formatMinor(row.paidInCents, row.currency)} of ${formatMinor(row.totalInCents, row.currency)}` : "No quote yet") },
     { key: "status", header: "Status", render: (row) => <Badge tone={TONE[row.status]}>{STATUS[row.status]}</Badge> },

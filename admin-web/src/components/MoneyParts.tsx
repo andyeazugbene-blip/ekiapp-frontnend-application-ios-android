@@ -2,7 +2,7 @@
 
 import { Badge, Card } from "@/components/AdminUI";
 import { Banner, DataTable, formatDateTime, formatMinor, type Column } from "@/components/AdminKit";
-import { failureCopy, type PaymentSummary, type RefundRow, type WebhookReceipt } from "@/lib/services/money.api";
+import { failureCopy, providerName, type PaymentSummary, type RefundRow, type WebhookReceipt } from "@/lib/services/money.api";
 
 /** Handbook 14.8 L585: a failed/pending payment collected no funds. */
 export function PaymentOutcomeBanner({ payment }: { payment: PaymentSummary | null }) {
@@ -61,18 +61,18 @@ export function MoneyBreakdown({
           A commission was applied because this vendor&apos;s seller plan sets a fee. The agreed ordinary model is subscription-only, so confirm the plan setting is approved (Seller plans).
         </p>
       ) : null}
-      <p className="mt-2 text-xs text-slate-400">Processing fee: not recorded by Eki - see the Stripe balance transaction.</p>
+      <p className="mt-2 text-xs text-slate-400">Processing fee: not recorded by Eki - see the payment company&apos;s dashboard.</p>
     </Card>
   );
 }
 
 const refundTone = { COMPLETED: "green", PROCESSING: "amber", REQUESTED: "amber", FAILED: "red" } as const;
-const refundLabel = { COMPLETED: "Completed", PROCESSING: "Processing at Stripe", REQUESTED: "Requested", FAILED: "Failed" } as const;
+const refundLabel = { COMPLETED: "Completed", PROCESSING: "Processing", REQUESTED: "Requested", FAILED: "Failed" } as const;
 
 export function RefundsTable({ refunds, emptyTitle = "No refunds" }: { refunds: RefundRow[]; emptyTitle?: string }) {
   const columns: Column<RefundRow>[] = [
     { key: "amt", header: "Amount", render: (r) => <span className="font-black">{formatMinor(r.amountMinor, r.currency)}</span> },
-    { key: "st", header: "Status", render: (r) => <Badge tone={refundTone[r.status]}>{refundLabel[r.status]}</Badge> },
+    { key: "st", header: "Status", render: (r) => <Badge tone={refundTone[r.status]}>{r.status === "PROCESSING" ? `Processing at ${providerName(r.provider)}` : refundLabel[r.status]}</Badge> },
     { key: "why", header: "Reason", render: (r) => <span className="text-xs text-slate-600">{r.reason}{r.failureReason ? ` - ${r.failureReason}` : ""}</span> },
     { key: "ref", header: "Provider ref", render: (r) => <span className="font-mono text-[11px] text-slate-500">{r.providerRefundId ?? "-"}</span> },
     { key: "at", header: "When", render: (r) => <span className="text-xs">{formatDateTime(r.createdAt)}</span> },

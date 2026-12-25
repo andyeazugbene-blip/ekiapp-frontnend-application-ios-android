@@ -206,8 +206,8 @@ export default function CampaignsPage() {
   return (
     <ProtectedRoute><AdminLayout><div className="space-y-6">
       <PageHeader
-        title="Campaigns"
-        subtitle="Hot Deals and gift card offers, and who can use each one."
+        title="Deals and campaigns"
+        subtitle="Money-off deals and gift card offers, and who can use each one."
         actions={canMutate ? <Button onClick={openCreate}><Icon name="plus" /> New Campaign</Button> : null}
       />
 

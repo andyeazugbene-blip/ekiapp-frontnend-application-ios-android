@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Notifications from "expo-notifications";
 import * as Updates from "expo-updates";
+import { AppGate } from "../components/shared/AppGate";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { StripeProvider } from "../components/providers/StripeProvider";
 import { useAuthStore } from "../stores/authStore";
@@ -243,6 +244,7 @@ function RootLayout() {
       <ErrorBoundary>
         <StripeProvider>
           <StatusBar style="dark" />
+          <AppGate>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="(auth)" />
@@ -273,6 +275,7 @@ function RootLayout() {
             <Stack.Screen name="supplier-invite" options={{ animation: "slide_from_right" }} />
             <Stack.Screen name="supplier-invitation/[token]" options={{ animation: "slide_from_right" }} />
           </Stack>
+          </AppGate>
         </StripeProvider>
       </ErrorBoundary>
     </GestureHandlerRootView>

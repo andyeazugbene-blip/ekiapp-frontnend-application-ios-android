@@ -70,6 +70,7 @@ export default function LauncherScreen() {
   const hasStore = useAuthStore((s) => s.user?.hasVendor === true);
   const setLastDestination = useAuthStore((s) => s.setLastDestination);
   const homeCook = useFeatureStore((s) => s.homeCook);
+  const communityBuy = useFeatureStore((s) => s.communityBuy);
   const loadFeatures = useFeatureStore((s) => s.load);
   useEffect(() => void loadFeatures(), [loadFeatures]);
   const [data, setData] = useState<AccountDestinations | null>(null);
@@ -135,23 +136,30 @@ export default function LauncherScreen() {
               onPress={() => goSell("HOME_COOK")}
             />
           ) : null}
-          <DestinationCard
-            icon="cube-outline"
-            title="Supply bulk orders"
-            status={supply.status}
-            action={supply.action}
-            onPress={() => go("supply", "/(supplier)/community-buy-supplier")}
-          />
-          <DestinationCard
-            icon="people-outline"
-            title="Organise a Community Buy"
-            status={community.status}
-            action={community.action}
-            onPress={() => {
-              setLastDestination("community_buy");
-              void startCommunityBuy(router);
-            }}
-          />
+          {/* With Community Buy switched off, only suppliers and organisers who already have work here see these. */}
+          {communityBuy || supply.status ? (
+            <DestinationCard
+              icon="cube-outline"
+              title="Supply bulk orders"
+              status={supply.status}
+              action={supply.action}
+              onPress={() => go("supply", "/(supplier)/community-buy-supplier")}
+            />
+          ) : null}
+          {communityBuy ? (
+            <DestinationCard
+              icon="people-outline"
+              title="Organise a Community Buy"
+              status={community.status}
+              action={community.action}
+              onPress={() => {
+                setLastDestination("community_buy");
+                void startCommunityBuy(router);
+              }}
+            />
+          ) : community.status ? (
+            <DestinationCard icon="people-outline" title="Your Community Buys" status={community.status} action="Open your groups" onPress={() => go("community_buy", "/(buyer)/community-buy-organiser")} />
+          ) : null}
 
           {loading ? <ActivityIndicator color="#076B51" style={{ marginTop: 6 }} /> : null}
           {failed ? (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -12,19 +12,27 @@ import { campaignService, type Campaign } from "../../services/campaignService";
 import { promoService } from "../../services/promoService";
 import { loyaltyService, storeDiscountOff, type StoreDiscount } from "../../services/webOrderService";
 import { ApiRequestError } from "../../services/api/client";
+import { localPaymentService, type LocalPaymentOption } from "../../services/localPaymentService";
 import { presentPayment, isPaymentSheetAvailable } from "../../services/stripePayment";
 import { addressService, type SavedAddress } from "../../services/addressService";
 import { convertMoney, formatDisplayMoney } from "../../utils/currency";
 import { GiftForm, readGiftDraft, type GiftDraft } from "../../components/home-cook/GiftForm";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
-import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
+import { buyerCountries, buyerCountryCode, countryDisplayName } from "../../utils/countries";
+import { useLaunchSettings } from "../../services/launchSettingsService";
 import { HeaderPill, PageHeader } from "../../components/shared/PageHeader";
 
 function formatAddress(a: SavedAddress): string {
   return [a.line1, a.line2, a.city, a.postalCode, a.country].filter(Boolean).join(", ");
 }
 
-type PaymentMethod = "stripe" | "wallet";
+type PaymentMethod = "stripe" | "wallet" | "local";
+
+const LOCAL_WORDS = {
+  NGN: { title: "Pay in naira", hint: "Card, bank transfer or USSD" },
+  GHS: { title: "Pay in cedis", hint: "Card or mobile money" },
+} as const;
+const LOCAL_COUNTRY = { NG: ["nigeria", "ng"], GH: ["ghana", "gh"] };
 
 // What the server says about the code in the box, checked the same way it is
 // checked at payment (each store in the basket, that store's own items).
@@ -82,6 +90,10 @@ export default function CheckoutScreen() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
   const [walletAmount, setWalletAmount] = useState("");
+  const [localOption, setLocalOption] = useState<LocalPaymentOption | null>(null);
+  const [localCheck, setLocalCheck] = useState(0);
+  const choseMethod = useRef(false);
+  const { localCountries } = useLaunchSettings();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
@@ -158,6 +170,11 @@ export default function CheckoutScreen() {
   const codeDiscount = promoQuote.status === "valid" ? Math.min(promoQuote.discount, grandTotal) : 0;
   const estimatedDiscount = codeEntered ? codeDiscount : welcomeDiscount > 0 ? Math.min(welcomeDiscount, grandTotal) : campaignDiscount;
   const estimatedTotal = Math.max(0, grandTotal - estimatedDiscount);
+  const local = paymentMethod === "local" ? localOption : null;
+  const summary = local
+    ? { currency: local.currency as string, items: local.subtotal / 100, delivery: local.delivery / 100, total: local.total / 100 }
+    : { currency: checkoutCurrency, items: subtotal, delivery: deliveryTotal, total: estimatedDiscount > 0 ? estimatedTotal : grandTotal };
+  const chooseMethod = (method: PaymentMethod) => { choseMethod.current = true; setPaymentMethod(method); if (error) setError(""); };
 
   useEffect(() => {
     const code = promoCode.trim().toUpperCase();
@@ -269,6 +286,23 @@ export default function CheckoutScreen() {
     setDeliveryCountry(nextCountry);
   }, [addresses.length, checkoutCurrency, loadingAddresses, setDeliveryCountry, storeDeliveryCountry, user]);
 
+  // A store in Nigeria or Ghana, delivering there, can be paid in its own currency when Admin has that switched on.
+  useEffect(() => {
+    if (!items.length || !country.trim()) { setLocalOption(null); return; }
+    let cancelled = false;
+    localPaymentService.option(country.trim())
+      .then((option) => {
+        if (cancelled) return;
+        setLocalOption(option);
+        // People who live there start on it. Anyone paying from abroad most likely has a card from abroad.
+        const home = user && "country" in user && typeof user.country === "string" ? user.country.trim().toLowerCase() : "";
+        if (!choseMethod.current && option && (!home || LOCAL_COUNTRY[option.countryCode].includes(home))) setPaymentMethod("local");
+        if (!option) setPaymentMethod((method) => (method === "local" ? "stripe" : method));
+      })
+      .catch(() => { if (!cancelled) { setLocalOption(null); setPaymentMethod((method) => (method === "local" ? "stripe" : method)); } });
+    return () => { cancelled = true; };
+  }, [country, items, localCheck, user]);
+
   useEffect(() => {
     if (!items.length || !country.trim()) return;
     calculateDelivery(country.trim()).catch((err) => {
@@ -331,6 +365,19 @@ export default function CheckoutScreen() {
       );
       return;
     }
+    if (local) {
+      setError("");
+      setSubmitting(true);
+      try {
+        const { reference } = await localPaymentService.start({ deliveryAddress: address.trim(), deliveryCountry: country.trim(), expectedTotal: local.total });
+        router.push({ pathname: "/local-payment", params: { ref: reference, open: "1" } } as any);
+      } catch (err) {
+        if (err instanceof ApiRequestError && err.code === "TOTAL_CHANGED") { setLocalCheck((count) => count + 1); void syncWithServer().catch(() => {}); }
+        const ours = err instanceof ApiRequestError && err.status < 500;
+        setError(ours || !(err instanceof ApiRequestError) && err instanceof Error ? err.message : "We couldn't open the payment page. You haven't been charged. Please try again.");
+      } finally { setSubmitting(false); }
+      return;
+    }
     const { gift, problem } = readGiftDraft(giftsOn ? giftDraft : null);
     if (problem) {
       setError(problem);
@@ -390,7 +437,7 @@ export default function CheckoutScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={[]}>
-      <PageHeader title="Complete your order" back="/(buyer)/cart" right={<HeaderPill text={checkoutCurrency.toUpperCase()} />} />
+      <PageHeader title="Complete your order" back="/(buyer)/cart" right={<HeaderPill text={summary.currency.toUpperCase()} />} />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -422,8 +469,8 @@ export default function CheckoutScreen() {
             </View>
             <View style={{ marginTop: 8 }}>
               <CountrySelectField
-                options={COUNTRIES}
-                value={countryCodeForName(newAddress.country)}
+                options={buyerCountries(localCountries)}
+                value={buyerCountryCode(newAddress.country)}
                 onSelect={(code) => setNewAddress((p) => ({ ...p, country: countryDisplayName(code) }))}
                 placeholder="Select country"
                 sheetTitle="Select country"
@@ -511,10 +558,11 @@ export default function CheckoutScreen() {
           </View>
         ) : null}
 
-        {giftsOn && items.length > 0 ? (
+        {giftsOn && !local && items.length > 0 ? (
           <GiftForm draft={giftDraft} payerName={(user?.name ?? "").trim().split(/\s+/)[0] ?? ""} onChange={setGiftDraft} />
         ) : null}
 
+        {local ? null : <>
         <Text style={styles.fieldLabel}>Promo code</Text>
         <View style={styles.inputWrap}>
           <TextInput
@@ -538,11 +586,27 @@ export default function CheckoutScreen() {
             {promoQuote.code} applied{eligibleDeal ? ` (replaces ${eligibleDeal.title})` : ""}
           </Text>
         ) : null}
+        </>}
 
         <Text style={styles.fieldLabel}>Pay with</Text>
         <View style={styles.paymentOptions}>
+          {localOption ? (
+            <TouchableOpacity
+              onPress={() => chooseMethod("local")}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: paymentMethod === "local" }}
+              accessibilityLabel={LOCAL_WORDS[localOption.currency].title}
+              style={[styles.paymentOption, paymentMethod === "local" && styles.paymentOptionActive]}
+            >
+              <Ionicons name="phone-portrait-outline" size={18} color={paymentMethod === "local" ? "#076B51" : "#5F6B66"} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.paymentOptionText, paymentMethod === "local" && styles.paymentOptionTextActive]}>{LOCAL_WORDS[localOption.currency].title}</Text>
+                <Text style={styles.paymentOptionHint}>{LOCAL_WORDS[localOption.currency].hint}</Text>
+              </View>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity
-            onPress={() => setPaymentMethod("stripe")}
+            onPress={() => chooseMethod("stripe")}
             accessibilityRole="radio"
             accessibilityState={{ checked: paymentMethod === "stripe" }}
             accessibilityLabel="Pay with card"
@@ -554,7 +618,7 @@ export default function CheckoutScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => setPaymentMethod("wallet")}
+            onPress={() => chooseMethod("wallet")}
             accessibilityRole="radio"
             accessibilityState={{ checked: paymentMethod === "wallet", disabled: !canPayFullyWithWallet }}
             accessibilityLabel={canPayFullyWithWallet ? "Pay with wallet" : "Pay with wallet — insufficient balance"}
@@ -571,7 +635,14 @@ export default function CheckoutScreen() {
           </TouchableOpacity>
         </View>
 
-        {!walletMatchesCheckoutCurrency && wallet ? (
+        {local ? (
+          <View style={styles.infoBanner}>
+            <Ionicons name="information-circle-outline" size={18} color="#8A5A00" style={{ marginTop: 1 }} />
+            <Text style={styles.infoBannerText}>You'll pay on a secure page, then come back here. Codes, discounts and gifts don't work with this way of paying yet.</Text>
+          </View>
+        ) : null}
+
+        {!local && !walletMatchesCheckoutCurrency && wallet ? (
           <View style={styles.infoBanner}>
             <Ionicons name="information-circle-outline" size={18} color="#8A5A00" style={{ marginTop: 1 }} />
             <Text style={styles.infoBannerText}>
@@ -601,13 +672,13 @@ export default function CheckoutScreen() {
         <View style={styles.summarySection}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Items total</Text>
-            <Text style={styles.summaryValue}>{formatDisplayMoney(subtotal, checkoutCurrency, checkoutCurrency)}</Text>
+            <Text style={styles.summaryValue}>{formatDisplayMoney(summary.items, summary.currency, summary.currency)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Shipping</Text>
-            <Text style={styles.summaryValue}>{formatDisplayMoney(deliveryTotal, checkoutCurrency, checkoutCurrency)}</Text>
+            <Text style={styles.summaryValue}>{formatDisplayMoney(summary.delivery, summary.currency, summary.currency)}</Text>
           </View>
-          {estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
+          {!local && estimatedDiscount > 0 && (promoQuote.status === "valid" || welcomeDiscount > 0 || eligibleDeal) ? (
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: "#B42318" }]}>
                 {promoQuote.status === "valid" ? `Code ${promoQuote.code}` : welcomeDiscount > 0 ? [...new Set(storeDiscounts.map((entry) => entry.label))].join(" and ") : eligibleDeal?.title}
@@ -627,7 +698,7 @@ export default function CheckoutScreen() {
           ) : null}
           <View style={[styles.summaryRow, styles.totalRow]}>
             <Text style={styles.totalLabel}>Final total</Text>
-            <Text style={styles.totalValue}>{formatDisplayMoney(estimatedDiscount > 0 ? estimatedTotal : grandTotal, checkoutCurrency, checkoutCurrency)}</Text>
+            <Text style={styles.totalValue}>{formatDisplayMoney(summary.total, summary.currency, summary.currency)}</Text>
           </View>
         </View>
 

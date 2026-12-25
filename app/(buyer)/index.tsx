@@ -96,6 +96,7 @@ const isNewStore = (vendor: VendorSummary) => Date.now() - Date.parse(vendor.joi
 export default function BuyerHomeScreen() {
   const homeCook = useFeatureStore((s) => s.homeCook);
   const suggests = useFeatureStore((s) => s.sellerSuggestions);
+  const { giftCards, communityBuy, subscriptions, deals: showsDeals } = useFeatureStore();
   const cards = cardWidths(useWindowDimensions().width);
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
@@ -330,8 +331,8 @@ export default function BuyerHomeScreen() {
           <View style={styles.quickRow}>
             {([
               ["receipt-outline", "My orders", "/(buyer)/orders"] as const,
-              ["repeat-outline", "Subscriptions", "/(buyer)/regular-deliveries"] as const,
-              ["gift-outline", "Gift cards", "/(buyer)/gift-cards"] as const,
+              ...(subscriptions ? [["repeat-outline", "Subscriptions", "/(buyer)/regular-deliveries"] as const] : []),
+              ...(giftCards ? [["gift-outline", "Gift cards", "/(buyer)/gift-cards"] as const] : []),
               ["ribbon-outline", "Stamp cards", "/(buyer)/rewards"] as const,
             ]).map(([icon, label, path]) => (
               <TouchableOpacity key={label} accessibilityRole="button" accessibilityLabel={label} activeOpacity={0.85} onPress={() => router.push(path as any)} style={styles.quick}>
@@ -343,7 +344,7 @@ export default function BuyerHomeScreen() {
         ) : null}
 
         {/* Each block below shows only when it has something in it. */}
-        {campaignsError && hotDeals.length === 0 ? (
+        {showsDeals && campaignsError && hotDeals.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>We couldn't load deals</Text>
             <TouchableOpacity onPress={() => void loadCampaigns()} activeOpacity={0.86} accessibilityRole="button" style={styles.retry}>
@@ -351,7 +352,7 @@ export default function BuyerHomeScreen() {
             </TouchableOpacity>
           </View>
         ) : null}
-        {hotDeals.length > 0 ? (
+        {showsDeals && hotDeals.length > 0 ? (
           <Block title="Hot Deals" action={vendorDealsCount > 0 ? "See all deals" : undefined} onAction={() => router.push("/(buyer)/deals" as any)}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cards.deal + 12} decelerationRate="fast" contentContainerStyle={styles.across}>
               {hotDeals.map((deal) => <DealCard key={deal.id} deal={deal} width={cards.deal} />)}
@@ -417,7 +418,7 @@ export default function BuyerHomeScreen() {
           </View>
         ) : null}
 
-        {communityBuyEnabled ? (
+        {communityBuy && communityBuyEnabled ? (
           <TouchableOpacity activeOpacity={0.85} onPress={() => router.push("/(buyer)/community-buy" as any)} accessibilityRole="button" accessibilityLabel="Explore Community Buy" style={styles.mintCard}>
             <View style={styles.mintAbout}>
               <Text style={styles.mintTitle}>Buy together. Save more.</Text>

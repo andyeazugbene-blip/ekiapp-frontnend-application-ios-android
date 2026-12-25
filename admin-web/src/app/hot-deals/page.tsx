@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Badge, Button, Card, ErrorPanel, LoadingPanel, PageHeader } from "@/components/AdminUI";
@@ -15,8 +16,8 @@ import { giftsAPI, rewardLifecycle, type Reward, type RewardLifecycle, type Rewa
 
 const TYPE_LABEL: Record<RewardType, string> = { WALLET_BONUS: "Wallet bonus", DISCOUNT_COUPON: "Discount coupon", FREE_SHIPPING: "Free shipping" };
 const KIND_TABS = [
-  { key: "deals", label: "Hot Deals" },
   { key: "rewards", label: "Gift rewards" },
+  { key: "deals", label: "Older hot deals" },
   { key: "all", label: "All" },
 ];
 const LIFECYCLE_TONE: Record<RewardLifecycle, "green" | "amber" | "gray" | "red"> = { active: "green", paused: "amber", archived: "gray", expired: "red" };
@@ -34,10 +35,10 @@ function HotDealsInner() {
   const pathname = usePathname();
   const params = useSearchParams();
   const perms = usePermissions();
-  const { selectedCurrency } = useAdminDisplayCurrency("EUR");
+  const { selectedCurrency } = useAdminDisplayCurrency();
   const confirm = useConfirm();
 
-  const kind = params.get("kind") ?? "deals";
+  const kind = params.get("kind") ?? "rewards";
   const status = params.get("status") ?? "";
   const q = params.get("q") ?? "";
   const setParams = useCallback((patch: Record<string, string | null>) => {
@@ -157,13 +158,13 @@ function HotDealsInner() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Hot Deals"
-        subtitle="Time-limited deals and gift rewards. Items are paused or archived, never deleted, so claim history stays intact."
+        title="Welcome and invite gifts"
+        subtitle="What a new buyer gets, and what they get for inviting a friend. Gifts are paused or archived, never deleted."
         actions={canMutate ? <Button onClick={openNew}>New {kind === "rewards" ? "gift reward" : "hot deal"}</Button> : null}
       />
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-        Buyers see and receive only two rewards from this page: &ldquo;Welcome Gift&rdquo; and &ldquo;Referral Bonus&rdquo;. For a discount at checkout, use Campaigns.
+        Buyers see and receive only two rewards from this page: &ldquo;Welcome Gift&rdquo; and &ldquo;Referral Bonus&rdquo;. For a discount at checkout, use <Link className="underline" href="/campaigns">Deals and campaigns</Link>.
       </p>
       <Card className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -173,7 +174,7 @@ function HotDealsInner() {
             { value: "expired", label: "Expired" }, { value: "archived", label: "Archived" },
           ]} />
         </div>
-        <StatusTabs tabs={KIND_TABS} active={kind} onChange={(k) => setParams({ kind: k === "deals" ? null : k })} />
+        <StatusTabs tabs={KIND_TABS} active={kind} onChange={(k) => setParams({ kind: k === "rewards" ? null : k })} />
         {loading && items.length === 0 ? <LoadingPanel label="Loading…" /> : <DataTable columns={columns} rows={filtered} rowKey={(r) => r.id} loading={loading} emptyTitle="Nothing matches these filters" />}
       </Card>
 

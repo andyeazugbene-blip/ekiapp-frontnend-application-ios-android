@@ -82,7 +82,7 @@ export default function FulfilmentDelaysPage() {
         <div className="space-y-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-[#101820]">Supplier delays</h1>
+              <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Supplier delays</h1>
               <p className="text-[13px] text-slate-400">Community Buy orders past the date the supplier gave, or with no news for too long.</p>
             </div>
             <div className="flex items-center gap-3">

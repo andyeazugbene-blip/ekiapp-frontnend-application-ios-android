@@ -13,6 +13,8 @@ import { uploadService } from "../../services/uploadService";
 import { TAB_BAR_RESERVED_SPACE } from "../../components/layout/tabBarConstants";
 import { useFeatureStore } from "../../stores/featureStore";
 import { mealBoxService } from "../../services/mealBoxService";
+import { communityBuyService } from "../../services/communityBuyService";
+import { regularDeliveriesService } from "../../services/regularDeliveriesService";
 import { myBookingsService } from "../../services/bookingsService";
 import { BackButton } from "../../components/shared/BackButton";
 import { GREEN, LINE, SheetHeader } from "../../components/buyer/SheetHeader";
@@ -49,7 +51,7 @@ function showAppVersionDetails() {
 /** `kitchens`: the same screen on the bottom bar of "Your kitchens", so without a back button. */
 export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean }) {
   const router = useRouter();
-  const homeCook = useFeatureStore((s) => s.homeCook);
+  const { homeCook, giftCards, communityBuy, subscriptions, deals, referFriend } = useFeatureStore();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -61,10 +63,15 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
   // Shown only to buyers who have asked a cook for a party or a private chef.
   const [hasBookings, setHasBookings] = useState(false);
   const [hasMealBoxes, setHasMealBoxes] = useState(false);
+  // Switched off in Admin: only people who already have one still see the way in.
+  const [hasSubscriptions, setHasSubscriptions] = useState(false);
+  const [hasGroups, setHasGroups] = useState(false);
   useFocusEffect(useCallback(() => {
     myBookingsService.list().then((result) => setHasBookings(result.items.length > 0)).catch(() => setHasBookings(false));
     mealBoxService.mine().then((result) => setHasMealBoxes(result.items.length > 0)).catch(() => setHasMealBoxes(false));
-  }, []));
+    if (!subscriptions) regularDeliveriesService.listMySubscriptions().then((items) => setHasSubscriptions(items.length > 0)).catch(() => setHasSubscriptions(false));
+    if (!communityBuy) communityBuyService.listMyContributions().then((items) => setHasGroups(items.length > 0)).catch(() => setHasGroups(false));
+  }, [subscriptions, communityBuy]));
 
   const handleLogout = async () => {
     await logout();
@@ -144,9 +151,9 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
       items: [
         go("calendar-outline", "My bookings", "/(buyer)/my-bookings"),
         go("cube-outline", "Your regular meals", "/(buyer)/my-meal-boxes"),
-        go("gift-outline", "Gift cards", "/(buyer)/gift-cards"),
+        go("gift-outline", giftCards ? "Gift cards" : "Use a gift card", "/(buyer)/gift-cards"),
         go("ribbon-outline", "Stamp cards", "/(buyer)/rewards"),
-        go("people-outline", "Refer a friend", "/(buyer)/referral-program"),
+        ...(referFriend ? [go("people-outline", "Refer a friend", "/(buyer)/referral-program")] : []),
         go("basket-outline", SHOP, "/(buyer)"),
       ],
     } : {
@@ -154,15 +161,16 @@ export default function ProfileScreen({ kitchens = false }: { kitchens?: boolean
       items: [
         ...(homeCook ? [go("restaurant-outline", "Your kitchens", "/(kitchens)/your-kitchens")] : []),
         go("basket-outline", "Shop foodstuffs", "/(buyer)/explore"),
-        go("pricetags-outline", "Deals and bundles", "/(buyer)/deals"),
+        ...(deals ? [go("pricetags-outline", "Deals and bundles", "/(buyer)/deals")] : []),
         ...(hasBookings ? [go("calendar-outline", "My bookings", "/(buyer)/my-bookings")] : []),
         ...(hasMealBoxes ? [go("cube-outline", "Your regular meals", "/(buyer)/my-meal-boxes")] : []),
-        go("repeat-outline", "Foodstuff Subscription", "/(buyer)/regular-deliveries"),
-        go("people-circle-outline", "Community Buy", "/(buyer)/community-buy"),
+        ...(subscriptions || hasSubscriptions ? [go("repeat-outline", "Foodstuff Subscription", "/(buyer)/regular-deliveries")] : []),
+        ...(communityBuy ? [go("people-circle-outline", "Community Buy", "/(buyer)/community-buy")] : hasGroups ? [go("people-circle-outline", "My Community Buys", "/(buyer)/my-community-buys")] : []),
         go("heart-outline", "Favorites", "/(buyer)/favorites"),
         go("ribbon-outline", "Stamp cards", "/(buyer)/rewards"),
+        ...(giftCards ? [] : [go("gift-outline", "Use a gift card", "/(buyer)/gift-cards")]),
         go("wallet-outline", "Wallet and rewards", "/(buyer)/wallet"),
-        go("people-outline", "Refer a friend", "/(buyer)/referral-program"),
+        ...(referFriend ? [go("people-outline", "Refer a friend", "/(buyer)/referral-program")] : []),
       ],
     },
     {

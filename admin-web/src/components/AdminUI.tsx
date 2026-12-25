@@ -72,7 +72,7 @@ export function PageHeader({
         <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">{title}</h1>
         {subtitle ? <p className="mt-3 text-base text-slate-600">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div> : null}
     </div>
   );
 }

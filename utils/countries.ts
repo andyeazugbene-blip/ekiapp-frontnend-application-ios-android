@@ -70,6 +70,23 @@ export const COUNTRIES: CountryEntry[] = [
   { code: "MD", name: "Moldova", cities: ["Chisinau"] },
 ];
 
+/** Not launch markets. A buyer can live here only while Admin has local payments on for that country. */
+const LOCAL_PAYMENT_COUNTRIES: CountryEntry[] = [
+  { code: "NG", name: "Nigeria", cities: ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano"] },
+  { code: "GH", name: "Ghana", cities: ["Accra", "Kumasi"] },
+];
+
+/** The countries a buyer can choose for their address. `open` comes from the launch settings. */
+export function buyerCountries(open: string[] = []): CountryEntry[] {
+  return [...COUNTRIES, ...LOCAL_PAYMENT_COUNTRIES.filter((country) => open.includes(country.code))];
+}
+
+/** The code to show as chosen in a list from buyerCountries(). */
+export function buyerCountryCode(value: string | null | undefined): string | null {
+  const name = countryDisplayName(value);
+  return countryCodeForName(name) ?? LOCAL_PAYMENT_COUNTRIES.find((country) => country.name === name)?.code ?? null;
+}
+
 export const COUNTRY_NAMES: string[] = COUNTRIES.map((c) => c.name);
 export const COUNTRY_CODES: string[] = COUNTRIES.map((c) => c.code);
 
@@ -105,6 +122,8 @@ export function countryDisplayName(value: string | null | undefined): string {
   const byName = COUNTRIES.find((c) => c.name.toLowerCase() === lower);
   if (byName) return byName.name;
   if (ALIAS_TO_NAME[lower]) return ALIAS_TO_NAME[lower];
+  const local = LOCAL_PAYMENT_COUNTRIES.find((c) => c.code.toLowerCase() === lower || c.name.toLowerCase() === lower);
+  if (local) return local.name;
   // Unrecognized (e.g. a legacy/grandfathered non-launch-market value) —
   // return the original rather than fabricating a name, so real data is
   // never hidden, but it's never a bare 2-letter code from this path either

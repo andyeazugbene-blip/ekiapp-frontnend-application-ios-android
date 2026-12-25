@@ -28,6 +28,7 @@ export default function RoleSelectScreen() {
   const user = useAuthStore((s) => s.user);
   const hasSeenOnboarding = useAuthStore((s) => s.hasSeenOnboarding);
   const homeCook = useFeatureStore((s) => s.homeCook);
+  const communityBuy = useFeatureStore((s) => s.communityBuy);
   const loadFeatures = useFeatureStore((s) => s.load);
   useEffect(() => void loadFeatures(), [loadFeatures]);
   const refParams = typeof ref === "string" && ref.trim() ? { ref } : {};
@@ -144,19 +145,23 @@ export default function RoleSelectScreen() {
             onPress={() => setSelected("buyer")}
           />
 
-          <RoleCard
-            iconName="cube-outline"
-            title="Wholesale supplier"
-            subtitle="Supply bulk orders as a checked Eki supplier"
-            selected={selected === "supplier"}
-            onPress={() => setSelected("supplier")}
-          />
+          {communityBuy ? (
+            <>
+              <RoleCard
+                iconName="cube-outline"
+                title="Wholesale supplier"
+                subtitle="Supply bulk orders as a checked Eki supplier"
+                selected={selected === "supplier"}
+                onPress={() => setSelected("supplier")}
+              />
 
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Community Buy. Join or start a bulk buy" activeOpacity={0.8} onPress={() => handleContinue("community_buy")} style={styles.more}>
-            <Ionicons name="people-outline" size={20} color="#076B51" />
-            <Text style={styles.moreText}>Community Buy: join or start a bulk buy</Text>
-            <Ionicons name="chevron-forward" size={18} color="#076B51" />
-          </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Community Buy. Join or start a bulk buy" activeOpacity={0.8} onPress={() => handleContinue("community_buy")} style={styles.more}>
+                <Ionicons name="people-outline" size={20} color="#076B51" />
+                <Text style={styles.moreText}>Community Buy: join or start a bulk buy</Text>
+                <Ionicons name="chevron-forward" size={18} color="#076B51" />
+              </TouchableOpacity>
+            </>
+          ) : null}
         </ScrollView>
 
         <View style={styles.footer}>

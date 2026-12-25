@@ -166,16 +166,15 @@ function VendorsInner() {
         <div className="min-w-[180px]">
           <p className="font-black text-slate-900">{r.storeName}{r.isTest ? <span className="ml-2 align-middle"><Badge tone="amber">TEST</Badge></span> : null}</p>
           <p className="text-xs font-semibold text-slate-500">{r.ownerName || "Owner not provided"} · {r.email ?? "No email"}</p>
-          <p className="text-xs text-slate-400">{[r.city, r.country ? countryDisplayName(r.country) : null].filter(Boolean).join(", ") || "Location not provided"}</p>
+          <p className="text-xs text-slate-400">{[r.city, r.country ? countryDisplayName(r.country) : null].filter(Boolean).join(", ") || "Location not provided"} · Joined {formatDate(r.createdAt)}</p>
         </div>
       ),
     },
     { key: "account", header: "Account", render: accountBadge },
-    { key: "provider", header: "Stripe verification & payments", render: (r) => <ProviderSummary summary={r.provider} /> },
+    { key: "provider", header: "Stripe", className: "min-w-[8rem]", render: (r) => <ProviderSummary summary={r.provider} /> },
     { key: "sub", header: "Subscription", render: subscriptionBadge },
     { key: "orders", header: "Orders", render: (r) => <span className="font-bold">{r.orderCount}</span> },
     { key: "rev", header: "Revenue", render: (r) => <span className="font-semibold">{formatMinor(r.totalRevenue, r.currency)}</span> },
-    { key: "joined", header: "Joined", render: (r) => <span className="text-xs font-semibold text-slate-600">{formatDate(r.createdAt)}</span> },
     {
       key: "act", header: "", className: "text-right",
       render: (r) => (

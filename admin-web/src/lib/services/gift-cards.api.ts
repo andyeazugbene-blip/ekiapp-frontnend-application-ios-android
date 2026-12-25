@@ -47,6 +47,25 @@ export interface PurchasedGiftCardDetail extends PurchasedGiftCardRow {
     createdAt: string;
     redeemer: { id: string; name: string | null; email: string | null };
   }>;
+  /** Orders paid with this card at checkout. */
+  payments: Array<{
+    id: string;
+    orderId: string;
+    orderNumber: string | null;
+    amountMinor: number;
+    refundedMinor: number;
+    currency: string;
+    /** HELD: payment not finished. SPENT: paid. RELEASED: the order was not paid, so the money went back on the card. */
+    status: "HELD" | "SPENT" | "RELEASED";
+    createdAt: string;
+  }>;
+}
+
+export interface GiftCardTotals {
+  currency: string;
+  soldCount: number;
+  soldMinor: number;
+  unspentMinor: number;
 }
 
 export const giftCardsAPI = {
@@ -62,6 +81,11 @@ export const giftCardsAPI = {
   },
   async setState(id: string, action: "pause" | "resume" | "archive", reason: string) {
     return apiClient.post<{ giftCard: GiftCardTemplate }>(`/admin/gift-cards/${id}/${action}`, { reason });
+  },
+
+  async totals(): Promise<GiftCardTotals[]> {
+    const res = await apiClient.get<{ byCurrency: GiftCardTotals[] }>("/admin/gift-cards/summary", { bypassCache: true });
+    return res.byCurrency;
   },
 
   async listPurchased(params: { q?: string; status?: string; cursor?: string | null; limit?: number }) {

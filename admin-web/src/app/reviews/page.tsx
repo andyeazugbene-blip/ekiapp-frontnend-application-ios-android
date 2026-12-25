@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import { ErrorPanel, LoadingPanel } from "@/components/AdminUI";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { formatDateTime, useConfirm } from "@/components/AdminKit";
+import { ShortText, formatDateTime, useConfirm } from "@/components/AdminKit";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { reviewsAPI, AdminReview, ReviewStatus } from "@/lib/services/reviews.api";
 import { APIError } from "@/lib/api";
@@ -134,7 +134,7 @@ export default function ReviewsPage() {
           {/* Header */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-[#101820]">Reviews</h1>
+              <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Reviews</h1>
               <p className="text-[13px] text-slate-400">Platform review moderation</p>
             </div>
             <form
@@ -179,25 +179,21 @@ export default function ReviewsPage() {
                   <thead>
                     <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       <th className="px-4 py-3.5">Reviewer</th>
-                      <th className="px-4 py-3.5">Vendor</th>
-                      <th className="px-4 py-3.5">Product</th>
+                      <th className="px-4 py-3.5">Product and store</th>
                       <th className="px-4 py-3.5">Rating</th>
                       <th className="px-4 py-3.5">Review</th>
                       <th className="px-4 py-3.5">Status</th>
-                      <th className="px-4 py-3.5">Date</th>
                       <th className="px-4 py-3.5">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.map(review => (
                       <tr key={review.id} className="border-b border-slate-50 hover:bg-slate-50/50">
-                        <td className="px-4 py-3.5 text-[12px] font-medium text-slate-700">{review.buyerName || "Anonymous"}</td>
-                        <td className="px-4 py-3.5 text-[12px] text-slate-600">{review.vendorName || "—"}</td>
-                        <td className="px-4 py-3.5 text-[12px] text-slate-600">{review.productTitle || "—"}</td>
+                        <td className="px-4 py-3.5 text-[12px] font-medium text-slate-700"><ShortText text={review.buyerName || "Anonymous"} /><span className="text-[11px] font-normal text-slate-500">{formatDateTime(review.createdAt)}</span></td>
+                        <td className="px-4 py-3.5 text-[12px] text-slate-700"><ShortText text={review.productTitle || "—"} /><span className="text-[11px] text-slate-500"><ShortText text={review.vendorName || "—"} /></span></td>
                         <td className="px-4 py-3.5"><Stars rating={review.rating} /></td>
                         <td className="px-4 py-3.5 max-w-[200px]"><p className="text-[12px] text-slate-600 truncate" title={review.body || undefined}>{review.body || "—"}</p>{review.photos.length > 0 && <div className="mt-1.5 flex gap-1.5">{review.photos.map((url, at) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><SmallPhoto src={url} alt={`Photo ${at + 1} in this review`} className="h-11 w-11 rounded-md object-cover bg-slate-100" /></a>)}</div>}</td>
                         <td className="px-4 py-3.5"><ReviewStatusBadge status={review.status} /></td>
-                        <td className="px-4 py-3.5 text-[12px] text-slate-500">{formatDateTime(review.createdAt)}</td>
                         <td className="px-4 py-3.5">
                           {!canModerate ? <span className="text-[11px] text-slate-300">View only</span> : <div className="flex gap-1.5">
                             <button disabled={busyId === review.id || review.status === "APPROVED"} onClick={() => void handleModerate(review.id, "APPROVED")} className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 hover:bg-emerald-100 transition disabled:opacity-40">Approve</button>

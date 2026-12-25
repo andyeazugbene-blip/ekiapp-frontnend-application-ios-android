@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { CURRENCY_CHANGED } from "@/lib/displayCurrency";
+
 export type SupportedCurrency = "GBP" | "USD" | "EUR" | "NGN" | "GHS" | "KES" | "CAD" | "AUD" | "ZAR";
 
 export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
@@ -61,8 +63,13 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [selectedCurrency, setSelectedCurrencyState] = useState<SupportedCurrency>("GBP");
 
   useEffect(() => {
-    const stored = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
-    if (stored) setSelectedCurrencyState(normalizeCurrencyCode(stored));
+    const read = () => {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) setSelectedCurrencyState(normalizeCurrencyCode(stored));
+    };
+    read();
+    window.addEventListener(CURRENCY_CHANGED, read);
+    return () => window.removeEventListener(CURRENCY_CHANGED, read);
   }, []);
 
   const setSelectedCurrency = (currency: SupportedCurrency) => {
@@ -70,6 +77,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     setSelectedCurrencyState(next);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(STORAGE_KEY, next);
+      window.dispatchEvent(new Event(CURRENCY_CHANGED));
     }
   };
 

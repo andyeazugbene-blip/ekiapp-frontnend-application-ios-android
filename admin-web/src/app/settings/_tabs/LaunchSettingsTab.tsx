@@ -45,7 +45,7 @@ export default function LaunchSettingsTab({ currentAdminId }: { currentAdminId?:
 
   const groups = useMemo(() => {
     const map = new Map<string, LaunchSetting[]>();
-    for (const setting of settings) map.set(setting.group, [...(map.get(setting.group) ?? []), setting]);
+    for (const setting of settings) if (setting.group !== "Phone app") map.set(setting.group, [...(map.get(setting.group) ?? []), setting]);
     return [...map.entries()];
   }, [settings]);
 
@@ -68,7 +68,7 @@ export default function LaunchSettingsTab({ currentAdminId }: { currentAdminId?:
         Defaults come from the client documents, shown under each setting. A change applies straight away and needs a reason and a 2FA code.
       </Banner>
       <Banner tone="info" title="Decisions set elsewhere">
-        <Link className="font-bold underline" href="/community-markets">Community Buy markets</Link> set the payment mode (pledges or verified card holds), the organiser fee, commission and buyer service fee. <Link className="font-bold underline" href="/subscription-plans">Vendor plans</Link> set the monthly vendor price.
+        <Link className="font-bold underline" href="/app-control">App control</Link> turns parts of the phone app on and off. <Link className="font-bold underline" href="/community-markets">Community Buy markets</Link> set the payment mode (pledges or verified card holds), the organiser fee, commission and buyer service fee. <Link className="font-bold underline" href="/subscription-plans">Seller plans</Link> set the monthly price for sellers.
       </Banner>
       {notice ? <Banner tone="success">{notice}</Banner> : null}
       {groups.map(([group, rows]) => (

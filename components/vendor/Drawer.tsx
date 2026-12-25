@@ -106,6 +106,7 @@ export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
 
   const cooks = useFeatureStore((s) => s.cookFor !== null && s.cookFor === user?.id);
   const setSide = useFeatureStore((s) => s.setSide);
+  const communityBuy = useFeatureStore((s) => s.communityBuy);
 
   const [mounted, setMounted] = useState(visible);
   const opacity = useRef(new Animated.Value(0)).current;
@@ -157,7 +158,7 @@ export function VendorDrawer({ visible, onClose, view }: DrawerProps) {
   const items = [
     ...(view === "HOME_COOK" ? [] : FOODSTUFF_ITEMS),
     ...(view !== "FOODSTUFFS" && cooks ? KITCHEN_ITEMS : []),
-    ...(view === "HOME_COOK" ? MENU_ITEMS.filter((item) => !NOT_KITCHEN.includes(item.label)) : MENU_ITEMS),
+    ...MENU_ITEMS.filter((item) => (view !== "HOME_COOK" || !NOT_KITCHEN.includes(item.label)) && (communityBuy || item.label !== "Community Buy")),
   ];
 
   const matchedRoute = MENU_ITEMS.find((m) => {

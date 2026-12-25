@@ -171,6 +171,7 @@ function KitchenView({ vendorId, onBack }: { vendorId: string; onBack: () => voi
 
 function KitchenQueue({ onOpen }: { onOpen: (vendorId: string) => void }) {
   const [status, setStatus] = useState<KitchenStatus>("IN_REVIEW");
+  const [allRefunds, setAllRefunds] = useState(false);
   const [q, setQ] = useState("");
   const [data, setData] = useState<KitchenList | null>(null);
   const [error, setError] = useState("");
@@ -205,11 +206,12 @@ function KitchenQueue({ onOpen }: { onOpen: (vendorId: string) => void }) {
   return (
     <div className="space-y-5">
       {data && data.stuckRefunds.length > 0 ? (
-        <Banner tone="danger" title="Refunds that didn't go through">
+        <Banner tone="danger" title={`${data.stuckRefunds.length} ${data.stuckRefunds.length === 1 ? "refund" : "refunds"} didn't go through`}>
           <p>A cook cancelled these orders. Open each one and refund the buyer.</p>
           <ul className="mt-2 space-y-1">
-            {data.stuckRefunds.map((entry) => <li key={entry.orderId}><TextLink href={`/orders/${entry.orderId}`}>{entry.orderNumber}</TextLink> from {entry.storeName}{entry.problem ? `: ${entry.problem}` : ""}</li>)}
+            {(allRefunds ? data.stuckRefunds : data.stuckRefunds.slice(0, 3)).map((entry) => <li key={entry.orderId}><TextLink href={`/orders/${entry.orderId}`}>{entry.orderNumber}</TextLink> from {entry.storeName}{entry.problem ? `: ${entry.problem}` : ""}</li>)}
           </ul>
+          {data.stuckRefunds.length > 3 ? <button type="button" className="mt-2 font-bold underline" aria-expanded={allRefunds} onClick={() => setAllRefunds(!allRefunds)}>{allRefunds ? "Show fewer" : `Show all ${data.stuckRefunds.length}`}</button> : null}
         </Banner>
       ) : null}
       {data && data.newDocuments.length > 0 ? (

@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
         { metric: "Avg Order Value", value: overview.avgOrderValue },
         { metric: "Subscription Revenue (MRR)", value: overview.subscriptionRevenue },
         { metric: "Total Orders", value: overview.totalOrders },
-        { metric: "Escrow Balance", value: overview.escrowBalance },
+        { metric: "Held for sellers", value: overview.escrowBalance },
         { metric: "Pending Payouts", value: overview.pendingPayouts },
         { metric: "Open Disputes", value: overview.openDisputes },
         { metric: "Pending Verifications", value: overview.pendingVerifications },
@@ -210,9 +210,9 @@ export default function AnalyticsPage() {
             {/* Orders & Operations */}
             <div>
               <h2 className="mb-4 text-lg font-black text-[#101820]">Orders & Operations</h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
                 <KpiCard label="Total Orders" value={String(overview?.totalOrders ?? 0)} icon="orders" tone="slate" />
-                <KpiCard label="Escrow Balance" value={fmt(overview?.escrowBalance ?? 0)} icon="money" tone="amber" note="Held, not yet released" />
+                <KpiCard label="Held for sellers" value={fmt(overview?.escrowBalance ?? 0)} icon="money" tone="amber" note="Held, not yet released" />
                 <KpiCard label="Pending Payouts" value={fmt(overview?.pendingPayouts ?? 0)} icon="money" tone="amber" />
                 <KpiCard label="Open Disputes" value={String(overview?.openDisputes ?? 0)} icon="disputes" tone={overview?.openDisputes ? "red" : "slate"} />
                 <KpiCard label="Pending Verifications" value={String(overview?.pendingVerifications ?? 0)} icon="verification" tone={overview?.pendingVerifications ? "amber" : "slate"} />
@@ -608,14 +608,14 @@ export default function AnalyticsPage() {
                 {/* Escrow breakdown */}
                 <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   <KpiCard
-                    label="Escrow Credits"
+                    label="Money held for sellers"
                     value={`${paymentData.escrow.pendingCredits.count}`}
                     icon="money"
                     tone="blue"
                     note={`${fmt(paymentData.escrow.pendingCredits.amount)} pending`}
                   />
                   <KpiCard
-                    label="Escrow Releases"
+                    label="Money released to sellers"
                     value={`${paymentData.escrow.releases.count}`}
                     icon="check"
                     tone="emerald"
@@ -810,7 +810,7 @@ function KpiCard({ label, value, icon, tone = "slate", note }: {
       </div>
       <div className="min-w-0">
         <p className="text-sm text-slate-500">{label}</p>
-        <p className={`mt-1 text-2xl font-black tracking-tight ${t.text}`}>{value}</p>
+        <p className={`mt-1 text-xl font-black tracking-tight ${t.text}`}>{value}</p>
         {note ? <p className="mt-0.5 text-xs text-slate-400">{note}</p> : null}
       </div>
     </Card>

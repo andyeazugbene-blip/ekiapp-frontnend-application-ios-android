@@ -25,7 +25,9 @@ Backend always goes first. An app update can rely on a new API, but the API must
 
 ## App
 
-The runtime version is 1.5.8. JavaScript changes ship over the air. A native change needs a new store build.
+JavaScript changes ship over the air. A native change needs a new store build: see [Store release](../store-release.md).
+
+From 1.7.0 the runtime version is 1.7.0. Phones still on 1.6.1 or older use runtime 1.5.8 and do not take updates made for 1.7.0.
 
 1. Merge the PR, after the backend is live.
 2. From a clean `main`, export:

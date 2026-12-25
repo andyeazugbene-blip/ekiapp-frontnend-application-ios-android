@@ -43,11 +43,14 @@ export interface StallSale {
   clientKey: string | null;
   items: string[];
   totalInCents: number;
-  state: "PAID_OUTSIDE" | "LINK_WAITING" | "LINK_EXPIRED" | "PAID_ON_EKI" | "UNPAID" | "CANCELLED";
+  state: "PAID_OUTSIDE" | "LINK_WAITING" | "LINK_EXPIRED" | "TAP_WAITING" | "PAID_ON_EKI" | "UNPAID" | "CANCELLED";
   paidHow: string | null;
   soldAt: string;
   payUrl: string | null;
+  /** Only in the answer to the phone that adds a tapped sale. */
+  tapSecret?: string | null;
 }
+export type TapState = { available: true; locationId: string; storeName: string } | { available: false; why: string };
 export interface Stall {
   id: string;
   currency: string;
@@ -87,7 +90,7 @@ export interface StallInput {
   permission: boolean;
   publish?: boolean;
 }
-export type SalePayment = "CASH" | "OTHER_CARD" | "LINK";
+export type SalePayment = "CASH" | "OTHER_CARD" | "LINK" | "TAP";
 export interface SaleInput {
   clientKey: string;
   payment: SalePayment;
@@ -119,6 +122,8 @@ export const stallService = {
   cancel: (id: string, message: string) => apiClient.post<Stall>(`${BASE}/${at(id)}/cancel`, { confirm: true, message }),
   addSale: (id: string, sale: SaleInput) => apiClient.post<StallSale>(`${BASE}/${at(id)}/sales`, sale),
   sale: (id: string, saleId: string) => apiClient.get<StallSale>(`${BASE}/${at(id)}/sales/${at(saleId)}`),
+  tapState: (id: string) => apiClient.get<TapState>(`${BASE}/${at(id)}/tap`),
+  tapKey: (id: string) => apiClient.post<{ secret: string }>(`${BASE}/${at(id)}/tap/key`, {}),
   removeSale: (id: string, saleId: string) => apiClient.post<Stall>(`${BASE}/${at(id)}/sales/${at(saleId)}/remove`, {}),
 };
 

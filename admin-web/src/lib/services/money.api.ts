@@ -10,6 +10,11 @@ export interface WebhookReceipt {
   id: string; stripeEventId: string; eventType: string; status: string; createdAt: string; processedAt: string | null;
 }
 
+const PROVIDER_NAMES: Record<string, string> = { stripe: "Stripe", paystack: "Paystack", nomba: "Nomba", gift_card: "Gift card", wallet: "Wallet" };
+export const providerName = (provider?: string | null) => (provider ? PROVIDER_NAMES[provider] ?? provider : "the payment company");
+/** Payments taken in Africa: refunds are answered on the spot, not by a later message. */
+export const isLocalProvider = (provider?: string | null) => provider === "paystack" || provider === "nomba";
+
 export interface PaymentSummary {
   id: string;
   status: "PENDING" | "SUCCEEDED" | "FAILED";
@@ -17,6 +22,8 @@ export interface PaymentSummary {
   amount: number;
   currency: string;
   stripePaymentIntentId: string | null;
+  /** The payment's number at Paystack or Nomba. */
+  providerReference?: string | null;
   providerStatus: string | null;
   paymentMethodType: string | null;
   failureCode: string | null;

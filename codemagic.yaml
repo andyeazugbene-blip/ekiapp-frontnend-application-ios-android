@@ -1,4 +1,6 @@
 # Codemagic iOS App Store workflow for Eki.
+# Spare route, started by hand only. Releases go through .eas/workflows/store-release.yml,
+# and two services sending the same build number would refuse each other.
 # In Codemagic:
 # 1. Create or use an App Store Connect integration named `EKI`
 # 2. Upload or fetch the Apple Distribution certificate as `Eki`
@@ -47,16 +49,6 @@ workflows:
         - $HOME/.npm
         - $HOME/Library/Caches/CocoaPods
         - ~/Library/Developer/Xcode/DerivedData
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-        - pattern: master
-          include: true
-          source: true
     scripts:
       - name: Install dependencies
         script: npm ci

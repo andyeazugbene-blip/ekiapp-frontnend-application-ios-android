@@ -1,7 +1,8 @@
 import { apiClient } from "../api";
 
-export type PaymentAnomalyKind = "DUPLICATE_PROVIDER_REF" | "MULTIPLE_SUCCESSFUL_ATTEMPTS" | "MISSING_LEDGER_ENTRY";
-export type PaymentAnomalyStatus = "OPEN" | "REVIEWED" | "ESCALATED";
+export type PaymentAnomalyKind = "DUPLICATE_PROVIDER_REF" | "MULTIPLE_SUCCESSFUL_ATTEMPTS" | "MISSING_LEDGER_ENTRY"
+  | "PAYMENT_AMOUNT_MISMATCH" | "REFUND_FAILED" | "REFUND_NOT_CONFIRMED" | "PAYMENT_REVERSED";
+export type PaymentAnomalyStatus = "OPEN" | "REVIEWED" | "ESCALATED" | "RESOLVED";
 
 export interface PaymentAnomaly {
   id: string;

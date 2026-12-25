@@ -17,7 +17,8 @@ import { useAuthStore } from "../../stores/authStore";
 import { goBackOrReplace } from "../../utils/navigation";
 import { START_SCREEN } from "../../utils/startScreen";
 import { CountrySelectField } from "../../components/shared/CountrySelectField";
-import { COUNTRIES, countryCodeForName, countryDisplayName } from "../../utils/countries";
+import { buyerCountries, buyerCountryCode, countryDisplayName } from "../../utils/countries";
+import { useLaunchSettings } from "../../services/launchSettingsService";
 import { UserRole } from "../../types/auth";
 import { authService } from "../../services/authService";
 import {
@@ -71,6 +72,7 @@ export default function RegisterScreen() {
 
   const resolvedRole = (role ?? "buyer") as UserRole;
   const isVendor = resolvedRole === "vendor";
+  const { localCountries } = useLaunchSettings();
 
   // Mount-once guard: if the user lands on /register while already signed
   // in under a DIFFERENT role/account, clear that stale session so they can
@@ -472,8 +474,8 @@ export default function RegisterScreen() {
                 <View style={styles.fieldGroup}>
                   <FieldLabel>Country:</FieldLabel>
                   <CountrySelectField
-                    options={COUNTRIES}
-                    value={countryCodeForName(country)}
+                    options={buyerCountries(localCountries)}
+                    value={buyerCountryCode(country)}
                     onSelect={(code) => setCountry(countryDisplayName(code))}
                     placeholder="Select your country"
                     sheetTitle="Select country"

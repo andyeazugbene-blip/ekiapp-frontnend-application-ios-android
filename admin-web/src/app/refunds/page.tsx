@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminLayout from "@/components/AdminLayout";
-import { ErrorPanel, LoadingPanel } from "@/components/AdminUI";
+import { ErrorPanel, LoadingPanel, TwoFactorModal } from "@/components/AdminUI";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { APIError } from "@/lib/api";
-import { Pagination, formatDateTime, formatMinor } from "@/components/AdminKit";
+import { Pagination, formatDateTime, formatMinor, useConfirm } from "@/components/AdminKit";
+import { usePermissions } from "@/lib/hooks/usePermissions";
+import { useTwoFactorAction } from "@/lib/hooks/useTwoFactorAction";
+import { localPaymentsAPI } from "@/lib/services/local-payments.api";
+import { providerName } from "@/lib/services/money.api";
 import { ordersAPI, AdminRefundListItem } from "@/lib/services/orders.api";
 
 type TabKey = "all" | "requested" | "processing" | "completed" | "failed" | "rejected";
@@ -20,9 +24,10 @@ function StatCard({ label, value, color }: { label: string; value: string | numb
   );
 }
 
-function RefundStatusBadge({ status }: { status: AdminRefundListItem["status"] }) {
+function RefundStatusBadge({ status, provider, needsAnswer }: Pick<AdminRefundListItem, "status" | "provider" | "needsAnswer">) {
+  if (needsAnswer) return <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">Needs an answer</span>;
   if (status === "REQUESTED") return <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-600">Awaiting 2nd admin</span>;
-  if (status === "PROCESSING") return <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">Processing at Stripe</span>;
+  if (status === "PROCESSING") return <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">Processing at {providerName(provider)}</span>;
   if (status === "FAILED") return <span className="rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600">Failed</span>;
   if (status === "COMPLETED") return <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-600">Completed</span>;
   return <span className="rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-500">Rejected</span>;
@@ -48,6 +53,10 @@ export default function RefundsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const perPage = 10;
+  const { has } = usePermissions();
+  const canAnswer = has("payments.mutate");
+  const confirm = useConfirm();
+  const twoFactor = useTwoFactorAction();
 
   const loadRefunds = useCallback(async () => {
     try {
@@ -64,6 +73,20 @@ export default function RefundsPage() {
   }, []);
 
   useEffect(() => { void loadRefunds(); }, [loadRefunds]);
+
+  const unanswered = items.filter((i) => i.needsAnswer);
+  const answer = (item: AdminRefundListItem, sent: boolean) => confirm.ask(
+    {
+      title: sent ? "This refund was sent?" : "This refund was not sent?",
+      tone: sent ? "primary" : "danger",
+      confirmLabel: sent ? "It was sent" : "It was not sent",
+      description: sent
+        ? `Only confirm if you can see ${formatMinor(item.amount, item.currency)} going back to the buyer in ${providerName(item.provider)}'s dashboard. The buyer is told it is on its way.`
+        : `Only confirm if ${providerName(item.provider)}'s dashboard shows no refund. It can then be tried again, so a mistake here could pay the buyer twice.`,
+      reasonLabel: "What you saw there (recorded in the audit log)",
+    },
+    async (reason) => { await twoFactor.run(async (code) => { await localPaymentsAPI.answerRefund(item.id, sent, reason, code); await loadRefunds(); }); },
+  );
 
   const filtered = useMemo(() => {
     let list = items;
@@ -90,7 +113,7 @@ export default function RefundsPage() {
   const tabs: { key: TabKey; label: string; count: number }[] = [
     { key: "all", label: "All", count: items.length },
     { key: "requested", label: "Awaiting approval", count: counts.requested },
-    { key: "processing", label: "Processing at Stripe", count: counts.processing },
+    { key: "processing", label: "Processing", count: counts.processing },
     { key: "completed", label: "Completed", count: counts.completed },
     { key: "failed", label: "Failed", count: counts.failed },
     { key: "rejected", label: "Rejected", count: counts.rejected },
@@ -103,7 +126,7 @@ export default function RefundsPage() {
           <div className="space-y-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[#101820]">Refunds</h1>
+                <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Refunds</h1>
                 <p className="text-[13px] text-slate-400">
                   {counts.requested > 0 ? `${counts.requested} awaiting a second admin's decision` : "Nothing awaiting approval"}
                 </p>
@@ -121,6 +144,31 @@ export default function RefundsPage() {
                 {counts.requested} refund{counts.requested === 1 ? "" : "s"} need{counts.requested === 1 ? "s" : ""} a second admin&apos;s decision.{" "}
                 <Link href="/approvals" className="font-bold underline">Review in Approvals →</Link>
               </div>
+            )}
+
+            {twoFactor.error && !twoFactor.show2FAModal ? <ErrorPanel message={twoFactor.error} /> : null}
+
+            {unanswered.length > 0 && (
+              <section aria-label="Refunds that need an answer" className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <h2 className="text-[15px] font-black text-[#101820]">Did these refunds go?</h2>
+                <p className="mt-1 text-[13px] text-slate-700">The payment company gave no clear answer, so they can&apos;t be tried again yet. Look the payment up in its dashboard, then say what you saw.</p>
+                <ul className="mt-3 space-y-2">
+                  {unanswered.map((item) => (
+                    <li key={item.id} className="flex flex-col gap-3 rounded-xl border border-amber-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="text-[13px]">
+                        <p className="font-bold text-slate-900"><Link href={`/orders/${item.orderId}`} className="hover:underline">{item.orderNumber}</Link> · {formatMinor(item.amount, item.currency)} · {providerName(item.provider)}</p>
+                        <p className="text-slate-500">{item.buyerName || item.buyerEmail || "Buyer"} · {formatDateTime(item.createdAt)}{item.failureReason ? ` · ${item.failureReason}` : ""}</p>
+                      </div>
+                      {canAnswer ? (
+                        <div className="flex gap-2">
+                          <button onClick={() => answer(item, true)} className="rounded-xl bg-[#096B4A] px-4 py-2 text-[13px] font-bold text-white">It was sent</button>
+                          <button onClick={() => answer(item, false)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-[13px] font-bold text-slate-700">It was not sent</button>
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -168,7 +216,7 @@ export default function RefundsPage() {
                           <td className="px-4 py-3.5 text-[12px] font-medium text-slate-800">
                             {item.amount != null ? formatMinor(item.amount, item.currency) : "—"}
                           </td>
-                          <td className="px-4 py-3.5"><RefundStatusBadge status={item.status} /></td>
+                          <td className="px-4 py-3.5"><RefundStatusBadge status={item.status} provider={item.provider} needsAnswer={item.needsAnswer} /></td>
                           <td className="px-4 py-3.5 text-[12px] text-slate-500">{formatDateTime(item.createdAt)}</td>
                           <td className="px-4 py-3.5 text-[12px] text-slate-500">{item.requestedBy?.name ?? "—"}</td>
                         </tr>
@@ -187,6 +235,11 @@ export default function RefundsPage() {
             )}
           </div>
         )}
+        {confirm.dialog}
+        <TwoFactorModal
+          open={twoFactor.show2FAModal} code={twoFactor.code} onCodeChange={twoFactor.setCode}
+          onSubmit={() => void twoFactor.submit2FA()} onCancel={twoFactor.cancel2FA} loading={twoFactor.loading} error={twoFactor.error}
+        />
       </AdminLayout>
     </ProtectedRoute>
   );

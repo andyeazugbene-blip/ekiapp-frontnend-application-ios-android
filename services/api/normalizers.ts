@@ -247,7 +247,10 @@ export function normalizeOrder(raw: Record<string, any>): Order {
     };
   });
 
-  const providerFromPayment = typeof raw.payment?.provider === "string" ? raw.payment.provider : undefined;
+  // Set when a company in Africa took the payment. Those orders have no card payment.
+  const local = raw.payment ? undefined : raw.paystackTransaction;
+  const paidLocally = local?.status === "SUCCESS" || local?.status === "REVERSED";
+  const providerFromPayment = typeof raw.payment?.provider === "string" ? raw.payment.provider : local?.provider;
   const inferredProvider =
     providerFromPayment
       ?? (raw.escrowType === "DOMESTIC_AFRICA"
@@ -262,9 +265,9 @@ export function normalizeOrder(raw: Record<string, any>): Order {
   const paymentStatus =
     raw.status === "REFUNDED"
       ? "refunded"
-      : raw.payment?.status === "SUCCEEDED"
+      : raw.payment?.status === "SUCCEEDED" || paidLocally
       ? "paid"
-      : raw.payment?.status === "FAILED"
+      : raw.payment?.status === "FAILED" || local?.status === "FAILED"
       ? "failed"
       : "pending";
 

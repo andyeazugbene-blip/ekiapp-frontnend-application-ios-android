@@ -104,6 +104,8 @@ export interface LaunchSetting {
   help: string;
   kind: "number" | "toggle";
   unit: string | null;
+  /** Also on the App control page. */
+  app: boolean;
   min: number;
   max: number;
   source: string;

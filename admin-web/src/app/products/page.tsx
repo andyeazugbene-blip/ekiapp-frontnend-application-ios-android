@@ -42,7 +42,7 @@ function ProductsInner() {
   const pathname = usePathname();
   const params = useSearchParams();
   const perms = usePermissions();
-  const { selectedCurrency } = useAdminDisplayCurrency("EUR");
+  const { selectedCurrency } = useAdminDisplayCurrency();
 
   const q = params.get("q") ?? "";
   const status = params.get("status") ?? "";

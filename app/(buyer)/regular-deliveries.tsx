@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { goBackOrReplace } from "../../utils/navigation";
 import { formatMoney } from "../../utils/currency";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useFocusRefresh } from "../../hooks/useFocusRefresh";
 import {
   EmptyState,
@@ -44,6 +45,8 @@ function estimatedTotalMinor(sub: BuyerSubscription): number {
 
 export default function RegularDeliveriesScreen() {
   const router = useRouter();
+  /** New subscriptions can be started. Running ones are shown either way. */
+  const open = useFeatureStore((s) => s.subscriptions);
   const [items, setItems] = useState<BuyerSubscription[]>([]);
   const [tab, setTab] = useState<TabName>("Active");
   const [suggestions, setSuggestions] = useState<ReorderSuggestion[]>([]);
@@ -77,9 +80,11 @@ export default function RegularDeliveriesScreen() {
         title="My Foodstuff Subscriptions"
         onBack={() => goBackOrReplace(router, "/(buyer)/profile" as any)}
         right={
-          <TouchableOpacity onPress={() => router.push("/(buyer)/regular-deliveries-browse" as any)} activeOpacity={0.85} style={styles.headerIconBtn} accessibilityRole="button" accessibilityLabel="Browse eligible foodstuff">
-            <Ionicons name="search-outline" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+          open ? (
+            <TouchableOpacity onPress={() => router.push("/(buyer)/regular-deliveries-browse" as any)} activeOpacity={0.85} style={styles.headerIconBtn} accessibilityRole="button" accessibilityLabel="Browse eligible foodstuff">
+              <Ionicons name="search-outline" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          ) : undefined
         }
       >
         <View style={styles.tabRow}>
@@ -105,7 +110,7 @@ export default function RegularDeliveriesScreen() {
           <View style={premiumStyles.block}><ErrorState message={error} onRetry={() => void load()} /></View>
         ) : (
           <View style={{ gap: 20 }}>
-            {suggestions.length > 0 ? (
+            {open && suggestions.length > 0 ? (
               <View>
                 <Text style={styles.sectionLabel}>Reorder as a Foodstuff Subscription</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestionsRow}>
@@ -131,9 +136,11 @@ export default function RegularDeliveriesScreen() {
               {visible.length === 0 ? (
                 <FloatingCard style={{ gap: 12 }}>
                   <EmptyState icon="repeat-outline" title={tab === "Active" ? "You do not have an active Foodstuff Subscription yet." : `No ${tab.toLowerCase()} Foodstuff Subscriptions.`} />
-                  <TouchableOpacity onPress={() => router.push("/(buyer)/regular-deliveries-browse" as any)} activeOpacity={0.85} style={styles.browseBtn} accessibilityRole="button">
-                    <Text style={styles.browseBtnText}>Browse eligible foodstuff</Text>
-                  </TouchableOpacity>
+                  {open ? (
+                    <TouchableOpacity onPress={() => router.push("/(buyer)/regular-deliveries-browse" as any)} activeOpacity={0.85} style={styles.browseBtn} accessibilityRole="button">
+                      <Text style={styles.browseBtnText}>Browse eligible foodstuff</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </FloatingCard>
               ) : (
                 visible.map((sub) => (

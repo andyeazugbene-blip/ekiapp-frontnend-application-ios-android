@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { Badge, Button, Card, ErrorPanel, LoadingPanel, PageHeader, TextLink } from "@/components/AdminUI";
-import { Banner, DataTable, KeyValue, StatusTabs, formatDateTime, formatDateUtc, useConfirm, type Column } from "@/components/AdminKit";
+import { Banner, DataTable, KeyValue, ShortText, StatusTabs, formatDateTime, formatDateUtc, useConfirm, type Column } from "@/components/AdminKit";
 import { APIError } from "@/lib/api";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { homeCookAPI, type FoodReportDetail, type FoodReportRow, type FoodReportStatus } from "@/lib/services/home-cook.api";
@@ -138,8 +138,8 @@ function ReportList({ onOpen }: { onOpen: (id: string) => void }) {
   useEffect(() => { void load(); }, [load]);
   const columns: Column<FoodReportRow>[] = [
     { key: "kind", header: "Problem", render: (row) => <button type="button" className="text-left font-bold text-[#096B4A] hover:underline" onClick={() => onOpen(row.id)}>{KIND[row.kind] ?? row.kind}</button> },
-    { key: "meal", header: "Meal", render: (row) => row.meal ?? "All meals" },
-    { key: "store", header: "Kitchen", render: (row) => row.storeName },
+    { key: "meal", header: "Meal", render: (row) => <ShortText text={row.meal ?? "All meals"} /> },
+    { key: "store", header: "Kitchen", render: (row) => <ShortText text={row.storeName} /> },
     { key: "by", header: "Reported by", render: (row) => (row.reportedBy === "COOK" ? "Cook" : "Buyer") },
     { key: "who", header: "Looked after by", render: (row) => row.assignedTo ?? "Nobody yet" },
     { key: "at", header: "Reported", render: (row) => formatDateTime(row.createdAt) },
