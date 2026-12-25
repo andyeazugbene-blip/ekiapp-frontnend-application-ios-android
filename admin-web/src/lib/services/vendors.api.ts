@@ -69,6 +69,14 @@ export const vendorsAPI = {
     return vendors;
   },
 
+  /** Up to 100 stores the server finds for these words. */
+  async findStores(words: string): Promise<Vendor[]> {
+    const query = new URLSearchParams({ limit: "100" });
+    if (words.trim()) query.set("q", words.trim());
+    const res = await apiClient.get<any>(`/admin/vendors?${query.toString()}`);
+    return (res.items ?? []).map(normalizeVendor);
+  },
+
   async getVendor(vendorId: string): Promise<any> {
     const res = await apiClient.get<any>(`/admin/vendors/${vendorId}`);
     const raw = res.vendor ?? res;

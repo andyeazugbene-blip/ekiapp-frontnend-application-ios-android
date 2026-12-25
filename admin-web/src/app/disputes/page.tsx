@@ -64,7 +64,7 @@ function DisputesInner() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Disputes" subtitle="Buyer-raised disputes on escrow orders. Card chargebacks raised through Stripe are listed under Chargebacks." />
+      <PageHeader title="Disputes" subtitle="Problems buyers raised on orders covered by payment protection. Card chargebacks raised through Stripe are listed under Chargebacks." />
       {error ? <ErrorPanel message={error} onRetry={() => void load()} /> : null}
       <Card className="space-y-4">
         <SearchInput value={q} onChange={(v) => setParams({ q: v })} placeholder="Search order number or reason" />

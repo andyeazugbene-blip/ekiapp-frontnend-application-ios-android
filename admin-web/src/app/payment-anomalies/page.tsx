@@ -89,7 +89,7 @@ export default function PaymentAnomaliesPage() {
       <AdminLayout>
         <div className="space-y-5">
           <PageHeader
-            title="Payment Anomalies"
+            title="Payment problems"
             subtitle="Payments that need a person: a double charge, a wrong amount, a refund that didn't go or a missing ledger entry."
             actions={
               <>

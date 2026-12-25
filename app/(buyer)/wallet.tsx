@@ -19,6 +19,7 @@ import { referralService, type ReferralInfo } from "../../services/referralServi
 import { isPaymentSheetAvailable, presentPayment } from "../../services/stripePayment";
 import { getPublicReferralUrl } from "../../utils/shareLinks";
 import { useAuthStore } from "../../stores/authStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { CurrencySelector } from "../../components/ui/CurrencySelector";
 import { formatDisplayMoney } from "../../utils/currency";
@@ -35,6 +36,7 @@ function formatDate(value: string): string {
 export default function WalletScreen() {
   const router = useRouter();
   const userReferralCode = useAuthStore((state) => state.user?.referralCode ?? "");
+  const referFriend = useFeatureStore((state) => state.referFriend);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [referralInfo, setReferralInfo] = useState<ReferralInfo | null>(null);
@@ -244,63 +246,65 @@ export default function WalletScreen() {
           </View>
         </View>
 
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionCard}>
-            <TouchableOpacity onPress={() => setReferralOpen((value) => !value)} activeOpacity={0.86} style={styles.sectionHeader}>
-              <Text style={styles.referralSectionTitle}>Referral Programme</Text>
-              <Ionicons name={referralOpen ? "chevron-up" : "chevron-down"} size={20} color="#076B51" />
-            </TouchableOpacity>
+        {referFriend ? (
+          <View style={styles.sectionWrap}>
+            <View style={styles.sectionCard}>
+              <TouchableOpacity onPress={() => setReferralOpen((value) => !value)} activeOpacity={0.86} style={styles.sectionHeader}>
+                <Text style={styles.referralSectionTitle}>Referral Programme</Text>
+                <Ionicons name={referralOpen ? "chevron-up" : "chevron-down"} size={20} color="#076B51" />
+              </TouchableOpacity>
 
-            {referralOpen ? (
-              <>
-                <View style={styles.referralBanner}>
-                  <View style={styles.referralBannerIcon}>
-                    <Ionicons name="person-add-outline" size={24} color="#076B51" />
+              {referralOpen ? (
+                <>
+                  <View style={styles.referralBanner}>
+                    <View style={styles.referralBannerIcon}>
+                      <Ionicons name="person-add-outline" size={24} color="#076B51" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.referralBannerTitle}>Invite a friend</Text>
+                      <Text style={styles.referralBannerBody}>
+                        Share your referral code. Credit is added after the invited buyer completes their first paid order.
+                      </Text>
+                    </View>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.referralBannerTitle}>Invite a friend</Text>
-                    <Text style={styles.referralBannerBody}>
-                      Share your referral code. Credit is added after the invited buyer completes their first paid order.
+
+                  <Text style={styles.codeLabel}>Your Referral Code</Text>
+                  <View style={styles.codeRow}>
+                    <Text style={styles.codeValue} numberOfLines={1}>
+                      {referralCode || "—"}
+                    </Text>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopyReferral} activeOpacity={0.86} style={styles.copyButton}>
+                      <Ionicons name="copy-outline" size={22} color="#5F6B66" />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.referralStatsRow}>
+                    <View style={styles.referralStat}>
+                      <Text style={styles.referralStatValue}>{referralInfo?.totalReferred ?? 0}</Text>
+                      <Text style={styles.referralStatLabel}>Invited</Text>
+                    </View>
+                    <View style={styles.referralStat}>
+                      <Text style={styles.referralStatValue}>{formatDisplayMoney(referralInfo?.totalEarned ?? 0, referralInfo?.currency ?? currency, selectedCurrency)}</Text>
+                      <Text style={styles.referralStatLabel}>Earned</Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity onPress={handleShareReferral} activeOpacity={0.86} style={styles.shareButton}>
+                    <Ionicons name="share-social-outline" size={20} color="#076B51" />
+                    <Text style={styles.shareButtonText}>Share Referral Link</Text>
+                  </TouchableOpacity>
+
+                  <View style={styles.rewardHintCard}>
+                    <Ionicons name="shield-checkmark-outline" size={18} color="#076B51" />
+                    <Text style={styles.rewardHintText}>
+                      Your invites and earned credit update here as soon as a friend orders.
                     </Text>
                   </View>
-                </View>
-
-                <Text style={styles.codeLabel}>Your Referral Code</Text>
-                <View style={styles.codeRow}>
-                  <Text style={styles.codeValue} numberOfLines={1}>
-                    {referralCode || "—"}
-                  </Text>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Copy" onPress={handleCopyReferral} activeOpacity={0.86} style={styles.copyButton}>
-                    <Ionicons name="copy-outline" size={22} color="#5F6B66" />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.referralStatsRow}>
-                  <View style={styles.referralStat}>
-                    <Text style={styles.referralStatValue}>{referralInfo?.totalReferred ?? 0}</Text>
-                    <Text style={styles.referralStatLabel}>Invited</Text>
-                  </View>
-                  <View style={styles.referralStat}>
-                    <Text style={styles.referralStatValue}>{formatDisplayMoney(referralInfo?.totalEarned ?? 0, referralInfo?.currency ?? currency, selectedCurrency)}</Text>
-                    <Text style={styles.referralStatLabel}>Earned</Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity onPress={handleShareReferral} activeOpacity={0.86} style={styles.shareButton}>
-                  <Ionicons name="share-social-outline" size={20} color="#076B51" />
-                  <Text style={styles.shareButtonText}>Share Referral Link</Text>
-                </TouchableOpacity>
-
-                <View style={styles.rewardHintCard}>
-                  <Ionicons name="shield-checkmark-outline" size={18} color="#076B51" />
-                  <Text style={styles.rewardHintText}>
-                    Your invites and earned credit update here as soon as a friend orders.
-                  </Text>
-                </View>
-              </>
-            ) : null}
+                </>
+              ) : null}
+            </View>
           </View>
-        </View>
+        ) : null}
 
         <View style={styles.sectionWrap}>
           <View style={styles.sectionCard}>

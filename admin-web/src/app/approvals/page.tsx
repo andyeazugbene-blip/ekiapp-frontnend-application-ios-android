@@ -141,7 +141,7 @@ export default function ApprovalsPage() {
     <ProtectedRoute>
       <AdminLayout>
         <div className="space-y-6">
-          <PageHeader title="Approvals" subtitle="Four-eyes review. A different admin from the one who requested it must decide." />
+          <PageHeader title="Second admin approvals" subtitle="Large or risky changes need two people. The admin who asked can't be the one who approves." />
 
           {error && <ErrorPanel message={error} onRetry={() => void loadData()} />}
           {notice && <Banner tone="success">{notice}</Banner>}

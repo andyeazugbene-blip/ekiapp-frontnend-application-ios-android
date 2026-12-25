@@ -5,6 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 import { giftCardService, type GiftCard, type PurchasedGiftCard } from "../../services/giftCardService";
 import { RemoteImage } from "../../components/ui/RemoteImage";
+import { useFeatureStore } from "../../stores/featureStore";
 import { PageHeader } from "../../components/shared/PageHeader";
 
 const STATE_WORDS: Record<string, string> = { REDEEMED: "Used up", EXPIRED: "Expired", PAUSED: "Paused by Eki", CANCELLED: "Cancelled" };
@@ -17,7 +18,9 @@ function cardState(item: PurchasedGiftCard): string {
 export default function GiftCardsScreen() {
   const router = useRouter();
   const [active, setActive] = useState<GiftCard[]>([]);
-  const [shopUrl, setShopUrl] = useState<string | null>(null);
+  const [link, setShopUrl] = useState<string | null>(null);
+  const selling = useFeatureStore((s) => s.giftCards);
+  const shopUrl = selling ? link : null;
   const [purchased, setPurchased] = useState<PurchasedGiftCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [redeemCode, setRedeemCode] = useState("");
@@ -94,8 +97,8 @@ export default function GiftCardsScreen() {
             </TouchableOpacity>
           </View>
 
-          {shopUrl ? null : <Text style={[styles.sectionTitle, { marginTop: 28 }]}>Available Gift Cards</Text>}
-          {shopUrl ? null : active.length === 0 ? (
+          {shopUrl || !selling ? null : <Text style={[styles.sectionTitle, { marginTop: 28 }]}>Available Gift Cards</Text>}
+          {shopUrl || !selling ? null : active.length === 0 ? (
             <Text style={styles.emptyText}>No gift cards available right now.</Text>
           ) : (
             <View style={styles.grid}>

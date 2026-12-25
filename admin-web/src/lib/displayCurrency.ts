@@ -41,6 +41,8 @@ const GBP_BASE_RATES: Record<SupportedCurrency, number> = {
 };
 
 const STORAGE_KEY = "eki_admin_display_currency";
+/** Sent whenever the choice changes, so the side bar and the open page always agree. */
+export const CURRENCY_CHANGED = "eki-admin-currency";
 
 export function normalizeCurrencyCode(value?: string | null): SupportedCurrency {
   const upper = (value ?? "").toUpperCase();
@@ -73,25 +75,27 @@ export function formatDisplayMoney(
   })}`;
 }
 
-export function useAdminDisplayCurrency(defaultCurrency?: string | null) {
-  const fallback = normalizeCurrencyCode(defaultCurrency);
+/** The currency chosen in the side bar. GBP until someone chooses, the same as the side bar shows. */
+export function useAdminDisplayCurrency() {
+  const fallback: SupportedCurrency = "GBP";
   const [selectedCurrency, setSelectedCurrencyState] = useState<SupportedCurrency>(fallback);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      setSelectedCurrencyState(normalizeCurrencyCode(stored));
-      return;
-    }
-    setSelectedCurrencyState(fallback);
-  }, [fallback]);
+    const read = () => {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) setSelectedCurrencyState(normalizeCurrencyCode(stored));
+    };
+    read();
+    window.addEventListener(CURRENCY_CHANGED, read);
+    return () => window.removeEventListener(CURRENCY_CHANGED, read);
+  }, []);
 
   const setSelectedCurrency = (currency: SupportedCurrency) => {
     const next = normalizeCurrencyCode(currency);
     setSelectedCurrencyState(next);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(STORAGE_KEY, next);
+      window.dispatchEvent(new Event(CURRENCY_CHANGED));
     }
   };
 

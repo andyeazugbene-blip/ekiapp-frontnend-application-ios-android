@@ -336,6 +336,7 @@ export interface PromoCode {
   id: string;
   vendorId?: string;
   storeSlug?: string;
+  storeName?: string;
   code: string;
   type: "PERCENTAGE" | "FIXED_AMOUNT";
   value: number;

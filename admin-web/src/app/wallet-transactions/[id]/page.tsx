@@ -11,7 +11,7 @@ import { SUPPORTED_CURRENCIES, formatDisplayMoney, useAdminDisplayCurrency } fro
 export default function WalletTxDetailPage() {
   const params = useParams(); const router = useRouter();
   const [tx, setTx] = useState<any>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
-  const { selectedCurrency, setSelectedCurrency } = useAdminDisplayCurrency(tx?.currency ?? "GBP");
+  const { selectedCurrency, setSelectedCurrency } = useAdminDisplayCurrency();
   const load = useCallback(async () => {
     try { setLoading(true); setError(""); const d = await apiClient.get<any>("/admin/wallet-transactions/" + params.id); setTx(d.transaction ?? d); }
     catch (err) { setError(err instanceof APIError ? err.message : "Failed"); } finally { setLoading(false); }

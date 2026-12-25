@@ -158,7 +158,7 @@ export default function SubscriptionPlansPage() {
         <div className="space-y-6">
           {confirmDialog.dialog}
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Subscription Plans</h1>
+            <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Seller plans</h1>
             <p className="mt-1 text-sm text-gray-600">
               Control the website subscription catalog. The mobile app only reads plan status and entitlements.
             </p>

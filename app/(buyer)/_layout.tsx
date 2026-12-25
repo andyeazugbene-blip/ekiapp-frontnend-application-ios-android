@@ -6,6 +6,7 @@ import { useCartStore } from "../../stores/cartStore";
 import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
 import { useBuyerBar } from "../../components/buyer/buyerBar";
+import { FeatureGate } from "../../components/shared/FeatureGate";
 import { CloseWhenLeft } from "../../components/shared/CloseWhenLeft";
 import { EdgeSwipeBack } from "../../components/layout/EdgeSwipeBack";
 
@@ -43,6 +44,7 @@ export default function BuyerLayout() {
   const accountId = useAuthStore((s) => s.user?.id) ?? "guest";
   const segments = useSegments() as string[];
   const loadFeatures = useFeatureStore((s) => s.load);
+  const communityBuy = useFeatureStore((s) => s.communityBuy);
   useEffect(() => void loadFeatures(), [loadFeatures]);
   const screen = segments[1] ?? "index";
 
@@ -65,7 +67,7 @@ export default function BuyerLayout() {
       // A different account (or signing out) starts every tab fresh, so no screen keeps the last person's data.
       key={accountId}
       backBehavior="fullHistory"
-      screenLayout={({ route, navigation, children }) => <CloseWhenLeft route={route} navigation={navigation} keep={STAY_OPEN}>{children}</CloseWhenLeft>}
+      screenLayout={({ route, navigation, children }) => <CloseWhenLeft route={route} navigation={navigation} keep={STAY_OPEN}><FeatureGate route={route}>{children}</FeatureGate></CloseWhenLeft>}
       screenOptions={bar}
     >
       {SHOP_TABS.map((tab) => (
@@ -73,7 +75,7 @@ export default function BuyerLayout() {
           key={tab.name}
           name={tab.name}
           options={{
-            href: undefined,
+            href: tab.name === "community-buy" && !communityBuy ? null : undefined,
             title: tab.title,
             tabBarIcon: ({ color, size }) => (
               <View>

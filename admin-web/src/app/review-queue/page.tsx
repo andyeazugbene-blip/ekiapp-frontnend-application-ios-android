@@ -175,7 +175,7 @@ export default function ReviewQueuePage() {
     <ProtectedRoute>
       <AdminLayout>
         <div className="space-y-5">
-          <PageHeader title="Approvals" subtitle="Supplier eligibility, supplier offers, Community Buys and extensions, oldest and overdue first." />
+          <PageHeader title="Waiting for approval" subtitle="Supplier eligibility, supplier offers, Community Buys and extensions, oldest and overdue first." />
 
           {notice ? <Banner tone="success" title={notice} /> : null}
 

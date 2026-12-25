@@ -50,7 +50,7 @@ export default function WalletTransactionsPage() {
       <AdminLayout>
         <div className="space-y-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Wallet Transactions</h1>
+            <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Wallet transactions</h1>
             <p className="mt-1 text-sm text-gray-600">View vendor wallet transactions and balances.</p>
           </div>
 

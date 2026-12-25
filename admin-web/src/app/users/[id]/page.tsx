@@ -134,7 +134,7 @@ export default function UserDetailPage() {
           <Card>
             <h3 className="mb-2 text-lg font-black text-[#101820]">Trust score: {typeof user.trustScore === "number" ? user.trustScore : NA}</h3>
             <p className="text-sm text-slate-600">
-              A 0-100 payment-risk signal (starts at 50). It rises with successfully completed escrow orders and falls with order problems and disputes raised against the account.
+              A 0-100 payment-risk signal (starts at 50). It rises with successfully completed orders and falls with order problems and disputes raised against the account.
               Below 20 the account is limited to card payments; below 10 its orders go to manual review. It is read-only here and does not suspend anyone by itself.
             </p>
           </Card>

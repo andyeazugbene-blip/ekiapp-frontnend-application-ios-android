@@ -2,19 +2,31 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 
 import { apiClient } from "../services/api";
+import type { OldestBuild } from "../utils/appVersion";
 
 const KEY = "eki_features";
 
 /** Which part of their business a seller is looking at. */
 export type BusinessView = "ALL" | "FOODSTUFFS" | "HOME_COOK";
 
-interface Features {
+/** Parts of the app Admin can switch off. On unless the server says otherwise. */
+const SWITCHES = ["giftCards", "communityBuy", "subscriptions", "deals", "referFriend"] as const;
+export type AppSwitch = (typeof SWITCHES)[number];
+
+type Answer = { homeCook?: boolean; sellerSuggestions?: boolean; closed?: boolean; oldestBuild?: Partial<OldestBuild> } & Partial<Record<AppSwitch, boolean>>;
+const switchesIn = (answer: Partial<Record<AppSwitch, boolean>>) => Object.fromEntries(SWITCHES.map((name) => [name, answer[name] !== false])) as Record<AppSwitch, boolean>;
+
+interface Features extends Record<AppSwitch, boolean> {
   /** Home Cook is open to buyers. */
   homeCook: boolean;
   /** The server has answered, or couldn't: what is here is the best there is. */
   known: boolean;
   /** The shop's home suggests stores and best sellers. Kitchens are never suggested. */
   sellerSuggestions: boolean;
+  /** Admin closed the whole app for maintenance. Never remembered, so a phone without internet isn't locked out. */
+  closed: boolean;
+  /** Older store builds than these must update. 0 allows every build. */
+  oldestBuild: OldestBuild;
   /** The account whose store has a kitchen, so its bottom bar has a calendar. */
   cookFor: string | null;
   /** That store sells foodstuffs too. */
@@ -30,7 +42,7 @@ interface Features {
 export const useFeatureStore = create<Features>((set, get) => {
   const save = () => {
     const { homeCook, sellerSuggestions, cookFor, foodstuffs, side } = get();
-    void AsyncStorage.setItem(KEY, JSON.stringify({ homeCook, sellerSuggestions, cookFor, foodstuffs, side })).catch(() => undefined);
+    void AsyncStorage.setItem(KEY, JSON.stringify({ ...switchesIn(get()), homeCook, sellerSuggestions, cookFor, foodstuffs, side })).catch(() => undefined);
   };
   let remembered = false;
   let picked = false;
@@ -38,6 +50,9 @@ export const useFeatureStore = create<Features>((set, get) => {
     homeCook: false,
     known: false,
     sellerSuggestions: true,
+    ...switchesIn({}),
+    closed: false,
+    oldestBuild: { ios: 0, android: 0 },
     cookFor: null,
     foodstuffs: true,
     side: null,
@@ -46,14 +61,21 @@ export const useFeatureStore = create<Features>((set, get) => {
         remembered = true;
         try {
           const saved = JSON.parse((await AsyncStorage.getItem(KEY)) ?? "{}") as Partial<Features>;
-          set({ homeCook: saved.homeCook === true, sellerSuggestions: saved.sellerSuggestions !== false, cookFor: get().cookFor ?? saved.cookFor ?? null, foodstuffs: get().cookFor ? get().foodstuffs : saved.foodstuffs !== false, side: picked ? get().side : saved.side ?? null });
+          set({ ...switchesIn(saved), homeCook: saved.homeCook === true, sellerSuggestions: saved.sellerSuggestions !== false, cookFor: get().cookFor ?? saved.cookFor ?? null, foodstuffs: get().cookFor ? get().foodstuffs : saved.foodstuffs !== false, side: picked ? get().side : saved.side ?? null });
         } catch {
           // Nothing saved yet.
         }
       }
       try {
-        const answer = await apiClient.get<{ homeCook?: boolean; sellerSuggestions?: boolean }>("/api/public/app-features");
-        set({ homeCook: answer.homeCook === true, sellerSuggestions: answer.sellerSuggestions !== false, known: true });
+        const answer = await apiClient.get<Answer>("/api/public/app-features");
+        set({
+          ...switchesIn(answer),
+          homeCook: answer.homeCook === true,
+          sellerSuggestions: answer.sellerSuggestions !== false,
+          closed: answer.closed === true,
+          oldestBuild: { ios: answer.oldestBuild?.ios ?? 0, android: answer.oldestBuild?.android ?? 0 },
+          known: true,
+        });
         save();
       } catch {
         // Offline, or an older server: keep what we know.

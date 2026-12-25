@@ -126,7 +126,7 @@ export default function RefundsPage() {
           <div className="space-y-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[#101820]">Refunds</h1>
+                <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Refunds</h1>
                 <p className="text-[13px] text-slate-400">
                   {counts.requested > 0 ? `${counts.requested} awaiting a second admin's decision` : "Nothing awaiting approval"}
                 </p>

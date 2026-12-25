@@ -60,11 +60,11 @@ export default function VendorFunnelPage() {
     <ProtectedRoute>
       <AdminLayout>
         <PageHeader
-          title="Vendor onboarding funnel"
+          title="Vendor funnel"
           subtitle="Where new vendors drop off between registering and getting a store that is open for buyers."
         />
 
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="mb-3 mt-5 flex flex-wrap items-center gap-2">
           {RANGES.map((r) => (
             <button
               key={r.key}
@@ -74,7 +74,7 @@ export default function VendorFunnelPage() {
               }}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
                 !useCustomRange && range === r.key
-                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  ? "border-[#096B4A] bg-[#096B4A] text-white"
                   : "border-gray-200 bg-white text-gray-600 hover:border-emerald-300"
               }`}
             >
@@ -127,8 +127,7 @@ export default function VendorFunnelPage() {
               <p className="mb-4 text-sm text-gray-500">
                 {data.cohortSize} vendor{data.cohortSize === 1 ? "" : "s"} registered between{" "}
                 {formatDateTime(data.since)} and {formatDateTime(data.until)}. A stage counts a vendor as soon as they
-                ever reach it, even after this window — this measures where the drop-off happens, not just who
-                converted fast.
+                ever reach it, even after this window.
               </p>
               <div className="space-y-4">
                 {data.steps.map((step, i) => (
@@ -206,28 +205,9 @@ export default function VendorFunnelPage() {
               </div>
             </Card>
 
-            {data.unavailableStages.length > 0 && (
-              <Card className="mb-6 border-amber-200 bg-amber-50/40">
-                <h2 className="mb-1 text-base font-semibold text-gray-900">Requested stages not shown above</h2>
-                <p className="mb-3 text-sm text-gray-500">
-                  These were part of the requested funnel but the current data model can&apos;t support them
-                  accurately — shown here honestly rather than estimated.
-                </p>
-                <ul className="space-y-2 text-sm">
-                  {data.unavailableStages.map((s) => (
-                    <li key={s.id}>
-                      <span className="font-medium text-gray-900">{s.label}:</span>{" "}
-                      <span className="text-gray-600">{s.reason}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )}
-
-            <Card className="border-amber-200 bg-amber-50/40">
-              <h2 className="mb-1 text-base font-semibold text-gray-900">Acquisition / campaign attribution</h2>
-              <p className="text-sm text-gray-600">{data.attribution.reason}</p>
-            </Card>
+            <p className="text-sm text-slate-500">
+              Vendors can do these steps in any order. Eki doesn&apos;t record which advert or website a vendor came from.
+            </p>
           </>
         )}
       </AdminLayout>

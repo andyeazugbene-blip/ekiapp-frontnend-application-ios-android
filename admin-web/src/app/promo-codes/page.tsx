@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { Banner, formatDateTime, useConfirm } from "@/components/AdminKit";
+import { Badge, Button, Card, LoadingPanel, PageHeader } from "@/components/AdminUI";
+import { Banner, DataTable, Pagination, SearchInput, StatusTabs, formatDateTime, useConfirm, type Column } from "@/components/AdminKit";
 import { usePermissions } from "@/lib/hooks/usePermissions";
 import { promoCodesAPI } from "@/lib/services/promo-codes.api";
 import { vendorsAPI } from "@/lib/services/vendors.api";
@@ -11,6 +12,9 @@ import { APIError } from "@/lib/api";
 import { PromoCode, Vendor } from "@/types";
 
 type PromoTypeOption = "PERCENTAGE" | "FIXED_AMOUNT";
+
+const PAGE_SIZE = 25;
+const SHOW_TABS = [{ key: "active", label: "On" }, { key: "paused", label: "Paused" }, { key: "all", label: "All" }];
 
 const EMPTY_FORM = {
   vendorId: "",
@@ -30,6 +34,12 @@ export default function PromoCodesPage() {
   const canMutate = has("promos.mutate");
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [storeSearch, setStoreSearch] = useState("");
+  const [storesFailed, setStoresFailed] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState("");
+  const [show, setShow] = useState("active");
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -56,27 +66,53 @@ export default function PromoCodesPage() {
     void loadPromoCodes();
   }, [loadPromoCodes]);
 
+  // The server searches every store, so none is missing however many there are.
   useEffect(() => {
     let active = true;
-    vendorsAPI
-      .getVendors({ limit: 250 })
-      .then((items) => {
-        if (active) setVendors(items);
-      })
-      .catch(() => {
-        if (active) setVendors([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const storeName = useMemo(() => new Map(vendors.map((v) => [v.id, v.storeName])), [vendors]);
+    const timer = setTimeout(() => {
+      vendorsAPI.findStores(storeSearch)
+        .then((items) => { if (active) { setVendors(items); setStoresFailed(false); } })
+        .catch(() => { if (active) setStoresFailed(true); });
+    }, 300);
+    return () => { active = false; clearTimeout(timer); };
+  }, [storeSearch]);
 
   const activeCount = useMemo(
     () => promoCodes.filter((promo) => promo.isActive).length,
     [promoCodes],
   );
+  const matching = useMemo(() => {
+    const words = search.trim().toLowerCase();
+    return promoCodes.filter((promo) =>
+      (show === "all" || promo.isActive === (show === "active")) && `${promo.code} ${promo.storeName ?? ""}`.toLowerCase().includes(words));
+  }, [promoCodes, search, show]);
+  const rows = matching.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  const columns: Column<PromoCode>[] = [
+    { key: "code", header: "Code", render: (promo) => <span className="font-black text-slate-900">{promo.code}</span> },
+    { key: "store", header: "Store", render: (promo) => <span className="block max-w-[16rem] truncate" title={promo.storeName}>{promo.storeName || promo.storeSlug || "Store name missing"}</span> },
+    {
+      key: "offer", header: "Offer",
+      render: (promo) => (
+        <div>
+          <p className="font-semibold">{promo.type === "PERCENTAGE" ? `${promo.value}% off` : `${(promo.value / 100).toFixed(2)} off`}</p>
+          {promo.minOrderAmount ? <p className="text-xs text-slate-500">Spend {promo.minOrderAmount.toFixed(2)} or more</p> : null}
+        </div>
+      ),
+    },
+    { key: "used", header: "Used", render: (promo) => <span className="whitespace-nowrap">{promo.usedCount}{promo.maxUses ? ` of ${promo.maxUses}` : ""}</span> },
+    { key: "valid", header: "Ends", render: (promo) => <span className="text-xs font-semibold text-slate-600">{promo.validUntil ? formatDateTime(promo.validUntil) : "No end date"}</span> },
+    { key: "status", header: "Status", render: (promo) => <Badge tone={promo.isActive ? "green" : "gray"}>{promo.isActive ? "On" : "Paused"}</Badge> },
+    {
+      key: "actions", header: "", className: "text-right",
+      render: (promo) => canMutate ? (
+        <div className="flex justify-end gap-2">
+          <Button variant={promo.isActive ? "ghost" : "secondary"} className="h-9 px-3" onClick={() => void handleTogglePromoCode(promo)}>{promo.isActive ? "Pause" : "Turn on"}</Button>
+          <Button variant="ghost" className="h-9 whitespace-nowrap px-3" onClick={() => void handleExtendPromoCode(promo)}>Extend 30 days</Button>
+        </div>
+      ) : null,
+    },
+  ];
 
   const handleCreatePromoCode = async () => {
     if (!form.code.trim()) {
@@ -113,6 +149,7 @@ export default function PromoCodesPage() {
             reason,
           });
           setForm(EMPTY_FORM);
+          setCreating(false);
           await loadPromoCodes();
         } finally {
           setSubmitting(false);
@@ -149,18 +186,11 @@ export default function PromoCodesPage() {
       <AdminLayout>
         <div className="space-y-6">
           {confirm.dialog}
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Promo Codes</h1>
-              <p className="mt-1 text-sm text-gray-600">
-                Create buyer offers, review usage, and keep promotions under control.
-              </p>
-            </div>
-            <div className="rounded-lg bg-white px-4 py-3 shadow">
-              <div className="text-xs font-medium uppercase tracking-wide text-gray-500">Live offers</div>
-              <div className="mt-1 text-2xl font-semibold text-gray-900">{activeCount}</div>
-            </div>
-          </div>
+          <PageHeader
+            title="Promo codes"
+            subtitle={`Codes buyers type at one store's checkout. ${activeCount} on now. Amounts are in the store's own currency.`}
+            actions={canMutate && !creating ? <Button onClick={() => setCreating(true)}>New promo code</Button> : null}
+          />
 
           {error ? (
             <div className="rounded border border-red-200 bg-red-50 px-4 py-3 text-red-700">
@@ -169,24 +199,34 @@ export default function PromoCodesPage() {
           ) : null}
           {!permLoading && !canMutate ? <Banner tone="info">Your role can view promo codes but cannot create or change them.</Banner> : null}
 
-          <div className="grid gap-6 lg:grid-cols-[420px,minmax(0,1fr)]">
-            {canMutate ? <section className="rounded-lg bg-white p-6 shadow">
+          {canMutate && creating ? (
+            <Card className="max-w-3xl">
               <h2 className="text-lg font-semibold text-gray-900">Create promo code</h2>
               <div className="mt-4 space-y-4">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">Store</label>
+                  <input
+                    type="search"
+                    aria-label="Search stores"
+                    value={storeSearch}
+                    onChange={(event) => { setStoreSearch(event.target.value); setForm((current) => ({ ...current, vendorId: "" })); }}
+                    placeholder="Search by store name, email or city"
+                    className="mb-2 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-primary-500"
+                  />
                   <select
+                    aria-label="Store"
                     value={form.vendorId}
                     onChange={(event) => setForm((current) => ({ ...current, vendorId: event.target.value }))}
                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-primary-500"
                   >
-                    <option value="">Choose a store</option>
+                    <option value="">{vendors.length === 0 ? "No store found" : "Choose a store"}</option>
                     {vendors.map((vendor) => (
                       <option key={vendor.id} value={vendor.id}>
                         {vendor.storeName} {vendor.storeSlug ? `(${vendor.storeSlug})` : ""}
                       </option>
                     ))}
                   </select>
+                  {storesFailed ? <p role="alert" className="mt-1 text-sm text-red-700">The stores couldn&apos;t be loaded. Type in the search box to try again.</p> : null}
                 </div>
 
                 <div>
@@ -277,105 +317,26 @@ export default function PromoCodesPage() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleCreatePromoCode}
-                  disabled={submitting}
-                  className="w-full rounded-md bg-primary-600 px-4 py-2 text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
-                >
-                  {submitting ? "Creating..." : "Create promo code"}
-                </button>
-              </div>
-            </section> : null}
-
-            <section className="rounded-lg bg-white p-6 shadow">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">Offer history</h2>
-                <button
-                  type="button"
-                  onClick={() => void loadPromoCodes()}
-                  className="text-sm font-medium text-primary-600 hover:text-primary-700"
-                >
-                  Refresh
-                </button>
-              </div>
-
-              {loading ? (
-                <div className="py-12 text-center text-sm text-gray-500">Loading promo codes...</div>
-              ) : promoCodes.length === 0 ? (
-                <div className="py-12 text-center text-sm text-gray-500">No promo codes created yet.</div>
-              ) : (
-                <div className="mt-4 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Code</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Store</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Offer</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Usage</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Validity</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Status</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium uppercase text-gray-500">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {promoCodes.map((promo) => (
-                        <tr key={promo.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm font-semibold text-gray-900">{promo.code}</td>
-                          <td className="px-4 py-3 text-sm text-gray-700">
-                            {(promo.vendorId && storeName.get(promo.vendorId)) || promo.storeSlug || "Store not in the loaded list"}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700">
-                            {promo.type === "PERCENTAGE" ? `${promo.value}% off` : `${(promo.value / 100).toFixed(2)} off (store currency)`}
-                            {promo.minOrderAmount ? (
-                              <div className="text-xs text-gray-500">Min order {promo.minOrderAmount.toFixed(2)} (store currency)</div>
-                            ) : null}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700">
-                            {promo.usedCount}
-                            {promo.maxUses ? ` / ${promo.maxUses}` : ""}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700">
-                            <div>{formatDateTime(promo.validFrom)}</div>
-                            <div className="text-xs text-gray-500">
-                              {promo.validUntil ? formatDateTime(promo.validUntil) : "No expiry"}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-sm">
-                            <span
-                              className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-                                promo.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"
-                              }`}
-                            >
-                              {promo.isActive ? "Active" : "Inactive"}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-sm">
-                            {!canMutate ? <span className="text-xs text-gray-400">View only</span> : <div className="flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                onClick={() => void handleTogglePromoCode(promo)}
-                                className="font-medium text-primary-600 hover:text-primary-700"
-                              >
-                                {promo.isActive ? "Pause" : "Activate"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleExtendPromoCode(promo)}
-                                className="font-medium text-gray-700 hover:text-gray-900"
-                              >
-                                Extend 30d
-                              </button>
-                            </div>}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="flex gap-3">
+                  <Button onClick={() => void handleCreatePromoCode()} disabled={submitting}>{submitting ? "Creating…" : "Create promo code"}</Button>
+                  <Button variant="ghost" onClick={() => { setCreating(false); setForm(EMPTY_FORM); setError(""); }}>Cancel</Button>
                 </div>
-              )}
-            </section>
-          </div>
+              </div>
+            </Card>
+          ) : null}
+
+          <Card className="space-y-4">
+            <SearchInput value={search} onChange={(value) => { setSearch(value); setPage(0); }} placeholder="Search by code or store" />
+            <StatusTabs tabs={SHOW_TABS} active={show} onChange={(key) => { setShow(key); setPage(0); }} />
+            {loading ? <LoadingPanel label="Loading promo codes…" /> : (
+              <>
+                <DataTable columns={columns} rows={rows} rowKey={(promo) => promo.id} emptyTitle={promoCodes.length === 0 ? "No promo codes yet" : "No promo code matches"} />
+                {matching.length > PAGE_SIZE ? (
+                  <Pagination hasPrev={page > 0} hasNext={(page + 1) * PAGE_SIZE < matching.length} onPrev={() => setPage(page - 1)} onNext={() => setPage(page + 1)} shown={rows.length} total={matching.length} />
+                ) : null}
+              </>
+            )}
+          </Card>
         </div>
       </AdminLayout>
     </ProtectedRoute>

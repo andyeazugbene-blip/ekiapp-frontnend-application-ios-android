@@ -73,7 +73,7 @@ export default function CommunitySupplierPaymentsPage() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-[#101820]">Supplier payments</h1>
+              <h1 className="text-4xl font-black tracking-[-0.02em] text-[#101820]">Supplier payments</h1>
               <p className="text-[13px] text-slate-400">Real totals from actual supplier payment records. Currencies are never combined.</p>
             </div>
             <Button variant="ghost" disabled={refreshing} onClick={() => void loadData(true)}><Icon name="refresh" className="h-4 w-4" />{refreshing ? "Refreshing..." : "Refresh"}</Button>

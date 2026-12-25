@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { productService } from "../../services/productService";
 import { vendorService } from "../../services/vendorService";
 import { useCartStore } from "../../stores/cartStore";
+import { useFeatureStore } from "../../stores/featureStore";
 import { useAuthStore } from "../../stores/authStore";
 import { useCurrencyStore } from "../../stores/currencyStore";
 import { homeCurrency } from "../../utils/homeCurrency";
@@ -22,6 +23,7 @@ const HORIZ_CARD_WIDTH = 150;
 type ExploreView = "all" | "products" | "vendors";
 
 export default function ExploreScreen() {
+  const showsDeals = useFeatureStore((state) => state.deals);
   const router = useRouter();
   const params = useLocalSearchParams<{ search?: string; category?: string; view?: string; sort?: string }>();
   const addItem = useCartStore((s) => s.addItem);
@@ -345,17 +347,19 @@ export default function ExploreScreen() {
                 )}
 
                 {/* Opens the deals sellers are really running. Never print a discount here that no seller gives. */}
-                <TouchableOpacity onPress={() => router.push("/(buyer)/deals")} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Deals and bundles">
-                  <LinearGradient colors={["#076B51", "#4DB89A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.promoBanner}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.promoTitle}>Deals and bundles</Text>
-                      <Text style={styles.promoSub}>Offers sellers are running now</Text>
-                    </View>
-                    <View style={styles.promoIcon}>
-                      <Ionicons name="flash" size={18} color="#FFFFFF" />
-                    </View>
-                  </LinearGradient>
-                </TouchableOpacity>
+                {showsDeals ? (
+                  <TouchableOpacity onPress={() => router.push("/(buyer)/deals")} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel="Deals and bundles">
+                    <LinearGradient colors={["#076B51", "#4DB89A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.promoBanner}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.promoTitle}>Deals and bundles</Text>
+                        <Text style={styles.promoSub}>Offers sellers are running now</Text>
+                      </View>
+                      <View style={styles.promoIcon}>
+                        <Ionicons name="flash" size={18} color="#FFFFFF" />
+                      </View>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                ) : null}
 
                 {/* Support new vendors */}
                 {newVendors.length > 0 && (
