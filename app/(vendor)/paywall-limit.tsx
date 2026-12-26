@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { openPlansPage } from "../../services/membershipService";
 import { vendorService } from "../../services/vendorService";
 import { goBackOrReplace } from "../../utils/navigation";
 import { PageHeader } from "../../components/shared/PageHeader";
-
-const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
 const TITLES: Record<string, string> = {
   product_limit: "Product limit reached",
@@ -69,7 +68,7 @@ export default function PaywallLimitScreen() {
 
         <View style={styles.buttons}>
           <TouchableOpacity
-            onPress={() => Linking.openURL(BUSINESS_PORTAL_URL)}
+            onPress={() => void openPlansPage()}
             activeOpacity={0.85}
             style={styles.primaryButton}
           >

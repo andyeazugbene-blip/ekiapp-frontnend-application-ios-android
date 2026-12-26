@@ -6,12 +6,13 @@ import { Card } from "../../components/home-cook/KitchenInputs";
 import { KitchenButton } from "../../components/home-cook/KitchenRows";
 import { ChoiceCard, Heading, Hint, LinkButton, Notice, SetupScreen } from "../../components/home-cook/SetupUI";
 import { FailureState, LoadingState } from "../../components/shared/ScreenStates";
-import { LISTING_KIND, membershipService, type MembershipStatus } from "../../services/membershipService";
+import { LISTING_KIND, membershipService, openPlansPage, type MembershipStatus } from "../../services/membershipService";
 import { useReturnToApp } from "../../hooks/useReturnToApp";
 import { classifyFailure } from "../../utils/disputeHelpers";
 import { goBackOrReplace } from "../../utils/navigation";
 
 const reasonOf = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
+const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long" });
 const allowance = (used: number, limit: number) => (limit === -1 ? `${used} · no limit` : `${used} of ${limit}`);
 
 /** Membership trial, free allowance, what stays live, and restoring paused listings. */
@@ -52,7 +53,7 @@ export default function MembershipScreen() {
     }
   };
   const back = () => goBackOrReplace(router, "/(vendor)" as never);
-  const plans = () => router.push("/(vendor)/subscription-plans" as never);
+  const plans = () => void run(openPlansPage);
 
   if (failure) return <SetupScreen title="Membership" onBack={back}><FailureState failure={classifyFailure(failure)} onRetry={() => void load()} /></SetupScreen>;
   if (!status) return <SetupScreen title="Membership" onBack={back}><LoadingState label="Loading..." /></SetupScreen>;
@@ -91,6 +92,14 @@ export default function MembershipScreen() {
       ) : null}
       {status.firstOrder && kind === "FREE" ? <LinkButton title="Explore membership benefits" onPress={plans} /> : null}
 
+      {status.offer ? (
+        <Notice tone="good" title={status.offer.waiting ? `You have an offer: ${status.offer.text}` : `Your offer: ${status.offer.text}`} {...(status.offer.waiting ? { action: "See my offer", onAction: plans } : {})}>
+          {status.offer.waiting
+            ? `It comes off by itself when you choose membership.${status.offer.until ? ` Use it by ${longDate(status.offer.until)}.` : ""}`
+            : status.offer.until ? `On your membership until ${longDate(status.offer.until)}.` : "On your membership every month."}
+        </Notice>
+      ) : null}
+
       {kind === "FREE" && status.canStartTrial ? (
         <Card>
           <Text style={styles.big}>Let's get your first order.</Text>
@@ -105,7 +114,7 @@ export default function MembershipScreen() {
         <>
           <Card>
             <Text style={styles.big}>Your membership trial</Text>
-            <Text style={styles.body}>{`${trial.daysLeft} ${trial.daysLeft === 1 ? "day" : "days"} left. Ends ${new Date(trial.endsAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}.`}</Text>
+            <Text style={styles.body}>{`${trial.daysLeft} ${trial.daysLeft === 1 ? "day" : "days"} left. Ends ${longDate(trial.endsAt)}.`}</Text>
             <Hint>No card is on file, so nothing is charged when it ends.</Hint>
           </Card>
           {trial.endingSoon ? (
@@ -135,7 +144,7 @@ export default function MembershipScreen() {
         </Card>
       ) : null}
 
-      {kind === "MEMBER" ? <Notice tone="good" title="Your membership is active." /> : null}
+      {kind === "MEMBER" ? <Notice tone="good" title="Your membership is active." {...(status.paysByCard ? { action: "Manage my membership", onAction: plans } : {})} /> : null}
 
       <Heading>Your allowance</Heading>
       <Card>

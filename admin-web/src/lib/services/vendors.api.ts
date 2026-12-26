@@ -42,6 +42,16 @@ function toAdminVendorStatus(status?: VendorStatus | string): string | undefined
   return String(status).toUpperCase();
 }
 
+export interface MembershipOffer {
+  id: string; text: string; kind: "FREE_MONTHS" | "PERCENT" | "AMOUNT"; status: "PENDING" | "ACTIVE" | "UNSURE" | "ENDED" | "STOPPED" | "FAILED"; channel: "FREE_TIME" | "CARD";
+  monthlyPrice: string | null; startsAt: string | null; endsAt: string | null; claimBy: string | null; createdAt: string; reason: string; createdBy: string;
+  stoppedAt: string | null; stoppedBy: string | null; stopReason: string | null; canStop: boolean;
+}
+export interface MembershipOffers {
+  billing: "CARD" | "GIVEN" | "NONE"; everyoneOnPaid: boolean; plan: { name: string; priceMinor: number; currency: string } | null; offers: MembershipOffer[];
+}
+export interface MembershipOfferInput { kind: MembershipOffer["kind"]; value: number; months?: number | null; claimDays?: number; requestKey: string }
+
 export interface VendorMembership {
   trial: { startedAt: string; endsAt: string; endedAt: string | null; source: string; extendedDays: number; pausedCount: number; keepChosenAt: string | null } | null;
   pausedListings: number;
@@ -119,6 +129,22 @@ export const vendorsAPI = {
 
   async extendTrial(vendorId: string, days: number, reason: string, twoFactorCode?: string): Promise<VendorMembership> {
     return apiClient.post<VendorMembership>(`/admin/vendors/${vendorId}/membership/trial`, { days, reason }, { twoFactorCode });
+  },
+
+  async endFreeTime(vendorId: string, reason: string, twoFactorCode?: string): Promise<VendorMembership> {
+    return apiClient.post<VendorMembership>(`/admin/vendors/${vendorId}/membership/trial/end`, { reason }, { twoFactorCode });
+  },
+
+  async membershipOffers(vendorId: string): Promise<MembershipOffers> {
+    return apiClient.get<MembershipOffers>(`/admin/vendors/${vendorId}/membership/offers`);
+  },
+
+  async giveMembershipOffer(vendorId: string, input: MembershipOfferInput, reason: string, twoFactorCode?: string): Promise<MembershipOffers> {
+    return apiClient.post<MembershipOffers>(`/admin/vendors/${vendorId}/membership/offers`, { ...input, reason }, { twoFactorCode });
+  },
+
+  async stopMembershipOffer(vendorId: string, offerId: string, reason: string, twoFactorCode?: string): Promise<MembershipOffers> {
+    return apiClient.post<MembershipOffers>(`/admin/vendors/${vendorId}/membership/offers/${offerId}/stop`, { reason }, { twoFactorCode });
   },
 
   async assignSellerPlan(vendorId: string, plan: string, reason: string): Promise<void> {

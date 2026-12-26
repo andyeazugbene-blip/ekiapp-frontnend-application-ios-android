@@ -16,6 +16,7 @@ import { usePermissions } from "@/lib/hooks/usePermissions";
 import { peopleAPI, type CloseBlocker } from "@/lib/services/people.api";
 import { vendorsAPI, type VendorMarket, type VendorMembership } from "@/lib/services/vendors.api";
 
+import MembershipOffersCard from "@/components/MembershipOffersCard";
 import RevealContact from "@/components/RevealContact";
 
 const NA = "Not provided";
@@ -37,6 +38,7 @@ export default function VendorDetailPage() {
   const [blockers, setBlockers] = useState<CloseBlocker[] | null>(null);
   const [closeError, setCloseError] = useState("");
   const [closeBusy, setCloseBusy] = useState(false);
+  const [membershipTurn, setMembershipTurn] = useState(0);
   const twoFactor = useTwoFactorAction();
   const { has } = usePermissions();
   const canMutate = has("vendors.mutate");
@@ -172,7 +174,9 @@ export default function VendorDetailPage() {
 
           <SubscriptionCard vendorId={data.id} sub={sub} canAssign={canAssignPlan} onSaved={() => void load()} />
 
-          <MembershipTrialCard vendorId={data.id} canExtend={canAssignPlan} />
+          <MembershipOffersCard vendorId={data.id} canChange={canAssignPlan} refresh={membershipTurn} onChanged={() => setMembershipTurn((turn) => turn + 1)} />
+
+          <MembershipTrialCard vendorId={data.id} canExtend={canAssignPlan} refresh={membershipTurn} onChanged={() => setMembershipTurn((turn) => turn + 1)} />
 
           <VendorMarketsCard vendorId={data.id} canMutate={canMutate} />
 
@@ -387,7 +391,7 @@ function VendorMarketsCard({ vendorId, canMutate }: { vendorId: string; canMutat
 }
 
 /** The card-free trial from the app: no billing, one per business. Admin can start or extend it. */
-function MembershipTrialCard({ vendorId, canExtend }: { vendorId: string; canExtend: boolean }) {
+function MembershipTrialCard({ vendorId, canExtend, refresh, onChanged }: { vendorId: string; canExtend: boolean; refresh: number; onChanged: () => void }) {
   const [data, setData] = useState<VendorMembership | null>(null);
   const [error, setError] = useState("");
   const [days, setDays] = useState("14");
@@ -397,7 +401,7 @@ function MembershipTrialCard({ vendorId, canExtend }: { vendorId: string; canExt
     try { setError(""); setData(await vendorsAPI.membership(vendorId)); }
     catch (e) { setError(e instanceof APIError ? e.message : "Failed to load the trial"); }
   }, [vendorId]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); }, [load, refresh]);
 
   const trial = data?.trial ?? null;
   const running = !!trial && !trial.endedAt && new Date(trial.endsAt).getTime() > Date.now();
@@ -424,8 +428,12 @@ function MembershipTrialCard({ vendorId, canExtend }: { vendorId: string; canExt
           <input id="trial-days" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="h-11 w-24 rounded-xl border border-slate-200 px-3 text-sm font-semibold" />
           <Button disabled={!valid} onClick={() => confirm.ask(
             { title: running ? `Add ${count} days to the trial?` : `Give a ${count}-day trial?`, tone: "primary", confirmLabel: running ? "Extend trial" : "Give trial", description: "Full access with no charge. The seller is told. Listings paused at an earlier trial end stay paused until the seller restores them." },
-            async (reason) => { await twoFactor.run(async (code) => { setData(await vendorsAPI.extendTrial(vendorId, count, reason, code)); }); },
+            async (reason) => { await twoFactor.run(async (code) => { setData(await vendorsAPI.extendTrial(vendorId, count, reason, code)); onChanged(); }); },
           )}>{running ? "Extend trial" : trial ? "Give another trial" : "Give a trial"}</Button>
+          {running ? <Button variant="ghost" onClick={() => confirm.ask(
+            { title: "End the free time now?", confirmLabel: "End free time", description: "This ends the trial and every free month this seller has left. Listings over the free plan's limit pause and the seller is told. Nothing is deleted. A card membership is not touched." },
+            async (reason) => { await twoFactor.run(async (code) => { setData(await vendorsAPI.endFreeTime(vendorId, reason, code)); onChanged(); }); },
+          )}>End free time now</Button> : null}
           {!valid ? <span className="text-sm font-semibold text-red-600">Enter 1 to 365 days.</span> : null}
         </div>
       ) : null}
