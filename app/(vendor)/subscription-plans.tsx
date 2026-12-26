@@ -1,12 +1,11 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { openPlansPage } from "../../services/membershipService";
 import { vendorService } from "../../services/vendorService";
 import { PageHeader } from "../../components/shared/PageHeader";
-
-const BUSINESS_PORTAL_URL = "https://culinarytales.app/business-portal";
 
 type VendorAccount = Awaited<ReturnType<typeof vendorService.getVendorAccount>>;
 
@@ -75,7 +74,7 @@ export default function VendorAccountScreen() {
   );
 
   const openBusinessPortal = () => {
-    Linking.openURL(BUSINESS_PORTAL_URL);
+    void openPlansPage();
   };
 
   return (

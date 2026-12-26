@@ -247,7 +247,7 @@ export interface KitchenSales {
 }
 export interface Membership {
   vendorId: string; storeName: string; state: "ACTIVE" | "PAST_DUE" | "TRIAL" | "CANCELLED" | "ENDED" | "FREE"; plan: string; until: string | null;
-  liveListings: number; campaigns: number; promoMonths: number; overFairUse: boolean;
+  liveListings: number; campaigns: number; promoMonths: number; overFairUse: boolean; offer?: { text: string; waiting: boolean; unsure: boolean; until: string | null } | null;
 }
 export interface MembershipList { tiles: Record<string, number>; show: string; page: number; total: number; pageSize: number; campaignLimit: number; rows: Membership[] }
 
