@@ -8,7 +8,9 @@ import { APIError } from "@/lib/api";
 import { adminAPI, OperationalThresholdSetting } from "@/lib/services/admin.api";
 import HistoryList from "./HistoryList";
 
-const LABELS: Record<OperationalThresholdSetting["key"], { title: string; description: string; unit: "hours" | "days" | "months" }> = {
+type Label = { title: string; description: string; unit: "minutes" | "hours" | "days" | "months" };
+
+const LABELS: Record<OperationalThresholdSetting["key"], Label> = {
   PRICE_APPROVAL_TIMEOUT_HOURS: {
     title: "Price approval timeout",
     description: "How many hours a buyer has to approve a Regular Deliveries price change before the renewal expires automatically.",
@@ -34,7 +36,36 @@ const LABELS: Record<OperationalThresholdSetting["key"], { title: string; descri
     description: "How many free months of Eki Membership a vendor earns once a vendor they referred completes store setup, verification, the trial, and their first paid membership payment. Credited, never cash.",
     unit: "months",
   },
+  ORDER_UNACKNOWLEDGED_FIRST_REMINDER_MINUTES: {
+    title: "New order reminder",
+    description: "How many minutes after a paid order comes in the seller is reminded, if they have not accepted it yet.",
+    unit: "minutes",
+  },
+  ORDER_UNACKNOWLEDGED_ESCALATION_HOURS: {
+    title: "New order final reminder",
+    description: "How many hours after a paid order comes in the seller gets a last reminder, if they still have not accepted it.",
+    unit: "hours",
+  },
+  ORDER_DISPATCH_DUE_HOURS: {
+    title: "Time to send an order",
+    description: "How many hours a seller has to send an order after accepting it. Once this time has passed, the seller is told the order is late.",
+    unit: "hours",
+  },
+  ORDER_DISPATCH_DUE_REMINDER_HOURS_BEFORE: {
+    title: "Send order reminder",
+    description: "How many hours before that time runs out the seller is reminded to send the order.",
+    unit: "hours",
+  },
 };
+
+/** The server can add a setting before this page knows it. Show it by its own name instead of failing. */
+function labelFor(key: string): Label {
+  const known = (LABELS as Record<string, Label | undefined>)[key];
+  if (known) return known;
+  const words = key.toLowerCase().replace(/_/g, " ");
+  const unit = (["minutes", "days", "months"] as const).find((u) => words.includes(u)) ?? "hours";
+  return { title: words.charAt(0).toUpperCase() + words.slice(1), description: "This page has no description for this setting yet.", unit };
+}
 
 export default function ThresholdsTab({ currentAdminId }: { currentAdminId?: string }) {
   const { has } = usePermissions();
@@ -75,7 +106,7 @@ export default function ThresholdsTab({ currentAdminId }: { currentAdminId?: str
       {notice ? <div className="mt-4"><Banner tone="success">{notice}</Banner></div> : null}
       <div className="mt-6 divide-y divide-slate-100">
         {settings.map((s) => {
-          const label = LABELS[s.key];
+          const label = labelFor(s.key);
           const value = Number(drafts[s.key]);
           const valid = Number.isFinite(value) && value > 0 && value !== s.value;
           return (
